@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 14 · Sample Mean, Confidence Intervals and Testing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="14" data-base="ch14-estimation-ci-testing">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 14 · PART IV · WEEK 14</p>
+  <h1>Sample Mean, Confidence Intervals and Testing</h1>
+  <p class="topic">The sample mean and sample variance, unbiased estimators, confidence intervals for a mean (z when σ is known, t when it is not), what the '95%' of an interval means, choosing the number of measurements, deciding 0 or 1 as a hypothesis test (MAP and ML decisions, two kinds of error), a first look at p-values</p>
+  <p class="lead">So far we knew the distribution and computed probabilities. This chapter turns the direction around: from a handful of measurements we estimate an unknown mean and say in numbers how far the estimate can be trusted. The central tools are the sample mean <span class="m" data-tex="\bar X_n">\bar X_n</span> and its wobble <span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span>. From them come confidence intervals (z when σ is known, t when it is not), choosing the number of measurements, and the decision between 0 and 1 in noise (a hypothesis test) with its p-value. The examples: estimating a DC offset from noisy ADC readings, estimating a BER from counted bit errors, and the threshold of an on-off keying receiver.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 14 map" style="font-family: var(--sans);">
+      <defs><marker id="m14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Estimating a mean and its wobble</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">wobble of the mean σ/√n</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Sample mean</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">why divide by n − 1</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Sample variance</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">mean ± 1.96 σ/√n</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ σ known: z</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">mean ± t · S/√n</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ σ unknown: t</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Using it: design and decisions</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">about 95 of 100 intervals</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ What '95%' means</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">n = (zσ/E)², BER</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ How many readings</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">threshold, α and β</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 0/1 decision = test</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">p = 2Q(|z|)</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ p-values</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m14a)"/><path d="M376 81H394" marker-end="url(#m14a)"/><path d="M566 81H592" marker-end="url(#m14a)"/><path d="M186 173H204" marker-end="url(#m14a)"/><path d="M376 173H394" marker-end="url(#m14a)"/><path d="M566 173H592" marker-end="url(#m14a)"/><path d="M481 110V122H740V142" stroke-dasharray="3 3" marker-end="url(#m14a)"/></g>
+      <text x="400" y="136" font-size="10.5" fill="var(--muted)">intervals and tests are two sides of one coin</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Sample mean"><span class="no">1</span>The sample mean: an estimator of the mean</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Every time an ADC reads a DC offset μ, noise with standard deviation σ = 0.5 mV is added. How close is the average <span class="m" data-tex="\bar X_n">\bar X_n</span> of n readings to μ? If we take 4 times as many readings, how much does the error shrink?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="X_1, \ldots, X_n">X_1, \ldots, X_n</span></dt><dd>Readings taken independently under the same conditions (an iid sample), with mean μ and standard deviation σ.</dd>
+    <dt><span class="m" data-tex="\bar X_n">\bar X_n</span> (sample mean)</dt><dd><span class="m" data-tex="\frac{1}{n}\sum X_i">\frac{1}{n}\sum X_i</span>, itself a random variable that changes from one batch of readings to the next.</dd>
+    <dt>estimator, unbiased</dt><dd>A rule that guesses an unknown value (a parameter) from data; unbiased when its expected value equals the true value.</dd>
+    <dt><span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span> (standard error)</dt><dd>The standard deviation of <span class="m" data-tex="\bar X_n">\bar X_n</span>, √n times smaller than the spread σ of one reading.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' to keep making batches of n readings. Left: the readings of the latest batch (orange dots) and their average <span class="m" data-tex="\bar X_n">\bar X_n</span> (violet line). Right: a histogram of every <span class="m" data-tex="\bar X_n">\bar X_n</span> so far.</li>
+      <li>Change n from 1 to 4 to 16. The histogram's width halves and halves again (σ/√n = 0.5, 0.25, 0.125 mV). The blue curve is the theory <span class="m" data-tex="\mathcal N(\mu, \sigma^2/n)">\mathcal N(\mu, \sigma^2/n)</span>.</li>
+      <li>The histogram stays centred on μ = 2 mV (blue dashed line) whatever n is: <span class="m" data-tex="\bar X_n">\bar X_n</span> is unbiased. The grey dashed curve is the distribution of a single reading.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i1n" min="1" max="64" step="1" value="16"><output id="o1n"></output></label>
+      <button type="button" id="b1p">▶ Play</button><button type="button" id="b1o">Once (1 batch)</button><button type="button" id="b1r">Reset</button>
+    </div>
+    <canvas id="cv1" aria-label="The latest batch of readings with its mean, and the histogram of sample means with the theory curve"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[\Cv{\bar X_n}] = \frac{1}{n}\sum_{i=1}^{n} E[X_i] = \Cb{\mu}, \qquad \mathrm{Var}(\Cv{\bar X_n}) = \frac{1}{n^2}\sum_{i=1}^{n}\mathrm{Var}(X_i) = \frac{\sigma^2}{n}, \qquad \mathrm{SE} = \frac{\sigma}{\sqrt n}"></div>
+  <p class="say">In words: averaging lets the noise cancel. The sum of n readings has n times the variance (independent variances add), but the average divides by n, so the variance is divided by <span class="m" data-tex="n^2">n^2</span> and ends up as σ²/n. The wobble (standard deviation) therefore shrinks as 1/√n: halving the error takes 4 times as many readings, a tenfold reduction takes 100 times as many. And the average is always centred on μ, so with many readings it settles on the true value (the law of large numbers, chapter 13). If the data are Gaussian, <span class="m" data-tex="\bar X_n">\bar X_n</span> is exactly Gaussian; if not, it is nearly Gaussian for large n (the central limit theorem).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>σ = 0.5 mV: for n = 1, 4, 16, 64, 100 the standard error is 0.5, 0.25, 0.125, 0.0625, 0.05 mV.</li>
+      <li>The chance that <span class="m" data-tex="\bar X_n">\bar X_n</span> lands within 0.2 mV of μ: <span class="m" data-tex="2\Phi(0.4) - 1 = 0.3108">2\Phi(0.4) - 1 = 0.3108</span> for n = 1, <span class="m" data-tex="2\Phi(1.6) - 1 = 0.8904">2\Phi(1.6) - 1 = 0.8904</span> for n = 16, <span class="m" data-tex="2\Phi(3.2) - 1 = 0.9986">2\Phi(3.2) - 1 = 0.9986</span> for n = 64.</li>
+      <li>Averaging 100 readings divides the noise variance by 100 and improves the SNR by <span class="m" data-tex="10\log_{10}100 = 20">10\log_{10}100 = 20</span> dB (noise standard deviation 0.5 → 0.05 mV).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.3</b> (sample moments), <b>B&amp;H 10.2–10.3</b> (law of large numbers, central limit theorem), <b>MIT 6.041SC L19</b> (Weak law of large numbers). ENEE 324 topic: Sample mean.</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="\bar X_n">\bar X_n</span> is centred on μ (unbiased) and wobbles by σ/√n: 4 times the readings → half the error.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Sample variance"><span class="no">2</span>The sample variance: why divide by n − 1</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>When σ is unknown it must be estimated from the data. Averaging the squared distances from the mean seems natural, so why do textbooks (and numpy's ddof=1) divide by n − 1 instead of n?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="S^2">S^2</span> (sample variance)</dt><dd><span class="m" data-tex="\frac{1}{n-1}\sum (X_i - \bar X_n)^2">\frac{1}{n-1}\sum (X_i - \bar X_n)^2</span>, with <span class="m" data-tex="E[S^2] = \sigma^2">E[S^2] = \sigma^2</span> (unbiased).</dd>
+    <dt><span class="m" data-tex="S_n^2">S_n^2</span></dt><dd>The same sum divided by n; on average it comes out low, at <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span> (a bias).</dd>
+    <dt>degrees of freedom</dt><dd>The n deviations <span class="m" data-tex="X_i - \bar X_n">X_i - \bar X_n</span> add up to 0, so only n − 1 of them are free.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' to keep drawing samples of size n (μ = 2 mV, σ = 0.5 mV) and plot the running average of two variance estimates: orange = <span class="m" data-tex="S^2">S^2</span> (divide by n − 1), red = <span class="m" data-tex="S_n^2">S_n^2</span> (divide by n).</li>
+      <li>The orange line settles on σ² = 0.25 (blue dashed), the red one on <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span> (red dashed). With n = 2, dividing by n gives only half (0.125) on average.</li>
+      <li>The histogram on the right is the distribution of the <span class="m" data-tex="S^2">S^2</span> values; the blue curve is the theory (<span class="m" data-tex="(n-1)S^2/\sigma^2">(n-1)S^2/\sigma^2</span> is chi-square with df = n − 1). For larger n it narrows around σ².</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i2n" min="2" max="10" step="1" value="4"><output id="o2n"></output></label>
+      <button type="button" id="b2p">▶ Play</button><button type="button" id="b2o">Once (100 samples)</button><button type="button" id="b2r">Reset</button>
+    </div>
+    <canvas id="cv2" aria-label="Running averages of the variance estimates divided by n − 1 and by n, and the histogram of S²"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="n − 1 derivation strip: split the deviations, split the sum of squares, take expected values">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="A deviation from μ split into the part up to x̄ and the part from x̄"></canvas>
+      <p class="dt">Split each deviation in two: distance from μ = distance from <span class="m" data-tex="\bar X">\bar X</span> + (gap between <span class="m" data-tex="\bar X">\bar X</span> and μ). Example: readings 2.4, 2.1, 2.9, 2.3, 1.8 (mean 2.3), μ = 2.</p>
+      <div class="dm" data-tex="X_i - \Cb{\mu} = (X_i - \Cv{\bar X}) + \Cr{(\bar X - \mu)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="A bar showing the sum of squares 1.11 split into 0.66 and 0.45"></canvas>
+      <p class="dt">Square and add: the cross term vanishes because <span class="m" data-tex="\sum (X_i - \bar X) = 0">\sum (X_i - \bar X) = 0</span>. In the example 1.11 = 0.66 + 0.45.</p>
+      <div class="dm" data-tex="\sum (X_i - \Cb{\mu})^2 = \sum (X_i - \Cv{\bar X})^2 + \Cr{n(\bar X - \mu)^2}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="One σ² out of nσ² is lost, leaving (n − 1)σ²"></canvas>
+      <p class="dt">Take expected values: the left side is <span class="m" data-tex="n\sigma^2">n\sigma^2</span> and the red term is <span class="m" data-tex="n \cdot \sigma^2/n = \sigma^2">n \cdot \sigma^2/n = \sigma^2</span>. What remains is <span class="m" data-tex="(n-1)\sigma^2">(n-1)\sigma^2</span>.</p>
+      <div class="dm" data-tex="E\Big[\sum (X_i - \Cv{\bar X})^2\Big] = n\sigma^2 - \Cr{\sigma^2} = (n-1)\,\sigma^2"></div></div>
+  </div>
+  <p class="derive-cap">So with <span class="m" data-tex="S^2 = \frac{1}{n-1}\sum (X_i - \bar X)^2">S^2 = \frac{1}{n-1}\sum (X_i - \bar X)^2</span> we get <span class="m" data-tex="E[S^2] = \sigma^2">E[S^2] = \sigma^2</span>. <span class="m" data-tex="\bar X">\bar X</span> is chosen to fit the data, so it sits closer to the data than the true mean μ does, and the sum of squared deviations comes out smaller. The shortfall is exactly one σ² on average (one of the n shares).</p>
+  <div class="eq" data-tex="S^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar X_n)^2, \qquad E[S^2] = \sigma^2, \qquad E\Big[\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar X_n)^2\Big] = \frac{n-1}{n}\,\sigma^2"></div>
+  <p class="say">In words: since μ is unknown we measure spread around <span class="m" data-tex="\bar X">\bar X</span> instead, and <span class="m" data-tex="\bar X">\bar X</span> is built from the very same data, so it sits right in the middle of it. The spread around <span class="m" data-tex="\bar X">\bar X</span> is therefore always a little smaller than the spread around the true μ. Dividing by n − 1 instead of n makes up exactly for the shortfall. For large n the difference is negligible (1% at n = 100), but with only 2–5 readings it is large.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>The divide-by-n estimate averages <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span>: 0.5, 0.8, 0.9, 0.99 times σ² for n = 2, 5, 10, 100.</li>
+      <li>Ten ADC readings (mV): 2.3, 1.8, 2.6, 2.1, 1.5, 2.4, 2.0, 2.9, 1.7, 2.2. Sum 21.5 → <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span>. Sum of squared deviations 1.625 → <span class="m" data-tex="s^2 = 1.625/9 = 0.18056">s^2 = 1.625/9 = 0.18056</span> mV², <span class="m" data-tex="s = 0.42492">s = 0.42492</span> mV (0.1625 if divided by n).</li>
+      <li><span class="m" data-tex="S^2">S^2</span> is unbiased but its square root S is not: for Gaussian data <span class="m" data-tex="E[S] = c_4 \sigma">E[S] = c_4 \sigma</span> with <span class="m" data-tex="c_4">c_4</span> = 0.7979 (n = 2), 0.9727 (n = 10), 0.9914 (n = 30).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.3</b> (sample moments, the sample variance), <b>B&amp;H 10.4</b> (Chi-Square and Student-t).</p>
+  <p class="key"><b>One line to remember.</b> Divide by n − 1 and <span class="m" data-tex="S^2">S^2</span> hits σ² on average; divide by n and it is low by the factor <span class="m" data-tex="\frac{n-1}{n}">\frac{n-1}{n}</span>.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="CI, σ known"><span class="no">3</span>Confidence intervals when σ is known (z)</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Ten ADC readings average 2.15 mV and the datasheet gives the noise as σ = 0.5 mV. Where can we say the true offset μ is? How do we say 'inside this interval' instead of the single number '2.15 mV'?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>confidence level <span class="m" data-tex="1-\alpha">1-\alpha</span></dt><dd>The probability that the interval-making procedure covers the true value (95% means α = 0.05).</dd>
+    <dt><span class="m" data-tex="z_{\alpha/2}">z_{\alpha/2}</span></dt><dd>The point with right-tail area α/2 under the standard normal; <span class="m" data-tex="z_{0.025} = 1.96">z_{0.025} = 1.96</span>.</dd>
+    <dt>margin of error</dt><dd>The half-width <span class="m" data-tex="z_{\alpha/2}\,\sigma/\sqrt n">z_{\alpha/2}\,\sigma/\sqrt n</span> of the interval.</dd>
+  </dl></div>
+  <div class="derive" aria-label="z-interval derivation strip: standardize, the middle 0.95, solve for μ">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="The bell of x̄ moved to Z in units of σ/√n"></canvas>
+      <p class="dt"><span class="m" data-tex="\bar X">\bar X</span> follows <span class="m" data-tex="\mathcal N(\mu, \sigma^2/n)">\mathcal N(\mu, \sigma^2/n)</span>. Measure in steps of σ/√n with μ moved to 0, and it becomes a standard normal Z.</p>
+      <div class="dm" data-tex="Z = \frac{\Cv{\bar X} - \mu}{\sigma/\sqrt n} \sim \mathcal N(0, 1)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="The middle 0.95 and the two tails of 0.025 under the standard normal"></canvas>
+      <p class="dt">Z falls between −1.96 and 1.96 with probability 0.95 (green); each tail holds 0.025 (red).</p>
+      <div class="dm" data-tex="P(\Cr{-1.96} \le Z \le \Cr{1.96}) = \Cg{0.95}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="The interval around x̄ covering μ"></canvas>
+      <p class="dt">Solve the double inequality for μ: now the ends are random and μ sits in the middle. That is the 95% confidence interval.</p>
+      <div class="dm" data-tex="P\Big(\Cv{\bar X} - 1.96\tfrac{\sigma}{\sqrt n} \le \mu \le \Cv{\bar X} + 1.96\tfrac{\sigma}{\sqrt n}\Big) = \Cg{0.95}"></div></div>
+  </div>
+  <p class="derive-cap">The same steps give any confidence level: <span class="m" data-tex="\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n">\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n</span>. The probability 0.95 belongs to the event 'the interval covers μ'; what moves is the interval, not μ (section 5).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press a confidence-level button and ±z moves so the green middle area equals that probability (90% → 1.6449, 95% → 1.9600, 99% → 2.5758).</li>
+      <li>The lower picture is the interval centred on the measured average <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span> mV. More confidence costs a wider interval.</li>
+      <li>Change n: the width shrinks as 1/√n (at 95%, n = 4 → ±0.49, n = 16 → ±0.245, n = 40 → ±0.155 mV).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3c"><span>Confidence level</span>
+        <button type="button" data-v="0.8" aria-pressed="false">80%</button>
+        <button type="button" data-v="0.9" aria-pressed="false">90%</button>
+        <button type="button" data-v="0.95" aria-pressed="true">95%</button>
+        <button type="button" data-v="0.99" aria-pressed="false">99%</button>
+        <button type="button" data-v="0.999" aria-pressed="false">99.9%</button>
+      </div>
+      <label>n <input type="range" id="i3n" min="2" max="64" step="1" value="10"><output id="o3n"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="The middle area and ±z of the standard normal, and the confidence interval on a mV axis"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\bar X_n} \pm z_{\alpha/2}\,\frac{\sigma}{\sqrt n}, \qquad z_{0.05} = 1.6449\ (90\%), \quad z_{0.025} = 1.9600\ (95\%), \quad z_{0.005} = 2.5758\ (99\%)"></div>
+  <p class="say">In words: '<span class="m" data-tex="\bar X">\bar X</span> rarely (5%) lands more than 1.96 SE away from μ' turned around reads 'μ is within 1.96 SE of <span class="m" data-tex="\bar X">\bar X</span>'. Distance is symmetric; we only swapped who is near whom. An interval made this way is more honest than a single number: with few readings or heavy noise it widens and shows plainly that we do not know much yet.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Ten readings, <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span> mV, σ = 0.5 mV: SE = <span class="m" data-tex="0.5/\sqrt{10} = 0.1581">0.5/\sqrt{10} = 0.1581</span> mV, and the 95% interval is <span class="m" data-tex="2.15 \pm 1.96 \times 0.1581 = 2.15 \pm 0.3099">2.15 \pm 1.96 \times 0.1581 = 2.15 \pm 0.3099</span> → [1.840, 2.460] mV.</li>
+      <li>Same data at 90%: ±0.2601 → [1.890, 2.410]; at 99%: ±0.4073 → [1.743, 2.557].</li>
+      <li>Halving the width takes 4 times the readings: with n = 40 the 95% margin is 0.1550 mV (half of 0.3099 at n = 10).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III), <b>B&amp;H 5.4</b> (Normal). ENEE 324 topic: Introduction to parameter estimation via sample mean, confidence intervals.</p>
+  <p class="key"><b>One line to remember.</b> With σ known, the 95% interval is <span class="m" data-tex="\bar X \pm 1.96\,\sigma/\sqrt n">\bar X \pm 1.96\,\sigma/\sqrt n</span>.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="σ unknown: t"><span class="no">4</span>When σ is unknown: Student's t</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Without a datasheet, σ must also be estimated from the data (<span class="m" data-tex="s = 0.42492">s = 0.42492</span> mV). Can we keep using 1.96? What if there are only 5 readings?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="T = \frac{\bar X - \mu}{S/\sqrt n}">T = \frac{\bar X - \mu}{S/\sqrt n}</span></dt><dd>Standardizing with S in place of σ. For Gaussian data it follows a t distribution with df = n − 1.</dd>
+    <dt><span class="m" data-tex="t_{\alpha/2,\,n-1}">t_{\alpha/2,\,n-1}</span></dt><dd>The point with right-tail area α/2 under the t distribution; larger than 1.96, the more so the smaller n is.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose n and the t distribution with df = n − 1 (blue) is drawn over the standard normal (grey dashed). The t has heavier tails because S sometimes comes out smaller than σ.</li>
+      <li>Outside the red lines ±<span class="m" data-tex="t_{0.025,n-1}">t_{0.025,n-1}</span> lies 5% of the area. For n = 5 they sit at 2.7764, for n = 10 at 2.2622, outside 1.96 (blue dashed).</li>
+      <li>The right panel shows <span class="m" data-tex="t_{0.025,n-1}">t_{0.025,n-1}</span> against n. At n = 30 it is 2.0452, close to 1.96; at n = 2 it is 12.7062, off the chart.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i4n" min="2" max="40" step="1" value="5"><output id="o4n"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="The t distribution against the standard normal, and the t critical value against n"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="T = \frac{\Cv{\bar X_n} - \mu}{S/\sqrt n} \sim t_{n-1}, \qquad \Cv{\bar X_n} \pm \Cr{t_{\alpha/2,\,n-1}}\,\frac{S}{\sqrt n}"></div>
+  <p class="say">In words: using S instead of σ adds a second source of uncertainty. If S happens to come out small the interval is too narrow, so the t critical value is enlarged to pay for that risk. With many readings S hugs σ and t ≈ z; with only a few readings the difference is large (12.7062 for n = 2).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>The ten ADC readings: <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span>, <span class="m" data-tex="s = 0.42492">s = 0.42492</span>, <span class="m" data-tex="s/\sqrt{10} = 0.13437">s/\sqrt{10} = 0.13437</span>. <span class="m" data-tex="t_{0.025,9} = 2.2622">t_{0.025,9} = 2.2622</span> → margin 0.3040 → 95% interval [1.846, 2.454] mV.</li>
+      <li>Using 1.96 here gives margin 0.2634 → [1.887, 2.413], narrower, but such intervals cover μ only with probability <span class="m" data-tex="P(|T_9| \le 1.96) = 0.9184">P(|T_9| \le 1.96) = 0.9184</span>.</li>
+      <li><span class="m" data-tex="t_{0.025,\,df}">t_{0.025,\,df}</span>: df = 1 → 12.7062, 2 → 4.3027, 4 → 2.7764, 9 → 2.2622, 15 → 2.1314, 29 → 2.0452, 39 → 2.0227, ∞ → 1.9600.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.4</b> (Chi-Square and Student-t), <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>One line to remember.</b> With σ unknown, use <span class="m" data-tex="\bar X \pm t_{\alpha/2,n-1} S/\sqrt n">\bar X \pm t_{\alpha/2,n-1} S/\sqrt n</span>; the smaller n, the more t exceeds z.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="What 95% means"><span class="no">5</span>What '95%' means: 100 intervals</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Having obtained the interval [1.846, 2.454] mV, is there a '95% probability that μ is inside it'? μ is a fixed number, so what does the 95% belong to?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>coverage</dt><dd>The fraction of intervals, made the same way many times, that cover μ; 95% when the method is right.</dd>
+    <dt>miss</dt><dd>An interval with μ outside it (red); 5 out of 100 on average.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The first picture shows the intervals of 100 experiments. Press '▶ Play' to repeat the experiment (n readings) and stack new intervals one by one from the top. The blue vertical line is the true μ = 2 mV; red intervals missed it.</li>
+      <li>When 100 are done the misses are counted and a new 100 starts. The count is usually 2–8 (theory: Bin(100, 0.05), probability 0.8998 for that range), and the overall fraction approaches 95%.</li>
+      <li>Switch the method to '1.96 × s (wrong)' with n = 5: coverage drops to about 88% (theory 0.8784). Switch to 't' and 95% comes back even for small n.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>Method</span>
+        <button type="button" data-v="z" aria-pressed="false">z (σ known)</button>
+        <button type="button" data-v="t" aria-pressed="true">t (σ unknown)</button>
+        <button type="button" data-v="w" aria-pressed="false">1.96 × s (wrong)</button>
+      </div>
+      <label>n <input type="range" id="i5n" min="2" max="30" step="1" value="5"><output id="o5n"></output></label>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5o">Once (10 intervals)</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="100 confidence intervals, one per experiment, with the true-mean line; misses in red"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\text{interval covers } \mu) = P\Big(|\Cv{\bar X_n} - \mu| \le z_{0.025}\tfrac{\sigma}{\sqrt n}\Big) = 0.95 \quad (\text{before the data are seen})"></div>
+  <p class="say">In words: the 95% is the track record of the method that makes intervals. Before measuring, the ends are random and 'covers with probability 95%' is a true statement. Once the readings are in and the interval [1.846, 2.454] is fixed, it either covers μ or it does not. We do not know which; we know that this method is right about 95 times in 100. That is why we say '95% confidence', not '95% probability'.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>The number of misses among 100 intervals is Bin(100, 0.05): mean 5, standard deviation 2.179, probability 0.1800 of exactly 5 and 0.0282 of 10 or more.</li>
+      <li>The real coverage <span class="m" data-tex="P(|T_{n-1}| \le 1.96)">P(|T_{n-1}| \le 1.96)</span> of '1.96 × s': n = 2 → 0.6997, 3 → 0.8109, 5 → 0.8784, 10 → 0.9184, 30 → 0.9403.</li>
+      <li>The chance that none of 100 intervals misses is <span class="m" data-tex="0.95^{100} = 0.0059">0.95^{100} = 0.0059</span>; if every one covers, suspect that the intervals are too wide.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III). ENEE 324 topic: confidence intervals.</p>
+  <p class="key"><b>One line to remember.</b> 95% is the method's track record: about 95 of 100 intervals made this way cover μ.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Sample size, BER"><span class="no">6</span>How many measurements? Estimating a BER</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>To know the DC offset to within ±0.1 mV (95%), how many readings are needed? When estimating a BER by counting bit errors, how many bits must be sent?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>E</dt><dd>The margin of error we want (the half-width of the interval).</dd>
+    <dt><span class="m" data-tex="\hat p = k/N">\hat p = k/N</span></dt><dd>The BER estimate from k errors in N bits; <span class="m" data-tex="\mathrm{SE} \approx \sqrt{\hat p(1-\hat p)/N}">\mathrm{SE} \approx \sqrt{\hat p(1-\hat p)/N}</span>.</dd>
+    <dt>rule of three</dt><dd>With zero errors, the 95% upper limit on the BER is about 3/N.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose the noise σ and the target margin E. The blue line is the margin <span class="m" data-tex="z\sigma/\sqrt n">z\sigma/\sqrt n</span> against n (both axes logarithmic), the red line the target E.</li>
+      <li>Where the lines cross (green dot) is the number of readings needed. For σ = 0.5 mV, E = 0.1 mV at 95%: 96.04 → 97 readings.</li>
+      <li>Halve E (0.05 mV) and n quadruples (385). On the log–log plot the margin is a straight line of slope −1/2, so this is easy to see.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ (mV) <input type="range" id="i6s" min="0.1" max="2" step="0.05" value="0.5"><output id="o6s"></output></label>
+      <label>E (mV) <input type="range" id="i6e" min="0.02" max="0.5" step="0.01" value="0.1"><output id="o6e"></output></label>
+      <div class="seg" id="i6c"><span>Confidence</span>
+        <button type="button" data-v="0.9" aria-pressed="false">90%</button>
+        <button type="button" data-v="0.95" aria-pressed="true">95%</button>
+        <button type="button" data-v="0.99" aria-pressed="false">99%</button>
+      </div>
+    </div>
+    <canvas id="cv6" aria-label="The margin of error against the number of readings, with the target line (log–log)"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>A BER tester: press '▶ Play' to keep sending bits (horizontal axis: bits sent, log scale) and counting errors. The orange line is the estimate <span class="m" data-tex="\hat p = k/N">\hat p = k/N</span>, the orange band its 95% interval, the blue line the true BER.</li>
+      <li>While there are still zero errors, only the red dashed line 3/N (rule of three) comes down: all we can say is 'the BER is below this'.</li>
+      <li>After about 100 errors (green dot) the band's half-width is about ±20% (<span class="m" data-tex="(1.96/0.2)^2 = 96.04">(1.96/0.2)^2 = 96.04</span>). Change the true BER: the smaller it is, the more bits the same precision takes.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6p"><span>True BER</span>
+        <button type="button" data-v="0.001" aria-pressed="false">10⁻³</button>
+        <button type="button" data-v="0.0001" aria-pressed="true">10⁻⁴</button>
+        <button type="button" data-v="0.00001" aria-pressed="false">10⁻⁵</button>
+      </div>
+      <button type="button" id="b6p">▶ Play</button><button type="button" id="b6r">Reset</button>
+    </div>
+    <canvas id="cv6b" aria-label="The BER estimate and its 95% interval narrowing as bits are sent, with the rule-of-three line"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="n = \Big\lceil \Big(\frac{z_{\alpha/2}\,\sigma}{E}\Big)^2 \Big\rceil, \qquad \Cv{\hat p} \pm 1.96\sqrt{\frac{\hat p(1-\hat p)}{N}}, \qquad k = 0:\ \ p < \frac{-\ln 0.05}{N} \approx \Cr{\frac{3}{N}}"></div>
+  <p class="say">In words: the margin shrinks as <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span>, so precision is expensive; one more decimal (a factor of 10) costs 100 times the readings. A BER follows the same rule, but what matters is the number of errors counted, not the number of bits sent: the relative error is about <span class="m" data-tex="1.96/\sqrt k">1.96/\sqrt k</span>, so about 100 errors give ±20%. With no errors at all we do not report 'BER = 0' but 'below 3/N with 95% confidence'.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>σ = 0.5 mV at 95%: E = 0.1 → <span class="m" data-tex="(1.96 \times 0.5/0.1)^2 = 96.04">(1.96 \times 0.5/0.1)^2 = 96.04</span> → 97 readings; E = 0.05 → 384.15 → 385; E = 0.1 at 99% → 165.87 → 166.</li>
+      <li>37 errors in <span class="m" data-tex="10^6">10^6</span> bits: <span class="m" data-tex="\hat p = 3.7 \times 10^{-5}">\hat p = 3.7 \times 10^{-5}</span>, SE = <span class="m" data-tex="6.08 \times 10^{-6}">6.08 \times 10^{-6}</span>, 95% interval [2.51, 4.89] × <span class="m" data-tex="10^{-5}">10^{-5}</span> (half-width ±32%, <span class="m" data-tex="1.96/\sqrt{37} = 0.3222">1.96/\sqrt{37} = 0.3222</span>).</li>
+      <li>To show 'BER &lt; <span class="m" data-tex="10^{-12}">10^{-12}</span>' (95%) with zero errors takes <span class="m" data-tex="2.996 \times 10^{12}">2.996 \times 10^{12}</span> bits: 299.6 s (about 5 minutes) on a 10 Gb/s link; for <span class="m" data-tex="10^{-9}">10^{-9}</span>, 0.2996 s.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.3</b> (central limit theorem: why the intervals use the normal), <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="n = (z\sigma/E)^2">n = (z\sigma/E)^2</span>: twice the precision costs 4 times the readings. Count about 100 errors for a ±20% BER; with zero errors, report 'below 3/N'.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="0/1 decisions"><span class="no">7</span>A 0/1 decision as a hypothesis test: ML and MAP</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>An on-off keying receiver gets 0 mV for a '0' and A = 3 mV for a '1', plus noise with σ = 1 mV. Above what received value y should it say '1'? If a '1' arrives only once in 10 bits, should the threshold move?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="H_0">H₀</span>, <span class="m" data-tex="H_1">H₁</span></dt><dd>The two hypotheses: <span class="m" data-tex="H_0">H₀</span> = 'a 0 was sent' (<span class="m" data-tex="Y \sim \mathcal N(0, \sigma^2)">Y \sim \mathcal N(0, \sigma^2)</span>) and <span class="m" data-tex="H_1">H₁</span> = 'a 1 was sent' (<span class="m" data-tex="Y \sim \mathcal N(A, \sigma^2)">Y \sim \mathcal N(A, \sigma^2)</span>), with priors <span class="m" data-tex="\pi_0">π₀</span> and <span class="m" data-tex="\pi_1">π₁</span>.</dd>
+    <dt>γ (threshold)</dt><dd>Decide '1' when <span class="m" data-tex="y &gt; \gamma">y &gt; \gamma</span>.</dd>
+    <dt>α, β</dt><dd>Type I error (false alarm) <span class="m" data-tex="\alpha = P(Y &gt; \gamma \mid H_0)">\alpha = P(Y &gt; \gamma \mid H_0)</span> and type II error (miss) <span class="m" data-tex="\beta = P(Y \le \gamma \mid H_1)">\beta = P(Y \le \gamma \mid H_1)</span>.</dd>
+    <dt>ML, MAP</dt><dd>ML picks the hypothesis with the larger likelihood <span class="m" data-tex="f(y \mid H_i)">f(y \mid H_i)</span>; MAP picks the larger posterior (prior × likelihood).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The upper picture shows the two bells weighted by their priors, <span class="m" data-tex="\pi_0 f_0">\pi_0 f_0</span> and <span class="m" data-tex="\pi_1 f_1">\pi_1 f_1</span>, and the threshold γ (red vertical line). Red area = type I (a 0 called 1), orange area = type II (a 1 called 0). Move γ with the slider or drag the red line: when one area shrinks the other grows.</li>
+      <li>The lower curve is the total error probability <span class="m" data-tex="P_e = \pi_0\alpha + \pi_1\beta">P_e = \pi_0\alpha + \pi_1\beta</span>. With <span class="m" data-tex="\pi_0">π₀</span> = 0.5 its minimum is in the middle, γ = 1.5 mV (ML = MAP), <span class="m" data-tex="P_e = Q(1.5) = 0.0668">P_e = Q(1.5) = 0.0668</span>.</li>
+      <li>Press <span class="m" data-tex="\pi_0">π₀</span> = 0.9 and then 'MAP threshold': γ moves to 2.2324 mV and <span class="m" data-tex="P_e">P_e</span> halves to 0.0337. The 'ML threshold' (1.5 mV) ignores the prior and stays at 0.0668.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7p"><span><span class="m" data-tex="\pi_0">π₀</span></span>
+        <button type="button" data-v="0.5" aria-pressed="true">0.5</button>
+        <button type="button" data-v="0.8" aria-pressed="false">0.8</button>
+        <button type="button" data-v="0.9" aria-pressed="false">0.9</button>
+        <button type="button" data-v="0.99" aria-pressed="false">0.99</button>
+      </div>
+      <label>γ (mV) <input type="range" id="i7g" min="-1" max="5" step="0.01" value="1.5"><output id="o7g"></output></label>
+      <button type="button" id="b7ml">ML threshold</button><button type="button" id="b7map">MAP threshold</button>
+    </div>
+    <canvas id="cv7" aria-label="Two prior-weighted Gaussian bells, the threshold, the two error areas and the total error-probability curve"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="MAP threshold derivation strip: compare posteriors, likelihood ratio, take logs and solve">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="The two prior-weighted bells and the region where we decide '1'"></canvas>
+      <p class="dt">Given y, each posterior is proportional to prior × likelihood (Bayes). Choosing the larger one makes the error probability smallest; green = where we decide '1' (<span class="m" data-tex="\pi_0">π₀</span> = 0.9).</p>
+      <div class="dm" data-tex="\text{decide 1 if}\ \ \Cg{\pi_1 f_1(y)} > \pi_0 f_0(y)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="The likelihood ratio as a straight line on a log scale, and the level 9"></canvas>
+      <p class="dt">The ratio of the two Gaussians (the likelihood ratio) is an exponential function of y, a straight line on a log scale. Above the level <span class="m" data-tex="\pi_0">π₀</span>/<span class="m" data-tex="\pi_1">π₁</span> = 9 we decide '1'.</p>
+      <div class="dm" data-tex="\Lambda(y) = \frac{f_1(y)}{f_0(y)} = e^{(Ay - A^2/2)/\sigma^2} > \frac{\pi_0}{\pi_1}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="The MAP threshold pushed 0.7324 away from the midpoint A/2"></canvas>
+      <p class="dt">Take logs and solve for y: the threshold starts at the midpoint A/2 and is pushed by (σ²/A) ln(<span class="m" data-tex="\pi_0">π₀</span>/<span class="m" data-tex="\pi_1">π₁</span>) = 0.7324 towards the rarer symbol.</p>
+      <div class="dm" data-tex="\Cr{\gamma_{\mathrm{MAP}}} = \frac{A}{2} + \frac{\sigma^2}{A}\ln\frac{\pi_0}{\pi_1} = 1.5 + \frac{\ln 9}{3} = 2.2324"></div></div>
+  </div>
+  <p class="derive-cap">With <span class="m" data-tex="\pi_0">π₀</span> = <span class="m" data-tex="\pi_1">π₁</span>, ln 1 = 0 and MAP = ML = A/2. ML is the decision when the priors are unknown (or equal); MAP minimizes the total error probability when the priors are known. Fixing α first (α = 0.01 → γ = 2.3263 mV) is the classical hypothesis test.</p>
+  <div class="eq" data-tex="\Cr{\alpha(\gamma)} = Q\Big(\frac{\gamma}{\sigma}\Big), \qquad \Co{\beta(\gamma)} = \Phi\Big(\frac{\gamma - A}{\sigma}\Big), \qquad \Cb{P_e(\gamma)} = \pi_0\,\Cr{\alpha(\gamma)} + \pi_1\,\Co{\beta(\gamma)}"></div>
+  <p class="say">In words: raising the threshold lowers false alarms (α) and raises misses (β); both cannot shrink at once. Where to stop depends on which symbol comes more often (the prior) and which mistake costs more. If '1' is rare, it is right to demand stronger evidence before saying '1', so the MAP threshold moves towards A. A statistical hypothesis test is the same picture: <span class="m" data-tex="H_0">H₀</span> = the default assumption, α = the significance level (the probability of rejecting a true <span class="m" data-tex="H_0">H₀</span>), 1 − β = the power.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>A = 3 mV, σ = 1 mV, <span class="m" data-tex="\pi_0">π₀</span> = <span class="m" data-tex="\pi_1">π₁</span>: γ = 1.5 mV, α = β = Q(1.5) = 0.0668, <span class="m" data-tex="P_e = 0.0668">P_e = 0.0668</span>.</li>
+      <li><span class="m" data-tex="\pi_0">π₀</span> = 0.9: <span class="m" data-tex="\gamma_{\mathrm{MAP}} = 1.5 + \ln 9/3 = 2.2324">\gamma_{\mathrm{MAP}} = 1.5 + \ln 9/3 = 2.2324</span> mV, α = 0.0128, β = 0.2214, <span class="m" data-tex="P_e = 0.9 \times 0.0128 + 0.1 \times 0.2214 = 0.0337">P_e = 0.9 \times 0.0128 + 0.1 \times 0.2214 = 0.0337</span> (0.0668 with the ML threshold). With <span class="m" data-tex="\pi_0">π₀</span> = 0.8, γ = 1.9621 and <span class="m" data-tex="P_e">P_e</span> = 0.0498.</li>
+      <li>Capping false alarms at α = 0.01 gives γ = σ Q⁻¹(0.01) = 2.3263 mV and β = Φ(−0.6737) = 0.2503. With α = 0.05, γ = 1.6449 and β = 0.0877.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule), <b>B&amp;H 5.4</b> (Normal), <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II), <b>L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>One line to remember.</b> Raising the threshold trades α down for β up. MAP: <span class="m" data-tex="\gamma = A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)">\gamma = A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)</span>; with equal priors ML = A/2.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="p-values"><span class="no">8</span>A first look at p-values</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>After calibration the ADC offset should be 0 mV (<span class="m" data-tex="H_0">H₀</span>: μ = 0). If 25 readings (σ = 0.5 mV) average 0.21 mV, can we say an offset remains? How likely is a value this large by chance?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>test statistic z</dt><dd><span class="m" data-tex="z = (\bar x - \mu_0)/(\sigma/\sqrt n)">z = (\bar x - \mu_0)/(\sigma/\sqrt n)</span>: how many SEs away from the value under <span class="m" data-tex="H_0">H₀</span>.</dd>
+    <dt>p-value</dt><dd>The probability, if <span class="m" data-tex="H_0">H₀</span> were true, of a result at least as extreme as the one observed; <span class="m" data-tex="2Q(|z|)">2Q(|z|)</span> for a two-sided test.</dd>
+    <dt>significance level α</dt><dd>Reject <span class="m" data-tex="H_0">H₀</span> when p < α; commonly α = 0.05.</dd>
+    <dt>power</dt><dd>The probability of rejecting <span class="m" data-tex="H_0">H₀</span> when <span class="m" data-tex="H_1">H₁</span> is true, 1 − β.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose the measured average <span class="m" data-tex="\bar x">\bar x</span>; the left picture shows z (violet) and both tails (red). The red area is the p-value. For <span class="m" data-tex="\bar x = 0.21">\bar x = 0.21</span> mV, z = 2.10 and p = 0.0357.</li>
+      <li>'▶ Play' repeats the experiment (25 readings) over and over and piles up a histogram of p-values. With a true offset of 0 (<span class="m" data-tex="H_0">H₀</span> true) the histogram is flat (uniform): p < 0.05 happens exactly 5% of the time.</li>
+      <li>Set the true offset to 0.1 mV or 0.2 mV and the p-values crowd towards 0. The fraction with p < 0.05 (the power) is 0.1701 and 0.5160 in theory.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\bar x">\bar x</span> (mV) <input type="range" id="i8x" min="-0.4" max="0.4" step="0.01" value="0.21"><output id="o8x"></output></label>
+      <div class="seg" id="i8h"><span>True offset</span>
+        <button type="button" data-v="0" aria-pressed="true">0 (<span class="m" data-tex="H_0">H₀</span> true)</button>
+        <button type="button" data-v="0.1" aria-pressed="false">0.1 mV</button>
+        <button type="button" data-v="0.2" aria-pressed="false">0.2 mV</button>
+      </div>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="The observed z with both tail areas (the p-value), and the histogram of p-values from repeated experiments"></canvas>
+    <div class="read tex" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="z = \frac{\Cv{\bar x} - \mu_0}{\sigma/\sqrt n} = \frac{0.21 - 0}{0.5/\sqrt{25}} = 2.10, \qquad \Cr{p} = 2Q(|z|) = 0.0357 < 0.05"></div>
+  <p class="say">In words: the p-value is 'the chance of data this surprising, if <span class="m" data-tex="H_0">H₀</span> were right'. A small value means <span class="m" data-tex="H_0">H₀</span> and the data do not fit well, so we reject <span class="m" data-tex="H_0">H₀</span>. But the p-value is not 'the probability that <span class="m" data-tex="H_0">H₀</span> is true': even when <span class="m" data-tex="H_0">H₀</span> holds, p is spread evenly between 0 and 1, so it falls below 0.05 one time in 20. And p &gt; 0.05 is not evidence that the offset is 0; it means this data cannot tell. The link with the 95% confidence interval: p < 0.05 ⇔ μ₀ lies outside the 95% interval.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="\bar x = 0.21">\bar x = 0.21</span> mV, SE = 0.5/5 = 0.1: z = 2.10, p = 0.0357 → reject <span class="m" data-tex="H_0">H₀</span> at the 5% level. The 95% interval [0.014, 0.406] also excludes 0.</li>
+      <li><span class="m" data-tex="\bar x = 0.15">\bar x = 0.15</span>: z = 1.50, p = 0.1336 → not rejected (the interval [−0.046, 0.346] contains 0). <span class="m" data-tex="\bar x = 0.30">\bar x = 0.30</span>: z = 3.00, p = 0.0027.</li>
+      <li>Power (α = 0.05, n = 25): true offset 0.1 mV → <span class="m" data-tex="Q(0.96) + Q(2.96) = 0.1701">Q(0.96) + Q(2.96) = 0.1701</span>, 0.2 mV → 0.5160, 0.3 mV → 0.8508. Catching a small offset takes more readings.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>One line to remember.</b> p-value = the chance of something this extreme under <span class="m" data-tex="H_0">H₀</span>; p < α rejects H₀ ⇔ μ₀ lies outside the interval. It is not the probability that H₀ is true.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> A temperature sensor has noise σ = 2 mV, and 25 readings are averaged. What is the standard error? What is the probability that <span class="m" data-tex="\bar X">\bar X</span> lands more than 1 mV from the true value?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="2/\sqrt{25} = 0.40">2/\sqrt{25} = 0.40</span> mV.</li>
+      <li>1 mV = 2.5 SE, so <span class="m" data-tex="P(|\bar X - \mu| &gt; 1) = 2Q(2.5) = 0.0124">P(|\bar X - \mu| &gt; 1) = 2Q(2.5) = 0.0124</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> From the five readings 4.1, 3.8, 4.4, 4.0, 3.7 find <span class="m" data-tex="\bar x">\bar x</span>, <span class="m" data-tex="s^2">s^2</span> and <span class="m" data-tex="s">s</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\bar x = 20.0/5 = 4.00">\bar x = 20.0/5 = 4.00</span>. Deviations 0.1, −0.2, 0.4, 0, −0.3; sum of squares 0.30.</li>
+      <li><span class="m" data-tex="s^2 = 0.30/4 = 0.0750">s^2 = 0.30/4 = 0.0750</span>, <span class="m" data-tex="s = 0.27386">s = 0.27386</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Dividing by 5 and getting 0.06: that is <span class="m" data-tex="S_n^2">S_n^2</span>, which underestimates σ² on average.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> Thirty-six readings with known σ = 3 average 50.2. What is the 95% confidence interval?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="3/\sqrt{36} = 0.50">3/\sqrt{36} = 0.50</span>, margin = 1.96 × 0.50 = 0.98.</li>
+      <li>[49.22, 51.18].</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> With the data of P2 (σ unknown), find the 95% confidence interval for the mean.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>df = 4, <span class="m" data-tex="t_{0.025,4} = 2.7764">t_{0.025,4} = 2.7764</span>.</li>
+      <li>margin = <span class="m" data-tex="2.7764 \times 0.27386/\sqrt 5 = 0.3400">2.7764 \times 0.27386/\sqrt 5 = 0.3400</span> → [3.660, 4.340].</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using 1.96 with only 5 readings: such intervals cover μ with probability only 0.8784.</p></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> With a sensor of noise σ = 4 °C, how many readings are needed to know the mean within ±0.5 °C (99%)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="n = (2.5758 \times 4/0.5)^2 = 424.63">n = (2.5758 \times 4/0.5)^2 = 424.63</span>.</li>
+      <li>Round up: 425 readings.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Rounding down to 424, which leaves the margin slightly above 0.5. Always round the number of readings up.</p></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> Sending <span class="m" data-tex="10^8">10^8</span> bits gave 12 errors. What are the BER estimate and its 95% interval? Why is the interval wide?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\hat p = 1.2 \times 10^{-7}">\hat p = 1.2 \times 10^{-7}</span>, SE = <span class="m" data-tex="\sqrt{\hat p(1-\hat p)/N} = 3.46 \times 10^{-8}">\sqrt{\hat p(1-\hat p)/N} = 3.46 \times 10^{-8}</span>, margin = <span class="m" data-tex="6.79 \times 10^{-8}">6.79 \times 10^{-8}</span>.</li>
+      <li>Interval [0.521, 1.879] × <span class="m" data-tex="10^{-7}">10^{-7}</span>. Only 12 errors were counted, so the relative half-width is <span class="m" data-tex="1.96/\sqrt{12} = 0.566">1.96/\sqrt{12} = 0.566</span> (±57%). Higher precision needs more counted errors.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> On-off keying with A = 2 V, σ = 0.5 V. (a) With 0 and 1 equally likely, what are the threshold and <span class="m" data-tex="P_e">P_e</span>? (b) With <span class="m" data-tex="\pi_1">π₁</span> = 0.25, what are the MAP threshold and <span class="m" data-tex="P_e">P_e</span>?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) γ = A/2 = 1 V, <span class="m" data-tex="P_e = Q(1/0.5) = Q(2) = 0.02275">P_e = Q(1/0.5) = Q(2) = 0.02275</span>.</li>
+      <li>(b) γ = <span class="m" data-tex="1 + (0.25/2)\ln 3 = 1.1373">1 + (0.25/2)\ln 3 = 1.1373</span> V. α = Q(2.2747) = 0.01146, β = Φ(−1.7253) = 0.04223.</li>
+      <li><span class="m" data-tex="P_e = 0.75 \times 0.01146 + 0.25 \times 0.04223 = 0.01916">P_e = 0.75 \times 0.01146 + 0.25 \times 0.04223 = 0.01916</span> (0.02275 with γ = 1 V).</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: comparing estimators</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> <span class="m" data-tex="X_1, X_2, X_3">X_1, X_2, X_3</span> are iid with mean μ and variance σ². Among the estimators (a) <span class="m" data-tex="X_1">X_1</span>, (b) <span class="m" data-tex="(X_1 + X_2)/2">(X_1 + X_2)/2</span>, (c) <span class="m" data-tex="(X_1 + 2X_2)/3">(X_1 + 2X_2)/3</span> and (d) <span class="m" data-tex="(X_1 + X_2 + X_3)/2">(X_1 + X_2 + X_3)/2</span>, which are unbiased? Which of those has the smallest variance?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Expected values: (a) μ, (b) μ, (c) (μ + 2μ)/3 = μ, (d) 3μ/2. Only (d) is biased.</li>
+      <li>Variances: (a) σ², (b) σ²/2, (c) (1 + 4)σ²/9 = 5σ²/9 = 0.5556σ². The smallest is (b).</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Unequal weights may look clever, but for readings carrying the same information, equal weights (the plain average) give the smallest variance.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: z interval and a conclusion</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> Twenty 1 kΩ resistors from one batch average 1003.4 Ω. Taking σ = 5 Ω (part-to-part spread plus measurement noise) as known, find the 95% and 99% confidence intervals and say whether the batch mean can be 1000 Ω.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="5/\sqrt{20} = 1.1180">5/\sqrt{20} = 1.1180</span> Ω.</li>
+      <li>95%: ±2.1913 → [1001.21, 1005.59]. 99%: ±2.8799 → [1000.52, 1006.28].</li>
+      <li>1000 Ω lies outside both intervals: the batch mean is above the nominal value.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: t interval</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> Eight measurements of a network packet delay give a mean of 12.6 ms with s = 1.8 ms. What is the 95% interval for the mean delay?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>df = 7, <span class="m" data-tex="t_{0.025,7} = 2.3646">t_{0.025,7} = 2.3646</span>, SE = <span class="m" data-tex="1.8/\sqrt 8 = 0.6364">1.8/\sqrt 8 = 0.6364</span> ms.</li>
+      <li>margin = 1.5048 → [11.095, 14.105] ms.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Treating s as σ and using 1.96; with 8 readings the interval comes out too narrow.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: sample size for a proportion</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E4.</b> How many packets must be observed to estimate a packet-loss fraction within ±1% (95%)? (a) With no idea of the fraction. (b) Knowing it is about 2%.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="n = z^2 p(1-p)/E^2">n = z^2 p(1-p)/E^2</span>. (a) p(1 − p) is largest at p = 0.5, so <span class="m" data-tex="n = 1.96^2 \times 0.25/0.01^2 = 9604">n = 1.96^2 \times 0.25/0.01^2 = 9604</span>.</li>
+      <li>(b) <span class="m" data-tex="1.96^2 \times 0.02 \times 0.98/0.01^2 = 752.95">1.96^2 \times 0.02 \times 0.98/0.01^2 = 752.95</span> → 753.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: MAP threshold</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E5.</b> On-off keying with A = 1 V and σ = 0.4 V has <span class="m" data-tex="\pi_1">π₁</span> = 0.2. Find (a) the ML threshold and its <span class="m" data-tex="P_e">P_e</span>, (b) the MAP threshold with its α, β and <span class="m" data-tex="P_e">P_e</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) γ = 0.5 V, α = β = Q(0.5/0.4) = Q(1.25) = 0.10565, <span class="m" data-tex="P_e">P_e</span> = 0.10565.</li>
+      <li>(b) γ = <span class="m" data-tex="0.5 + (0.16/1)\ln 4 = 0.5 + 0.22181 = 0.72181">0.5 + (0.16/1)\ln 4 = 0.5 + 0.22181 = 0.72181</span> V.</li>
+      <li>α = Q(1.8045) = 0.03558, β = Φ(−0.6955) = 0.24338, <span class="m" data-tex="P_e = 0.8 \times 0.03558 + 0.2 \times 0.24338 = 0.07714">P_e = 0.8 \times 0.03558 + 0.2 \times 0.24338 = 0.07714</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Moving the threshold the wrong way (towards 0). When '1' is rare, saying '1' should be harder, so the threshold moves towards A.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: p-value and interval</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E6.</b> Test whether a thermocouple amplifier has zero offset. σ = 0.8 μV and 16 readings average 0.45 μV. Find z and the p-value, and compare the conclusions at the 5% and 1% levels with the 95% and 99% intervals.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>SE = 0.8/4 = 0.2 μV, z = 0.45/0.2 = 2.25, p = 2Q(2.25) = 0.02445.</li>
+      <li>At 5%: p < 0.05 → reject H₀; the 95% interval [0.058, 0.842] also excludes 0.</li>
+      <li>At 1%: p > 0.01 → not rejected; the 99% interval [−0.065, 0.965] contains 0, the same conclusion.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Reading 'p = 0.024, so the chance that the offset is 0 is 2.4%'. The p-value is a probability about the data assuming <span class="m" data-tex="H_0">H₀</span>, not a probability about <span class="m" data-tex="H_0">H₀</span>.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch14_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">A confidence interval from data</b> Compute <span class="m" data-tex="\bar x">\bar x</span>, s, the t interval and the z interval from the ten ADC readings.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import stats
+x = np.array([2.3, 1.8, 2.6, 2.1, 1.5, 2.4, 2.0, 2.9, 1.7, 2.2])   # mV
+n, xbar, s = len(x), x.mean(), x.std(ddof=1)
+print(n, round(xbar, 4), round(s, 5), round(x.std(ddof=0), 5))
+t = stats.t.ppf(0.975, n - 1)
+m = t * s / np.sqrt(n)
+print(round(t, 4), round(m, 4), round(xbar - m, 3), round(xbar + m, 3))
+z = stats.norm.ppf(0.975)
+print(round(z, 4), round(z * 0.5 / np.sqrt(n), 4))   # sigma = 0.5 mV known</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">10 2.15 0.42492 0.40311
+2.2622 0.304 1.846 2.454
+1.96 0.3099</p><p>The 0.40311 in the first line is the standard deviation divided by n (ddof=0).</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Coverage by simulation</b> Measure the coverage of three methods with 100,000 experiments of 5 readings each.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(14)
+mu, sigma, n, R = 2.0, 0.5, 5, 100_000
+x = rng.normal(mu, sigma, size=(R, n))
+xbar, s = x.mean(axis=1), x.std(axis=1, ddof=1)
+t = stats.t.ppf(0.975, n - 1)
+cover = lambda half: np.mean(np.abs(xbar - mu) <= half)
+print(cover(1.96 * sigma / np.sqrt(n)))   # z, sigma known
+print(cover(t * s / np.sqrt(n)))          # t
+print(cover(1.96 * s / np.sqrt(n)))       # 1.96 * s (wrong)
+print(round(np.mean(s**2), 4), round(np.mean(x.var(axis=1)), 4))   # n - 1 vs n</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.95081
+0.9482
+0.878
+0.2499 0.1999</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 14 on this Mac (numpy 2.4). Theory: 0.95, 0.95, 0.8784, and σ² = 0.25 against <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Finding the threshold</b> Sweep the threshold from 0 to 4 mV, find where <span class="m" data-tex="P_e">P_e</span> is smallest and compare with the MAP formula.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+A, sigma, p0 = 3.0, 1.0, 0.9
+g = np.linspace(0, 4, 4001)                      # threshold candidates (mV)
+alpha = norm.sf(g / sigma)                       # P(decide 1 | 0 sent)
+beta = norm.cdf((g - A) / sigma)                 # P(decide 0 | 1 sent)
+Pe = p0 * alpha + (1 - p0) * beta
+i = Pe.argmin()
+print(round(g[i], 3), round(alpha[i], 4), round(beta[i], 4), round(Pe[i], 4))
+print(round(A / 2 + sigma**2 / A * np.log(p0 / (1 - p0)), 4))
+print(round(p0 * norm.sf(1.5) + (1 - p0) * norm.cdf(1.5 - A), 4))   # ML threshold 1.5</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">2.232 0.0128 0.2212 0.0337
+2.2324
+0.0668</p><p>The first line's threshold comes from a grid with 0.001 mV steps, so it differs slightly from the formula (2.2324), and β reads 0.2212.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="E[\bar X_n] = \mu">E[\bar X_n] = \mu</span>, <span class="m" data-tex="\mathrm{SE} = \sigma/\sqrt n">\mathrm{SE} = \sigma/\sqrt n</span>: 4 times the readings → half the error.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="S^2">S^2</span> is unbiased only when divided by n − 1; dividing by n gives <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span>.</td></tr>
+      <tr><td class="num">3</td><td>With σ known, <span class="m" data-tex="\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n">\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n</span> (95%: 1.96).</td></tr>
+      <tr><td class="num">4</td><td>With σ unknown, <span class="m" data-tex="\bar X \pm t_{\alpha/2,n-1} S/\sqrt n">\bar X \pm t_{\alpha/2,n-1} S/\sqrt n</span>; t ≫ z for small n.</td></tr>
+      <tr><td class="num">5</td><td>95% = the method's track record: about 95 of 100 intervals cover μ.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="n = (z\sigma/E)^2">n = (z\sigma/E)^2</span>; about 100 errors give a ±20% BER, zero errors give < 3/N.</td></tr>
+      <tr><td class="num">7</td><td>α trades against β; the MAP threshold is <span class="m" data-tex="A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)">A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)</span>.</td></tr>
+      <tr><td class="num">8</td><td>p = the chance of something this extreme under <span class="m" data-tex="H_0">H₀</span>; p < 0.05 ⇔ μ₀ outside the 95% interval.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean</td><td>the average of n readings</td></tr>
+      <tr><td><span class="m" data-tex="S^2">S^2</span>, S</td><td>sample variance, sample standard deviation</td><td>the spread divided by n − 1, and its square root</td></tr>
+      <tr><td>σ/√n</td><td>standard error (SE)</td><td>the standard deviation of the sample mean</td></tr>
+      <tr><td>unbiased</td><td>unbiased estimator</td><td>an estimator whose expected value is the true value</td></tr>
+      <tr><td>CI</td><td>confidence interval</td><td>a random interval built to cover the true value</td></tr>
+      <tr><td>1 − α</td><td>confidence level</td><td>the fraction of such intervals that cover the true value</td></tr>
+      <tr><td><span class="m" data-tex="z_{\alpha/2}">z_{\alpha/2}</span>, <span class="m" data-tex="t_{\alpha/2,n-1}">t_{\alpha/2,n-1}</span></td><td>critical value (quantile)</td><td>the point with right-tail area α/2</td></tr>
+      <tr><td>df</td><td>degrees of freedom</td><td>the number setting the shape of the t distribution (n − 1)</td></tr>
+      <tr><td><span class="m" data-tex="H_0">H₀</span>, <span class="m" data-tex="H_1">H₁</span></td><td>null hypothesis, alternative hypothesis</td><td>the default assumption and its alternative</td></tr>
+      <tr><td>α, β</td><td>type I error, type II error</td><td>the probabilities of a false alarm and of a miss</td></tr>
+      <tr><td>γ</td><td>decision threshold</td><td>above it, decide '1'</td></tr>
+      <tr><td>ML, MAP</td><td>maximum likelihood, maximum a posteriori</td><td>the larger likelihood, the larger posterior</td></tr>
+      <tr><td>p</td><td>p-value</td><td>the probability under <span class="m" data-tex="H_0">H₀</span> of a result this extreme</td></tr>
+      <tr><td>1 − β</td><td>power</td><td>the probability of rejecting <span class="m" data-tex="H_0">H₀</span> when <span class="m" data-tex="H_1">H₁</span> is true</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 15, an introduction to random processes. So far the readings were independent of one another, but a noise signal running in time is correlated between nearby instants. We look at that correlation, the spectrum, and how a filter reshapes noise.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch14.js"></script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 15장 · Random process 입문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="15" data-base="ch15-random-processes">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 15장 · PART IV · WEEK 15</p>
+  <h1>Random process 입문</h1>
+  <p class="topic">시간에 따라 변하는 random 신호, sample function과 ensemble, 평균 함수와 autocorrelation, wide-sense stationary, power spectral density (Wiener–Khinchin), white noise와 kTB, LTI filter를 지난 noise의 spectrum = |H(f)|² S(f), Markov chain과 stationary distribution 맛보기</p>
+  <p class="lead">저항 양 끝의 noise 전압, 받은 신호, channel의 상태처럼 시간에 따라 변하는 random 신호를 random process라고 부릅니다. 실험 한 번의 결과가 숫자 하나가 아니라 파형 하나 (sample function)입니다. 이 장은 그런 신호를 세 가지로 요약합니다: 평균 함수, autocorrelation (가까운 두 시각의 값이 얼마나 닮았나), power spectral density (power가 어느 frequency에 있나). 그다음 white noise와 저항의 thermal noise (4kTR, kTB), RC filter를 지난 noise의 spectrum <span class="m" data-tex="|H(f)|^2 S_X(f)">|H(f)|^2 S_X(f)</span>와 그 power (kT/C), 마지막으로 burst error를 만드는 두 상태 Markov chain을 봅니다. ENEE 324 catalog 설명의 마지막 줄 (correlation function, spectral density, linear system; noise와 filtering 응용)에 해당하는 장입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="15장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">15장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">random 신호 요약하기</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">outcome 하나 = 파형 하나</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Ensemble</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">E[X(t) X(t + τ)]</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Autocorrelation</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">τ에만 의존</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ WSS</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">R의 Fourier transform</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ PSD</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">noise, filter, Markov chain</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">4kTR, −174 dBm/Hz</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Thermal noise</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">|H(f)|² S(f)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ RC filter</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">kT/C</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Noise bandwidth</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">burst error channel</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Markov chain</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m15a)"/><path d="M376 81H394" marker-end="url(#m15a)"/><path d="M566 81H592" marker-end="url(#m15a)"/><path d="M186 173H204" marker-end="url(#m15a)"/><path d="M376 173H394" marker-end="url(#m15a)"/><path d="M566 173H592" marker-end="url(#m15a)"/><path d="M679 110V122H291V142" stroke-dasharray="3 3" marker-end="url(#m15a)"/></g>
+      <text x="300" y="136" font-size="10.5" fill="var(--muted)">filter는 spectrum에 |H|²를 곱한다</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Ensemble"><span class="no">1</span>Random process: 파형들의 ensemble</h2>
+  <div class="ask"><p class="tag">질문</p><p>noise 전압을 oscilloscope로 볼 때마다 다른 파형이 나옵니다. 이것을 확률로 어떻게 적을까요? '시각 <span class="m" data-tex="t_1">t₁</span>의 전압'은 무엇일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="X(t)">X(t)</span> (random process)</dt><dd>outcome ω마다 시간 함수 하나 <span class="m" data-tex="x(t, \omega)">x(t, \omega)</span>를 정하는 규칙. ω를 고정하면 파형, t를 고정하면 random variable입니다.</dd>
+    <dt>sample function, ensemble</dt><dd>실험 한 번에서 나온 파형 하나, 그리고 나올 수 있는 파형 전체의 모음.</dd>
+    <dt>random-phase sinusoid</dt><dd><span class="m" data-tex="X(t) = A\cos(2\pi f_0 t + \Theta)">X(t) = A\cos(2\pi f_0 t + \Theta)</span>, <span class="m" data-tex="\Theta \sim \mathrm{Unif}[0, 2\pi)">\Theta \sim \mathrm{Unif}[0, 2\pi)</span>. 여기서 A = 1 V, <span class="m" data-tex="f_0">f₀</span> = 1 kHz.</dd>
+    <dt>random telegraph signal</dt><dd>값이 ±1이고, rate λ인 Poisson process의 도착 시각마다 부호가 바뀌는 신호. 여기서 λ = 2번/ms.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>process를 고르면 왼쪽에 sample function 6개가 한 줄씩 그려집니다. 한 줄이 outcome 하나 (Θ 하나, 또는 부호가 바뀌는 시각들 한 묶음)입니다.</li>
+      <li>빨간 세로선 (시각 <span class="m" data-tex="t_1">t₁</span>)을 끌거나 slider로 옮기세요. 그 시각에 파형들이 가진 값 (주황 점)을 ensemble 2000개에서 모은 histogram이 오른쪽에 있습니다: <span class="m" data-tex="X(t_1)">X(t_1)</span>은 random variable입니다. 파랑은 이론입니다 (sinusoid는 양 끝이 높은 arcsine 모양, telegraph는 ±1에 1/2씩).</li>
+      <li>'▶ 재생'을 누르면 <span class="m" data-tex="t_1">t₁</span>이 저절로 움직입니다. histogram의 모양은 변하지 않습니다: 이 두 process는 어느 시각에서 보아도 같은 distribution입니다 (3절의 stationarity).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="true">random-phase sinusoid</button>
+        <button type="button" data-v="tele" aria-pressed="false">random telegraph</button>
+      </div>
+      <label><span class="m" data-tex="t_1">t₁</span> (ms) <input type="range" id="i1t" min="0" max="4" step="0.01" value="1.3"><output id="o1t"></output></label>
+      <button type="button" id="b1p">▶ 재생</button><button type="button" id="b1n">새 ensemble</button>
+    </div>
+    <canvas id="cv1" aria-label="sample function 6개와 시각 t₁의 세로선, 그리고 ensemble 2000개의 X(t₁) histogram"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X(t) = A\cos(2\pi f_0 t + \Theta),\ \ \Theta \sim \mathrm{Unif}[0, 2\pi):\qquad E[X(t)] = 0,\quad \mathrm{Var}(X(t)) = \frac{A^2}{2},\quad f_{X(t)}(x) = \frac{1}{\pi\sqrt{A^2 - x^2}}\ \ (|x| < A)"></div>
+  <p class="say">쉽게 말하면: random process는 '주머니에서 파형 하나를 통째로 꺼내는 실험'입니다. 꺼낸 파형을 보는 방법이 둘 있습니다: 한 파형을 시간을 따라 보거나 (sample function), 여러 파형을 한 시각에서 가로로 자르거나 (그 시각의 random variable). 자른 값들의 distribution이 시각마다 같으면 다루기가 훨씬 쉬워지는데, 그것이 3절의 stationarity입니다. sinusoid는 ±A 근처에 오래 머물러서 양 끝에 확률이 몰립니다 (arcsine distribution).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>random-phase sinusoid (A = 1 V): <span class="m" data-tex="E[X(t_1)] = 0">E[X(t_1)] = 0</span>, <span class="m" data-tex="\mathrm{Var}(X(t_1)) = A^2/2 = 0.5">\mathrm{Var}(X(t_1)) = A^2/2 = 0.5</span> V², <span class="m" data-tex="P(X(t_1) &gt; 0.5) = \arccos(0.5)/\pi = 1/3 = 0.3333">P(X(t_1) &gt; 0.5) = \arccos(0.5)/\pi = 1/3 = 0.3333</span>.</li>
+      <li>telegraph (λ = 2번/ms): 1 ms 동안 부호가 바뀌는 횟수는 Poisson(2). 한 번도 안 바뀔 확률 <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>, 4 ms 동안 평균 8번.</li>
+      <li>telegraph에서 τ 뒤에 부호가 같을 확률 = 짝수 번 바뀔 확률 = <span class="m" data-tex="(1 + e^{-2\lambda\tau})/2">(1 + e^{-2\lambda\tau})/2</span>: τ = 0.25 ms → 0.6839, τ = 1 ms → 0.5092 (거의 동전 던지기).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 13.1</b> (Poisson processes in one dimension: telegraph signal의 부호가 바뀌는 시각), <b>MIT 6.041SC L14–15</b> (Poisson Process I–II). ENEE 324 catalog: introduction to random processes.</p>
+  <p class="key"><b>기억할 한 줄.</b> random process = outcome마다 파형 하나; 한 시각에서 자르면 random variable.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Autocorrelation"><span class="no">2</span>평균 함수와 autocorrelation: ensemble 평균과 시간 평균</h2>
+  <div class="ask"><p class="tag">질문</p><p>noise 신호의 지금 값을 알면 τ 뒤의 값을 얼마나 짐작할 수 있을까요? 그 '닮은 정도'를 ensemble 전체에서 잴 때와 파형 하나를 오래 볼 때 같은 답이 나올까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="m_X(t) = E[X(t)]">m_X(t) = E[X(t)]</span></dt><dd>mean function: 각 시각의 평균.</dd>
+    <dt><span class="m" data-tex="R_X(t_1, t_2) = E[X(t_1)X(t_2)]">R_X(t_1, t_2) = E[X(t_1)X(t_2)]</span></dt><dd>autocorrelation: 두 시각 값의 곱의 평균. 크면 같은 부호로 움직이는 경향, 0이면 무관 (평균이 0일 때).</dd>
+    <dt>ensemble 평균, 시간 평균</dt><dd>여러 파형을 같은 시각에서 평균 vs 한 파형을 시간을 따라 평균. 둘이 같으면 ergodic.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 τ를 고르면 왼쪽에 ensemble 파형마다 점 <span class="m" data-tex="(X(t_0), X(t_0+\tau))">(X(t_0), X(t_0+\tau))</span>가 찍힙니다 (<span class="m" data-tex="t_0">t_0</span> = 0.5 ms). 점들이 오른쪽 위–왼쪽 아래 대각선으로 몰리면 양의 correlation입니다.</li>
+      <li>오른쪽 파란 곡선은 이론 <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>입니다: sinusoid는 <span class="m" data-tex="0.5\cos(2\pi f_0\tau)">0.5\cos(2\pi f_0\tau)</span>, telegraph는 <span class="m" data-tex="e^{-2\lambda\tau}">e^{-2\lambda\tau}</span>. '▶ 재생'을 누르면 ensemble 파형이 늘며 주황 점 (ensemble 평균)이 곡선으로 모입니다.</li>
+      <li>보라 선은 파형 하나를 1초 (1000 ms) 동안 따라가며 낸 시간 평균입니다. 두 process 모두 ensemble 평균과 거의 같아집니다 (ergodic). telegraph는 τ = 0.25 ms에서 이미 <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span>로 떨어집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="false">random-phase sinusoid</button>
+        <button type="button" data-v="tele" aria-pressed="true">random telegraph</button>
+      </div>
+      <label>τ (ms) <input type="range" id="i2u" min="0" max="2" step="0.01" value="0.25"><output id="o2u"></output></label>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="ensemble의 (X(t₀), X(t₀ + τ)) 점들과 autocorrelation의 이론, ensemble 평균, 시간 평균"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="m_X(t) = E[X(t)], \qquad R_X(t, t+\tau) = E[X(t)\,X(t+\tau)], \qquad \text{sinusoid: } \frac{A^2}{2}\cos(2\pi f_0\tau), \qquad \text{telegraph: } e^{-2\lambda|\tau|}"></div>
+  <p class="say">쉽게 말하면: autocorrelation은 '신호가 자기 자신을 얼마나 기억하나'입니다. telegraph는 부호가 바뀔 때마다 기억이 흐려져 <span class="m" data-tex="e^{-2\lambda\tau}">e^{-2\lambda\tau}</span>로 줄고, sinusoid는 주기마다 같은 모양으로 돌아오니 cos 모양으로 끝없이 출렁입니다. τ = 0에서의 값 <span class="m" data-tex="R_X(0) = E[X^2]">R_X(0) = E[X^2]</span>는 평균 power입니다. 실제 측정에서는 ensemble (같은 회로 수천 개)을 가질 수 없으니 파형 하나의 시간 평균으로 잽니다. 그래도 되는 process를 ergodic이라 부르고, 이 장의 예는 모두 그렇습니다. 반례: 파형마다 정해진 random DC 값 A를 갖는 <span class="m" data-tex="X(t) = A">X(t) = A</span>는 시간 평균이 그 파형의 A일 뿐 E[A]가 아닙니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>sinusoid (A = 1 V, <span class="m" data-tex="f_0">f₀</span> = 1 kHz): <span class="m" data-tex="R_X(0) = 0.5">R_X(0) = 0.5</span> V² (평균 power), <span class="m" data-tex="R_X(0.125\text{ ms}) = 0.3536">R_X(0.125\text{ ms}) = 0.3536</span>, <span class="m" data-tex="R_X(0.25\text{ ms}) = 0">R_X(0.25\text{ ms}) = 0</span>, <span class="m" data-tex="R_X(0.5\text{ ms}) = -0.5">R_X(0.5\text{ ms}) = -0.5</span>, <span class="m" data-tex="R_X(1\text{ ms}) = 0.5">R_X(1\text{ ms}) = 0.5</span>.</li>
+      <li>telegraph (λ = 2번/ms): <span class="m" data-tex="R_X(\tau) = 2P(\text{same}) - 1 = e^{-2\lambda\tau}">R_X(\tau) = 2P(\text{same}) - 1 = e^{-2\lambda\tau}</span>. τ = 0.25, 0.5, 1 ms → 0.3679, 0.1353, 0.0183. correlation time은 <span class="m" data-tex="1/(2\lambda) = 0.25">1/(2\lambda) = 0.25</span> ms.</li>
+      <li>Python 실습 M1 (seed 15): ensemble 2000개로 <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span> = 0.3695, 파형 하나를 200 ms 따라간 시간 평균 0.3538, 이론 0.3536.</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: correlation functions (B&amp;H에는 이 주제의 절이 없습니다). 같은 생각의 random variable판은 <b>B&amp;H 7.3</b> (covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="R_X(\tau) = E[X(t)X(t+\tau)]">R_X(\tau) = E[X(t)X(t+\tau)]</span> = 신호의 자기 기억; <span class="m" data-tex="R_X(0)">R_X(0)</span> = 평균 power. ergodic이면 파형 하나의 시간 평균으로 잰다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="WSS"><span class="no">3</span>Wide-sense stationary (WSS)</h2>
+  <div class="ask"><p class="tag">질문</p><p>'통계가 시간에 따라 변하지 않는다'는 것을 평균과 autocorrelation만으로 말하면? sinusoid의 phase 대신 amplitude가 random이면 어떻게 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>WSS</dt><dd><span class="m" data-tex="m_X(t)">m_X(t)</span>가 상수이고 <span class="m" data-tex="R_X(t, t+\tau)">R_X(t, t+\tau)</span>가 t에 상관없이 τ에만 의존.</dd>
+    <dt>random amplitude</dt><dd><span class="m" data-tex="X(t) = A\cos(2\pi f_0 t)">X(t) = A\cos(2\pi f_0 t)</span>, <span class="m" data-tex="A \sim \mathcal N(0, 1)">A \sim \mathcal N(0, 1)</span>: 모든 파형이 같은 시각에 0을 지납니다.</dd>
+    <dt>random walk</dt><dd>0.1 ms마다 ±0.25 V씩 걸음: <span class="m" data-tex="\mathrm{Var}(X(t)) = 0.625\,t">\mathrm{Var}(X(t)) = 0.625\,t</span> (t는 ms), <span class="m" data-tex="R_X(t_1, t_2) = 0.625\min(t_1, t_2)">R_X(t_1, t_2) = 0.625\min(t_1, t_2)</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="random-phase sinusoid의 autocorrelation 유도 띠: 곱을 합으로, Θ에 대해 평균, τ만 남음">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="파형 하나와 두 시각 t, t + τ"></canvas>
+      <p class="dt">곱을 합으로 바꿉니다 (a = 2π<span class="m" data-tex="f_0">f₀</span>t + Θ, b = 2π<span class="m" data-tex="f_0">f₀</span>(t + τ) + Θ). 차 a − b에는 Θ가 없고, 합 a + b에는 2Θ가 들어 있습니다.</p>
+      <div class="dm" data-tex="\cos a\cos b = \Cv{\tfrac12\cos(a-b)} + \Co{\tfrac12\cos(a+b)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="Θ에 따라 출렁이는 곱과 그 평균"></canvas>
+      <p class="dt">Θ에 대해 평균하면, 2Θ가 원을 두 바퀴 도는 주황 항 (φ = 2π<span class="m" data-tex="f_0">f₀</span>(2t + τ))은 0이 됩니다. 보라 항 ½cos(2π<span class="m" data-tex="f_0">f₀</span>τ)만 남습니다.</p>
+      <div class="dm" data-tex="E_\Theta\big[\Co{\cos(\phi + 2\Theta)}\big] = 0"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="여러 t에서 같은 cos 곡선이 되는 R(t, t + τ)"></canvas>
+      <p class="dt">결과에 t가 없습니다: 어느 시각에서 출발해도 같은 cos 곡선입니다 (세 t를 겹쳐 그림). 평균도 상수 0이라 WSS입니다.</p>
+      <div class="dm" data-tex="R_X(t, t+\tau) = \Cv{\frac{A^2}{2}\cos(2\pi f_0\tau)}"></div></div>
+  </div>
+  <p class="derive-cap">핵심은 Θ가 [0, 2π)에 고르게 퍼져 있다는 것입니다. Θ가 [0, π)에만 퍼져 있으면 평균이 <span class="m" data-tex="-(2/\pi)\sin(2\pi f_0 t)">-(2/\pi)\sin(2\pi f_0 t)</span>로 t에 따라 변해 WSS가 아닙니다 (시험 대비 문제 E1). random amplitude처럼 phase가 고정되면 모든 파형이 같은 시각에 0을 지나 variance가 <span class="m" data-tex="\cos^2(2\pi f_0 t)">\cos^2(2\pi f_0 t)</span>로 출렁입니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>process를 고르면 왼쪽에 파형 30개 (주황, 흐리게)와 이론의 평균 ± standard deviation 띠 (파랑)가 나옵니다. random phase는 띠 폭이 일정하고, random amplitude는 출렁이며, random walk는 점점 넓어집니다.</li>
+      <li>오른쪽 그림은 <span class="m" data-tex="R_X(t_1, t_2)">R_X(t_1, t_2)</span>를 색으로 칠한 지도입니다 (파랑 = 양수, 빨강 = 음수, 진할수록 큼). WSS이면 값이 <span class="m" data-tex="t_2 - t_1">t_2 - t_1</span>에만 의존하므로 대각선 방향의 줄무늬가 됩니다.</li>
+      <li>지도 위를 누르거나 끌면 그 점의 <span class="m" data-tex="(t_1, t_2)">(t_1, t_2)</span>와 <span class="m" data-tex="R_X">R_X</span>가 나옵니다. random walk에서는 대각선을 따라 올라갈수록 값이 커집니다 (<span class="m" data-tex="0.625\min(t_1, t_2)">0.625\min(t_1, t_2)</span>).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="true">random phase</button>
+        <button type="button" data-v="amp" aria-pressed="false">random amplitude</button>
+        <button type="button" data-v="walk" aria-pressed="false">random walk</button>
+      </div>
+    </div>
+    <canvas id="cv3" aria-label="파형 30개와 평균 ± standard deviation 띠, 그리고 R(t₁, t₂)의 색 지도"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\text{WSS:}\quad m_X(t) = m,\qquad R_X(t, t+\tau) = R_X(\tau),\qquad R_X(0) = E[X^2] \ge |R_X(\tau)|,\qquad R_X(-\tau) = R_X(\tau)"></div>
+  <p class="say">쉽게 말하면: WSS는 '언제 재기 시작해도 평균과 닮은 정도가 같다'는 약속입니다. 그러면 autocorrelation은 두 시각의 차 τ 하나의 함수가 되고, 4절의 spectrum을 정의할 수 있습니다. 실험실의 noise 대부분 (저항의 thermal noise, 안정된 amplifier의 출력)은 전원을 켠 직후가 아니면 WSS로 보아도 됩니다. 반대로 drift가 있는 신호나 random walk (integrator에 noise를 넣은 출력)는 시간이 갈수록 퍼져서 WSS가 아닙니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>random phase: <span class="m" data-tex="m_X(t) = 0">m_X(t) = 0</span>, <span class="m" data-tex="R_X(t, t+\tau) = 0.5\cos(2\pi f_0\tau)">R_X(t, t+\tau) = 0.5\cos(2\pi f_0\tau)</span> → WSS.</li>
+      <li>random amplitude (<span class="m" data-tex="A \sim \mathcal N(0,1)">A \sim \mathcal N(0,1)</span>): <span class="m" data-tex="\mathrm{Var}(X(t)) = \cos^2(2\pi f_0 t)">\mathrm{Var}(X(t)) = \cos^2(2\pi f_0 t)</span> = 1 (t = 0), 0.5 (t = 0.125 ms), 0 (t = 0.25 ms) → 평균은 0으로 일정하지만 WSS가 아닙니다.</li>
+      <li>random walk: <span class="m" data-tex="\mathrm{Var}(X(t))">\mathrm{Var}(X(t))</span> = 0.625 V² (t = 1 ms), 2.5 V² (t = 4 ms), <span class="m" data-tex="R_X(1, 4) = 0.625\min(1, 4) = 0.625">R_X(1, 4) = 0.625\min(1, 4) = 0.625</span> V² → WSS가 아닙니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: introduction to random processes (B&amp;H에는 이 절이 없습니다).</p>
+  <p class="key"><b>기억할 한 줄.</b> WSS = 평균이 상수 + autocorrelation이 τ에만 의존. random phase는 WSS, random amplitude와 random walk는 아니다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="PSD"><span class="no">4</span>Power spectral density: Wiener–Khinchin</h2>
+  <div class="ask"><p class="tag">질문</p><p>noise의 power는 어느 frequency에 얼마나 있을까요? 부호가 빨리 바뀌는 telegraph와 천천히 바뀌는 telegraph의 spectrum은 어떻게 다를까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="S_X(f)">S_X(f)</span> (PSD)</dt><dd><span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>의 Fourier transform. 단위 V²/Hz, 넓이 = 평균 power <span class="m" data-tex="R_X(0)">R_X(0)</span>.</dd>
+    <dt>Wiener–Khinchin</dt><dd>WSS process에서 <span class="m" data-tex="S_X(f) = \int R_X(\tau)e^{-j2\pi f\tau}d\tau">S_X(f) = \int R_X(\tau)e^{-j2\pi f\tau}d\tau</span>, 거꾸로 <span class="m" data-tex="R_X(\tau) = \int S_X(f)e^{j2\pi f\tau}df">R_X(\tau) = \int S_X(f)e^{j2\pi f\tau}df</span>.</dd>
+    <dt>Lorentzian</dt><dd><span class="m" data-tex="\frac{2aP}{a^2 + (2\pi f)^2}">\frac{2aP}{a^2 + (2\pi f)^2}</span> 모양. exponential autocorrelation <span class="m" data-tex="Pe^{-a|\tau|}">Pe^{-a|\tau|}</span>의 짝.</dd>
+    <dt>반 높이 지점</dt><dd>S가 S(0)의 반이 되는 f = a/(2π).</dd>
+  </dl></div>
+  <div class="derive" aria-label="exponential autocorrelation의 Fourier transform 유도 띠: 두 쪽으로 나누기, 각각 변환, 더하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="τ ≥ 0 쪽과 τ < 0 쪽으로 나눈 exponential"></canvas>
+      <p class="dt">telegraph의 autocorrelation <span class="m" data-tex="e^{-a|\tau|}">e^{-a|\tau|}</span> (a = 2λ)를 τ ≥ 0 쪽 (초록)과 τ < 0 쪽 (주황)으로 나눕니다.</p>
+      <div class="dm" data-tex="R_X(\tau) = \Cg{P e^{-a\tau}\ (\tau \ge 0)} + \Co{P e^{a\tau}\ (\tau < 0)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="두 쪽의 transform: real part는 같고 imaginary part는 부호가 반대"></canvas>
+      <p class="dt">각 쪽의 Fourier transform은 <span class="m" data-tex="P/(a \pm j2\pi f)">P/(a \pm j2\pi f)</span>입니다. 두 결과의 real part (실선)는 같고 imaginary part (점선)는 부호만 반대라 더하면 지워집니다.</p>
+      <div class="dm" data-tex="\Cg{\frac{P}{a + j2\pi f}} + \Co{\frac{P}{a - j2\pi f}}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="높이 2P/a, 반 높이 지점 a/2π인 Lorentzian"></canvas>
+      <p class="dt">합은 Lorentzian입니다. 높이 2P/a, 반 높이 지점 f = a/(2π), 넓이 = P.</p>
+      <div class="dm" data-tex="S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2}"></div></div>
+  </div>
+  <p class="derive-cap">correlation이 빨리 사라질수록 (a가 클수록) spectrum은 넓고 낮아집니다: 시간에서의 폭과 frequency에서의 폭은 반비례합니다. 넓이는 언제나 <span class="m" data-tex="R_X(0) = P">R_X(0) = P</span>라서 power는 그대로이고 퍼지는 모양만 바뀝니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 telegraph의 부호 바뀜 rate λ를 바꾸세요. 왼쪽은 <span class="m" data-tex="R_X(\tau) = e^{-2\lambda|\tau|}">R_X(\tau) = e^{-2\lambda|\tau|}</span>, 오른쪽은 그 Fourier transform <span class="m" data-tex="S_X(f)">S_X(f)</span> (파랑, V²/kHz)입니다. 초록 넓이는 언제나 1 V² = 평균 power.</li>
+      <li>주황 점은 simulation한 telegraph 파형 40조각의 spectrum (periodogram)을 평균낸 것으로, 이론 곡선에 붙습니다. λ = 2번/ms이면 S(0) = 0.5 V²/kHz, 반 높이 지점 636.62 Hz.</li>
+      <li>'sinusoid'를 누르면 R은 끝없이 출렁이는 cos이고, S는 ±1 kHz에 선 두 화살표 (넓이 0.25씩)입니다: power가 한 frequency에 몰려 있습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4p"><span>process</span>
+        <button type="button" data-v="tele" aria-pressed="true">telegraph</button>
+        <button type="button" data-v="phase" aria-pressed="false">sinusoid</button>
+      </div>
+      <label>λ (번/ms) <input type="range" id="i4l" min="0.5" max="8" step="0.5" value="2"><output id="o4l"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="autocorrelation R(τ)와 power spectral density S(f), simulation한 periodogram 점"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="S_X(f) = \int_{-\infty}^{\infty} R_X(\tau)\,e^{-j2\pi f\tau}\,d\tau, \qquad R_X(0) = \int_{-\infty}^{\infty} \Cg{S_X(f)}\,df = E[X^2(t)]"></div>
+  <p class="say">쉽게 말하면: autocorrelation과 spectrum은 같은 정보를 두 언어로 말합니다. '빨리 잊는 신호' (짧은 correlation)는 '빠르게 흔들리는 신호'이고, 그래서 높은 frequency까지 power가 퍼집니다. 이 관계 (Wiener–Khinchin) 덕분에 R을 알면 S를, S를 알면 R을 얻습니다. spectrum이 편한 이유는 6–7절에서 보듯 filter가 spectrum에는 곱하기로 작용하기 때문입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>telegraph λ = 2번/ms (a = 4000/s): <span class="m" data-tex="S_X(0) = 2/a = 5 \times 10^{-4}">S_X(0) = 2/a = 5 \times 10^{-4}</span> V²/Hz = 0.5 V²/kHz, 반 높이 지점 <span class="m" data-tex="a/(2\pi) = 636.62">a/(2\pi) = 636.62</span> Hz.</li>
+      <li>λ = 8번/ms: S(0) = 0.125 V²/kHz, 반 높이 지점 2546.48 Hz. 4배 빨리 바뀌면 spectrum은 4배 넓고 4배 낮습니다 (넓이는 1 그대로).</li>
+      <li>반 높이 지점 안쪽 (|f| &lt; a/2π)에 power의 <span class="m" data-tex="(2/\pi)\arctan 1 = 0.5">(2/\pi)\arctan 1 = 0.5</span>, 그 5배 안쪽에 <span class="m" data-tex="(2/\pi)\arctan 5 = 0.8743">(2/\pi)\arctan 5 = 0.8743</span>이 있습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: spectral densities (B&amp;H에는 이 절이 없습니다).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="S_X(f)">S_X(f)</span> = <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>의 Fourier transform, 넓이 = power. 짧은 correlation ↔ 넓은 spectrum.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Thermal noise"><span class="no">5</span>White noise와 thermal noise: 4kTR와 kTB</h2>
+  <div class="ask"><p class="tag">질문</p><p>아무것도 연결하지 않은 1 kΩ 저항 양 끝에도 noise 전압이 있습니다. 그 크기는 얼마이고, 측정 bandwidth를 넓히면 어떻게 될까요? 무선 receiver의 '−174 dBm/Hz'는 어디서 나올까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>white noise</dt><dd><span class="m" data-tex="S_X(f) = N_0/2">S_X(f) = N_0/2</span>로 모든 f에서 평평한 noise. <span class="m" data-tex="R_X(\tau) = (N_0/2)\delta(\tau)">R_X(\tau) = (N_0/2)\delta(\tau)</span>: 서로 다른 두 시각 사이에는 correlation이 없습니다.</dd>
+    <dt>4kTR</dt><dd>저항 R의 open-circuit noise 전압의 one-sided PSD (V²/Hz). k = 1.380649 × 10⁻²³ J/K, T는 절대온도.</dd>
+    <dt>kTB</dt><dd>저항이 matched load에 내놓는 noise power (W). 290 K에서 kT = −174 dBm/Hz.</dd>
+    <dt>B</dt><dd>측정 장비나 receiver의 bandwidth (Hz).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>button으로 저항 R, bandwidth B, 온도 T를 고르세요. 왼쪽은 noise PSD (가로축은 log frequency, 세로축은 낮은 frequency의 값 4kTR에 대한 비)이고, 0부터 B까지의 초록 띠가 noise 전압의 제곱 평균 <span class="m" data-tex="\overline{v^2} = 4kTRB">\overline{v^2} = 4kTRB</span>를 줍니다.</li>
+      <li>PSD는 아주 높은 frequency에서야 꺾입니다 (quantum 효과, 대략 kT/h: 290 K에서 6.04 THz, 4 K에서 83.3 GHz). 그래서 전자 회로에서는 white noise로 봅니다.</li>
+      <li>오른쪽은 그 noise 전압을 simulation한 파형과 ±<span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> (보라)입니다. R = 1 kΩ, B = 20 kHz, 290 K이면 <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> = 0.566 μV.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5r"><span>R</span>
+        <button type="button" data-v="50" aria-pressed="false">50 Ω</button>
+        <button type="button" data-v="1000" aria-pressed="true">1 kΩ</button>
+        <button type="button" data-v="10000" aria-pressed="false">10 kΩ</button>
+        <button type="button" data-v="1000000" aria-pressed="false">1 MΩ</button>
+      </div>
+      <div class="seg" id="i5b"><span>B</span>
+        <button type="button" data-v="1000" aria-pressed="false">1 kHz</button>
+        <button type="button" data-v="20000" aria-pressed="true">20 kHz</button>
+        <button type="button" data-v="1000000" aria-pressed="false">1 MHz</button>
+        <button type="button" data-v="20000000" aria-pressed="false">20 MHz</button>
+      </div>
+      <div class="seg" id="i5t"><span>T</span>
+        <button type="button" data-v="4" aria-pressed="false">4 K</button>
+        <button type="button" data-v="77" aria-pressed="false">77 K</button>
+        <button type="button" data-v="290" aria-pressed="true">290 K</button>
+        <button type="button" data-v="400" aria-pressed="false">400 K</button>
+      </div>
+    </div>
+    <canvas id="cv5" aria-label="저항 thermal noise의 PSD와 bandwidth 띠, 그리고 simulation한 noise 전압 파형"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\overline{v^2} = 4kTR\,B, \qquad P_{\text{avail}} = kTB, \qquad kT_0 = 1.380649\times10^{-23} \times 290 = 4.0039\times10^{-21}\ \text{W/Hz} = -173.98\ \text{dBm/Hz}"></div>
+  <p class="say">쉽게 말하면: 온도 T인 저항 속 전자는 열 때문에 쉬지 않고 흔들리고, 그 흔들림이 양 끝에 random 전압을 만듭니다. 그 spectrum은 THz까지 평평해서, 넓게 볼수록 (B가 클수록) 더 많은 noise가 들어옵니다: <span class="m" data-tex="\overline{v^2}">\overline{v^2}</span>은 B에, <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span>는 √B에 비례합니다. 그래서 'noise floor'는 bandwidth와 함께 적어야 하고, 1 Hz당으로 쓰면 −174 dBm/Hz, 1 kΩ이면 4 nV/√Hz입니다. receiver가 bandwidth를 신호에 꼭 필요한 만큼만 남기는 이유가 이것입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="kT_0 = 4.0039 \times 10^{-21}">kT_0 = 4.0039 \times 10^{-21}</span> W/Hz = −173.98 dBm/Hz. B = 1 MHz면 kTB = <span class="m" data-tex="4.0039 \times 10^{-15}">4.0039 \times 10^{-15}</span> W = −113.98 dBm, B = 20 MHz면 −100.96 dBm.</li>
+      <li>1 kΩ: <span class="m" data-tex="4kTR = 1.6016 \times 10^{-17}">4kTR = 1.6016 \times 10^{-17}</span> V²/Hz, 즉 4.0019 nV/√Hz. B = 20 kHz (audio)면 <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span> = 0.566 μV.</li>
+      <li>50 Ω, 1 MHz: 0.8949 μV. 1 MΩ, 1 MHz: 126.5525 μV (저항이 만 배이면 전압은 100배).</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: applications to noise (B&amp;H에는 이 절이 없습니다).</p>
+  <p class="key"><b>기억할 한 줄.</b> thermal noise는 평평한 PSD <span class="m" data-tex="4kTR">4kTR</span>: <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>, kT = −174 dBm/Hz (290 K).</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="RC filter"><span class="no">6</span>LTI filter: RC low-pass가 noise를 바꾸는 법</h2>
+  <div class="ask"><p class="tag">질문</p><p>white noise를 RC low-pass filter에 넣으면 출력은 어떤 noise가 될까요? 이웃한 시각의 출력은 서로 닮을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="H(f)">H(f)</span></dt><dd>filter의 frequency response. RC low-pass는 <span class="m" data-tex="H(f) = 1/(1 + j2\pi fRC)">H(f) = 1/(1 + j2\pi fRC)</span>, <span class="m" data-tex="|H(f)|^2 = 1/(1 + (f/f_c)^2)">|H(f)|^2 = 1/(1 + (f/f_c)^2)</span>.</dd>
+    <dt><span class="m" data-tex="f_c = 1/(2\pi RC)">f_c = 1/(2\pi RC)</span></dt><dd>cutoff frequency: <span class="m" data-tex="|H|^2">|H|^2</span>이 반 (−3 dB)이 되는 곳.</dd>
+    <dt><span class="m" data-tex="S_Y(f) = |H(f)|^2 S_X(f)">S_Y(f) = |H(f)|^2 S_X(f)</span></dt><dd>WSS 입력이 LTI filter를 지나면 spectrum이 frequency마다 <span class="m" data-tex="|H|^2">|H|^2</span>배가 됩니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 white noise (첫 그림, 회색)가 RC filter를 지나 출력 (둘째 그림, 주황)이 됩니다. 출력은 매끈하고 천천히 움직입니다: 이웃한 시각끼리 닮았습니다.</li>
+      <li>셋째 그림은 spectrum (dB, log frequency)입니다. 입력은 평평 (0 dB), 출력은 <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span>을 따라 <span class="m" data-tex="f_c">f_c</span>에서 −3 dB, 그 위로는 10배마다 −20 dB. 주황 점은 출력 파형에서 잰 spectrum입니다.</li>
+      <li>넷째 그림은 출력의 autocorrelation (정규화): 이론 <span class="m" data-tex="e^{-|\tau|/RC}">e^{-|\tau|/RC}</span> (파랑)와 측정 (주황). RC를 키우면 <span class="m" data-tex="f_c">f_c</span>가 내려가고 correlation이 길어집니다. RC = 1 μs이면 <span class="m" data-tex="f_c">f_c</span> = 159.15 kHz, τ = RC에서 0.3679.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>RC (μs) <input type="range" id="i6c" min="0.5" max="5" step="0.1" value="1"><output id="o6c"></output></label>
+      <button type="button" id="b6p">▶ 재생</button><button type="button" id="b6r">처음으로</button>
+    </div>
+    <canvas id="cv6" aria-label="white noise 입력과 RC filter 출력 파형, 출력 spectrum (dB), 출력 autocorrelation"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="S_Y(f) = |H(f)|^2\,S_X(f) = \frac{N_0/2}{1 + (f/f_c)^2}, \qquad R_Y(\tau) = \frac{N_0}{4RC}\,e^{-|\tau|/RC}"></div>
+  <p class="say">쉽게 말하면: filter는 spectrum을 frequency마다 <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span>배로 바꿉니다. RC low-pass는 높은 frequency를 깎으니 빠른 흔들림이 사라지고, 남은 출력은 RC 정도의 시간 동안 자기 값을 기억합니다. 4절의 Lorentzian–exponential 짝이 그대로 나옵니다: 출력 spectrum이 Lorentzian이니 autocorrelation은 exponential입니다. 측정에서 sample을 RC보다 훨씬 촘촘히 찍으면 이웃 sample이 독립이 아니라서, 14장처럼 'n개의 독립 측정'으로 셀 수 없습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>R = 1 kΩ, C = 1 nF: RC = 1 μs, <span class="m" data-tex="f_c = 1/(2\pi RC) = 159.15">f_c = 1/(2\pi RC) = 159.15</span> kHz. <span class="m" data-tex="|H(f_c)|^2 = 0.5">|H(f_c)|^2 = 0.5</span> (−3.01 dB), <span class="m" data-tex="|H(10f_c)|^2">|H(10f_c)|^2</span> = −20.04 dB.</li>
+      <li>출력 correlation <span class="m" data-tex="e^{-\tau/RC}">e^{-\tau/RC}</span>: τ = RC → 0.3679, 3RC → 0.0498, 5RC → 0.0067. 3RC 이상 떨어진 sample은 거의 무관합니다.</li>
+      <li>simulation (0.05 μs 간격, 입력 variance 1): 출력 variance = <span class="m" data-tex="(1-a)/(1+a)">(1-a)/(1+a)</span>, <span class="m" data-tex="a = e^{-0.05/RC}">a = e^{-0.05/RC}</span>. RC = 1 μs → 0.024995 ≈ dt/(2RC) = 0.025; Python 실습 M2는 0.02486.</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: linear systems, filtering (B&amp;H에는 이 절이 없습니다).</p>
+  <p class="key"><b>기억할 한 줄.</b> LTI filter: <span class="m" data-tex="S_Y = |H|^2 S_X">S_Y = |H|^2 S_X</span>. RC low-pass는 white noise를 correlation time RC인 noise로 바꾼다.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Noise bandwidth"><span class="no">7</span>출력 noise power, noise bandwidth, kT/C</h2>
+  <div class="ask"><p class="tag">질문</p><p>저항 R과 capacitor C로 만든 RC 회로의 출력 noise 전압은 얼마일까요? R을 키우면 noise가 늘까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="B_N">B_N</span> (noise bandwidth)</dt><dd><span class="m" data-tex="|H|^2">|H|^2</span> 아래 넓이와 같은 넓이를 갖는 사각형의 폭 (one-sided). RC는 <span class="m" data-tex="B_N = \frac{\pi}{2}f_c = \frac{1}{4RC}">B_N = \frac{\pi}{2}f_c = \frac{1}{4RC}</span>.</dd>
+    <dt>kT/C noise</dt><dd>RC 회로 capacitor 전압 noise의 제곱 평균. R과 상관없습니다.</dd>
+    <dt>LSB</dt><dd>ADC의 한 눈금 = full scale / 2ⁿ.</dd>
+  </dl></div>
+  <div class="derive" aria-label="noise bandwidth와 kT/C 유도 띠: |H|² 아래 넓이, 같은 넓이의 사각형, R이 지워짐">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="RC filter의 |H(f)|²와 그 아래 넓이"></canvas>
+      <p class="dt">white noise (<span class="m" data-tex="S_X = N_0/2">S_X = N_0/2</span>)가 filter를 지나면 출력 power는 <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span> 아래 넓이 (초록)에 <span class="m" data-tex="N_0/2">N_0/2</span>를 곱한 것입니다.</p>
+      <div class="dm" data-tex="P_Y = \frac{N_0}{2}\int_{-\infty}^{\infty}\Cg{|H(f)|^2}\,df"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="|H|²와 넓이가 같은 사각형 (폭 2B_N)"></canvas>
+      <p class="dt">RC의 <span class="m" data-tex="|H|^2">|H|^2</span> 아래 넓이는 <span class="m" data-tex="\pi f_c">\pi f_c</span>입니다 (arctan integral). 같은 넓이의 사각형 (높이 1, 양쪽 폭 <span class="m" data-tex="2B_N">2B_N</span>)으로 바꾸면 <span class="m" data-tex="B_N = 1.5708 f_c">B_N = 1.5708 f_c</span>.</p>
+      <div class="dm" data-tex="\int_{-\infty}^{\infty}\frac{df}{1 + (f/f_c)^2} = \pi f_c = 2\Cv{B_N}, \qquad \Cv{B_N} = \frac{1}{4RC}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="noise source 4kTR가 있는 R과 C 회로"></canvas>
+      <p class="dt">R 자신의 thermal noise (one-sided 4kTR)를 넣으면 R이 지워집니다: R이 크면 noise PSD는 크지만 bandwidth가 그만큼 좁아집니다.</p>
+      <div class="dm" data-tex="\overline{v^2} = 4kTR \cdot \Cv{\frac{1}{4RC}} = \frac{kT}{C}"></div></div>
+  </div>
+  <p class="derive-cap">넓이로 정의한 noise bandwidth <span class="m" data-tex="B_N">B_N</span>은 −3 dB bandwidth <span class="m" data-tex="f_c">f_c</span>보다 큽니다 (RC는 1.5708배): <span class="m" data-tex="|H|^2">|H|^2</span>의 꼬리가 천천히 줄어서 그 꼬리로도 noise가 들어오기 때문입니다. filter가 가파를수록 <span class="m" data-tex="B_N">B_N</span>은 <span class="m" data-tex="f_c">f_c</span>에 가까워집니다 (2-pole Butterworth 1.1107배, 4-pole 1.0262배).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>filter 종류를 고르면 왼쪽에 <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span> (파랑, 아래 넓이는 초록)와 넓이가 같은 사각형 (보라, 폭 <span class="m" data-tex="B_N">B_N</span>)이 나옵니다. 가로축은 <span class="m" data-tex="f/f_c">f/f_c</span>입니다.</li>
+      <li>오른쪽은 kT/C noise (<span class="m" data-tex="v_{\text{rms}} = \sqrt{kT/C}">v_{\text{rms}} = \sqrt{kT/C}</span>, 290 K)를 C에 대해 그린 것입니다 (log–log). C slider로 점을 움직여 보세요: 1 pF이면 63.28 μV.</li>
+      <li>빨간 점선은 1 V full scale ADC의 LSB입니다 (12 bit 244.14 μV, 16 bit 15.26 μV). 16 bit에서 noise를 1 LSB 아래로 두려면 C ≥ 17.1965 pF가 필요합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7f"><span>filter</span>
+        <button type="button" data-v="rc" aria-pressed="true">RC (1-pole)</button>
+        <button type="button" data-v="bw2" aria-pressed="false">Butterworth 2-pole</button>
+        <button type="button" data-v="bw4" aria-pressed="false">Butterworth 4-pole</button>
+        <button type="button" data-v="ideal" aria-pressed="false">ideal (사각형)</button>
+      </div>
+      <label>C <input type="range" id="i7c" min="-2" max="4" step="0.1" value="0"><output id="o7c"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="|H(f)|²와 넓이가 같은 사각형, 그리고 C에 따른 kT/C noise와 ADC LSB"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\overline{v^2} = \int_0^\infty 4kTR\,|H(f)|^2\,df = 4kTR\,\Cv{B_N}, \qquad \text{RC:}\ \ v_{\text{rms}} = \sqrt{\frac{kT}{C}}"></div>
+  <p class="say">쉽게 말하면: filter 출력의 noise power를 구할 때는 <span class="m" data-tex="|H|^2">|H|^2</span>의 자세한 모양 대신 '같은 넓이의 사각형'의 폭 <span class="m" data-tex="B_N">B_N</span> 하나만 알면 됩니다. RC 회로에서는 놀라운 결과가 나옵니다: noise를 만드는 저항 R이 답에서 사라져 <span class="m" data-tex="kT/C">kT/C</span>만 남습니다. switched-capacitor 회로와 ADC의 sample-and-hold에서는 이 kT/C noise가 바닥이라서, 높은 해상도를 원하면 큰 capacitor (그리고 그것을 빨리 충전할 큰 전류)가 필요합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>RC = 1 μs (1 kΩ, 1 nF): <span class="m" data-tex="f_c">f_c</span> = 159.15 kHz, <span class="m" data-tex="B_N = 1/(4RC)">B_N = 1/(4RC)</span> = 250.0 kHz. <span class="m" data-tex="\overline{v^2} = 4kTR B_N = 4.0039 \times 10^{-12}">\overline{v^2} = 4kTR B_N = 4.0039 \times 10^{-12}</span> V² = kT/C → <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> = 2.0010 μV.</li>
+      <li>kT/C (290 K): C = 0.1 pF → 200.10 μV, 1 pF → 63.28 μV, 10 pF → 20.01 μV, 1 nF → 2.00 μV. C를 100배 하면 noise 전압은 1/10.</li>
+      <li>1 V full scale, 16 bit: LSB = 15.26 μV. kT/C ≤ 1 LSB이려면 <span class="m" data-tex="C \ge kT/\text{LSB}^2">C \ge kT/\text{LSB}^2</span> = 17.1965 pF; 12 bit이면 0.0672 pF로 충분합니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: ENEE 324 catalog: linear systems; noise and filtering (B&amp;H에는 이 절이 없습니다).</p>
+  <p class="key"><b>기억할 한 줄.</b> 출력 noise power = (입력 PSD) × <span class="m" data-tex="B_N">B_N</span>; RC 회로의 noise 전압은 <span class="m" data-tex="\sqrt{kT/C}">\sqrt{kT/C}</span>이고 R과 무관하다.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Markov chain"><span class="no">8</span>두 상태 Markov chain: burst error channel</h2>
+  <div class="ask"><p class="tag">질문</p><p>무선 channel은 fading 때문에 '좋은 상태'와 '나쁜 상태'를 오가고, 오류는 나쁜 상태에서 몰려서 (burst) 생깁니다. 오래 보면 나쁜 상태에 있는 시간의 비율은 얼마일까요? 평균 BER은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>Markov property</dt><dd>다음 상태의 확률은 지금 상태에만 달려 있고, 그 전의 역사와는 무관합니다.</dd>
+    <dt>transition matrix P</dt><dd><span class="m" data-tex="P_{ij}">P_{ij}</span> = 상태 i에서 j로 갈 확률. 여기서 G → B는 p = 0.02, B → G는 r = 0.18.</dd>
+    <dt>stationary distribution π</dt><dd><span class="m" data-tex="\pi P = \pi">\pi P = \pi</span>를 만족하는 distribution. 오래 지나면 각 상태에 머무는 시간의 비율이 됩니다.</dd>
+    <dt>Gilbert–Elliott channel</dt><dd>G에서 bit 오류 확률 <span class="m" data-tex="e_G">e_G</span> = 0.001, B에서 <span class="m" data-tex="e_B">e_B</span> = 0.2인 두 상태 channel model.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 channel이 bit마다 상태를 바꿀지 정합니다 (왼쪽 상태 그림에서 굵은 원이 지금 상태). 가운데 띠는 최근 300 bit의 상태 (초록 = G, 빨강 = B)와 bit 오류 (검은 눈금)입니다: 오류가 B 구간에 몰립니다.</li>
+      <li>아래 막대는 B에 있던 시간의 비율과 BER (주황)을 이론 (파란 눈금: <span class="m" data-tex="\pi_B = p/(p+r) = 0.1">\pi_B = p/(p+r) = 0.1</span>, BER <span class="m" data-tex="0.9 \times 0.001 + 0.1 \times 0.2 = 0.0209">0.9 \times 0.001 + 0.1 \times 0.2 = 0.0209</span>)과 비교합니다.</li>
+      <li>p와 r을 바꿔 보세요. r이 작으면 B에 오래 머물러 burst가 길어집니다 (평균 길이 1/r: r = 0.18이면 5.5556 bit).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p (G → B) <input type="range" id="i8p" min="0.005" max="0.2" step="0.005" value="0.02"><output id="o8p"></output></label>
+      <label>r (B → G) <input type="range" id="i8r" min="0.05" max="0.5" step="0.01" value="0.18"><output id="o8r"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="두 상태 Markov chain 그림, 최근 300 bit의 상태와 오류 띠, 시간 비율과 BER 막대"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P = \begin{pmatrix} 1-p & p \\ r & 1-r \end{pmatrix}, \qquad \pi P = \pi\ \Rightarrow\ \pi_G\,p = \pi_B\,r,\quad \Cb{\pi_B = \frac{p}{p+r}}, \qquad \text{BER} = \pi_G e_G + \pi_B e_B"></div>
+  <p class="say">쉽게 말하면: Markov chain은 '지금 상태만 기억하는' random process입니다. 오래 돌리면 처음 상태를 잊고 stationary distribution π로 갑니다. 두 상태면 균형 식 하나로 끝납니다: G에서 B로 넘어가는 흐름 <span class="m" data-tex="\pi_G p">\pi_G p</span>와 B에서 G로 돌아오는 흐름 <span class="m" data-tex="\pi_B r">\pi_B r</span>이 같아야 합니다. 평균 BER이 같아도 오류가 몰려 나오는 channel은 오류가 고르게 흩어진 channel보다 error-correcting code에 훨씬 어렵습니다: 이 예에서 오류 바로 다음 bit의 오류 확률은 0.1573으로 평균 0.0209의 7.53배입니다. 그래서 interleaving으로 burst를 흩어 놓습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>p = 0.02, r = 0.18: <span class="m" data-tex="\pi_B = 0.02/0.2 = 0.1">\pi_B = 0.02/0.2 = 0.1</span>, <span class="m" data-tex="\pi_G = 0.9">\pi_G = 0.9</span>. BER = 0.0009 + 0.0200 = 0.0209.</li>
+      <li>G에서 시작하면 n bit 뒤 B에 있을 확률 <span class="m" data-tex="\pi_B(1 - 0.8^n)">\pi_B(1 - 0.8^n)</span>: n = 1 → 0.0200, 5 → 0.0672, 20 → 0.0988 (0.8 = 1 − p − r). 약 20 bit면 처음 상태를 거의 잊습니다.</li>
+      <li>B에 머무는 길이 L은 geometric (첫 '성공' = B를 떠남까지의 시행 수, support 1, 2, …): 평균 1/r = 5.5556 bit, 10 bit 이상 머물 확률 <span class="m" data-tex="0.82^9 = 0.1676">0.82^9 = 0.1676</span>. B&amp;H의 Geom은 실패 횟수를 세므로 L − 1에 해당합니다. G에는 평균 1/p = 50 bit 머뭅니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 11.1</b> (Markov property and transition matrix), <b>B&amp;H 11.3</b> (Stationary distribution), <b>MIT 6.041SC L16–18</b> (Markov Chains I–III), <b>L13</b> (Bernoulli process: 오류가 독립인 channel).</p>
+  <p class="key"><b>기억할 한 줄.</b> 두 상태 Markov chain: <span class="m" data-tex="\pi_B = p/(p+r)">\pi_B = p/(p+r)</span>, 머무는 길이는 geometric (평균 1/r). 같은 BER이라도 burst는 더 해롭다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> <span class="m" data-tex="X(t) = 2\cos(2\pi \cdot 50t + \Theta)">X(t) = 2\cos(2\pi \cdot 50t + \Theta)</span> V, Θ는 [0, 2π)에서 uniform입니다. 평균 power와 <span class="m" data-tex="R_X(5\text{ ms})">R_X(5\text{ ms})</span>, <span class="m" data-tex="R_X(10\text{ ms})">R_X(10\text{ ms})</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="R_X(\tau) = (A^2/2)\cos(2\pi \cdot 50\tau) = 2\cos(100\pi\tau)">R_X(\tau) = (A^2/2)\cos(2\pi \cdot 50\tau) = 2\cos(100\pi\tau)</span>, 평균 power <span class="m" data-tex="R_X(0) = 2">R_X(0) = 2</span> V².</li>
+      <li><span class="m" data-tex="R_X(5\text{ ms}) = 2\cos(\pi/2) = 0">R_X(5\text{ ms}) = 2\cos(\pi/2) = 0</span>, <span class="m" data-tex="R_X(10\text{ ms}) = 2\cos\pi = -2">R_X(10\text{ ms}) = 2\cos\pi = -2</span> V² (반 주기 뒤에는 부호가 정확히 반대).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> random telegraph signal의 부호 바뀜 rate가 λ = 500번/s입니다. <span class="m" data-tex="R_X(1\text{ ms})">R_X(1\text{ ms})</span>와, 1 ms 뒤 부호가 같을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="2\lambda\tau = 2 \times 500 \times 0.001 = 1">2\lambda\tau = 2 \times 500 \times 0.001 = 1</span>이므로 <span class="m" data-tex="R_X(1\text{ ms}) = e^{-1} = 0.3679">R_X(1\text{ ms}) = e^{-1} = 0.3679</span>.</li>
+      <li>P(같음) = <span class="m" data-tex="(1 + 0.3679)/2 = 0.6839">(1 + 0.3679)/2 = 0.6839</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> A, B가 독립이고 평균 0, variance σ²일 때 <span class="m" data-tex="X(t) = A\cos(2\pi f_0 t) + B\sin(2\pi f_0 t)">X(t) = A\cos(2\pi f_0 t) + B\sin(2\pi f_0 t)</span>는 WSS인가요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[X(t)] = 0">E[X(t)] = 0</span> (상수).</li>
+      <li><span class="m" data-tex="E[AB] = 0">E[AB] = 0</span>이라 교차하는 항이 사라지고 <span class="m" data-tex="R_X = \sigma^2[\cos(2\pi f_0 t)\cos(2\pi f_0(t+\tau)) + \sin(2\pi f_0 t)\sin(2\pi f_0(t+\tau))] = \sigma^2\cos(2\pi f_0\tau)">R_X = \sigma^2[\cos(2\pi f_0 t)\cos(2\pi f_0(t+\tau)) + \sin(2\pi f_0 t)\sin(2\pi f_0(t+\tau))] = \sigma^2\cos(2\pi f_0\tau)</span> → WSS.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> cos 항만 있으면 (B = 0) random amplitude라 WSS가 아닙니다. sin 항이 빈자리를 메워 variance가 일정해집니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> <span class="m" data-tex="R_X(\tau) = 4e^{-2000|\tau|}">R_X(\tau) = 4e^{-2000|\tau|}</span> V²일 때 <span class="m" data-tex="S_X(f)">S_X(f)</span>, <span class="m" data-tex="S_X(0)">S_X(0)</span>, 반 높이 지점, 평균 power는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>a = 2000/s, P = 4: <span class="m" data-tex="S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2} = \frac{16000}{4\times10^6 + (2\pi f)^2}">S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2} = \frac{16000}{4\times10^6 + (2\pi f)^2}</span> V²/Hz.</li>
+      <li><span class="m" data-tex="S_X(0) = 2P/a = 0.004">S_X(0) = 2P/a = 0.004</span> V²/Hz, 반 높이 지점 <span class="m" data-tex="a/(2\pi) = 318.31">a/(2\pi) = 318.31</span> Hz, 평균 power <span class="m" data-tex="R_X(0) = 4">R_X(0) = 4</span> V².</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> 10 kΩ 저항 (300 K)의 thermal noise 전압 (rms)을 bandwidth 100 kHz에서 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sqrt{4kTRB} = \sqrt{4 \times 1.380649\times10^{-23} \times 300 \times 10^4 \times 10^5}">\sqrt{4kTRB} = \sqrt{4 \times 1.380649\times10^{-23} \times 300 \times 10^4 \times 10^5}</span> = 4.0704 μV.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 4를 빼먹고 kTRB를 쓰는 것: 4kTR은 open-circuit 전압의 PSD이고, kTB는 matched load에 전해지는 power입니다. 둘을 섞지 마세요.</p></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> two-sided PSD가 <span class="m" data-tex="N_0/2 = 10^{-12}">N_0/2 = 10^{-12}</span> V²/Hz인 white noise가 RC = 10 μs인 RC low-pass를 지납니다. noise bandwidth, 출력 power, rms 전압은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="B_N = 1/(4RC) = 25">B_N = 1/(4RC) = 25</span> kHz.</li>
+      <li><span class="m" data-tex="P_Y = (N_0/2) \times 2B_N = N_0/(4RC) = 5\times10^{-8}">P_Y = (N_0/2) \times 2B_N = N_0/(4RC) = 5\times10^{-8}</span> V², <span class="m" data-tex="v_{\text{rms}} = 0.2236">v_{\text{rms}} = 0.2236</span> mV.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> Gilbert channel: p = 0.05, r = 0.45, <span class="m" data-tex="e_G = 0">e_G = 0</span>, <span class="m" data-tex="e_B = 0.5">e_B = 0.5</span>. <span class="m" data-tex="\pi_B">\pi_B</span>, 평균 BER, 평균 burst 길이는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\pi_B = 0.05/0.5 = 0.1">\pi_B = 0.05/0.5 = 0.1</span>, BER = <span class="m" data-tex="0.1 \times 0.5 = 0.05">0.1 \times 0.5 = 0.05</span>.</li>
+      <li>평균 burst 길이 = 1/r = 1/0.45 = 2.2222 bit.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: WSS 판정</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> <span class="m" data-tex="X(t) = \cos(2\pi f_0 t + \Theta)">X(t) = \cos(2\pi f_0 t + \Theta)</span>인데 Θ가 [0, π)에서만 uniform입니다. WSS인가요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="m_X(t) = \frac{1}{\pi}\int_0^\pi \cos(2\pi f_0 t + \theta)\,d\theta = \frac{1}{\pi}[\sin(2\pi f_0 t + \pi) - \sin(2\pi f_0 t)] = -\frac{2}{\pi}\sin(2\pi f_0 t)">m_X(t) = \frac{1}{\pi}\int_0^\pi \cos(2\pi f_0 t + \theta)\,d\theta = \frac{1}{\pi}[\sin(2\pi f_0 t + \pi) - \sin(2\pi f_0 t)] = -\frac{2}{\pi}\sin(2\pi f_0 t)</span>.</li>
+      <li>t = 0에서 0, t = 1/(4<span class="m" data-tex="f_0">f₀</span>)에서 −0.6366: 평균이 시간에 따라 변하므로 WSS가 아닙니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> autocorrelation만 보고 판정하는 것. WSS는 평균이 상수라는 조건도 함께 요구합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: PSD ↔ autocorrelation</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> two-sided PSD가 |f| &lt; W에서 <span class="m" data-tex="N_0/2 = 10^{-9}">N_0/2 = 10^{-9}</span> V²/Hz, 그 밖에서 0입니다 (W = 1 MHz). 평균 power, <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>, 그리고 <span class="m" data-tex="R_X">R_X</span>가 처음 0이 되는 τ는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>power = 넓이 = <span class="m" data-tex="(N_0/2)(2W) = 2\times10^{-3}">(N_0/2)(2W) = 2\times10^{-3}</span> V².</li>
+      <li><span class="m" data-tex="R_X(\tau) = \int_{-W}^{W}\frac{N_0}{2}e^{j2\pi f\tau}df = N_0 W\,\mathrm{sinc}(2W\tau)">R_X(\tau) = \int_{-W}^{W}\frac{N_0}{2}e^{j2\pi f\tau}df = N_0 W\,\mathrm{sinc}(2W\tau)</span>, <span class="m" data-tex="\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)">\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)</span>.</li>
+      <li>처음 0은 τ = 1/(2W) = 0.5 μs: Nyquist 간격으로 찍은 sample끼리는 correlation이 없습니다.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: noise floor</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E3.</b> bandwidth 20 MHz인 receiver의 thermal noise floor (290 K)는 몇 dBm인가요? −80 dBm인 신호의 SNR은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>kT = −173.975 dBm/Hz, <span class="m" data-tex="10\log_{10}(2\times10^7)">10\log_{10}(2\times10^7)</span> = 73.010 dB → kTB = −100.965 dBm (약 −101 dBm).</li>
+      <li>SNR = −80 − (−100.965) = 20.965 dB (약 21 dB).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: kT/C로 capacitor 고르기</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E4.</b> 14 bit, 2 V full scale ADC의 sample-and-hold capacitor를 고릅니다. kT/C noise (290 K)를 LSB/2 이하로 하려면 C는 얼마 이상이어야 할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>LSB = <span class="m" data-tex="2/2^{14}">2/2^{14}</span> = 122.07 μV, LSB/2 = 61.04 μV.</li>
+      <li><span class="m" data-tex="\sqrt{kT/C} \le 61.04">\sqrt{kT/C} \le 61.04</span> μV → <span class="m" data-tex="C \ge kT/(61.04\ \mu\text{V})^2">C \ge kT/(61.04\ \mu\text{V})^2</span> = 1.0748 pF.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: RC 출력의 correlation과 noise</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> R = 2 kΩ, C = 1 nF인 RC low-pass에 white noise가 들어갑니다. (a) <span class="m" data-tex="f_c">f_c</span>와 <span class="m" data-tex="B_N">B_N</span> (b) 출력 correlation이 0.01로 떨어지는 τ (c) R 자신의 thermal noise만 있을 때 출력 rms 전압 (290 K).</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) RC = 2 μs, <span class="m" data-tex="f_c = 1/(2\pi RC)">f_c = 1/(2\pi RC)</span> = 79.58 kHz, <span class="m" data-tex="B_N = 1/(4RC)">B_N = 1/(4RC)</span> = 125 kHz.</li>
+      <li>(b) <span class="m" data-tex="e^{-\tau/RC} = 0.01">e^{-\tau/RC} = 0.01</span> → τ = RC ln 100 = 9.2103 μs.</li>
+      <li>(c) <span class="m" data-tex="\sqrt{kT/C} = \sqrt{4.0039\times10^{-21}/10^{-9}}">\sqrt{kT/C} = \sqrt{4.0039\times10^{-21}/10^{-9}}</span> = 2.0010 μV (R은 답에 들어가지 않습니다).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: burst 길이의 distribution</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E6.</b> Gilbert–Elliott channel에서 r = 0.18입니다. B에 머무는 길이 L의 distribution과 P(L = 1), P(L = 3), P(L ≥ 10), E[L]을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>bit마다 확률 r로 B를 떠나므로 L은 geometric: <span class="m" data-tex="P(L = k) = (1-r)^{k-1}r">P(L = k) = (1-r)^{k-1}r</span>, k = 1, 2, ….</li>
+      <li>P(L = 1) = 0.18, P(L = 3) = <span class="m" data-tex="0.82^2 \times 0.18">0.82^2 \times 0.18</span> = 0.1210, P(L ≥ 10) = <span class="m" data-tex="0.82^9">0.82^9</span> = 0.1676, E[L] = 1/0.18 = 5.5556.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> P(L ≥ 10)을 <span class="m" data-tex="0.82^{10}">0.82^{10}</span>으로 쓰는 것. 처음 9번 머물러야 (떠나지 않아야) 10 이상이 되므로 지수는 9입니다.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (이론값은 tools/ch15_numbers.py와 같음).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">ensemble 평균과 시간 평균</b> random-phase sinusoid의 평균과 <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span>를 ensemble 2000개와 파형 하나 (200 ms)로 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(15)
+f0, M = 1e3, 2000                              # 1 kHz, sample function 2000개
+theta = rng.uniform(0, 2 * np.pi, M)
+t0, tau = 0.3e-3, 0.125e-3
+x1 = np.cos(2 * np.pi * f0 * t0 + theta)       # ensemble 전체의 X(t0)
+x2 = np.cos(2 * np.pi * f0 * (t0 + tau) + theta)
+print(round(x1.mean(), 4), round(np.mean(x1 * x2), 4))     # ensemble 평균
+t = np.arange(0, 0.2, 1e-6)                    # 파형 하나, 200 ms
+x = np.cos(2 * np.pi * f0 * t + theta[0])
+lag = round(tau / 1e-6)
+print(round(x.mean(), 4) + 0, round(np.mean(x[:-lag] * x[lag:]), 4))   # 시간 평균
+print(round(0.5 * np.cos(2 * np.pi * f0 * tau), 4))                 # 이론 R(tau)</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.0231 0.3695
+0.0 0.3538
+0.3536</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 15로 얻은 값입니다. 둘째 줄의 시간 평균이 이론 (셋째 줄)에 더 가깝습니다: 파형 하나를 200주기 동안 평균냈기 때문입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">white noise를 RC filter에</b> 출력 variance, τ = RC에서의 correlation, scipy.signal.welch로 잰 spectrum을 이론과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import signal
+rng = np.random.default_rng(15)
+dt, RC = 0.05e-6, 1e-6                         # 0.05 μs 간격, RC = 1 μs
+a = np.exp(-dt / RC)
+x = rng.normal(0, 1, 2_000_000)                # white 입력, variance 1
+y = signal.lfilter([1 - a], [1, -a], x)        # RC low-pass
+print(round(y.var(), 5), round((1 - a) / (1 + a), 5))
+k = round(RC / dt)                             # lag = RC
+print(round(np.mean(y[:-k] * y[k:]) / y.var(), 4), round(np.exp(-1), 4))
+f, S = signal.welch(y, fs=1 / dt, nperseg=4096)
+fc = 1 / (2 * np.pi * RC)
+H2 = lambda f1: 1 / (1 + (f1 / fc)**2)          # |H(f)|^2
+j = np.argmin(abs(f - 20e3))                    # 기준: 20 kHz 근처
+for f1 in [fc, 10 * fc]:
+    i = np.argmin(abs(f - f1))
+    print(round(f[i] / 1e3, 1), round(10 * np.log10(S[i] / S[j]), 2), round(10 * np.log10(H2(f[i]) / H2(f[j])), 2))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.02486 0.02499
+0.3669 0.3679
+161.1 -2.96 -3.0
+1591.8 -20.03 -19.98</p><p>마지막 두 줄: frequency (kHz), 잰 spectrum (dB, 20 kHz 기준), 이론 <span class="m" data-tex="|H|^2">|H|^2</span> (dB). seed 15, numpy 2.4. 기준 frequency를 0 Hz 바로 옆 칸으로 잡으면 welch가 평균을 빼면서 그 칸이 작게 나와 비교가 어긋납니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">두 상태 Markov chain simulation</b> Gilbert–Elliott channel을 100만 bit 돌려 B의 시간 비율, BER, 평균 burst 길이, 오류 다음 bit의 오류 확률을 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(15)
+p, r, eG, eB, n = 0.02, 0.18, 0.001, 0.2, 1_000_000
+u = rng.random(n)
+state = np.empty(n, dtype=int); s = 0          # 0 = good, 1 = bad
+for i in range(n):
+    if s == 0 and u[i] < p: s = 1
+    elif s == 1 and u[i] < r: s = 0
+    state[i] = s
+err = rng.random(n) < np.where(state == 1, eB, eG)
+print(round(state.mean(), 4), round(p / (p + r), 4))          # B의 시간 비율 대 π_B
+print(round(err.mean(), 4), round(0.9 * eG + 0.1 * eB, 4))     # BER
+d = np.diff(np.concatenate(([0], state, [0])))
+L = np.flatnonzero(d == -1) - np.flatnonzero(d == 1)            # burst 길이
+print(round(L.mean(), 3), round(1 / r, 3))
+print(round(err[1:][err[:-1]].mean(), 4))                       # P(오류 | 바로 전 오류)</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.1006 0.1
+0.0212 0.0209
+5.562 5.556
+0.1597</p><p>seed 15, numpy 2.4. 마지막 줄의 이론값은 0.1573 (평균 BER의 7.53배)입니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>random process = outcome마다 파형 하나; 한 시각의 값은 random variable.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="R_X(\tau) = E[X(t)X(t+\tau)]">R_X(\tau) = E[X(t)X(t+\tau)]</span>, <span class="m" data-tex="R_X(0)">R_X(0)</span> = 평균 power; ergodic이면 시간 평균 = ensemble 평균.</td></tr>
+      <tr><td class="num">3</td><td>WSS = 평균이 상수 + R이 τ에만 의존.</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="S_X(f)">S_X(f)</span> = R의 Fourier transform, 넓이 = power; <span class="m" data-tex="e^{-a|\tau|}">e^{-a|\tau|}</span> ↔ Lorentzian.</td></tr>
+      <tr><td class="num">5</td><td>thermal noise PSD 4kTR, <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>, kT = −174 dBm/Hz (290 K).</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="S_Y = |H|^2 S_X">S_Y = |H|^2 S_X</span>; RC는 white noise를 correlation <span class="m" data-tex="e^{-|\tau|/RC}">e^{-|\tau|/RC}</span>인 noise로 바꾼다.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="B_N = \pi f_c/2 = 1/(4RC)">B_N = \pi f_c/2 = 1/(4RC)</span>; RC 회로의 noise = <span class="m" data-tex="\sqrt{kT/C}">\sqrt{kT/C}</span>.</td></tr>
+      <tr><td class="num">8</td><td><span class="m" data-tex="\pi_B = p/(p+r)">\pi_B = p/(p+r)</span>; burst 길이는 geometric (평균 1/r).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>X(t)</td><td>random process</td><td>outcome마다 파형 하나</td></tr>
+      <tr><td>sample function, ensemble</td><td>sample function, ensemble</td><td>파형 하나, 파형 전체</td></tr>
+      <tr><td><span class="m" data-tex="m_X(t)">m_X(t)</span></td><td>mean function</td><td>각 시각의 평균</td></tr>
+      <tr><td><span class="m" data-tex="R_X(\tau)">R_X(\tau)</span></td><td>autocorrelation function</td><td>두 시각 값의 곱의 평균</td></tr>
+      <tr><td>WSS</td><td>wide-sense stationary</td><td>평균 일정, R이 τ에만 의존</td></tr>
+      <tr><td>ergodic</td><td>ergodic process</td><td>시간 평균 = ensemble 평균</td></tr>
+      <tr><td><span class="m" data-tex="S_X(f)">S_X(f)</span></td><td>power spectral density (PSD)</td><td>frequency마다의 power 밀도</td></tr>
+      <tr><td><span class="m" data-tex="N_0/2">N_0/2</span></td><td>white-noise PSD (two-sided)</td><td>평평한 spectrum의 높이</td></tr>
+      <tr><td>4kTR, kTB</td><td>Johnson–Nyquist (thermal) noise</td><td>저항의 noise PSD, matched load에 주는 noise power</td></tr>
+      <tr><td><span class="m" data-tex="H(f)">H(f)</span>, <span class="m" data-tex="f_c">f_c</span></td><td>frequency response, cutoff frequency</td><td>filter의 배율, −3 dB 지점</td></tr>
+      <tr><td><span class="m" data-tex="B_N">B_N</span></td><td>noise bandwidth</td><td>같은 넓이의 사각형 폭</td></tr>
+      <tr><td>P, π</td><td>transition matrix, stationary distribution</td><td>다음 상태의 확률, 오래 머무는 비율</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">이 장으로 15장 과정을 마칩니다. 1장의 sample space에서 시작해 random variable, 여러 random variable, 통계를 거쳐 시간에 따라 변하는 random 신호까지 왔습니다. 차례 page의 장 지도에서 장 사이의 연결을 다시 확인해 보세요.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch15.js"></script>
+</body>
+</html>

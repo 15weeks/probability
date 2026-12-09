@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 13장 · RV의 합, LLN, CLT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="13" data-base="ch13-sums-limit-theorems">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 13장 · PART III · WEEK 13</p>
+  <h1>RV의 합, law of large numbers, central limit theorem</h1>
+  <p class="topic">두 RV 합의 PMF·PDF = convolution (주사위 둘 → 삼각형 → 셋), independent 합의 MGF = MGF의 곱, Markov와 Chebyshev inequality, sample mean과 weak law of large numbers, central limit theorem, 여러 noise의 합이 Gaussian이 되는 모습과 Gaussian approximation의 꼬리, 측정 N번 평균으로 SNR 올리기</p>
+  <p class="lead">packet 지연, 받은 신호의 noise, 측정값의 평균처럼 공학의 많은 양은 여러 random variable의 합입니다. 이 장은 합의 distribution을 convolution으로 직접 구하고 (주사위 두 개가 삼각형을 만드는 flip-and-slide 그림), MGF로 짧게 구하는 법을 봅니다. 그다음 평균과 variance만 알 때 꼬리를 얼마나 작다고 말할 수 있는지 (Markov, Chebyshev), sample mean이 왜 참값으로 모이는지 (law of large numbers), 합의 모양이 왜 늘 Gaussian으로 가는지 (central limit theorem)를 움직이는 simulation으로 확인합니다. 마지막 응용은 noise 속 DC level을 N번 측정해 평균하면 SNR이 N배 오른다는 사실입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="13장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">13장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">합의 distribution과 꼬리</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Σ <tspan font-style="italic">p</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(k) </tspan><tspan font-style="italic">p</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(s − k)</tspan></text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① PMF의 convolution</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">∫ <tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(x) </tspan><tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(z − x) dx</tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② PDF의 convolution</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(s) · </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(s)</tspan></text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ MGF는 곱</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">P(|X − μ| ≥ a) ≤ σ²/a²</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Markov, Chebyshev</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">n이 클 때</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">sample mean → μ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Law of large numbers</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">(S − nμ)/(σ√n) → N(0, 1)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Central limit theorem</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">bit 오류 수의 꼬리</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ CLT의 한계</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">N번 평균 → SNR × N</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 응용: 평균과 SNR</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m13a)"/><path d="M376 81H394" marker-end="url(#m13a)"/><path d="M566 81H592" marker-end="url(#m13a)"/><path d="M186 173H204" marker-end="url(#m13a)"/><path d="M376 173H394" marker-end="url(#m13a)"/><path d="M566 173H592" marker-end="url(#m13a)"/><path d="M679 110V124H150V142" stroke-dasharray="3 3" marker-end="url(#m13a)"/></g>
+      <text x="162" y="138" font-size="10.5" fill="var(--muted)">Chebyshev로 LLN을 증명</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="PMF의 convolution"><span class="no">1</span>합의 PMF: convolution</h2>
+  <div class="ask"><p class="tag">질문</p><p>공정한 주사위 두 개의 합은 왜 7이 가장 많이 나오고, 셋이면 모양이 어떻게 될까요? 두 PMF에서 합의 PMF를 바로 계산하는 방법은 무엇일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="S = X + Y">S = X + Y</span></dt><dd>independent한 두 random variable의 합.</dd>
+    <dt>convolution <span class="m" data-tex="p_X * p_Y">p_X * p_Y</span></dt><dd><span class="m" data-tex="(p_X * p_Y)(s) = \sum_k p_X(k)\,p_Y(s - k)">(p_X * p_Y)(s) = \sum_k p_X(k)\,p_Y(s - k)</span>: 합이 s가 되는 모든 짝의 확률을 더한 것.</dd>
+    <dt>flip-and-slide</dt><dd><span class="m" data-tex="p_Y">p_Y</span>를 좌우로 뒤집고 s만큼 밀어 <span class="m" data-tex="p_X">p_X</span>와 겹친 곳의 곱을 더하는 계산 순서.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 칸의 파란 막대가 <span class="m" data-tex="p_X(k)">p_X(k)</span>, 주황 테두리 막대가 뒤집어 s만큼 민 <span class="m" data-tex="p_Y(s - k)">p_Y(s - k)</span>입니다. 둘이 겹친 자리 (초록 띠)에서 곱을 더한 값이 아래 칸의 막대 <span class="m" data-tex="p_S(s)">p_S(s)</span>가 됩니다.</li>
+      <li>'▶ 재생'을 누르면 s가 하나씩 커지며 아래에 막대가 하나씩 생깁니다. 주사위 두 개는 겹치는 칸 수가 1, 2, …, 6, …, 1이라 삼각형이 됩니다.</li>
+      <li>'주사위 세 개'는 그 삼각형에 주사위 하나를 다시 convolution합니다: 모서리가 둥글어져 bell 모양에 가까워집니다. 'bit 오류'는 Bin(4, 0.3)과 Bin(3, 0.3)의 합이 Bin(7, 0.3)이 되는 것을 보여 줍니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1c"><span>합</span>
+        <button type="button" data-v="d2" aria-pressed="true">주사위 두 개</button>
+        <button type="button" data-v="d3" aria-pressed="false">주사위 세 개</button>
+        <button type="button" data-v="bin" aria-pressed="false">bit 오류 (binomial)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>s <input type="range" id="i1s" min="2" max="12" step="1" value="7"><output id="o1s"></output></label>
+      <button type="button" id="b1p">▶ 재생</button><button type="button" id="b1r">처음으로</button>
+    </div>
+    <canvas id="cv1" aria-label="p_X와 뒤집어 민 p_Y가 겹친 곳, 그리고 하나씩 쌓이는 합의 PMF"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="convolution 유도 띠: 합이 s인 칸, 칸 하나의 확률, 대각선을 따라 더하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d1a" aria-label="주사위 두 개의 36칸 중 합이 7인 대각선"></canvas>
+      <p class="dt">합이 s인 outcome은 (k, s − k) 꼴로, 36칸 그림에서 대각선 한 줄입니다 (s = 7이면 6칸).</p>
+      <div class="dm" data-tex="\{S = s\} = \bigcup_k \{X = k,\ Y = s - k\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d1b" aria-label="칸 하나의 확률은 두 PMF의 곱"></canvas>
+      <p class="dt">X와 Y가 independent하므로 칸 하나의 확률은 두 PMF의 곱입니다 (주사위면 1/6 × 1/6).</p>
+      <div class="dm" data-tex="P(X = k,\ Y = s - k) = \Cb{p_X(k)}\,\Co{p_Y(s - k)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="대각선마다 더한 값이 만드는 삼각형 PMF"></canvas>
+      <p class="dt">대각선을 따라 더하면 <span class="m" data-tex="p_S(s)">p_S(s)</span>: s = 7에서 6/36. 대각선 길이가 1, 2, …, 6, …, 1이라 삼각형입니다.</p>
+      <div class="dm" data-tex="p_S(s) = \sum_k \Cb{p_X(k)}\,\Co{p_Y(s - k)}"></div></div>
+  </div>
+  <p class="derive-cap">평균과 variance는 convolution 없이도 바로 나옵니다: <span class="m" data-tex="E[X + Y] = E[X] + E[Y]">E[X + Y] = E[X] + E[Y]</span>는 늘, <span class="m" data-tex="\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)">\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)</span>는 independent (또는 uncorrelated)일 때. 주사위 하나는 평균 3.5, variance 35/12이므로 세 개의 합은 평균 10.5, variance 35/4 = 8.75.</p>
+  <div class="eq" data-tex="p_{X+Y}(s) = \sum_k p_X(k)\, p_Y(s - k) = (p_X * p_Y)(s), \qquad E[X + Y] = E[X] + E[Y], \quad \mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)"></div>
+  <p class="say">쉽게 말하면: 합이 s가 되는 길은 'X가 k, Y가 s − k'인 모든 k입니다. 길마다 확률을 곱하고 (independence), 길들을 더하면 끝입니다. 그림으로는 한 PMF를 뒤집어 밀면서 겹친 곳을 세는 일입니다. 주사위는 겹치는 칸 수가 s에 따라 1에서 6까지 늘었다 줄어서 삼각형이 되고, 하나를 더 convolution하면 모서리가 둥글어집니다. 이렇게 합할수록 bell 모양이 되는 것이 6절의 central limit theorem입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위 두 개: <span class="m" data-tex="p_S(s) = (6 - |s - 7|)/36">p_S(s) = (6 - |s - 7|)/36</span>. <span class="m" data-tex="p_S(7) = 6/36 = 0.1667">p_S(7) = 6/36 = 0.1667</span>, <span class="m" data-tex="p_S(2) = 1/36 = 0.0278">p_S(2) = 1/36 = 0.0278</span>, <span class="m" data-tex="P(S = 9) = 4/36 = 0.1111">P(S = 9) = 4/36 = 0.1111</span>.</li>
+      <li>주사위 세 개 (216칸): 가장 많은 합은 10과 11로 각각 27/216 = 0.125, 합 3은 1/216 = 0.0046. 횟수 줄은 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, ….</li>
+      <li>bit 오류: 4 bit block과 3 bit block (p = 0.3)의 오류 수 합. convolution으로 <span class="m" data-tex="P(S = 2) = 0.3177">P(S = 2) = 0.3177</span>, 그리고 <span class="m" data-tex="\mathrm{Bin}(7, 0.3)">\mathrm{Bin}(7, 0.3)</span>의 <span class="m" data-tex="\binom{7}{2}0.3^2\,0.7^5 = 21 \cdot 0.09 \cdot 0.16807 = 0.3177">\binom{7}{2}0.3^2\,0.7^5 = 21 \cdot 0.09 \cdot 0.16807 = 0.3177</span>과 같습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.2</b> (Convolutions), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>기억할 한 줄.</b> independent 합의 PMF = 두 PMF의 convolution: 하나를 뒤집어 밀면서 겹친 곳의 곱을 더한다.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="PDF의 convolution"><span class="no">2</span>합의 PDF: 뒤집어 밀고 겹친 넓이</h2>
+  <div class="ask"><p class="tag">질문</p><p>uniform인 오차 두 개가 더해지면 PDF는 어떤 모양일까요? packet 두 개의 처리 시간 (exponential)의 합은? ADC의 quantization noise에 thermal noise가 더해지면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="f_{X+Y}(z)">f_{X+Y}(z)</span></dt><dd><span class="m" data-tex="\int f_X(x)\,f_Y(z - x)\,dx">\int f_X(x)\,f_Y(z - x)\,dx</span>: 뒤집어 z만큼 민 <span class="m" data-tex="f_Y">f_Y</span>와 <span class="m" data-tex="f_X">f_X</span>를 곱한 곡선 아래의 넓이.</dd>
+    <dt>quantization noise</dt><dd>ADC가 값을 계단 Δ로 자를 때 생기는 오차. 대개 <span class="m" data-tex="U(-\Delta/2, \Delta/2)">U(-\Delta/2, \Delta/2)</span>로 model합니다 (7장).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 칸에서 파랑은 <span class="m" data-tex="f_X(x)">f_X(x)</span>, 주황은 뒤집어 z만큼 민 <span class="m" data-tex="f_Y(z - x)">f_Y(z - x)</span>, 초록 넓이는 두 곡선의 곱입니다. 그 초록 넓이가 아래 칸 곡선 <span class="m" data-tex="f_Z(z)">f_Z(z)</span>의 높이 (초록 점)입니다.</li>
+      <li>slider z를 움직이거나 아래 칸을 끌어 보세요. uniform 두 개는 겹친 길이가 z에 따라 늘었다 줄어서 삼각형이 됩니다.</li>
+      <li>'uniform + Gaussian'은 quantization noise (폭 1)에 thermal noise (standard deviation 0.2)가 더해진 경우입니다. 네모난 PDF의 모서리가 Gaussian 폭만큼 둥글어집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2c"><span>합</span>
+        <button type="button" data-v="uu" aria-pressed="true">uniform + uniform</button>
+        <button type="button" data-v="ee" aria-pressed="false">exponential + exponential</button>
+        <button type="button" data-v="ug" aria-pressed="false">uniform + Gaussian</button>
+      </div>
+      <label>z <input type="range" id="i2z" min="-0.5" max="2.5" step="0.01" value="0.7"><output id="o2z"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="f_X와 뒤집어 민 f_Y의 곱의 넓이, 그리고 합의 PDF f_Z"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{X+Y}(z) = \int_{-\infty}^{\infty} \Cb{f_X(x)}\, \Co{f_Y(z - x)}\, dx; \qquad U(0,1) + U(0,1):\ f(z) = \begin{cases} z & 0 \le z \le 1 \\ 2 - z & 1 \le z \le 2 \end{cases}, \qquad \mathrm{Exp}(\lambda) + \mathrm{Exp}(\lambda):\ f(z) = \lambda^2 z\, e^{-\lambda z}"></div>
+  <p class="say">쉽게 말하면: PMF의 합을 integral로 바꾼 것뿐입니다. Z가 z 근처일 확률은 'X가 x 근처이고 Y가 z − x 근처'를 모든 x에 대해 더한 것이고, 그것이 뒤집어 민 곡선과의 겹친 넓이입니다. uniform 두 개는 삼각형, exponential 두 개는 0에서 출발해 z = 1/λ에서 가장 높은 곡선 (Erlang)이 됩니다. noise 둘을 더하면 PDF는 언제나 두 PDF보다 부드러워지고 넓어집니다 (variance가 더해짐).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>두 U(0, 1)의 합: <span class="m" data-tex="f_Z(0.7) = 0.7">f_Z(0.7) = 0.7</span>, 가장 높은 곳 <span class="m" data-tex="f_Z(1) = 1">f_Z(1) = 1</span>, <span class="m" data-tex="P(Z \le 0.5) = \tfrac12 \cdot 0.5^2 = 0.125">P(Z \le 0.5) = \tfrac12 \cdot 0.5^2 = 0.125</span> (삼각형 넓이).</li>
+      <li>packet 두 개의 처리 시간 (각각 Exp(1), 평균 1 ms): <span class="m" data-tex="f_Z(z) = z e^{-z}">f_Z(z) = z e^{-z}</span>, 가장 높은 곳 z = 1에서 0.3679, <span class="m" data-tex="P(Z &gt; 3) = 4e^{-3} = 0.1991">P(Z &gt; 3) = 4e^{-3} = 0.1991</span>, 평균 2, variance 2.</li>
+      <li>quantization noise <span class="m" data-tex="U(-0.5, 0.5)">U(-0.5, 0.5)</span> + thermal noise <span class="m" data-tex="\mathcal N(0, 0.2^2)">\mathcal N(0, 0.2^2)</span>: <span class="m" data-tex="f_Z(z) = \Phi\big(\tfrac{z + 0.5}{0.2}\big) - \Phi\big(\tfrac{z - 0.5}{0.2}\big)">f_Z(z) = \Phi\big(\tfrac{z + 0.5}{0.2}\big) - \Phi\big(\tfrac{z - 0.5}{0.2}\big)</span>, 그래서 <span class="m" data-tex="f_Z(0) = \Phi(2.5) - \Phi(-2.5) = 0.9876">f_Z(0) = \Phi(2.5) - \Phi(-2.5) = 0.9876</span>, <span class="m" data-tex="f_Z(0.5) = 0.5">f_Z(0.5) = 0.5</span> (모서리에서 절반), variance 1/12 + 0.04 = 0.1233.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.2</b> (Convolutions), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>기억할 한 줄.</b> PDF도 같다: <span class="m" data-tex="f_Y">f_Y</span>를 뒤집어 z만큼 밀고, <span class="m" data-tex="f_X">f_X</span>와 겹친 곱의 넓이가 <span class="m" data-tex="f_Z(z)">f_Z(z)</span>.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="MGF는 곱"><span class="no">3</span>Independent 합의 MGF는 곱</h2>
+  <div class="ask"><p class="tag">질문</p><p>convolution을 n번 하지 않고도 independent 합의 distribution을 알아낼 수 있을까요? 예를 들어 packet 안의 bit 오류 수 (Bernoulli n개의 합)는 왜 binomial이고, Poisson 두 개의 합은 왜 다시 Poisson일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="M_X(s)">M_X(s)</span></dt><dd>MGF <span class="m" data-tex="E[e^{sX}]">E[e^{sX}]</span> (9장). s = 0 근처에서의 derivative가 moment입니다.</dd>
+    <dt><span class="m" data-tex="\ln M_X(s)">\ln M_X(s)</span></dt><dd>MGF의 log. independent 합에서는 곱이 덧셈이 되어 그래프가 n배 높아집니다. s = 0에서의 기울기 = 평균, 휘어진 정도 = variance.</dd>
+    <dt>uniqueness</dt><dd>MGF가 0 근처에서 같으면 distribution도 같습니다. 그래서 MGF 모양만 보고 이름을 붙일 수 있습니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>distribution을 고르고 n을 움직이세요. 왼쪽은 <span class="m" data-tex="\ln M(s)">\ln M(s)</span>입니다: 파란 점선이 하나, 보라가 합 <span class="m" data-tex="S_n">S_n</span> (n배).</li>
+      <li>오른쪽 초록은 PMF·PDF를 n번 convolution한 결과, 파란 점·점선은 MGF가 가리키는 이름난 distribution (binomial, Poisson, Erlang, Gaussian)입니다. 둘이 겹칩니다.</li>
+      <li>exponential을 보세요: n = 1은 0에서 가장 높지만 n이 커지면 peak가 오른쪽으로 가며 대칭에 가까워집니다 (6절의 CLT).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3d"><span>한 항</span>
+        <button type="button" data-v="bern" aria-pressed="true">Bernoulli (0.3)</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson (1.5)</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (1)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian N(1, 1)</button>
+      </div>
+      <label>n <input type="range" id="i3n" min="1" max="10" step="1" value="5"><output id="o3n"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="한 항과 n개 합의 ln MGF, 그리고 n번 convolution한 distribution과 이름난 distribution"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="M_{X+Y}(s) = E\big[e^{sX} e^{sY}\big] = E[e^{sX}]\,E[e^{sY}] = M_X(s)\, M_Y(s) \quad (\text{independent})"></div>
+  <div class="tbl"><table>
+    <thead><tr><th>한 항</th><th>한 항의 MGF</th><th>n개 합의 MGF</th><th>합의 distribution</th></tr></thead>
+    <tbody>
+      <tr><td>Bernoulli(p)</td><td><span class="m" data-tex="1 - p + pe^s">1 - p + pe^s</span></td><td><span class="m" data-tex="(1 - p + pe^s)^n">(1 - p + pe^s)^n</span></td><td><span class="m" data-tex="\mathrm{Bin}(n, p)">\mathrm{Bin}(n, p)</span></td></tr>
+      <tr><td>Poisson(λ)</td><td><span class="m" data-tex="e^{\lambda(e^s - 1)}">e^{\lambda(e^s - 1)}</span></td><td><span class="m" data-tex="e^{n\lambda(e^s - 1)}">e^{n\lambda(e^s - 1)}</span></td><td><span class="m" data-tex="\mathrm{Poisson}(n\lambda)">\mathrm{Poisson}(n\lambda)</span></td></tr>
+      <tr><td>Exponential(λ)</td><td><span class="m" data-tex="\frac{\lambda}{\lambda - s}">\frac{\lambda}{\lambda - s}</span></td><td><span class="m" data-tex="\big(\frac{\lambda}{\lambda - s}\big)^n">\big(\frac{\lambda}{\lambda - s}\big)^n</span></td><td>Erlang (gamma, 모양 n)</td></tr>
+      <tr><td><span class="m" data-tex="\mathcal N(\mu, \sigma^2)">\mathcal N(\mu, \sigma^2)</span></td><td><span class="m" data-tex="e^{\mu s + \sigma^2 s^2/2}">e^{\mu s + \sigma^2 s^2/2}</span></td><td><span class="m" data-tex="e^{n\mu s + n\sigma^2 s^2/2}">e^{n\mu s + n\sigma^2 s^2/2}</span></td><td><span class="m" data-tex="\mathcal N(n\mu, n\sigma^2)">\mathcal N(n\mu, n\sigma^2)</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="say">쉽게 말하면: convolution은 계산이 무겁지만, MGF로 옮기면 그냥 곱셈입니다 (<span class="m" data-tex="e^{s(X + Y)} = e^{sX}e^{sY}">e^{s(X + Y)} = e^{sX}e^{sY}</span>이고 independent이면 평균도 곱으로 갈라짐). 곱한 MGF가 아는 모양이면 합의 distribution이 바로 정해집니다. Bernoulli n개 → binomial, Poisson끼리 → Poisson, Gaussian끼리 → Gaussian (variance가 더해짐), exponential n개 → Erlang. log를 씌우면 n배가 되므로 합의 평균과 variance도 n배입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>8 bit의 오류 (p = 0.3): MGF <span class="m" data-tex="(0.7 + 0.3e^s)^8">(0.7 + 0.3e^s)^8</span>은 Bin(8, 0.3)의 MGF이므로 오류 수는 binomial, 평균 2.4, variance 1.68. 그림의 기본값 n = 5에서는 평균 1.5, variance 1.05, <span class="m" data-tex="P(S = 2) = 0.3087">P(S = 2) = 0.3087</span>.</li>
+      <li>packet 도착: 두 source가 independent하게 ms당 Poisson(2)와 Poisson(3)이면 합은 Poisson(5): <span class="m" data-tex="P(N = 5) = e^{-5}5^5/5! = 0.1755">P(N = 5) = e^{-5}5^5/5! = 0.1755</span>, <span class="m" data-tex="P(N = 0) = e^{-5} = 0.0067">P(N = 0) = e^{-5} = 0.0067</span>.</li>
+      <li>저항 두 개의 thermal noise: <span class="m" data-tex="\mathcal N(0, (3\ \mu\text{V})^2) + \mathcal N(0, (4\ \mu\text{V})^2) = \mathcal N(0, (5\ \mu\text{V})^2)">\mathcal N(0, (3\ \mu\text{V})^2) + \mathcal N(0, (4\ \mu\text{V})^2) = \mathcal N(0, (5\ \mu\text{V})^2)</span>. standard deviation이 아니라 variance가 더해집니다 (9 + 16 = 25).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.4–6.6</b> (MGF, MGF로 moment 구하기, MGF로 independent 합), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> independent 합: MGF는 곱해지고 (log는 더해지고), MGF가 같으면 distribution도 같다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Markov·Chebyshev"><span class="no">4</span>Markov와 Chebyshev inequality: 평균과 variance만으로 꼬리 누르기</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet 지연의 평균이 2 ms라는 것만 압니다. 지연이 10 ms 이상일 확률은 많아야 얼마일까요? standard deviation도 2 ms라는 것을 알면 얼마나 더 좁힐 수 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>Markov inequality</dt><dd>X ≥ 0이면 <span class="m" data-tex="P(X \ge a) \le E[X]/a">P(X \ge a) \le E[X]/a</span>. 평균 하나만 씁니다.</dd>
+    <dt>Chebyshev inequality</dt><dd><span class="m" data-tex="P(|X - \mu| \ge a) \le \sigma^2/a^2">P(|X - \mu| \ge a) \le \sigma^2/a^2</span>. a = kσ로 쓰면 <span class="m" data-tex="\le 1/k^2">\le 1/k^2</span>.</dd>
+    <dt>꼬리 (tail)</dt><dd>threshold a를 넘는 쪽의 확률 <span class="m" data-tex="P(X \ge a)">P(X \ge a)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 PDF와 threshold a (빨간 선), 그리고 빨간 꼬리 넓이입니다. 오른쪽은 a에 따른 꼬리 확률 (빨강, log 눈금)과 Markov (파란 점선), Chebyshev (보라 점선) bound입니다.</li>
+      <li>slider a를 움직이세요. 두 bound는 늘 빨간 곡선 위에 있습니다 (어떤 distribution에도 맞으므로). a가 크면 Chebyshev (<span class="m" data-tex="1/a^2">1/a^2</span> 꼴)가 Markov (<span class="m" data-tex="1/a">1/a</span> 꼴)보다 훨씬 빨리 작아집니다.</li>
+      <li>'Gaussian noise'에서 3σ 너머는 실제로 0.0027인데 Chebyshev는 0.1111이라고만 말합니다. bound는 안전하지만 느슨합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4d"><span>지연·noise</span>
+        <button type="button" data-v="expo" aria-pressed="true">exponential (평균 2 ms)</button>
+        <button type="button" data-v="unif" aria-pressed="false">uniform (0–4 ms)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian noise |N|</button>
+      </div>
+      <label>a <input type="range" id="i4a" min="0.5" max="14" step="0.1" value="10"><output id="o4a"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="PDF와 threshold 너머의 꼬리, 그리고 a에 따른 꼬리 확률과 Markov·Chebyshev bound"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Markov와 Chebyshev 유도 띠">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="직선 x 아래에 놓인 계단 a·1{x ≥ a}"></canvas>
+      <p class="dt">X ≥ 0이면 X는 늘 계단 a·1{X ≥ a} 위에 있습니다: X &lt; a이면 계단이 0, X ≥ a이면 계단이 a ≤ X.</p>
+      <div class="dm" data-tex="a\,\Cr{\mathbf 1\{X \ge a\}} \le X"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="꼬리 넓이 × a는 평균보다 작다"></canvas>
+      <p class="dt">양쪽의 평균을 구하면 indicator의 평균은 확률이므로 Markov inequality가 나옵니다.</p>
+      <div class="dm" data-tex="\Cr{P(X \ge a)} \le \frac{E[X]}{a}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="포물선 (x − μ)² 아래의 계단 a²·1{|x − μ| ≥ a}"></canvas>
+      <p class="dt">같은 방법을 (X − μ)² ≥ 0과 threshold a²에 쓰면 Chebyshev: 평균 자리에 variance가 들어갑니다.</p>
+      <div class="dm" data-tex="P(|X - \mu| \ge a) \le \frac{\sigma^2}{a^2}"></div></div>
+  </div>
+  <p class="derive-cap">Chebyshev의 '모든 distribution에 맞는다'는 장점은 대가가 있습니다: 실제 꼬리 (특히 Gaussian처럼 빨리 줄어드는 꼬리)보다 훨씬 큰 값을 말합니다. 그래도 5절에서 law of large numbers를 증명하기에는 충분합니다.</p>
+  <div class="eq" data-tex="P(X \ge a) \le \frac{E[X]}{a}\ \ (X \ge 0), \qquad P(|X - \mu| \ge a) \le \frac{\sigma^2}{a^2}, \qquad P(|X - \mu| \lt k\sigma) \ge 1 - \frac{1}{k^2}"></div>
+  <p class="say">쉽게 말하면: 평균이 2인 양수 random variable이 10 이상일 확률이 0.2보다 크면, 그 몫만으로도 평균이 2를 넘어 버립니다. 그래서 꼬리는 평균/a보다 클 수 없습니다 (Markov). variance까지 알면 '평균에서 a 이상 떨어질' 확률을 σ²/a²로 누릅니다 (Chebyshev). 둘 다 distribution을 몰라도 쓸 수 있는 대신 느슨합니다. distribution을 안다면 (예: Gaussian noise) Q-function이 훨씬 정확합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>지연 평균 2 ms: Markov <span class="m" data-tex="P(X \ge 10) \le 2/10 = 0.2">P(X \ge 10) \le 2/10 = 0.2</span>. standard deviation 2 ms도 알면 Chebyshev <span class="m" data-tex="P(X \ge 10) \le P(|X - 2| \ge 8) \le 4/64 = 0.0625">P(X \ge 10) \le P(|X - 2| \ge 8) \le 4/64 = 0.0625</span>. exponential이라면 실제로는 <span class="m" data-tex="e^{-5} = 0.0067">e^{-5} = 0.0067</span>.</li>
+      <li>Gaussian noise (σ = 1): <span class="m" data-tex="P(|N| \ge 3) = 2Q(3) = 0.0027">P(|N| \ge 3) = 2Q(3) = 0.0027</span>, Chebyshev는 <span class="m" data-tex="\le 1/9 = 0.1111">\le 1/9 = 0.1111</span>, |N|에 Markov를 쓰면 <span class="m" data-tex="\le E|N|/3 = 0.7979/3 = 0.2660">\le E|N|/3 = 0.7979/3 = 0.2660</span>.</li>
+      <li>어떤 distribution이든 평균에서 2σ 안에 적어도 <span class="m" data-tex="1 - 1/4 = 75\%">1 - 1/4 = 75\%</span>, 3σ 안에 적어도 88.89%가 있습니다. Gaussian이면 각각 95.45%, 99.73%입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.1</b> (Inequalities), <b>MIT 6.041SC L19</b> (Weak Law of Large Numbers).</p>
+  <p class="key"><b>기억할 한 줄.</b> Markov: <span class="m" data-tex="P(X \ge a) \le E[X]/a">P(X \ge a) \le E[X]/a</span>, Chebyshev: <span class="m" data-tex="P(|X - \mu| \ge a) \le \sigma^2/a^2">P(|X - \mu| \ge a) \le \sigma^2/a^2</span>. 어디에나 맞지만 느슨하다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Law of large numbers"><span class="no">5</span>Sample mean과 weak law of large numbers</h2>
+  <div class="ask"><p class="tag">질문</p><p>bit error rate를 재려고 bit n개를 보내 틀린 비율 <span class="m" data-tex="\bar X_n">\bar X_n</span>을 셉니다. n이 크면 <span class="m" data-tex="\bar X_n">\bar X_n</span>이 참 값 p에 가까워진다는 것을 어떻게 정확히 말할까요? 얼마나 큰 n이 필요할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\bar X_n">\bar X_n</span></dt><dd>sample mean <span class="m" data-tex="(X_1 + \cdots + X_n)/n">(X_1 + \cdots + X_n)/n</span>. 평균 μ, variance <span class="m" data-tex="\sigma^2/n">\sigma^2/n</span>.</dd>
+    <dt>i.i.d.</dt><dd>independent and identically distributed: 서로 independent하고 같은 distribution을 따르는 sample.</dd>
+    <dt>weak law of large numbers</dt><dd>모든 ε &gt; 0에 대해 <span class="m" data-tex="P(|\bar X_n - \mu| \ge \varepsilon) \to 0">P(|\bar X_n - \mu| \ge \varepsilon) \to 0</span> (n → ∞).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 20개의 실험이 동시에 sample을 하나씩 더하며 running mean <span class="m" data-tex="\bar X_n">\bar X_n</span>의 길 (주황 선)을 그립니다. 가로축은 log 눈금입니다.</li>
+      <li>초록 띠는 μ ± ε, 파란 점선은 μ ± 2σ/√n입니다. n이 커질수록 길들이 깔때기 안으로 모이고 띠 밖에 있는 길이 줄어듭니다.</li>
+      <li>읽기 칸에서 띠 밖 비율을 Chebyshev bound <span class="m" data-tex="\sigma^2/(n\varepsilon^2)">\sigma^2/(n\varepsilon^2)</span>, 그리고 Gaussian approximation <span class="m" data-tex="2Q(\varepsilon\sqrt n/\sigma)">2Q(\varepsilon\sqrt n/\sigma)</span>와 비교해 보세요. ε를 줄이면 더 큰 n이 필요합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5d"><span>한 sample</span>
+        <button type="button" data-v="bern" aria-pressed="true">bit 오류 (p = 0.1)</button>
+        <button type="button" data-v="die" aria-pressed="false">주사위</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (평균 1)</button>
+      </div>
+      <label>ε <input type="range" id="i5e" min="0.005" max="0.05" step="0.005" value="0.02"><output id="o5e"></output></label>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (sample 10개씩)</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="20개 실험의 running mean이 μ ± ε 띠와 μ ± 2σ/√n 깔때기 안으로 모이는 그림"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\bar X_n = \frac{1}{n}\sum_{i=1}^n X_i, \qquad E[\bar X_n] = \mu, \qquad \mathrm{Var}(\bar X_n) = \frac{\sigma^2}{n}, \qquad P(|\bar X_n - \mu| \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2} \to 0"></div>
+  <p class="say">쉽게 말하면: sample n개를 평균하면 평균은 그대로 μ이고 variance는 σ²/n으로 줄어듭니다 (independent한 n개의 variance가 더해진 뒤 n²으로 나뉘므로). 그래서 Chebyshev로 '띠 밖에 있을 확률 ≤ σ²/(nε²)'이고, 이 값은 n이 커지면 0으로 갑니다. 이것이 weak law of large numbers입니다. 1장에서 상대 빈도가 확률에 붙던 것, BER를 실험으로 재는 것이 모두 이 정리 덕분입니다. Chebyshev가 말하는 n은 넉넉한 쪽이고, 실제로 필요한 n은 6절의 CLT로 더 작게 구합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>BER p = 0.1 (σ² = 0.09), n = 1000 bit: <span class="m" data-tex="\bar X_n">\bar X_n</span>의 standard deviation은 <span class="m" data-tex="\sqrt{0.09/1000} = 0.009487">\sqrt{0.09/1000} = 0.009487</span>, Chebyshev <span class="m" data-tex="P(|\bar X_n - 0.1| \ge 0.02) \le 0.09/(1000 \cdot 0.0004) = 0.225">P(|\bar X_n - 0.1| \ge 0.02) \le 0.09/(1000 \cdot 0.0004) = 0.225</span>, Gaussian approximation으로는 <span class="m" data-tex="2Q(2.108) = 0.035">2Q(2.108) = 0.035</span>.</li>
+      <li>ε = 0.01에서 Chebyshev bound가 0.05 이하가 되려면 <span class="m" data-tex="n \ge 0.09/(0.05 \cdot 0.0001) = 18{,}000">n \ge 0.09/(0.05 \cdot 0.0001) = 18{,}000</span> bit.</li>
+      <li>주사위 (μ = 3.5, σ² = 35/12 = 2.9167), n = 100: <span class="m" data-tex="\mathrm{Var}(\bar X_n) = 0.029167">\mathrm{Var}(\bar X_n) = 0.029167</span> (standard deviation 0.1708), <span class="m" data-tex="P(|\bar X_n - 3.5| \ge 0.5) \le 0.1167">P(|\bar X_n - 3.5| \ge 0.5) \le 0.1167</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.2</b> (Law of large numbers), <b>B&amp;H 6.3</b> (Sample moments), <b>MIT 6.041SC L19</b> (Weak Law of Large Numbers).</p>
+  <p class="key"><b>기억할 한 줄.</b> sample mean의 variance는 σ²/n이라 n이 커지면 참 평균에 모인다 (Chebyshev로 증명).</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Central limit theorem"><span class="no">6</span>Central limit theorem: 합은 Gaussian으로</h2>
+  <div class="ask"><p class="tag">질문</p><p>uniform 몇 개, exponential 몇 개, 또는 phase가 random인 interference 신호 몇 개만 더해도 합의 histogram이 bell curve처럼 보입니다. 원래 distribution과 상관없이 왜 Gaussian일까요? 몇 개면 충분할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="Z_n">Z_n</span></dt><dd>standardize한 합 <span class="m" data-tex="(S_n - n\mu)/(\sigma\sqrt n)">(S_n - n\mu)/(\sigma\sqrt n)</span>: 평균 0, variance 1.</dd>
+    <dt>central limit theorem</dt><dd>i.i.d.이고 variance가 유한하면 모든 z에서 <span class="m" data-tex="P(Z_n \le z) \to \Phi(z)">P(Z_n \le z) \to \Phi(z)</span>.</dd>
+    <dt>skewness</dt><dd>distribution이 한쪽으로 치우친 정도. 합의 skewness는 <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span>배로 줄어서, 치우친 distribution일수록 n이 더 필요합니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 합 <span class="m" data-tex="S_n">S_n</span>을 계속 뽑아 standardize한 <span class="m" data-tex="Z_n">Z_n</span>을 주황 histogram으로 쌓습니다. 파란 곡선은 N(0, 1), 보라 점선은 이 n에서의 정확한 PDF입니다.</li>
+      <li>n = 1에서 시작해 2, 3, 5, 10으로 올려 보세요. uniform은 3개쯤이면 거의 Gaussian이지만, 한쪽으로 치우친 exponential은 30개에서도 오른쪽 꼬리가 더 깁니다.</li>
+      <li>'random phase cos'는 U자 모양 (±1에서 가장 높음)이라 Gaussian과 전혀 다르지만, 몇 개만 더하면 bell이 됩니다. 여러 interference 신호의 합이 Gaussian noise처럼 보이는 이유입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6d"><span>한 항</span>
+        <button type="button" data-v="unif" aria-pressed="true">uniform (0, 1)</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (1)</button>
+        <button type="button" data-v="cos" aria-pressed="false">random phase cos</button>
+      </div>
+      <label>n <input type="range" id="i6n" min="1" max="40" step="1" value="2"><output id="o6n"></output></label>
+      <button type="button" id="b6p">▶ 재생</button><button type="button" id="b6r">처음으로</button>
+    </div>
+    <canvas id="cv6" aria-label="standardize한 합의 histogram, N(0, 1)과 정확한 PDF"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="CLT 유도 띠: standardize, MGF의 곱, e^{s²/2}로 가기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="치우친 exponential을 평균 0, variance 1로 맞춘 한 항"></canvas>
+      <p class="dt">항마다 <span class="m" data-tex="U_i = (X_i - \mu)/\sigma">U_i = (X_i - \mu)/\sigma</span>로 평균 0, variance 1로 맞추면 <span class="m" data-tex="Z_n">Z_n</span>은 <span class="m" data-tex="U_i">U_i</span>의 합을 <span class="m" data-tex="\sqrt n">\sqrt n</span>으로 나눈 것입니다.</p>
+      <div class="dm" data-tex="Z_n = \frac{1}{\sqrt n}\sum_{i=1}^n U_i"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="n = 1, 4, 16일 때 Z_n의 MGF 곡선"></canvas>
+      <p class="dt">independent 합이라 MGF는 곱 (3절): 한 항의 MGF를 <span class="m" data-tex="s/\sqrt n">s/\sqrt n</span>에서 구해 n제곱합니다.</p>
+      <div class="dm" data-tex="M_{Z_n}(s) = \big[\Co{M_U(s/\sqrt n)}\big]^n"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="n이 커질수록 MGF 곡선이 e^{s²/2}에 붙는 그림"></canvas>
+      <p class="dt"><span class="m" data-tex="M_U(t) = 1 + t^2/2 + \cdots">M_U(t) = 1 + t^2/2 + \cdots</span> (평균 0, variance 1)이므로 n이 커지면 n제곱은 <span class="m" data-tex="e^{s^2/2}">e^{s^2/2}</span>, 즉 N(0, 1)의 MGF로 갑니다.</p>
+      <div class="dm" data-tex="\Big[1 + \frac{s^2}{2n} + \cdots\Big]^n \to \Cb{e^{s^2/2}}"></div></div>
+  </div>
+  <p class="derive-cap">한 항의 distribution에서 남는 것은 평균 0과 variance 1뿐이고 (1차, 2차 항), 그 위의 모양 (skewness 같은 <span class="m" data-tex="t^3">t^3</span> 항)은 <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span> 이상 빠르게 사라집니다. 그래서 n이 커질 때 가는 곳은 원래 모양과 상관없이 늘 같은 Gaussian입니다.</p>
+  <div class="eq" data-tex="Z_n = \frac{S_n - n\mu}{\sigma\sqrt n} = \frac{\bar X_n - \mu}{\sigma/\sqrt n}, \qquad P(Z_n \le z) \to \Phi(z), \qquad P(S_n > s) \approx Q\Big(\frac{s - n\mu}{\sigma\sqrt n}\Big)"></div>
+  <p class="say">쉽게 말하면: 작은 independent 조각을 많이 더하면, 조각 하나하나의 모양은 잊히고 평균과 variance만 남습니다. 그 둘로 정해지는 모양이 Gaussian입니다. 그래서 수많은 전자의 움직임이 더해진 thermal noise, 여러 interference의 합, 측정값의 평균이 모두 Gaussian으로 보입니다. 다만 Gaussian에 가까워지는 속도는 다릅니다: 대칭인 uniform은 빠르고, 치우친 exponential은 느리며, 꼬리 끝일수록 더 느립니다 (7절).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>uniform 12개의 합 − 6 (옛날 Gaussian random number 만드는 법): 평균 0, variance 12 · 1/12 = 1. <span class="m" data-tex="P(Z &gt; 2)">P(Z &gt; 2)</span>는 n = 2, 3, 5, 12에서 0.0168, 0.0208, 0.0215, 0.0223으로 Q(2) = 0.0228에 다가갑니다. 그러나 <span class="m" data-tex="P(|Z| &gt; 3)">P(|Z| &gt; 3)</span>는 0.0020으로 Gaussian의 0.0027보다 작습니다 (합이 ±6을 넘을 수 없음).</li>
+      <li>exponential 10개 (평균 1 ms씩): <span class="m" data-tex="P(S &gt; 15) = 0.0699">P(S &gt; 15) = 0.0699</span>인데 CLT는 <span class="m" data-tex="Q(5/\sqrt{10}) = Q(1.5811) = 0.0569">Q(5/\sqrt{10}) = Q(1.5811) = 0.0569</span>, 반대쪽 <span class="m" data-tex="P(S \lt 5)">P(S \lt 5)</span>는 0.0318인데 CLT는 다시 0.0569. 치우침 때문에 한쪽은 작게, 한쪽은 크게 말합니다.</li>
+      <li>주사위 10개 (평균 35, standard deviation 5.4006): <span class="m" data-tex="P(S \ge 45)">P(S \ge 45)</span>는 정확히 0.0390, CLT에 continuity correction을 쓰면 <span class="m" data-tex="Q((44.5 - 35)/5.4006) = Q(1.7591) = 0.0393">Q((44.5 - 35)/5.4006) = Q(1.7591) = 0.0393</span>, 쓰지 않으면 0.0320.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.3</b> (Central limit theorem), <b>MIT 6.041SC L20</b> (Central Limit Theorem).</p>
+  <p class="key"><b>기억할 한 줄.</b> 합을 standardize하면 원래 distribution과 상관없이 N(0, 1)로 간다. 치우친 distribution과 먼 꼬리일수록 n이 더 필요하다.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="CLT의 한계"><span class="no">7</span>CLT 쓰기: Gaussian approximation과 꼬리의 함정</h2>
+  <div class="ask"><p class="tag">질문</p><p>10,000 bit packet에서 bit 오류 확률이 0.001이면 오류 수는 평균 10개입니다. 오류 correction code가 20개까지 고친다면 packet이 실패할 확률 P(X > 20)은? CLT로 구한 값은 믿을 만할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>Gaussian approximation</dt><dd>binomial <span class="m" data-tex="X \sim \mathrm{Bin}(n, p)">X \sim \mathrm{Bin}(n, p)</span>를 <span class="m" data-tex="\mathcal N(np, np(1-p))">\mathcal N(np, np(1-p))</span>로 바꿔 쓰는 것 (CLT).</dd>
+    <dt>continuity correction</dt><dd>정수 값 X에 대해 <span class="m" data-tex="P(X &gt; t) \approx Q((t + 0.5 - np)/\sigma)">P(X &gt; t) \approx Q((t + 0.5 - np)/\sigma)</span>: 막대의 가장자리 t + 0.5에서 자릅니다.</dd>
+    <dt>relative error</dt><dd>approximation이 정확한 값의 몇 배인가. 작은 확률일수록 차이보다 비율이 중요합니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>파란 막대는 정확한 binomial PMF (n = 10,000), 보라 곡선은 Gaussian approximation, 빨간 막대는 threshold t를 넘는 꼬리입니다. 처음에는 두 그림이 거의 같아 보입니다.</li>
+      <li>'log y'를 누르세요. 먼 꼬리에서 보라 곡선이 막대보다 훨씬 빨리 떨어집니다. 읽기 칸의 '정확한 값 / CLT' 비율을 보세요.</li>
+      <li>평균 np를 100까지 올리면 비율이 1에 가까워지지만, t를 평균에서 더 멀리 두면 다시 벌어집니다. CLT는 평균 근처에서 강하고 꼬리 끝에서 약합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7y"><span>y 눈금</span>
+        <button type="button" data-v="lin" aria-pressed="true">보통</button>
+        <button type="button" data-v="log" aria-pressed="false">log y</button>
+      </div>
+      <label>평균 np <input type="range" id="i7m" min="2" max="100" step="1" value="10"><output id="o7m"></output></label>
+      <label>t <input type="range" id="i7t" min="10" max="40" step="1" value="20"><output id="o7t"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="bit 오류 수의 binomial PMF와 Gaussian approximation, threshold 너머의 꼬리"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X > t) \approx Q\Big(\frac{t + 0.5 - np}{\sqrt{np(1-p)}}\Big), \qquad np = 10,\ t = 20:\quad \underbrace{1.579 \times 10^{-3}}_{\text{exact}}\ \text{vs}\ \underbrace{4.468 \times 10^{-4}}_{\text{CLT}}"></div>
+  <p class="say">쉽게 말하면: CLT는 '평균에서 몇 σ 안쪽'의 모양을 아주 잘 맞힙니다. 그러나 error rate, outage, packet 실패처럼 공학에서 중요한 것은 대개 먼 꼬리의 아주 작은 확률이고, 그곳에서는 원래 distribution의 모양 (여기서는 오른쪽으로 긴 꼬리)이 남아 있어 Gaussian이 몇 배씩 작게 말할 수 있습니다. 작은 확률은 정확한 binomial 합이나 Poisson approximation으로 계산하고, CLT는 평균 근처를 대략 계산할 때 씁니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>np = 10 (σ = 3.1607), t = 20: 정확한 값 <span class="m" data-tex="1.579 \times 10^{-3}">1.579 \times 10^{-3}</span>, CLT <span class="m" data-tex="Q(3.3221) = 4.468 \times 10^{-4}">Q(3.3221) = 4.468 \times 10^{-4}</span>로 3.53배 작음, Poisson(10)은 <span class="m" data-tex="1.588 \times 10^{-3}">1.588 \times 10^{-3}</span>으로 거의 정확.</li>
+      <li>np = 100 (p = 0.01, σ = 9.9499), t = 130: 정확한 값 <span class="m" data-tex="1.622 \times 10^{-3}">1.622 \times 10^{-3}</span>, CLT <span class="m" data-tex="Q(3.0654) = 1.087 \times 10^{-3}">Q(3.0654) = 1.087 \times 10^{-3}</span>, 비율 1.49. 평균 근처 <span class="m" data-tex="P(90 \le X \le 110)">P(90 \le X \le 110)</span>은 정확한 값 0.7089, CLT 0.7087로 거의 같습니다.</li>
+      <li>np = 5, t = 12: 정확한 값 <span class="m" data-tex="2.013 \times 10^{-3}">2.013 \times 10^{-3}</span>, CLT <span class="m" data-tex="3.969 \times 10^{-4}">3.969 \times 10^{-4}</span>로 5.07배 작음. 평균이 작을수록 (꼬리가 치우칠수록) 더 틀립니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.3</b> (Central limit theorem), <b>B&amp;H 4.8</b> (Poisson과 binomial의 관계), <b>MIT 6.041SC L20</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> CLT는 평균 근처에서 정확하지만 먼 꼬리에서는 몇 배씩 틀릴 수 있다. 작은 error rate는 정확한 합이나 Poisson으로.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="응용: 평균과 SNR"><span class="no">8</span>응용: 측정 N번을 평균하면 SNR이 N배</h2>
+  <div class="ask"><p class="tag">질문</p><p>noise (standard deviation 1 V) 속에 DC level 0.2 V가 묻혀 있습니다 (SNR −13.98 dB). 측정 N번을 평균하면 SNR은 얼마나 오를까요? 20 dB로 만들려면 몇 번이 필요할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>SNR</dt><dd>신호 power ÷ noise power = <span class="m" data-tex="A^2/\sigma^2">A^2/\sigma^2</span>, dB로 <span class="m" data-tex="10\log_{10}(A^2/\sigma^2)">10\log_{10}(A^2/\sigma^2)</span>.</dd>
+    <dt>averaging gain</dt><dd>N번 평균하면 noise variance가 <span class="m" data-tex="\sigma^2/N">\sigma^2/N</span>이 되어 SNR이 N배, 즉 <span class="m" data-tex="10\log_{10} N">10\log_{10} N</span> dB 오릅니다 (2배 = 3.01 dB, 10배 = 10 dB).</dd>
+    <dt>white noise</dt><dd>측정마다 independent한 noise. noise가 서로 correlated이면 gain이 줄어듭니다 (15장).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 측정이 계속 들어옵니다. 주황 점은 측정값 하나하나 (noise에 묻혀 DC level이 안 보임), 보라 점은 N개씩 평균한 값입니다. 초록 선이 참 DC level 0.2 V입니다.</li>
+      <li>slider N을 1, 10, 100, 1000으로 바꿔 보세요. 보라 점의 퍼짐 (파란 점선 ±σ/√N)이 √N배씩 좁아집니다.</li>
+      <li>아래 그림은 N에 따른 SNR (dB)입니다: 파란 직선이 이론 (10배마다 +10 dB), 주황 점이 지금까지의 평균값들로 잰 SNR입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i8n" min="0" max="12" step="1" value="6"><output id="o8n"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="noise 속 DC level의 측정값과 N개 평균, 그리고 N에 따른 SNR"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\bar Y_N} = A + \frac{1}{N}\sum_{i=1}^N N_i, \qquad \mathrm{Var}(\bar Y_N) = \frac{\sigma^2}{N}, \qquad \mathrm{SNR}_N = \frac{A^2}{\sigma^2/N} = N\,\mathrm{SNR}_1, \qquad \mathrm{SNR}_N\,[\mathrm{dB}] = \mathrm{SNR}_1\,[\mathrm{dB}] + 10\log_{10} N"></div>
+  <p class="say">쉽게 말하면: 측정을 N번 하면 신호 A는 N번 똑같이 더해지고 (평균에서 그대로 A), noise는 independent하게 흔들려 서로 일부 지워집니다 (variance가 σ²/N). 그래서 power의 비 SNR은 N배입니다. dB로는 10배마다 10 dB, 2배마다 3 dB씩 오르고, 같은 gain을 더 얻으려면 측정 시간이 10배씩 필요합니다. oscilloscope의 averaging, lock-in amplifier, GPS의 긴 correlation이 모두 이 원리입니다. 단, noise가 independent해야 하고 신호가 변하지 않아야 합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>A = 0.2 V, σ = 1 V: <span class="m" data-tex="\mathrm{SNR}_1 = 0.04">\mathrm{SNR}_1 = 0.04</span> (−13.98 dB). N = 100이면 noise standard deviation 0.1 V, SNR = 4 (6.02 dB): 20 dB gain.</li>
+      <li>SNR 10 dB (= 10)에는 N = 10/0.04 = 250, 20 dB (= 100)에는 N = 2500번.</li>
+      <li>N을 2배로 하면 +3.01 dB, noise standard deviation을 절반으로 줄이려면 N을 4배로 (√N).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.2</b> (Law of large numbers), <b>MIT 6.041SC L19</b>. noise가 correlated일 때는 15장의 spectrum으로.</p>
+  <p class="key"><b>기억할 한 줄.</b> independent noise를 N번 평균하면 noise power는 1/N, SNR은 N배 (<span class="m" data-tex="+10\log_{10} N">+10\log_{10} N</span> dB): 10배 = 10 dB, 2배 = 3 dB.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 공정한 주사위 두 개의 합 S에 대해 P(S = 9)와 P(S ≥ 10)은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>합 9: (3,6), (4,5), (5,4), (6,3)의 4칸이므로 4/36 = 0.1111.</li>
+      <li>합 10, 11, 12는 3 + 2 + 1 = 6칸이므로 6/36 = 0.1667.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> X와 Y는 independent하고 둘 다 P(0) = 0.5, P(1) = 0.3, P(2) = 0.2입니다. S = X + Y의 PMF와 E[S]를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>convolution: P(S = 2) = 0.5·0.2 + 0.3·0.3 + 0.2·0.5 = 0.29. 같은 방법으로 S = 0, 1, 2, 3, 4에서 0.25, 0.3, 0.29, 0.12, 0.04.</li>
+      <li>E[S] = 2E[X] = 2·0.7 = 1.4 (PMF로 계산해도 1.4).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> X, Y ~ U(0, 1) independent일 때 P(X + Y ≤ 1.5)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>삼각형 PDF에서 1.5 오른쪽은 밑변 0.5, 높이 0.5인 삼각형: 넓이 0.125.</li>
+      <li><span class="m" data-tex="1 - 0.125 = 0.875">1 - 0.125 = 0.875</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> independent한 <span class="m" data-tex="X_1 \sim \mathrm{Poisson}(2)">X_1 \sim \mathrm{Poisson}(2)</span>, <span class="m" data-tex="X_2 \sim \mathrm{Poisson}(3)">X_2 \sim \mathrm{Poisson}(3)</span>의 합 S에 대해 P(S = 0)과 P(S = 1)은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>MGF의 곱 <span class="m" data-tex="e^{2(e^s - 1)}e^{3(e^s - 1)} = e^{5(e^s - 1)}">e^{2(e^s - 1)}e^{3(e^s - 1)} = e^{5(e^s - 1)}</span>이므로 S ~ Poisson(5).</li>
+      <li><span class="m" data-tex="P(S = 0) = e^{-5} = 0.0067">P(S = 0) = e^{-5} = 0.0067</span>, <span class="m" data-tex="P(S = 1) = 5e^{-5} = 0.0337">P(S = 1) = 5e^{-5} = 0.0337</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> 평균 50, standard deviation 5인 양에 대해 distribution을 모를 때 P(40 &lt; X &lt; 60)은 적어도 얼마일까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Chebyshev: <span class="m" data-tex="P(|X - 50| \ge 10) \le 25/100 = 0.25">P(|X - 50| \ge 10) \le 25/100 = 0.25</span>.</li>
+      <li>그래서 <span class="m" data-tex="P(40 \lt X \lt 60) \ge 1 - 0.25 = 0.75">P(40 \lt X \lt 60) \ge 1 - 0.25 = 0.75</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> σ = 2인 측정을 n번 평균합니다. Chebyshev로 <span class="m" data-tex="P(|\bar X_n - \mu| \ge 0.5) \le 0.1">P(|\bar X_n - \mu| \ge 0.5) \le 0.1</span>이 되려면 n은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sigma^2/(n\varepsilon^2) = 4/(0.25\,n) \le 0.1">\sigma^2/(n\varepsilon^2) = 4/(0.25\,n) \le 0.1</span>.</li>
+      <li><span class="m" data-tex="n \ge 4/(0.1 \cdot 0.25) = 160">n \ge 4/(0.1 \cdot 0.25) = 160</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> packet 100개의 처리 시간은 서로 independent한 exponential (평균 1 ms)입니다. 총 시간이 110 ms를 넘을 확률을 CLT로 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>평균 100, variance 100 (standard deviation 10).</li>
+      <li><span class="m" data-tex="P(S &gt; 110) \approx Q((110 - 100)/10) = Q(1) = 0.1587">P(S &gt; 110) \approx Q((110 - 100)/10) = Q(1) = 0.1587</span>. 정확한 값 (Erlang)은 0.1583으로, 평균에서 1σ 거리라 CLT가 잘 맞습니다.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: PMF convolution</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> X는 {0, 1, 2, 3}에서 같은 확률, Y는 {0, 1}에서 같은 확률이고 independent입니다. S = X + Y의 PMF, 평균, variance를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>칸 8개가 같은 확률 1/8: S = 0, 1, 2, 3, 4에 1, 2, 2, 2, 1칸이므로 1/8, 1/4, 1/4, 1/4, 1/8.</li>
+      <li>E[S] = 1.5 + 0.5 = 2, Var(S) = 1.25 + 0.25 = 1.5 (independent이므로 variance가 더해짐).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: PDF convolution</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> X, Y ~ Exp(λ = 2)가 independent일 때 Z = X + Y의 PDF를 convolution으로 구하고 P(Z ≤ 1)을 계산하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="f_Z(z) = \int_0^z 2e^{-2x}\, 2e^{-2(z - x)}\, dx = 4e^{-2z}\int_0^z dx = 4z e^{-2z}">f_Z(z) = \int_0^z 2e^{-2x}\, 2e^{-2(z - x)}\, dx = 4e^{-2z}\int_0^z dx = 4z e^{-2z}</span> (z ≥ 0).</li>
+      <li><span class="m" data-tex="P(Z \le 1) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940">P(Z \le 1) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940</span>. 평균 1, variance 0.5.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> integral 범위를 0에서 ∞로 두는 것. <span class="m" data-tex="f_Y(z - x)">f_Y(z - x)</span>는 x &gt; z이면 0이라 범위가 0에서 z입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MGF로 합의 distribution</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> independent한 noise source 4개가 각각 <span class="m" data-tex="\mathcal N(0, 1\ \mathrm{mV}^2)">\mathcal N(0, 1\ \mathrm{mV}^2)</span>입니다. MGF로 합 S의 distribution을 구하고 P(|S| &gt; 4 mV)를 계산하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="M_S(s) = (e^{s^2/2})^4 = e^{4s^2/2}">M_S(s) = (e^{s^2/2})^4 = e^{4s^2/2}</span>이므로 <span class="m" data-tex="S \sim \mathcal N(0, 4)">S \sim \mathcal N(0, 4)</span>, standard deviation 2 mV.</li>
+      <li><span class="m" data-tex="P(|S| &gt; 4) = 2Q(4/2) = 2Q(2) = 0.0455">P(|S| &gt; 4) = 2Q(4/2) = 2Q(2) = 0.0455</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> standard deviation을 더해 4 mV로 놓는 것. 더해지는 것은 variance입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: inequality와 정확한 값 비교</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E4.</b> 1 ms 동안 도착하는 packet 수 X ~ Poisson(4)입니다. P(X ≥ 10)을 Markov, Chebyshev, 정확한 값으로 각각 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Markov: <span class="m" data-tex="\le 4/10 = 0.4">\le 4/10 = 0.4</span>.</li>
+      <li>Chebyshev (σ² = 4): <span class="m" data-tex="P(X \ge 10) \le P(|X - 4| \ge 6) \le 4/36 = 0.1111">P(X \ge 10) \le P(|X - 4| \ge 6) \le 4/36 = 0.1111</span>.</li>
+      <li>정확한 값: <span class="m" data-tex="1 - \sum_{k=0}^{9} e^{-4}4^k/k! = 0.0081">1 - \sum_{k=0}^{9} e^{-4}4^k/k! = 0.0081</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: CLT로 sample 수 정하기</span><span class="chip lvl">★★★</span><span class="chip">약 10분</span></p>
+    <p class="q"><b>E5.</b> BER가 약 <span class="m" data-tex="10^{-3}">10^{-3}</span>인 link에서 BER를 ±10% (<span class="m" data-tex="\varepsilon = 10^{-4}">\varepsilon = 10^{-4}</span>) 안으로, 95% 확률로 재고 싶습니다. CLT로 필요한 bit 수 n을 구하고, Chebyshev로 구한 n과 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>CLT: <span class="m" data-tex="P(|\bar X_n - p| \ge \varepsilon) \approx 2Q(\varepsilon\sqrt n/\sigma) = 0.05">P(|\bar X_n - p| \ge \varepsilon) \approx 2Q(\varepsilon\sqrt n/\sigma) = 0.05</span>이므로 <span class="m" data-tex="\varepsilon\sqrt n/\sigma = 1.96">\varepsilon\sqrt n/\sigma = 1.96</span>, 즉 <span class="m" data-tex="n = 1.96^2\,p(1-p)/\varepsilon^2 = 383{,}776">n = 1.96^2\,p(1-p)/\varepsilon^2 = 383{,}776</span> bit (오류 약 384개).</li>
+      <li>Chebyshev: <span class="m" data-tex="p(1-p)/(n\varepsilon^2) \le 0.05">p(1-p)/(n\varepsilon^2) \le 0.05</span>에서 <span class="m" data-tex="n = 1{,}998{,}000">n = 1{,}998{,}000</span> bit: 약 5배 더 많습니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> ε에 relative error 0.1을 넣는 것. 식의 ε는 BER 단위의 absolute error <span class="m" data-tex="10^{-4}">10^{-4}</span>입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: averaging gain (dB)</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E6.</b> DC level 1 mV에 noise standard deviation 10 mV가 섞인 sensor입니다. 한 번 측정의 SNR (dB), SNR 10 dB에 필요한 평균 횟수, 그리고 100번 평균했을 때의 SNR을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{SNR}_1 = 1/100 = 0.01">\mathrm{SNR}_1 = 1/100 = 0.01</span>, 즉 −20 dB.</li>
+      <li>10 dB = 10배이므로 N = 10/0.01 = 1000번.</li>
+      <li>N = 100이면 −20 + 20 = 0 dB.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (numpy 2.4, tools/ch13_numbers.py와 같은 이론값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.convolve로 주사위 합의 PMF</b> 주사위 하나의 PMF를 두 번, 세 번 convolution합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+die = np.ones(6) / 6
+two = np.convolve(die, die)          # 합 2..12
+three = np.convolve(two, die)        # 합 3..18
+print(np.round(two * 36).astype(int))
+print(round(two[5], 4), round(three[7], 4), round(three[8], 4))   # p(7), p(10), p(11)
+print(round((np.arange(3, 19) * three).sum(), 4))                 # 평균</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[1 2 3 4 5 6 5 4 3 2 1]
+0.1667 0.125 0.125
+10.5</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">CLT: exponential 합의 꼬리</b> standardize한 합 <span class="m" data-tex="Z_n">Z_n</span>의 <span class="m" data-tex="P(Z_n &gt; 2)">P(Z_n &gt; 2)</span>를 simulation, 정확한 값 (gamma), Q(2)와 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import gamma, norm
+rng = np.random.default_rng(13)
+for n in [1, 5, 30]:
+    s = rng.exponential(1.0, size=(200_000, n)).sum(axis=1)
+    z = (s - n) / np.sqrt(n)
+    print(n, round((z &gt; 2).mean(), 4), round(gamma(n).sf(n + 2 * np.sqrt(n)), 4), round(norm.sf(2), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">1 0.0501 0.0498 0.0228
+5 0.0407 0.041 0.0228
+30 0.0312 0.0316 0.0228</p><p>열은 n, simulation, 정확한 값 (gamma), Q(2)입니다. 둘째 열 (simulation)은 seed에 따라 조금씩 다릅니다 (numpy 2.4, seed 13). 정확한 값은 n이 클수록 Q(2) = 0.0228에 다가가지만 n = 30에서도 0.0316으로 아직 큽니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">N번 평균으로 SNR 올리기</b> noise 속 DC level 0.2 V를 N개씩 평균하고 SNR을 dB로 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(7)
+A, sigma = 0.2, 1.0
+for N in [1, 10, 100, 1000]:
+    y = A + sigma * rng.standard_normal((2000, N))
+    ybar = y.mean(axis=1)                       # 평균값 2000개
+    snr = A**2 / ybar.var()
+    print(N, round(10 * np.log10(snr), 2))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">1 -13.84
+10 -3.88
+100 5.8
+1000 16.14</p><p>이론은 −13.98, −3.98, 6.02, 16.02 dB (8절). 잰 값은 평균값 2000개의 variance로 구했으므로 seed에 따라 0.2 dB 안팎 다릅니다 (numpy 2.4, seed 7).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="p_{X+Y} = p_X * p_Y">p_{X+Y} = p_X * p_Y</span>: 뒤집어 밀어 겹친 곱의 합; 주사위 둘 = 삼각형.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="f_{X+Y}(z) = \int f_X(x) f_Y(z - x)\,dx">f_{X+Y}(z) = \int f_X(x) f_Y(z - x)\,dx</span>; 합할수록 PDF가 부드럽고 넓어진다.</td></tr>
+      <tr><td class="num">3</td><td>independent 합의 MGF는 곱: Bernoulli → binomial, Poisson → Poisson, Gaussian → Gaussian.</td></tr>
+      <tr><td class="num">4</td><td>Markov <span class="m" data-tex="E[X]/a">E[X]/a</span>, Chebyshev <span class="m" data-tex="\sigma^2/a^2">\sigma^2/a^2</span>: 어디에나 맞지만 느슨하다.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="\mathrm{Var}(\bar X_n) = \sigma^2/n">\mathrm{Var}(\bar X_n) = \sigma^2/n</span> → sample mean은 μ로 모인다 (weak LLN).</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="(S_n - n\mu)/(\sigma\sqrt n) \to \mathcal N(0, 1)">(S_n - n\mu)/(\sigma\sqrt n) \to \mathcal N(0, 1)</span>; 치우친 distribution일수록 느리다.</td></tr>
+      <tr><td class="num">7</td><td>CLT는 평균 근처에서 정확, 먼 꼬리에서는 몇 배씩 틀릴 수 있다.</td></tr>
+      <tr><td class="num">8</td><td>N번 평균: SNR × N = <span class="m" data-tex="+10\log_{10} N">+10\log_{10} N</span> dB.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="p_X">p_X</span> * <span class="m" data-tex="p_Y">p_Y</span></td><td>convolution</td><td>뒤집어 밀어 겹친 곱의 합</td></tr>
+      <tr><td><span class="m" data-tex="M_X">M_X</span>(s)</td><td>moment generating function</td><td><span class="m" data-tex="E[e^{sX}]">E[e^{sX}]</span>; independent 합에서 곱</td></tr>
+      <tr><td>P(X ≥ a) ≤ E[X]/a</td><td>Markov inequality</td><td>평균만으로 꼬리 누르기</td></tr>
+      <tr><td>P(|X − μ| ≥ a) ≤ σ²/a²</td><td>Chebyshev inequality</td><td>variance로 꼬리 누르기</td></tr>
+      <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean</td><td>sample n개의 평균</td></tr>
+      <tr><td>i.i.d.</td><td>independent and identically distributed</td><td>independent하고 같은 distribution</td></tr>
+      <tr><td>WLLN</td><td>weak law of large numbers</td><td>sample mean이 μ로 모인다</td></tr>
+      <tr><td>CLT</td><td>central limit theorem</td><td>standardize한 합 → N(0, 1)</td></tr>
+      <tr><td><span class="m" data-tex="Z_n">Z_n</span></td><td>standardized sum</td><td>평균 0, variance 1로 맞춘 합</td></tr>
+      <tr><td>continuity correction</td><td>continuity correction</td><td>정수 값의 막대 가장자리 (t + 0.5)에서 자르기</td></tr>
+      <tr><td>SNR</td><td>signal-to-noise ratio</td><td>신호 power ÷ noise power</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 14장 sample mean, confidence interval, hypothesis test. 이 장의 CLT로 '측정값 n개에서 구한 평균이 참값 근처 어디까지인가'를 구간으로 말하고 (<span class="m" data-tex="\bar X_n \pm 1.96\,\sigma/\sqrt n">\bar X_n \pm 1.96\,\sigma/\sqrt n</span>), noise 속 0/1 판정을 hypothesis test로 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch13.js"></script>
+</body>
+</html>

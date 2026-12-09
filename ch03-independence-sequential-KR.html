@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 3장 · Independence와 sequential experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="3" data-base="ch03-independence-sequential">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 3장 · PART I · WEEK 3</p>
+  <h1>Independence와 sequential experiment</h1>
+  <p class="topic">independent event와 곱 규칙, pairwise independence와 mutual independence (parity bit), conditional independence (공통 원인), tree로 그리는 sequential experiment, 직렬·병렬 system의 reliability, repetition code와 다수결 decoding, 반복 시행과 '적어도 한 번', multi-hop 경로의 재전송</p>
+  <p class="lead">2장에서는 정보가 확률을 바꾸는 모습을 봤습니다. 이 장은 정보가 확률을 바꾸지 않는 경우, 즉 independence를 다룹니다. independent이면 '그리고'의 확률이 곱으로 나뉘어서, 여러 단계의 실험, 부품 여러 개로 만든 system, 같은 bit를 여러 번 보내는 code의 확률을 손으로 계산할 수 있습니다. 먼저 주사위 36칸에서 곱이 되는지 확인하고, 쌍마다 independent인 것만으로는 모자란 경우 (parity bit)와 공통 원인이 만드는 dependence (conditional independence)을 봅니다. 그다음 tree, 직렬·병렬 reliability, repetition code, '적어도 한 번'의 <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>을 EE 예로 계산하고, 마지막으로 multi-hop 경로에서 재전송을 어디서 하는 것이 나은지 비교합니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="3장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">3장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">independence를 확인하기</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">P(A ∩ B) = P(A) P(B)</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① 곱이 되나</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">3</tspan><tspan dy="-3.3"> = </tspan><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">1</tspan><tspan dy="-3.3"> ⊕ </tspan><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">2</tspan><tspan dy="-3.3"></tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Pairwise vs mutual</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">conditional independence</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ 공통 원인</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">bit가 hop을 여러 번 지남</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Tree 위의 실험</text></a>
+      <text x="764" y="136" font-size="11.5" font-weight="700" fill="var(--fa)" text-anchor="end">곱으로 푸는 EE 문제</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">pⁿ, 1 − (1 − p)ⁿ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ 직렬·병렬 reliability</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">3ε² − 2ε³</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Repetition code</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">n번 중 적어도 한 번</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 재전송</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">hop마다 vs 끝에서 끝까지</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 응용: multi-hop</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m3a)"/><path d="M376 81H394" marker-end="url(#m3a)"/><path d="M566 81H592" marker-end="url(#m3a)"/><path d="M186 173H204" marker-end="url(#m3a)"/><path d="M376 173H394" marker-end="url(#m3a)"/><path d="M566 173H592" marker-end="url(#m3a)"/><path d="M101 110V142" stroke-dasharray="3 3" marker-end="url(#m3a)"/></g>
+      <text x="112" y="131" font-size="10.5" fill="var(--muted)">independent이면 곱한다</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="곱이 되나"><span class="no">1</span>Independence: 확률이 곱으로 나뉘는지 확인하기</h2>
+  <div class="ask"><p class="tag">질문</p><p>주사위 두 개에서 '첫째가 짝수'와 '합이 7'은 서로 관계가 있을까요? 합이 7이라는 말을 들으면 첫째가 짝수일 확률이 바뀔까요? '관계가 없다'를 숫자로 어떻게 확인할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>independent events</dt><dd><span class="m" data-tex="P(A \cap B) = P(A)\,P(B)">P(A \cap B) = P(A)\,P(B)</span>인 두 event. <span class="m" data-tex="P(B) \gt 0">P(B) \gt 0</span>이면 <span class="m" data-tex="P(A \mid B) = P(A)">P(A \mid B) = P(A)</span>와 같은 뜻: B를 알아도 A의 확률이 그대로입니다.</dd>
+    <dt>dependent</dt><dd>independent가 아닌 경우. B를 알면 A의 확률이 올라가거나 내려갑니다.</dd>
+    <dt>disjoint와 다름</dt><dd>disjoint는 '함께 일어날 수 없음' (<span class="m" data-tex="P(A \cap B) = 0">P(A \cap B) = 0</span>). 확률이 0보다 큰 두 disjoint event는 오히려 강하게 dependent입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 36칸: A는 주황 테두리, B는 초록 칸, A ∩ B는 주황으로 칠한 칸입니다.</li>
+      <li>오른쪽 넓이 그림: 폭이 P(B)와 P(Bᶜ)인 두 줄에서 A가 차지하는 높이 (주황)입니다. 두 높이가 점선 P(A)와 같으면 independent. A = '첫째 짝수', B = '합 = 7'이면 두 높이가 모두 1/2입니다.</li>
+      <li>B를 '합 ≥ 9'로 바꾸면 높이가 3/5와 6/13으로 갈라집니다 (dependent). A = '합 = 7', B = '같은 눈'은 disjoint라 B 안의 높이가 0: disjoint는 independent가 아닙니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1a"><span>Event A</span>
+        <button type="button" data-v="ev" aria-pressed="true">첫째 짝수</button>
+        <button type="button" data-v="f6" aria-pressed="false">첫째 = 6</button>
+        <button type="button" data-v="s7" aria-pressed="false">합 = 7</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i1b"><span>Event B</span>
+        <button type="button" data-v="o2" aria-pressed="false">둘째 홀수</button>
+        <button type="button" data-v="dbl" aria-pressed="false">같은 눈</button>
+        <button type="button" data-v="s7" aria-pressed="true">합 = 7</button>
+        <button type="button" data-v="s9" aria-pressed="false">합 ≥ 9</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="주사위 36칸의 A와 B, 그리고 B와 Bᶜ 안에서 A가 차지하는 높이를 비교하는 넓이 그림"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Co{A} \cap \Cg{B}) = P(\Co{A})\,P(\Cg{B}) \iff P(A \mid B) = P(A) \iff P(A \mid B) = P(A \mid B^c) \quad (0 \lt P(B) \lt 1)"></div>
+  <div class="derive" aria-label="independence 유도 띠: 같은 높이, 넓이 = 폭 × 높이, 네 조각 모두 곱">
+    <div class="dstep"><span class="dn">1</span><canvas id="d1a" aria-label="B와 Bᶜ 안에서 A의 높이가 같은 넓이 그림"></canvas>
+      <p class="dt">A = '첫째 짝수', B = '합 = 7': B 안에서도 (3/6) B 밖에서도 (15/30) A의 몫은 1/2. 높이가 같습니다.</p>
+      <div class="dm" data-tex="P(A \mid B) = P(A \mid B^c) = P(A) = \tfrac{1}{2}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d1b" aria-label="A ∩ B 사각형의 폭과 높이"></canvas>
+      <p class="dt">A ∩ B는 폭 P(B) × 높이 P(A | B)인 사각형. 높이가 P(A)이니 넓이는 P(B)P(A).</p>
+      <div class="dm" data-tex="P(A \cap B) = \Cg{\tfrac{1}{6}} \cdot \Co{\tfrac{1}{2}} = \tfrac{1}{12}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="네 사각형이 모두 폭 × 높이인 넓이 그림"></canvas>
+      <p class="dt">네 사각형이 모두 '폭 × 높이 = 곱'입니다. 그래서 Aᶜ과 B, A와 Bᶜ, Aᶜ과 Bᶜ도 independent입니다.</p>
+      <div class="dm" data-tex="P(A^c \cap B) = P(A^c)\,P(B), \ \ldots"></div></div>
+  </div>
+  <p class="derive-cap">정의를 곱 <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span>로 쓰는 이유: <span class="m" data-tex="P(B) = 0">P(B) = 0</span>이어도 쓸 수 있고, A와 B의 역할이 대칭이라 <span class="m" data-tex="P(B \mid A) = P(B)">P(B \mid A) = P(B)</span>도 저절로 따라옵니다. 넓이 그림에서 independent는 'A의 띠가 B의 줄들을 같은 높이로 곧게 가로지른다'는 모습입니다.</p>
+  <p class="say">쉽게 말하면: independent는 'B를 알아도 A의 확률을 고칠 필요가 없다'는 뜻입니다. 그러면 '둘 다'의 확률이 곱으로 나뉘고, 이 곱 규칙이 이 장의 모든 계산 (직렬 부품, 여러 번의 전송, 반복 시행)의 출발점입니다. 조심할 점: independence는 Venn diagram의 겹침 모양으로는 보이지 않고 숫자로만 확인됩니다. 겹치지 않는 (disjoint) 두 event는 오히려 서로에 대해 많은 것을 알려 줍니다. 하나가 일어나면 다른 하나는 절대 일어나지 않으니까요.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>A = 첫째 짝수, B = 합 = 7: <span class="m" data-tex="P(A \cap B) = 3/36 = 1/12 = (1/2)(1/6)">P(A \cap B) = 3/36 = 1/12 = (1/2)(1/6)</span> → independent. A ∩ B = {(2,5), (4,3), (6,1)}.</li>
+      <li>A = 첫째 짝수, B = 합 ≥ 9: <span class="m" data-tex="P(A \cap B) = 6/36 \approx 0.1667">P(A \cap B) = 6/36 \approx 0.1667</span>이지만 <span class="m" data-tex="P(A)P(B) = 5/36 \approx 0.1389">P(A)P(B) = 5/36 \approx 0.1389</span> → dependent. <span class="m" data-tex="P(A \mid B) = 3/5">P(A \mid B) = 3/5</span>로 1/2보다 큽니다.</li>
+      <li>A = 합 = 7, B = 같은 눈: disjoint라 <span class="m" data-tex="P(A \cap B) = 0 \ne 1/36">P(A \cap B) = 0 \ne 1/36</span>. B가 일어나면 A의 확률은 1/6에서 0으로 떨어집니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b> (Independence of events), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>기억할 한 줄.</b> independent ⇔ <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span> ⇔ B를 알아도 A의 확률이 그대로. disjoint는 independent가 아니다.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Pairwise vs mutual"><span class="no">2</span>Pairwise와 mutual independence: parity bit</h2>
+  <div class="ask"><p class="tag">질문</p><p>공정한 bit 두 개 <span class="m" data-tex="X_1">X₁</span>, <span class="m" data-tex="X_2">X₂</span>와 그 parity bit <span class="m" data-tex="X_3">X₃</span> = <span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span> (XOR)를 보냅니다. 아무 두 bit를 골라도 서로 independent인데, 세 bit가 모두 independent라고 할 수 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>pairwise independent</dt><dd>쌍마다 <span class="m" data-tex="P(A_i \cap A_j) = P(A_i)P(A_j)">P(A_i \cap A_j) = P(A_i)P(A_j)</span>.</dd>
+    <dt>mutually independent</dt><dd>쌍뿐 아니라 셋, 넷, … 어떤 묶음이든 곱이 됨. 세 event면 <span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = P(A_1)P(A_2)P(A_3)">P(A_1 \cap A_2 \cap A_3) = P(A_1)P(A_2)P(A_3)</span>도 필요하고, n개면 확인할 식이 <span class="m" data-tex="2^n - n - 1">2^n - n - 1</span>개입니다.</dd>
+    <dt><span class="m" data-tex="A_i">A_i</span>, ⊕ (XOR)</dt><dd><span class="m" data-tex="A_i">A_i</span> = '<span class="m" data-tex="X_i = 1">X_i = 1</span>'. ⊕는 두 bit가 다르면 1, 같으면 0 (짝수 parity bit).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>정육면체의 꼭짓점 8개 = 3 bit word 8개입니다. 'parity'로 두면 1이 짝수 개인 word 4개 (000, 011, 101, 110)만 확률 1/4을 갖고, 나머지 넷은 0입니다.</li>
+      <li>event button으로 <span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span>, <span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_3">A₃</span>, <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span>를 차례로 고르세요 (주황 고리 = 그 event의 꼭짓점). 어느 쌍이든 1/4 = (1/2)(1/2)입니다.</li>
+      <li><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span>를 고르면 0인데 곱은 1/8입니다: pairwise일 뿐 mutual은 아닙니다. 세 번째 bit를 'independent bit'로 바꾸면 오른쪽 표의 네 줄이 모두 맞습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2x"><span>세 번째 bit</span>
+        <button type="button" data-v="par" aria-pressed="true">parity <span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span></button>
+        <button type="button" data-v="ind" aria-pressed="false">independent bit</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i2e"><span>Event</span>
+        <button type="button" data-v="12" aria-pressed="true"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span></button>
+        <button type="button" data-v="13" aria-pressed="false"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+        <button type="button" data-v="23" aria-pressed="false"><span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+        <button type="button" data-v="123" aria-pressed="false"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+      </div>
+    </div>
+    <canvas id="cv2" aria-label="3 bit word 8개를 정육면체의 꼭짓점으로 그리고 고른 event를 표시한 그림, 그리고 independence 확인 표"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(A_1 \cap A_2) = P(A_1 \cap A_3) = P(A_2 \cap A_3) = \tfrac{1}{4} = \tfrac{1}{2} \cdot \tfrac{1}{2}, \qquad P(A_1 \cap A_2 \cap A_3) = \Cr{0} \ne \tfrac{1}{8}"></div>
+  <p class="say">쉽게 말하면: bit 하나는 다른 bit 하나에 대해 아무것도 알려 주지 않지만, 두 bit를 함께 보면 세 번째가 정해집니다 (<span class="m" data-tex="X_3 = X_1 \oplus X_2">X_3 = X_1 \oplus X_2</span>). 그래서 '쌍마다 independent'는 '모두 independent'보다 약한 조건입니다. parity check가 오류를 잡는 원리도 이것입니다. 세 bit가 mutually independent가 아니기 때문에, 받은 세 bit가 parity 규칙을 어기면 오류가 있었다는 것을 압니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>parity: <span class="m" data-tex="P(A_1 \cap A_2) = P(\{110\}) = 1/4">P(A_1 \cap A_2) = P(\{110\}) = 1/4</span>, <span class="m" data-tex="P(A_1 \cap A_3) = P(\{101\}) = 1/4">P(A_1 \cap A_3) = P(\{101\}) = 1/4</span>, <span class="m" data-tex="P(A_2 \cap A_3) = P(\{011\}) = 1/4">P(A_2 \cap A_3) = P(\{011\}) = 1/4</span>. 모두 (1/2)(1/2).</li>
+      <li>하지만 <span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = 0 \ne 1/8">P(A_1 \cap A_2 \cap A_3) = 0 \ne 1/8</span>이고, <span class="m" data-tex="P(A_3 \mid A_1 \cap A_2) = 0">P(A_3 \mid A_1 \cap A_2) = 0</span>입니다 (<span class="m" data-tex="X_1">X₁</span> = <span class="m" data-tex="X_2">X₂</span> = 1이면 <span class="m" data-tex="X_3">X₃</span> = 0이 확실).</li>
+      <li>확인할 식의 수: event 3개면 <span class="m" data-tex="2^3 - 3 - 1 = 4">2^3 - 3 - 1 = 4</span>개 (쌍 3 + 셋 1), 4개면 11개, 5개면 26개.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b> (Independence of events: 여러 event의 independence), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>기억할 한 줄.</b> pairwise independent ≠ mutually independent. 모든 묶음이 곱이 되어야 mutual.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="공통 원인"><span class="no">3</span>Conditional independence: 공통 원인을 가진 두 sensor</h2>
+  <div class="ask"><p class="tag">질문</p><p>기계 하나를 sensor 두 개가 감시합니다. 기계가 고장이든 정상이든 그 상태가 정해지면, 두 sensor는 서로 영향 없이 alarm을 냅니다. 그러면 두 sensor의 alarm은 independent일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>conditionally independent</dt><dd><span class="m" data-tex="P(S_1 \cap S_2 \mid F) = P(S_1 \mid F)\,P(S_2 \mid F)">P(S_1 \cap S_2 \mid F) = P(S_1 \mid F)\,P(S_2 \mid F)</span>: 조건 안에서 곱이 됨. 상태마다 (F와 N 모두) 따로 성립해야 합니다.</dd>
+    <dt>F, N</dt><dd>기계 고장 (faulty)과 정상 (normal). 처음 값 <span class="m" data-tex="P(F) = 0.1">P(F) = 0.1</span>.</dd>
+    <dt><span class="m" data-tex="S_1">S₁</span>, <span class="m" data-tex="S_2">S₂</span></dt><dd>sensor 1, 2의 alarm. 처음 값: 고장이면 0.9 (detection), 정상이면 0.05 (false alarm)의 확률로 울림.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 두 사각형은 상태를 알 때입니다. 가로 = <span class="m" data-tex="S_1">S₁</span>, 세로 = <span class="m" data-tex="S_2">S₂</span>, 초록 = 둘 다 alarm. 고장이면 0.9 × 0.9 = 0.81, 정상이면 0.05 × 0.05 = 0.0025: 상태 안에서는 곱 (independent)입니다.</li>
+      <li>오른쪽 넓이 그림은 상태를 모를 때 (둘을 섞음)입니다. <span class="m" data-tex="S_1">S₁</span>이 울린 줄에서 <span class="m" data-tex="S_2">S₂</span>의 높이 0.6167이 울리지 않은 줄의 0.0598보다 훨씬 높습니다: 섞으면 dependent.</li>
+      <li>detection 확률을 false alarm rate와 같게 (예: 둘 다 0.3) 맞추면 sensor가 상태에 대해 아무것도 알려 주지 않아 다시 independent가 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>P(F) <input type="range" id="i3p" min="0.01" max="0.99" step="0.01" value="0.1"><output id="o3p"></output></label>
+      <label>detection <input type="range" id="i3d" min="0" max="1" step="0.01" value="0.9"><output id="o3d"></output></label>
+      <label>false alarm <input type="range" id="i3f" min="0" max="1" step="0.01" value="0.05"><output id="o3f"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="고장일 때와 정상일 때 두 sensor의 곱 그림, 그리고 상태를 모를 때의 넓이 그림"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(S_1 \cap S_2) = \sum_{m \in \{F, N\}} P(m)\,P(S_1 \mid m)\,P(S_2 \mid m) = 0.081 + 0.00225 = \Cg{0.08325} \ne P(S_1)\,P(S_2) = 0.018225"></div>
+  <p class="say">쉽게 말하면: 두 sensor는 서로를 보지 않지만 같은 기계를 봅니다. 한 sensor가 울리면 '기계가 고장이겠구나' (P(F) 0.1 → 0.6667)라고 알게 되고, 그 지식 때문에 다른 sensor도 울릴 것 같아집니다. 공통 원인 (기계 상태)을 조건으로 고정하면 이 연결이 끊어져 곱이 됩니다. 2장 7절에서 같은 검사를 두 번 할 때 쓴 가정이 바로 이것입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="P(S_1) = 0.1 \cdot 0.9 + 0.9 \cdot 0.05 = 0.09 + 0.045 = 0.135">P(S_1) = 0.1 \cdot 0.9 + 0.9 \cdot 0.05 = 0.09 + 0.045 = 0.135</span>, <span class="m" data-tex="P(S_1 \cap S_2) = 0.1 \cdot 0.81 + 0.9 \cdot 0.0025 = 0.081 + 0.00225 = 0.08325">P(S_1 \cap S_2) = 0.1 \cdot 0.81 + 0.9 \cdot 0.0025 = 0.081 + 0.00225 = 0.08325</span>, 그런데 <span class="m" data-tex="P(S_1)P(S_2) = 0.018225">P(S_1)P(S_2) = 0.018225</span>.</li>
+      <li><span class="m" data-tex="P(S_2 \mid S_1) = 0.08325/0.135 \approx 0.6167">P(S_2 \mid S_1) = 0.08325/0.135 \approx 0.6167</span>, <span class="m" data-tex="P(S_2 \mid S_1^c) \approx 0.0598">P(S_2 \mid S_1^c) \approx 0.0598</span>. 한 sensor의 alarm이 다른 sensor의 alarm 확률을 약 4.57배로 올립니다.</li>
+      <li>posterior (2장): 하나가 울리면 <span class="m" data-tex="P(F \mid S_1) = 0.09/0.135 \approx 0.6667">P(F \mid S_1) = 0.09/0.135 \approx 0.6667</span>, 둘 다 울리면 <span class="m" data-tex="P(F \mid S_1 \cap S_2) = 0.081/0.08325 \approx 0.9730">P(F \mid S_1 \cap S_2) = 0.081/0.08325 \approx 0.9730</span>, 하나만 울리면 <span class="m" data-tex="P(F \mid S_1 \cap S_2^c) = 0.009/0.05175 \approx 0.1739">P(F \mid S_1 \cap S_2^c) = 0.009/0.05175 \approx 0.1739</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b> (conditional independence), <b>B&amp;H 2.7</b> (Conditioning as a problem-solving tool), <b>MIT 6.041SC L3</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> 조건 안의 independence ≠ 조건 없는 independence. 공통 원인이 있으면 조건 없이 볼 때 dependent가 된다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Tree 위의 실험"><span class="no">4</span>Sequential experiment와 tree: bit 하나가 hop을 여러 번 지날 때</h2>
+  <div class="ask"><p class="tag">질문</p><p>bit 하나가 relay를 거쳐 hop n개를 지납니다. hop마다 independent하게 확률 ε으로 뒤집힌다면, 끝에서 받은 bit가 틀릴 확률은? ε = 0.1이고 hop이 3개라면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>sequential experiment</dt><dd>단계가 차례로 이어지는 실험. 단계마다 가지를 치는 tree로 그립니다.</dd>
+    <dt>잎의 확률</dt><dd>뿌리에서 잎까지 가지 확률의 곱 (곱셈 법칙). 단계가 independent이면 가지마다 그냥 ε 또는 1 − ε.</dd>
+    <dt>hop, relay</dt><dd>relay에서 relay로 한 번 건너가는 구간 (hop), 그리고 받은 bit를 판정해 다시 보내는 relay.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>tree는 hop마다 '그대로' (위, 1 − ε)와 '뒤집힘' (아래, ε)으로 가지를 칩니다. 동그라미 안의 숫자는 그때의 bit입니다 (0을 보냈다고 둠): 파랑 = 맞음, 빨강 = 틀림.</li>
+      <li>잎을 누르면 그 길과 확률 (가지의 곱)이 나옵니다. 끝에서 틀린 잎은 홀수 번 뒤집힌 잎입니다. n = 3, ε = 0.1이면 빨간 잎을 모두 더해 0.244.</li>
+      <li>오른쪽 막대는 hop 수에 따른 오류 확률입니다. hop이 늘수록 0.5로 다가갑니다: bit가 결국 동전 던지기가 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>hop 수 n <input type="range" id="i4n" min="1" max="4" step="1" value="3"><output id="o4n"></output></label>
+      <label>ε <input type="range" id="i4e" min="0" max="0.5" step="0.01" value="0.1"><output id="o4e"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="hop마다 그대로·뒤집힘으로 가지를 치는 tree와 hop 수에 따른 오류 확률 막대"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cr{\text{wrong after } n \text{ hops}}) = \sum_{k \text{ odd}} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k} = \frac{1 - (1 - 2\varepsilon)^n}{2}"></div>
+  <p class="say">쉽게 말하면: 여러 단계 실험은 tree 하나로 정리됩니다. 잎 하나의 확률은 길을 따라 곱하고 (단계가 independent라 가지마다 ε 또는 1 − ε), 원하는 결과의 잎을 모두 더합니다. 여기서는 '홀수 번 뒤집힘'이 틀린 결과입니다. 닫힌 꼴은 <span class="m" data-tex="(1 - \varepsilon + \varepsilon)^n = 1">(1 - \varepsilon + \varepsilon)^n = 1</span>과 <span class="m" data-tex="(1 - \varepsilon - \varepsilon)^n = (1 - 2\varepsilon)^n">(1 - \varepsilon - \varepsilon)^n = (1 - 2\varepsilon)^n</span>을 binomial 전개해서 빼면 나옵니다. 짝수 번 항은 지워지고 홀수 번 항이 두 번씩 남습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>hop 2개, ε = 0.1: 틀린 잎은 (뒤집힘, 그대로)와 (그대로, 뒤집힘) 둘이라 <span class="m" data-tex="2 \cdot 0.1 \cdot 0.9 = 0.18">2 \cdot 0.1 \cdot 0.9 = 0.18</span>.</li>
+      <li>hop 3개: 한 번 뒤집힘 <span class="m" data-tex="3 \cdot 0.1 \cdot 0.9^2 = 0.243">3 \cdot 0.1 \cdot 0.9^2 = 0.243</span>, 세 번 <span class="m" data-tex="0.1^3 = 0.001">0.1^3 = 0.001</span>, 합 <span class="m" data-tex="0.244 = (1 - 0.8^3)/2 = (1 - 0.512)/2">0.244 = (1 - 0.8^3)/2 = (1 - 0.512)/2</span>. 잎 '뒤집힘, 그대로, 뒤집힘'의 확률은 <span class="m" data-tex="\varepsilon^2(1 - \varepsilon) = 0.009">\varepsilon^2(1 - \varepsilon) = 0.009</span>이고 맞는 잎입니다.</li>
+      <li>ε = 0.1에서 hop 5개면 0.33616, 8개면 0.416114. ε = 0.05로 줄여도 8개면 0.284766: 판정해서 다시 보내는 relay는 오류를 쌓습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.7</b> (Conditioning as a problem-solving tool), <b>MIT 6.041SC L3</b> (Independence), 4장 (binomial).</p>
+  <p class="key"><b>기억할 한 줄.</b> tree에서 잎 = 길의 곱, event = 잎들의 합. hop마다 independent한 오류는 <span class="m" data-tex="(1 - (1 - 2\varepsilon)^n)/2">(1 - (1 - 2\varepsilon)^n)/2</span>로 쌓인다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="직렬·병렬 reliability"><span class="no">5</span>Reliability: 직렬 system과 병렬 system</h2>
+  <div class="ask"><p class="tag">질문</p><p>동작할 확률이 0.9인 부품 4개로 system을 만듭니다. 두 개씩 병렬로 묶은 것을 직렬로 이을 때와, 두 개씩 직렬로 이은 것을 병렬로 묶을 때 중 어느 쪽이 더 믿을 만할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>reliability</dt><dd>정해진 시간 동안 고장 없이 동작할 확률. 부품마다 p이고, 부품의 고장은 서로 independent라고 둡니다.</dd>
+    <dt>직렬</dt><dd>모두 동작해야 system이 동작: <span class="m" data-tex="R = p^n">R = p^n</span>.</dd>
+    <dt>병렬</dt><dd>하나만 동작해도 됨: <span class="m" data-tex="R = 1 - (1 - p)^n">R = 1 - (1 - p)^n</span> (모두 고장 나야 system 고장).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>network를 고르세요. 상자 = 부품, 선 = 연결입니다. 왼쪽 끝에서 오른쪽 끝까지 동작하는 부품만 밟고 가는 길이 있으면 system이 동작합니다.</li>
+      <li>'▶ 재생'을 누르면 시행마다 부품이 무작위로 고장 납니다 (빨간 ×). 동작하는 길은 초록이 되고, 주황 점 (Monte Carlo 비율)이 파란 곡선 (정확한 값)에 다가갑니다.</li>
+      <li>p = 0.9에서 '병렬 둘을 직렬로'는 0.9801, '직렬 둘을 병렬로'는 0.9639입니다. 부품마다 여분을 두는 쪽이 낫습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5n"><span>Network</span>
+        <button type="button" data-v="s3" aria-pressed="false">직렬 3개</button>
+        <button type="button" data-v="p3" aria-pressed="false">병렬 3개</button>
+        <button type="button" data-v="ps" aria-pressed="true">병렬 둘을 직렬로</button>
+        <button type="button" data-v="sp" aria-pressed="false">직렬 둘을 병렬로</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>p <input type="range" id="i5p" min="0.5" max="0.99" step="0.01" value="0.9"><output id="o5p"></output></label>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (100번)</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="부품 network와 무작위 고장 시행, reliability 곡선과 Monte Carlo 점"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="reliability 유도 띠: 직렬은 곱, 병렬은 complement, 섞인 network는 안쪽부터">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="부품 3개를 직렬로 이은 그림"></canvas>
+      <p class="dt">직렬: '모두 동작' = 부품마다 '동작'의 교집합. independent라서 곱입니다.</p>
+      <div class="dm" data-tex="R_{\text{series}} = P(W_1 \cap W_2 \cap W_3) = \Cb{p^3}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="부품 3개를 병렬로 묶고 모두 고장 난 경우를 표시한 그림"></canvas>
+      <p class="dt">병렬: '하나라도 동작'의 complement는 '모두 고장'이고, 그 확률은 <span class="m" data-tex="(1 - p)^3">(1 - p)^3</span>.</p>
+      <div class="dm" data-tex="R_{\text{parallel}} = 1 - \Cr{(1 - p)^3}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="병렬 묶음 둘을 직렬로 이은 그림"></canvas>
+      <p class="dt">섞인 network: 안쪽 묶음을 그 reliability를 가진 부품 하나로 바꾸며 바깥으로 계산합니다.</p>
+      <div class="dm" data-tex="R_{\text{PS}} = \big(1 - (1 - p)^2\big)^2"></div></div>
+  </div>
+  <p class="derive-cap">p = 0.9이면 직렬 3개 0.729, 병렬 3개 0.999. 직렬은 부품이 늘수록 나빠지고 (0.99짜리 부품 10개를 직렬로 이으면 0.9044), 병렬은 좋아집니다. 이 계산은 모두 부품의 고장이 independent라는 가정 위에 있습니다. 같은 전원이나 같은 열을 나누는 부품은 함께 고장 나기 쉬워서 (공통 원인, 3절) 실제 reliability가 이보다 낮을 수 있습니다.</p>
+  <div class="eq" data-tex="R_{\text{series}} = \prod_i p_i, \qquad R_{\text{parallel}} = 1 - \prod_i (1 - p_i)"></div>
+  <p class="say">쉽게 말하면: 직렬은 '그리고' (모두 동작), 병렬은 '또는' (하나라도 동작)입니다. independent이면 '그리고'는 곱이고, '또는'은 complement ('모두 고장')의 곱을 1에서 뺀 것입니다. 복잡한 network도 안쪽 묶음부터 부품 하나로 바꿔 가며 계산합니다. 여분은 고장 나는 곳 가까이, 즉 부품마다 둘 때 효과가 큽니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>p = 0.9: 직렬 3개 <span class="m" data-tex="0.9^3 = 0.729">0.9^3 = 0.729</span>, 병렬 3개 <span class="m" data-tex="1 - 0.1^3 = 0.999">1 - 0.1^3 = 0.999</span>.</li>
+      <li>병렬 둘을 직렬로: <span class="m" data-tex="(1 - 0.1^2)^2 = 0.99^2 = 0.9801">(1 - 0.1^2)^2 = 0.99^2 = 0.9801</span>. 직렬 둘을 병렬로: <span class="m" data-tex="1 - (1 - 0.81)^2 = 1 - 0.0361 = 0.9639">1 - (1 - 0.81)^2 = 1 - 0.0361 = 0.9639</span>.</li>
+      <li>p = 0.9인 부품으로 0.9999를 얻으려면 몇 개를 병렬로? <span class="m" data-tex="1 - 0.1^n \ge 0.9999">1 - 0.1^n \ge 0.9999</span> → n = 4 (3개면 0.999).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b> (Independence of events), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>기억할 한 줄.</b> 직렬 = 곱 <span class="m" data-tex="p^n">p^n</span>, 병렬 = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>. 안쪽 묶음부터 부품 하나로 바꿔 계산한다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Repetition code"><span class="no">6</span>Repetition code와 다수결 decoding</h2>
+  <div class="ask"><p class="tag">질문</p><p>bit 하나를 같은 값으로 3번 (또는 5번) 보내고, 받는 쪽은 다수결로 정합니다. copy마다 independent하게 확률 ε으로 뒤집힌다면 decoding이 틀릴 확률은? ε = 0.1이면 얼마나 좋아질까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>repetition code</dt><dd>bit 하나를 n번 반복해서 보내는 code. rate (정보 bit / 보낸 bit) = 1/n.</dd>
+    <dt>다수결 decoding</dt><dd>n개 copy 중 많은 쪽의 값으로 정함 (n은 홀수). 뒤집힌 copy가 절반을 넘을 때만 틀립니다.</dd>
+    <dt><span class="m" data-tex="P_e(n)">P_e(n)</span></dt><dd>n번 repetition code에서 decoding이 틀릴 확률 (decoded bit error probability).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 bit가 하나씩 n번 반복되어 channel을 지납니다. 빨간 칸 = 뒤집힌 copy, 오른쪽 끝 = 다수결 결과 (✓ 맞음, ✗ 틀림).</li>
+      <li>오른쪽 그래프는 ε에 따른 <span class="m" data-tex="P_e">P_e</span>입니다 (세로축은 log 눈금). n = 1, 3, 5 곡선을 비교하고, 주황 점 (simulation)이 고른 n의 곡선에 붙는지 보세요.</li>
+      <li>ε = 0.1에서 n = 3이면 0.028, n = 5면 0.00856입니다. ε을 0.5로 올리면 모든 곡선이 0.5에서 만납니다: channel이 아무것도 전하지 못하면 반복해도 소용없습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6n"><span>n</span>
+        <button type="button" data-v="1" aria-pressed="false">1</button>
+        <button type="button" data-v="3" aria-pressed="true">3</button>
+        <button type="button" data-v="5" aria-pressed="false">5</button>
+      </div>
+      <label>ε <input type="range" id="i6e" min="0.01" max="0.5" step="0.01" value="0.1"><output id="o6e"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b6p">▶ 재생</button><button type="button" id="b6o">한 번 (bit 1000개)</button><button type="button" id="b6r">처음으로</button></div>
+    <canvas id="cv6" aria-label="n번 반복한 bit가 channel을 지나 다수결로 정해지는 모습과 ε에 따른 오류 확률 곡선"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="repetition code 유도 띠: 오류 pattern 8가지, pattern 하나의 확률, 같은 k끼리 더하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="3개 copy의 오류 pattern 8가지와 다수결이 틀리는 4가지"></canvas>
+      <p class="dt">copy 3개의 오류 pattern은 8가지입니다 (1장). 다수결이 틀리는 것은 오류가 2개 이상인 4가지 (빨간 테두리).</p>
+      <div class="dm" data-tex="\{110,\ 101,\ 011,\ 111\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="pattern 110의 확률을 칸마다 곱하는 그림"></canvas>
+      <p class="dt">copy끼리 independent라서 pattern 하나의 확률은 곱: 오류가 k개면 <span class="m" data-tex="\varepsilon^k (1 - \varepsilon)^{3-k}">\varepsilon^k (1 - \varepsilon)^{3-k}</span>.</p>
+      <div class="dm" data-tex="P(110) = \Cr{\varepsilon} \cdot \Cr{\varepsilon} \cdot (1 - \varepsilon)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="오류 2개인 pattern 3개와 3개인 pattern 1개를 모은 그림"></canvas>
+      <p class="dt">같은 k끼리 모아 더합니다: 오류 2개인 pattern 3개 + 3개인 pattern 1개.</p>
+      <div class="dm" data-tex="P_e(3) = 3\varepsilon^2(1 - \varepsilon) + \varepsilon^3 = 3\varepsilon^2 - 2\varepsilon^3"></div></div>
+  </div>
+  <p class="derive-cap">ε = 0.1이면 <span class="m" data-tex="0.027 + 0.001 = 0.028">0.027 + 0.001 = 0.028</span>. 홀수 n이면 <span class="m" data-tex="P_e(n) = \sum_{k \gt n/2} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k}">P_e(n) = \sum_{k \gt n/2} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k}</span>: 1장의 counting과 이 장의 곱 규칙을 합친 식이고, 4장에서 binomial distribution이라는 이름을 붙입니다.</p>
+  <div class="eq" data-tex="P_e(n) = \sum_{k = (n+1)/2}^{n} \binom{n}{k}\, \Cr{\varepsilon}^k (1 - \Cr{\varepsilon})^{n-k}, \qquad P_e(5) = 10\varepsilon^3(1 - \varepsilon)^2 + 5\varepsilon^4(1 - \varepsilon) + \varepsilon^5"></div>
+  <p class="say">쉽게 말하면: copy가 independent하게 틀리면 여러 개가 동시에 틀릴 확률은 곱이라 아주 작아집니다. 다수결은 절반 넘게 틀려야 틀리니, ε이 작을 때 <span class="m" data-tex="P_e">P_e</span>는 대략 <span class="m" data-tex="\varepsilon^2">\varepsilon^2</span> (n = 3), <span class="m" data-tex="\varepsilon^3">\varepsilon^3</span> (n = 5)처럼 줄어듭니다. 대가는 rate입니다. 3번 보내면 같은 시간에 정보를 1/3만 보냅니다. 같은 식이 hardware에도 나옵니다: module 3개와 다수결 회로를 쓰는 TMR (triple modular redundancy)의 reliability가 <span class="m" data-tex="3p^2 - 2p^3">3p^2 - 2p^3</span>입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>ε = 0.1: n = 1이면 0.1, n = 3이면 <span class="m" data-tex="0.027 + 0.001 = 0.028">0.027 + 0.001 = 0.028</span>, n = 5면 <span class="m" data-tex="0.0081 + 0.00045 + 0.00001 = 0.00856">0.0081 + 0.00045 + 0.00001 = 0.00856</span>.</li>
+      <li>ε = 0.01: n = 3이면 0.000298 (n = 1보다 약 34배 작음), n = 5면 약 <span class="m" data-tex="9.85 \times 10^{-6}">9.85 \times 10^{-6}</span>.</li>
+      <li>TMR: module마다 p = 0.9이고 다수결 회로가 완벽하면 <span class="m" data-tex="R = 3(0.81) - 2(0.729) = 0.972 = 1 - 0.028">R = 3(0.81) - 2(0.729) = 0.972 = 1 - 0.028</span>. ε = 1 − p로 놓은 repetition code와 같은 식입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b>, <b>B&amp;H 3.3</b> (Bernoulli and Binomial, 4장 미리 보기), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>기억할 한 줄.</b> 다수결은 절반 넘게 틀려야 틀린다: <span class="m" data-tex="P_e(3) = 3\varepsilon^2 - 2\varepsilon^3">P_e(3) = 3\varepsilon^2 - 2\varepsilon^3</span>. 대가는 rate 1/n.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="재전송"><span class="no">7</span>'적어도 한 번'과 재전송</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet 하나가 한 번의 시도에서 확률 0.7로 도착하고, 시도끼리 independent입니다. 3번까지 보내면 도착할 확률은? 99.9%를 보장하려면 몇 번까지 보내야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>적어도 한 번</dt><dd>complement '한 번도 안 됨'의 확률 <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span>을 1에서 뺍니다.</dd>
+    <dt>ARQ</dt><dd>automatic repeat request: 도착 확인 (ACK)이 오지 않으면 다시 보내는 방식.</dd>
+    <dt>첫 성공까지 시도 수</dt><dd>k번째에 처음 성공할 확률 <span class="m" data-tex="(1 - p)^{k-1} p">(1 - p)^{k-1} p</span>. 4장의 geometric distribution입니다 (B&amp;H의 Geom은 실패 횟수, 즉 시도 수 − 1을 셉니다).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 그래프는 n번 모두 실패할 확률 <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span>입니다 (세로축 log 눈금이라 곧은 선). 빨간 점선 = 허용하는 실패 확률 1 − 목표, 초록 점 = 그 선 아래로 처음 내려가는 n.</li>
+      <li>p = 0.7, 목표 0.999이면 n = 6입니다 (<span class="m" data-tex="1 - 0.3^6 = 0.999271">1 - 0.3^6 = 0.999271</span>). 5번이면 0.99757로 모자랍니다.</li>
+      <li>'▶ 재생'은 packet마다 성공할 때까지 보내고, 걸린 시도 수를 오른쪽 주황 histogram에 쌓습니다. 파란 점은 <span class="m" data-tex="(1 - p)^{k-1} p">(1 - p)^{k-1} p</span>입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p <input type="range" id="i7p" min="0.1" max="0.95" step="0.01" value="0.7"><output id="o7p"></output></label>
+      <div class="seg" id="i7t"><span>목표</span>
+        <button type="button" data-v="0.99" aria-pressed="false">0.99</button>
+        <button type="button" data-v="0.999" aria-pressed="true">0.999</button>
+        <button type="button" data-v="0.9999" aria-pressed="false">0.9999</button>
+      </div>
+    </div>
+    <div class="ctl"><button type="button" id="b7p">▶ 재생</button><button type="button" id="b7o">한 번 (packet 100개)</button><button type="button" id="b7r">처음으로</button></div>
+    <canvas id="cv7" aria-label="n번 모두 실패할 확률 (log 눈금)과 첫 성공까지의 시도 수 histogram"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cg{\text{at least one success in } n}) = 1 - \Cr{(1 - p)^n}, \qquad n \ge \frac{\ln(1 - r)}{\ln(1 - p)}"></div>
+  <p class="say">쉽게 말하면: '적어도 한 번'은 경우가 많아 직접 세기 어렵지만, complement '한 번도 안 됨'은 independent한 실패의 곱 하나뿐입니다. 그래서 시도를 늘릴수록 실패 확률 <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span>이 기하급수적으로 줄어듭니다. 흔한 실수는 확률을 더하는 것입니다 (3 × 0.7 = 2.1). 더하기는 p가 아주 작을 때만 근사로 맞습니다: p = 0.01, n = 10이면 정확한 값은 0.0956, np = 0.1.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>p = 0.7: 3번 안에 도착할 확률 <span class="m" data-tex="1 - 0.3^3 = 0.973">1 - 0.3^3 = 0.973</span>, 4번 안에 0.9919.</li>
+      <li>목표 0.999: <span class="m" data-tex="n \ge \ln(0.001)/\ln(0.3) = 5.7375">n \ge \ln(0.001)/\ln(0.3) = 5.7375</span> → 6번 (<span class="m" data-tex="1 - 0.3^6 = 0.999271">1 - 0.3^6 = 0.999271</span>). 목표가 0.9999면 8번.</li>
+      <li>첫 성공이 k번째일 확률 (p = 0.7): 0.7, 0.21, 0.063, 0.0189, …로 매번 0.3배가 됩니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 1.6</b> (complement), <b>B&amp;H 2.5</b>, <b>B&amp;H 4.3</b> (Geometric, 4장 미리 보기), <b>MIT 6.041SC L3</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> '적어도 한 번' = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>. 필요한 시도 수는 <span class="m" data-tex="n = \lceil \ln(1 - r)/\ln(1 - p) \rceil">n = \lceil \ln(1 - r)/\ln(1 - p) \rceil</span>.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="응용: multi-hop"><span class="no">8</span>응용: multi-hop 경로에서 어디서 재전송할까</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet이 hop 5개를 지나고, hop마다 도착 확률이 0.8입니다. 시도를 3번까지 허락한다면, hop마다 다시 보내는 것 (hop-by-hop)과 출발지에서 경로 전체를 다시 보내는 것 (end-to-end) 중 어느 쪽이 나을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>h, q, m</dt><dd>hop 수, hop 하나에서 한 번에 도착할 확률, 허락하는 최대 시도 수.</dd>
+    <dt>hop-by-hop</dt><dd>hop마다 최대 m번. hop 하나의 성공 <span class="m" data-tex="1 - (1 - q)^m">1 - (1 - q)^m</span>을 직렬로 이음: <span class="m" data-tex="(1 - (1 - q)^m)^h">(1 - (1 - q)^m)^h</span>.</dd>
+    <dt>end-to-end</dt><dd>경로 전체를 최대 m번. 한 번에 통과할 확률 <span class="m" data-tex="q^h">q^h</span>에 '적어도 한 번': <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 그림은 hop h개인 경로입니다. 'hop-by-hop'은 hop마다 작은 고리로, 'end-to-end'는 경로 전체를 도는 큰 고리로 다시 보냅니다.</li>
+      <li>아래 곡선은 hop마다의 도착 확률 q에 따른 경로의 reliability입니다. q = 0.8, h = 5, m = 3이면 hop-by-hop 0.9606, end-to-end 0.6961.</li>
+      <li>m = 1로 두면 두 곡선이 <span class="m" data-tex="q^h">q^h</span> 하나로 겹칩니다 (재전송 없는 직렬). h를 늘리면 end-to-end가 빨리 나빠집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>hop 수 h <input type="range" id="i8h" min="1" max="8" step="1" value="5"><output id="o8h"></output></label>
+      <label>최대 시도 m <input type="range" id="i8m" min="1" max="5" step="1" value="3"><output id="o8m"></output></label>
+      <label>q <input type="range" id="i8q" min="0.5" max="0.99" step="0.01" value="0.8"><output id="o8q"></output></label>
+      <div class="seg" id="i8s"><span>그림</span>
+        <button type="button" data-v="hop" aria-pressed="true">hop-by-hop</button>
+        <button type="button" data-v="e2e" aria-pressed="false">end-to-end</button>
+      </div>
+    </div>
+    <canvas id="cv8" aria-label="hop h개 경로와 재전송 고리, hop마다의 도착 확률 q에 따른 두 방식의 reliability 곡선"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="R_{\text{hop}} = \Cb{\big(1 - (1 - q)^m\big)^h}, \qquad R_{\text{e2e}} = \Cv{1 - \big(1 - q^h\big)^m}"></div>
+  <p class="say">쉽게 말하면: 두 방식 모두 '직렬'과 '적어도 한 번'을 섞은 것인데 순서가 다릅니다. hop-by-hop은 hop마다 '적어도 한 번'으로 각 hop을 거의 확실하게 만든 뒤 그것을 직렬로 잇습니다. end-to-end는 먼저 직렬로 이어 성공 확률이 <span class="m" data-tex="q^h">q^h</span>로 작아진 경로에 '적어도 한 번'을 씌웁니다. 작은 확률에 재시도를 거는 것은 효과가 적어서, loss가 있는 hop이 많을수록 hop마다 고치는 쪽이 낫습니다 (5절의 '부품마다 여분'과 같은 이유).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>q = 0.8, h = 5, m = 3: hop-by-hop <span class="m" data-tex="(1 - 0.2^3)^5 = 0.992^5 \approx 0.9606">(1 - 0.2^3)^5 = 0.992^5 \approx 0.9606</span>, end-to-end <span class="m" data-tex="1 - (1 - 0.32768)^3 \approx 1 - 0.3039 = 0.6961">1 - (1 - 0.32768)^3 \approx 1 - 0.3039 = 0.6961</span>.</li>
+      <li>m = 1이면 둘 다 <span class="m" data-tex="0.8^5 = 0.32768">0.8^5 = 0.32768</span>: 재전송이 없으면 그냥 직렬 system입니다.</li>
+      <li>end-to-end로 hop-by-hop의 0.960635를 맞추려면 <span class="m" data-tex="m \ge \ln(1 - 0.960635)/\ln(1 - 0.32768) \approx 8.148">m \ge \ln(1 - 0.960635)/\ln(1 - 0.32768) \approx 8.148</span> → 9번 (그때 0.971934). 시도도, 그만큼의 전송 시간도 훨씬 많이 듭니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.5</b>, <b>MIT 6.041SC L3</b> (Independence); 이 장 5절 (직렬·병렬)과 7절 ('적어도 한 번').</p>
+  <p class="key"><b>기억할 한 줄.</b> hop-by-hop <span class="m" data-tex="(1 - (1-q)^m)^h">(1 - (1-q)^m)^h</span> vs end-to-end <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>: 작은 확률에 재시도를 걸지 말고, 고장 나는 곳 가까이에서 고친다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 주사위 두 개에서 '합이 짝수'와 '첫째가 짝수'는 independent일까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(합 짝수) = 1/2, P(첫째 짝수) = 1/2.</li>
+      <li>둘 다 = 첫째 짝수이고 둘째도 짝수 = 9칸: <span class="m" data-tex="9/36 = 1/4 = (1/2)(1/2)">9/36 = 1/4 = (1/2)(1/2)</span> → independent.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> A, B가 independent이고 P(A) = 0.3, P(B) = 0.4일 때 P(A ∪ B)와 P(A ∩ Bᶜ)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(A \cap B) = 0.12">P(A \cap B) = 0.12</span> → <span class="m" data-tex="P(A \cup B) = 0.3 + 0.4 - 0.12 = 0.58">P(A \cup B) = 0.3 + 0.4 - 0.12 = 0.58</span>.</li>
+      <li>A와 Bᶜ도 independent: <span class="m" data-tex="P(A \cap B^c) = 0.3 \times 0.6 = 0.18">P(A \cap B^c) = 0.3 \times 0.6 = 0.18</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> 동작할 확률이 0.95인 부품 4개를 직렬로 이은 사슬의 reliability는? 같은 사슬 두 개를 병렬로 묶으면?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="0.95^4 = 0.81450625 \approx 0.8145">0.95^4 = 0.81450625 \approx 0.8145</span>.</li>
+      <li>병렬: <span class="m" data-tex="1 - (1 - 0.8145)^2 \approx 0.9656">1 - (1 - 0.8145)^2 \approx 0.9656</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> detection 확률이 0.6인 sensor를 independent하게 여러 개 둘 때, 적어도 하나가 잡아낼 확률이 0.99 이상이 되려면 몇 개가 필요할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="1 - 0.4^n \ge 0.99">1 - 0.4^n \ge 0.99</span> ⇔ <span class="m" data-tex="0.4^n \le 0.01">0.4^n \le 0.01</span> ⇔ <span class="m" data-tex="n \ge \ln(0.01)/\ln(0.4) = 5.0259">n \ge \ln(0.01)/\ln(0.4) = 5.0259</span>.</li>
+      <li>6개 (<span class="m" data-tex="0.4^5 = 0.01024">0.4^5 = 0.01024</span>는 0.01보다 크고, <span class="m" data-tex="0.4^6 = 0.004096">0.4^6 = 0.004096</span>).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> ε = 0.05인 channel에서 3번 repetition code의 <span class="m" data-tex="P_e">P_e</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="3 \cdot 0.05^2 \cdot 0.95 + 0.05^3 = 0.007125 + 0.000125 = 0.00725">3 \cdot 0.05^2 \cdot 0.95 + 0.05^3 = 0.007125 + 0.000125 = 0.00725</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> hop 2개를 지나는 bit가 틀릴 확률은? (hop마다 ε = 0.05, independent)</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>틀린 잎 둘: <span class="m" data-tex="2 \cdot 0.05 \cdot 0.95 = 0.095">2 \cdot 0.05 \cdot 0.95 = 0.095</span>.</li>
+      <li>확인: <span class="m" data-tex="(1 - 0.9^2)/2 = 0.095">(1 - 0.9^2)/2 = 0.095</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 'hop마다 0.05씩이니 0.1'이라고 더하는 것. 두 번 다 뒤집히면 다시 맞으므로 그 경우를 빼야 합니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> 기계가 고장일 확률은 0.2이고, sensor 두 개는 고장이면 0.8, 정상이면 0.1의 확률로 alarm을 내며 상태가 정해지면 independent입니다. P(둘 다 alarm)과 P(<span class="m" data-tex="S_1">S₁</span>)P(<span class="m" data-tex="S_2">S₂</span>)를 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(S_1 \cap S_2) = 0.2 \cdot 0.64 + 0.8 \cdot 0.01 = 0.128 + 0.008 = 0.136">P(S_1 \cap S_2) = 0.2 \cdot 0.64 + 0.8 \cdot 0.01 = 0.128 + 0.008 = 0.136</span>.</li>
+      <li><span class="m" data-tex="P(S_1) = 0.16 + 0.08 = 0.24">P(S_1) = 0.16 + 0.08 = 0.24</span>, <span class="m" data-tex="P(S_1)P(S_2) = 0.0576">P(S_1)P(S_2) = 0.0576</span>. 0.136 &gt; 0.0576이라 dependent (공통 원인).</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 개수 표로 independence 확인</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> packet 500개 중 200개는 경로 A, 300개는 경로 B로 갔습니다. 잃은 packet은 30개인데 A에서 12개, B에서 18개입니다. packet loss와 경로는 independent일까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(\text{loss}) = 30/500 = 0.06">P(\text{loss}) = 30/500 = 0.06</span>, <span class="m" data-tex="P(\text{loss} \mid A) = 12/200 = 0.06">P(\text{loss} \mid A) = 12/200 = 0.06</span>, <span class="m" data-tex="P(\text{loss} \mid B) = 18/300 = 0.06">P(\text{loss} \mid B) = 18/300 = 0.06</span>.</li>
+      <li>곱으로도 확인: <span class="m" data-tex="P(A \cap \text{loss}) = 12/500 = 0.024 = 0.4 \times 0.06">P(A \cap \text{loss}) = 12/500 = 0.024 = 0.4 \times 0.06</span> → independent.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: pairwise vs mutual</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> <span class="m" data-tex="P(A) = P(B) = P(C) = 1/2">P(A) = P(B) = P(C) = 1/2</span>, 쌍마다 <span class="m" data-tex="P(A \cap B) = P(A \cap C) = P(B \cap C) = 1/4">P(A \cap B) = P(A \cap C) = P(B \cap C) = 1/4</span>, <span class="m" data-tex="P(A \cap B \cap C) = 1/4">P(A \cap B \cap C) = 1/4</span>입니다. (a) pairwise independent? (b) mutually independent? (c) <span class="m" data-tex="P(A \cup B \cup C)">P(A \cup B \cup C)</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) 쌍마다 1/4 = (1/2)(1/2): 예.</li>
+      <li>(b) <span class="m" data-tex="1/4 \ne 1/8">1/4 \ne 1/8</span>: 아니오.</li>
+      <li>(c) inclusion–exclusion: <span class="m" data-tex="3/2 - 3/4 + 1/4 = 1">3/2 - 3/4 + 1/4 = 1</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 섞인 network의 reliability</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> 부품 1 (0.95), 병렬 묶음 (부품 2, 3, 각 0.8), 부품 4 (0.99)를 차례로 직렬로 이었습니다. 고장이 independent일 때 system의 reliability는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>병렬 묶음: <span class="m" data-tex="1 - 0.2^2 = 0.96">1 - 0.2^2 = 0.96</span>.</li>
+      <li>직렬: <span class="m" data-tex="0.95 \times 0.96 \times 0.99 = 0.90288">0.95 \times 0.96 \times 0.99 = 0.90288</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: repetition code 비교</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> ε = 0.2인 channel에서 n = 1, 3, 5 repetition code의 <span class="m" data-tex="P_e">P_e</span>와 rate를 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>n = 1: 0.2 (rate 1).</li>
+      <li>n = 3: <span class="m" data-tex="3 \cdot 0.04 \cdot 0.8 + 0.008 = 0.096 + 0.008 = 0.104">3 \cdot 0.04 \cdot 0.8 + 0.008 = 0.096 + 0.008 = 0.104</span> (rate 1/3).</li>
+      <li>n = 5: <span class="m" data-tex="10 \cdot 0.008 \cdot 0.64 + 5 \cdot 0.0016 \cdot 0.8 + 0.2^5 = 0.0512 + 0.0064 + 0.00032 = 0.05792">10 \cdot 0.008 \cdot 0.64 + 5 \cdot 0.0016 \cdot 0.8 + 0.2^5 = 0.0512 + 0.0064 + 0.00032 = 0.05792</span> (rate 1/5).</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> n = 3에서 '오류 정확히 2개'만 세는 것. 3개 모두 틀려도 다수결이 틀리므로 <span class="m" data-tex="\varepsilon^3">\varepsilon^3</span>을 더해야 합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: conditional independence + Bayes</span><span class="chip lvl">★★★</span><span class="chip">약 9분</span></p>
+    <p class="q"><b>E5.</b> 기계가 좋은 상태일 확률은 0.9, 나쁜 상태일 확률은 0.1입니다. chip이 불량일 확률은 좋은 상태에서 0.02, 나쁜 상태에서 0.3이고, 상태가 정해지면 chip끼리 independent입니다. chip 두 개가 모두 불량이었습니다. (a) 기계가 나쁜 상태일 확률은? (b) 두 chip의 불량은 (조건 없이) independent일까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="P(\text{bad} \cap DD) = 0.1 \cdot 0.3^2 = 0.009">P(\text{bad} \cap DD) = 0.1 \cdot 0.3^2 = 0.009</span>, <span class="m" data-tex="P(\text{good} \cap DD) = 0.9 \cdot 0.02^2 = 0.00036">P(\text{good} \cap DD) = 0.9 \cdot 0.02^2 = 0.00036</span> → <span class="m" data-tex="0.009/0.00936 \approx 0.9615">0.009/0.00936 \approx 0.9615</span>.</li>
+      <li>(b) <span class="m" data-tex="P(D_1) = 0.03 + 0.018 = 0.048">P(D_1) = 0.03 + 0.018 = 0.048</span>, <span class="m" data-tex="P(D_1)P(D_2) = 0.002304">P(D_1)P(D_2) = 0.002304</span>이지만 <span class="m" data-tex="P(D_1 \cap D_2) = 0.00936">P(D_1 \cap D_2) = 0.00936</span>: dependent.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 'chip끼리 independent'를 조건 없이도 쓰는 것. independent는 상태가 정해졌을 때만이고, 상태를 모르면 불량 chip 하나가 나쁜 상태를 알려 주어 다음 chip의 불량 확률을 올립니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 재전송 설계</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> 시도마다 도착 확률이 0.6입니다 (independent). (a) 4번 안에 도착할 확률은? (b) 0.999 이상이 되려면 최소 몇 번? (c) 그런 hop 3개를 hop마다 (b)의 횟수까지 재전송할 때 경로의 reliability는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="1 - 0.4^4 = 0.9744">1 - 0.4^4 = 0.9744</span>.</li>
+      <li>(b) <span class="m" data-tex="n \ge \ln(0.001)/\ln(0.4) = 7.5388">n \ge \ln(0.001)/\ln(0.4) = 7.5388</span> → 8번 (<span class="m" data-tex="0.4^7 = 0.001638">0.4^7 = 0.001638</span>은 0.001보다 크고 <span class="m" data-tex="0.4^8 = 0.00065536">0.4^8 = 0.00065536</span>).</li>
+      <li>(c) <span class="m" data-tex="(1 - 0.4^8)^3 \approx 0.998035">(1 - 0.4^8)^3 \approx 0.998035</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch03_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">곱이 되는지 세어서 확인</b> 주사위 36칸에서 '첫째 짝수'가 '합 = 7', '합 ≥ 9'와 independent인지 확인합니다.</p>
+    <div class="codebox"><pre>from itertools import product
+from fractions import Fraction
+omega = list(product(range(1, 7), repeat=2))
+def P(ev):
+    return Fraction(sum(1 for w in omega if ev(w)), len(omega))
+A = lambda w: w[0] % 2 == 0                      # 첫째 짝수
+for name, B in [("sum = 7", lambda w: sum(w) == 7), ("sum >= 9", lambda w: sum(w) >= 9)]:
+    pab = P(lambda w: A(w) and B(w))
+    print(name, pab, P(A) * P(B), pab == P(A) * P(B))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">sum = 7 1/12 1/12 True
+sum >= 9 1/6 5/36 False</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">직렬·병렬 reliability: 계산과 Monte Carlo</b> 부품 4개의 고장을 100,000번 뽑아 두 network의 reliability를 정확한 값과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(3)
+p, n = 0.9, 100_000
+up = rng.random((n, 4)) &lt; p                           # 부품마다 동작
+ps = (up[:, 0] | up[:, 1]) &amp; (up[:, 2] | up[:, 3])   # 병렬 둘을 직렬로
+sp = (up[:, 0] &amp; up[:, 1]) | (up[:, 2] &amp; up[:, 3])   # 직렬 둘을 병렬로
+print(round((1 - (1 - p) ** 2) ** 2, 4), ps.mean())
+print(round(1 - (1 - p * p) ** 2, 4), sp.mean())</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.9801 0.9803
+0.9639 0.96389</p><p>각 줄의 둘째 값은 simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 3으로 위의 값.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">3번 repetition code의 error rate</b> math.comb로 정확한 값을 구하고, bit 200,000개를 simulation해서 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from math import comb
+eps, n, N = 0.1, 3, 200_000
+exact = sum(comb(n, k) * eps ** k * (1 - eps) ** (n - k) for k in range(n // 2 + 1, n + 1))
+rng = np.random.default_rng(4)
+flips = rng.random((N, n)) &lt; eps                  # channel이 뒤집는 copy
+wrong = flips.sum(axis=1) &gt; n // 2                # 다수결이 틀림
+print(round(exact, 4), wrong.mean())</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.028 0.02822</p><p>둘째 값은 simulation (seed 4, numpy 2.4)입니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>independent ⇔ <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span>; disjoint는 independent가 아님.</td></tr>
+      <tr><td class="num">2</td><td>pairwise ≠ mutual (parity bit: 쌍마다 1/4, 셋 다 0).</td></tr>
+      <tr><td class="num">3</td><td>상태가 정해지면 independent여도 공통 원인 때문에 조건 없이는 dependent.</td></tr>
+      <tr><td class="num">4</td><td>tree: 잎 = 길의 곱, event = 잎의 합; hop 오류는 <span class="m" data-tex="(1 - (1 - 2\varepsilon)^n)/2">(1 - (1 - 2\varepsilon)^n)/2</span>.</td></tr>
+      <tr><td class="num">5</td><td>직렬 <span class="m" data-tex="p^n">p^n</span>, 병렬 <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; 여분은 부품마다.</td></tr>
+      <tr><td class="num">6</td><td>repetition code: <span class="m" data-tex="P_e(3) = 3\varepsilon^2 - 2\varepsilon^3">P_e(3) = 3\varepsilon^2 - 2\varepsilon^3</span>, rate 1/n.</td></tr>
+      <tr><td class="num">7</td><td>적어도 한 번 = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; 필요한 n = <span class="m" data-tex="\lceil \ln(1 - r)/\ln(1 - p) \rceil">\lceil \ln(1 - r)/\ln(1 - p) \rceil</span>.</td></tr>
+      <tr><td class="num">8</td><td>hop-by-hop <span class="m" data-tex="(1 - (1 - q)^m)^h">(1 - (1 - q)^m)^h</span> &gt; end-to-end <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>P(A ∩ B) = P(A)P(B)</td><td>independent events</td><td>B를 알아도 A의 확률이 그대로</td></tr>
+      <tr><td>쌍마다 / 묶음마다</td><td>pairwise / mutual independence</td><td>쌍마다만 곱 / 모든 묶음이 곱</td></tr>
+      <tr><td>P(A ∩ B | C)</td><td>conditional independence</td><td>조건 C 안에서 곱</td></tr>
+      <tr><td><span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span></td><td>XOR, parity bit</td><td>두 bit가 다르면 1</td></tr>
+      <tr><td>tree</td><td>sequential experiment</td><td>단계마다 가지를 치는 그림</td></tr>
+      <tr><td>R</td><td>reliability</td><td>system이 동작할 확률</td></tr>
+      <tr><td>직렬, 병렬</td><td>series, parallel system</td><td>모두 동작 / 하나라도 동작</td></tr>
+      <tr><td>TMR</td><td>triple modular redundancy</td><td>module 3개 + 다수결</td></tr>
+      <tr><td>(n, 1) code</td><td>repetition code</td><td>bit를 n번 반복</td></tr>
+      <tr><td><span class="m" data-tex="P_e">P_e</span></td><td>decoded bit error probability</td><td>decoding이 틀릴 확률</td></tr>
+      <tr><td>1 − (1 − p)ⁿ</td><td>at least once</td><td>n번 중 적어도 한 번 성공</td></tr>
+      <tr><td>ARQ, ACK</td><td>automatic repeat request, acknowledgement</td><td>확인이 없으면 다시 보냄</td></tr>
+      <tr><td>hop-by-hop, end-to-end</td><td>per-link vs whole-route retransmission</td><td>hop마다 / 경로 전체를 다시 보냄</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 4장 discrete random variable. outcome마다 숫자 (오류 개수, 재전송 횟수)를 붙이면, 이 장의 계산이 binomial, geometric 같은 distribution이 됩니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch03.js"></script>
+</body>
+</html>

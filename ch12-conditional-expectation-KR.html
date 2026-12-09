@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 12장 · Conditional expectation과 estimation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="12" data-base="ch12-conditional-expectation">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 12장 · PART III · WEEK 12</p>
+  <h1>Conditional expectation과 estimation</h1>
+  <p class="topic">E[X | Y = y] = 세로 slice의 평균, random variable E[X | Y]와 tower property (iterated expectation), conditional variance와 variance 분해, MMSE estimate = E[X | Y], linear MMSE estimate와 regression line, ±1 신호의 soft bit tanh(y/σ²), Gaussian 신호의 shrinkage, 측정이 쌓일 때의 sequential estimate</p>
+  <p class="lead">receiver는 보낸 신호 X를 직접 보지 못하고 noise가 섞인 Y만 봅니다. Y를 보고 X를 어떻게 맞혀야 할까요? 이 장은 그림 하나로 답을 시작합니다. (Y, X) 점들의 scatter를 세로로 얇게 자르면 그 slice 안의 X 평균이 E[X | Y = y]이고, slice를 옮기면 그 평균이 곡선을 그립니다. 이 곡선이 오차 제곱의 평균을 가장 작게 하는 estimate (MMSE)입니다. 곡선이 복잡하거나 모르면 직선으로 제한한 LMMSE를 쓰고, data에서 그 직선이 regression line입니다. 예는 길이가 random인 packet의 bit 오류, 생산 line마다 다른 저항, BPSK receiver의 soft bit, amplifier offset을 여러 번 측정하는 sensor입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="12장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">12장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Conditional expectation: 조건 안의 평균</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">E[X | Y = y]</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Slice의 평균</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">E[E[X | Y]] = E[X]</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Tower property</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">within + between</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Variance 분해</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">가장 좋은 추측</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ MMSE = E[X | Y]</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Estimation</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">a + bY, σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan>(1 − ρ²)</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ LMMSE 직선</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">tanh(y/σ²)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ BPSK: 곡선 vs 직선</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">k = σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan>/(σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan> + σ<tspan dy="3.3" font-size="7.92" font-style="italic">N</tspan><tspan dy="-3.3">²</tspan>)</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Gaussian shrinkage</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">측정이 쌓일수록</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 응용: sequential</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m12a)"/><path d="M376 81H394" marker-end="url(#m12a)"/><path d="M566 81H592" marker-end="url(#m12a)"/><path d="M186 173H204" marker-end="url(#m12a)"/><path d="M376 173H394" marker-end="url(#m12a)"/><path d="M566 173H592" marker-end="url(#m12a)"/><path d="M679 110V124H150V142" stroke-dasharray="3 3" marker-end="url(#m12a)"/></g>
+      <text x="162" y="138" font-size="10.5" fill="var(--muted)">곡선이 어렵거나 모르면 직선으로 제한</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Slice의 평균"><span class="no">1</span>E[X | Y = y]: 세로 slice의 평균</h2>
+  <div class="ask"><p class="tag">질문</p><p>BPSK receiver가 Y = 0.8을 받았습니다. 지금까지 Y가 0.8 근처였던 때만 모아 보면, 보낸 X (+1 또는 −1)의 평균은 얼마일까요? y가 바뀌면 그 평균은 어떻게 바뀔까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="E[X \mid A]">E[X \mid A]</span></dt><dd>event A가 일어났다는 것을 알 때 X의 평균. conditional PMF·PDF의 무게 중심입니다.</dd>
+    <dt><span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span></dt><dd>event {Y = y} 안에서의 X 평균. Y가 continuous이면 폭 Δ인 얇은 slice <span class="m" data-tex="|Y - y| \le \Delta/2">|Y - y| \le \Delta/2</span> 안의 평균에서 Δ를 0으로 보낸 값입니다.</dd>
+    <dt><span class="m" data-tex="g(y)">g(y)</span></dt><dd>conditional-mean 곡선 <span class="m" data-tex="g(y) = E[X \mid Y = y]">g(y) = E[X \mid Y = y]</span>: y마다 숫자 하나.</dd>
+    <dt>BPSK, 4-PAM</dt><dd>±1을 보내는 신호, 그리고 −3, −1, 1, 3 네 level 중 하나를 보내는 신호. 받은 신호는 Y = X + N, N은 Gaussian noise입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>model을 고르면 (Y, X) 점이 찍힙니다. 가로축이 받은 Y, 세로축이 보낸 X입니다. 초록 띠가 slice이고, 그 안의 점만 초록으로 칠해집니다.</li>
+      <li>그림을 누르거나 끌어서 (또는 slider y로) slice를 옮기세요. 주황 점 (slice 안 점들의 X 평균)이 보라 곡선 <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span>를 따라갑니다. 오른쪽은 slice 안의 X를 모은 histogram입니다.</li>
+      <li>'▶ 재생'은 점을 계속 더합니다. 점이 많을수록 주황 점이 곡선에 붙습니다. BPSK와 4-PAM에서 X는 몇 가지 값뿐인데도, 평균은 그 사이의 값을 지나갑니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1m"><span>Model</span>
+        <button type="button" data-v="bpsk" aria-pressed="true">BPSK (±1)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian 신호</button>
+        <button type="button" data-v="pam" aria-pressed="false">4-PAM</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>y <input type="range" id="i1y" min="-3" max="3" step="0.05" value="0.8"><output id="o1y"></output></label>
+      <label>slice 폭 Δ <input type="range" id="i1w" min="0.1" max="1" step="0.05" value="0.3"><output id="o1w"></output></label>
+      <button type="button" id="b1p">▶ 재생</button><button type="button" id="b1r">처음으로</button>
+    </div>
+    <canvas id="cv1" aria-label="(Y, X) scatter, 초록 slice, slice 안 X의 평균과 E[X | Y = y] 곡선, 오른쪽에 slice 안 X의 histogram"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[X \mid Y = y] = \sum_x x\, p_{X|Y}(x \mid y) \ \ \text{or} \ \int x\, f_{X|Y}(x \mid y)\, dx, \qquad f_{X|Y}(x \mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}"></div>
+  <p class="say">쉽게 말하면: 조건을 안다는 것은 sample space를 그 조건으로 줄이는 것이었습니다 (2장). E[X | Y = y]는 줄어든 sample space, 즉 Y가 y인 slice 안에서 다시 구한 평균입니다. scatter에서 보면 세로로 얇게 자른 띠의 무게 중심이고, 띠를 옮기면 무게 중심이 곡선 g(y)를 그립니다. Gaussian 신호 (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>)에서는 이 곡선이 직선 0.64y, ±1 신호에서는 S자 모양의 tanh 곡선, 4-PAM에서는 계단 모양입니다. 평균은 X가 실제로는 가질 수 없는 값 (예: 0.9264)일 수도 있습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>Gaussian 신호 (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>): <span class="m" data-tex="E[X \mid Y = y] = 0.64\,y">E[X \mid Y = y] = 0.64\,y</span>, 그래서 <span class="m" data-tex="E[X \mid Y = 0.8] = 0.512">E[X \mid Y = 0.8] = 0.512</span>. slice 안의 퍼짐 (conditional variance)은 y와 상관없이 0.36입니다.</li>
+      <li>BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>): <span class="m" data-tex="P(X = 1 \mid Y = 0.8) = 0.9632">P(X = 1 \mid Y = 0.8) = 0.9632</span>이므로 <span class="m" data-tex="E[X \mid Y = 0.8] = 0.9632 - 0.0368 = 0.9264 = \tanh(0.8/0.49)">E[X \mid Y = 0.8] = 0.9632 - 0.0368 = 0.9264 = \tanh(0.8/0.49)</span> (6절에서 유도). 4-PAM (<span class="m" data-tex="\sigma = 0.5">\sigma = 0.5</span>)에서는 <span class="m" data-tex="E[X \mid Y = 0.5] = 0.964">E[X \mid Y = 0.5] = 0.964</span>, <span class="m" data-tex="E[X \mid Y = 2] = 2">E[X \mid Y = 2] = 2</span>.</li>
+      <li>event로 조건 걸기: 성공 확률 0.6으로 성공할 때까지 보내는 횟수 X (geometric, 값 1, 2, …; B&amp;H의 Geom은 실패 횟수 X − 1을 셉니다)는 <span class="m" data-tex="E[X] = 1/0.6 = 1.6667">E[X] = 1/0.6 = 1.6667</span>. 처음 두 번이 실패했다는 것을 알면 <span class="m" data-tex="E[X \mid X &gt; 2] = 2 + 1.6667 = 3.6667">E[X \mid X &gt; 2] = 2 + 1.6667 = 3.6667</span> (memoryless: 처음부터 다시 시작).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 9.1–9.2</b> (event와 random variable에 대한 conditional expectation), <b>MIT 6.041SC L12</b> (Iterated expectations).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> = Y가 y인 slice 안의 X 평균. y를 움직이면 곡선 g(y)가 된다.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Tower property"><span class="no">2</span>E[X | Y]는 random variable: tower property</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet마다 길이 L (bit 수)이 다르고, bit마다 오류 확률이 p입니다. 길이를 알면 오류 수의 평균은 pL입니다. 길이를 모르는 채로 보면, packet 하나의 평균 오류 수는 얼마일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span></dt><dd>곡선 g에 random한 Y를 넣은 것, g(Y). Y로 무엇이 나오느냐에 따라 값이 바뀌는 random variable입니다.</dd>
+    <dt>tower property</dt><dd><span class="m" data-tex="E[E[X \mid Y]] = E[X]">E[E[X \mid Y]] = E[X]</span>: slice 평균들을 slice의 확률로 가중 평균하면 전체 평균. law of iterated expectation, law of total expectation이라고도 합니다.</dd>
+    <dt>random sum</dt><dd>더하는 개수 L 자체가 random인 합 <span class="m" data-tex="X = B_1 + \cdots + B_L">X = B_1 + \cdots + B_L</span> (packet 안 bit 오류 indicator의 합).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 packet이 계속 도착합니다. 길이는 1000, 2000, 4000 bit 중 하나 (확률 0.5, 0.3, 0.2)이고, 왼쪽에 (길이, 오류 수)가 주황 점으로 쌓입니다.</li>
+      <li>보라 막대는 길이별 평균 <span class="m" data-tex="E[X \mid L = \ell] = p\ell">E[X \mid L = \ell] = p\ell</span>, 주황 짧은 선은 simulation의 길이별 평균입니다. 오른쪽은 random variable <span class="m" data-tex="E[X \mid L]">E[X \mid L]</span>의 PMF: 값 pℓ에 높이 P(L = ℓ)인 막대입니다.</li>
+      <li>오른쪽 PMF의 무게 중심 (초록 삼각형)이 <span class="m" data-tex="E[X] = p\,E[L]">E[X] = p\,E[L]</span>입니다. 모든 packet의 평균 오류 수 (주황 세로선)가 그곳으로 모입니다. p를 바꿔 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>bit 오류 확률 p (×10⁻³) <input type="range" id="i2p" min="0.5" max="2" step="0.25" value="1"><output id="o2p"></output></label>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2o">한 번 (packet 100개)</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="packet 길이와 오류 수의 점, 길이별 평균, 그리고 E[X | L]의 PMF와 그 무게 중심"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="tower property 유도 띠: slice 평균, slice 확률, 가중 평균">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="길이별 오류 수의 점과 길이별 평균 1, 2, 4"></canvas>
+      <p class="dt">길이를 안다고 치면 (slice마다) 평균은 pℓ: 1000, 2000, 4000 bit에서 1, 2, 4.</p>
+      <div class="dm" data-tex="\Cv{E[X \mid L = \ell]} = p\,\ell = 1,\ 2,\ 4"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="길이의 확률 0.5, 0.3, 0.2 막대"></canvas>
+      <p class="dt">각 slice가 얼마나 자주 나오는지가 무게입니다: P(L = ℓ) = 0.5, 0.3, 0.2.</p>
+      <div class="dm" data-tex="\Cb{P(L = \ell)} = 0.5,\ 0.3,\ 0.2"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="평균 1, 2, 4에 무게 0.5, 0.3, 0.2를 얹은 시소가 1.9에서 균형"></canvas>
+      <p class="dt">무게를 얹은 시소의 균형점이 전체 평균: 0.5·1 + 0.3·2 + 0.2·4 = 1.9.</p>
+      <div class="dm" data-tex="E[X] = \sum_\ell \Cv{p\ell}\;\Cb{P(L = \ell)} = 1.9"></div></div>
+  </div>
+  <p class="derive-cap">일반적인 증명은 한 줄입니다: <span class="m" data-tex="E[E[X \mid Y]] = \sum_y \big(\sum_x x\, p_{X|Y}(x \mid y)\big) p_Y(y) = \sum_x \sum_y x\, p_{X,Y}(x, y) = E[X]">E[E[X \mid Y]] = \sum_y \big(\sum_x x\, p_{X|Y}(x \mid y)\big) p_Y(y) = \sum_x \sum_y x\, p_{X,Y}(x, y) = E[X]</span>. 즉 '먼저 slice 안에서 평균, 그다음 slice들을 평균' = '전체 평균'. continuous Y에서는 합이 integral로 바뀝니다.</p>
+  <div class="eq" data-tex="E\big[\Cv{E[X \mid Y]}\big] = E[X], \qquad X = \sum_{i=1}^{L} B_i:\quad E[X] = E\big[E[X \mid L]\big] = E[pL] = p\,E[L]"></div>
+  <p class="say">쉽게 말하면: Y를 보기 전에는 'Y를 본 뒤의 estimate' <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>도 아직 정해지지 않은 random한 숫자입니다. 그 숫자의 평균은 처음부터의 평균 E[X]와 같습니다. 그래서 어려운 평균은 '먼저 무엇을 안다고 치고 (조건), 그다음 그것에 대해 평균'의 두 단계로 나눠 구할 수 있습니다. packet의 오류 수는 길이를 안다고 치면 pL이고, 길이에 대해 평균하면 p E[L]입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>packet: <span class="m" data-tex="E[L] = 0.5 \cdot 1000 + 0.3 \cdot 2000 + 0.2 \cdot 4000 = 1900">E[L] = 0.5 \cdot 1000 + 0.3 \cdot 2000 + 0.2 \cdot 4000 = 1900</span> bit이므로 <span class="m" data-tex="p = 10^{-3}">p = 10^{-3}</span>이면 <span class="m" data-tex="E[X] = 1.9">E[X] = 1.9</span>. <span class="m" data-tex="E[X \mid L]">E[X \mid L]</span>은 1, 2, 4 중 하나 (확률 0.5, 0.3, 0.2)인 random variable입니다.</li>
+      <li>channel 상태: 좋은 상태 (확률 0.7)에서는 전송마다 성공 확률 0.9, 나쁜 상태 (0.3)에서는 0.4. 성공까지의 전송 횟수 평균은 <span class="m" data-tex="0.7 \cdot (1/0.9) + 0.3 \cdot (1/0.4) = 0.7778 + 0.75 = 1.5278">0.7 \cdot (1/0.9) + 0.3 \cdot (1/0.4) = 0.7778 + 0.75 = 1.5278</span>.</li>
+      <li>photon 세기: photodetector에 도착하는 photon 수 <span class="m" data-tex="M \sim \mathrm{Poisson}(50)">M \sim \mathrm{Poisson}(50)</span>, photon마다 detection 확률 0.8이면 detect된 수의 평균은 <span class="m" data-tex="E[0.8\,M] = 40">E[0.8\,M] = 40</span> (6장의 thinning).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 9.2–9.3</b> (random variable에 대한 conditional expectation, 그 성질), <b>MIT 6.041SC L12</b> (Iterated expectations; Sum of a random number of random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>는 Y의 함수인 random variable이고 그 평균은 <span class="m" data-tex="E[X]">E[X]</span>: slice 평균의 평균 = 전체 평균.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Conditional variance"><span class="no">3</span>Conditional variance와 variance의 분해</h2>
+  <div class="ask"><p class="tag">질문</p><p>저항이 세 생산 line (A, B, C)에서 나옵니다. 저항값 전체의 퍼짐은 line 안의 퍼짐과 line 평균끼리의 차이, 두 가지에서 옵니다. 두 퍼짐은 어떻게 더해질까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span></dt><dd>slice 안의 variance: slice 평균 둘레의 퍼짐 <span class="m" data-tex="E[(X - E[X \mid Y = y])^2 \mid Y = y]">E[(X - E[X \mid Y = y])^2 \mid Y = y]</span>.</dd>
+    <dt><span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span></dt><dd>slice 안 퍼짐의 평균 (within). Y를 알아도 남는 퍼짐입니다.</dd>
+    <dt><span class="m" data-tex="\mathrm{Var}(E[X \mid Y])">\mathrm{Var}(E[X \mid Y])</span></dt><dd>slice 평균들의 퍼짐 (between). Y가 설명하는 퍼짐입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 line A, B, C에서 나온 저항 300개입니다 (생산 비율 50%, 30%, 20%). 보라 선은 line 평균, 빨간 막대는 line 안의 ±1 standard deviation, 파란 점선은 전체 평균 100 Ω입니다.</li>
+      <li>'between' slider는 line 평균의 차이를, 'within' slider는 line 안의 퍼짐을 바꿉니다. 오른쪽에서 빨강 (within)과 보라 (between)를 쌓은 막대는 늘 파란 막대 Var(X)와 높이가 같습니다.</li>
+      <li>between을 0으로 하면 line을 알아도 얻는 것이 없고, within을 줄이면 line만 알아도 저항값을 거의 맞힐 수 있습니다. 주황 짧은 선은 저항 300개의 sample variance입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>between <input type="range" id="i3b" min="0" max="2" step="0.1" value="1"><output id="o3b"></output></label>
+      <label>within <input type="range" id="i3w" min="0.2" max="2" step="0.1" value="1"><output id="o3w"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="생산 line 세 개의 저항 점과 line 평균, ±1 standard deviation, 그리고 within + between = Var(X) 막대"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="variance 분해 유도 띠: 평균에서 벗어난 양을 둘로 나누기, cross term이 0, 두 몫의 합">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="점 하나가 벗어난 양을 line 평균까지 (빨강)와 line 평균에서 전체 평균까지 (보라)로 나눈 그림"></canvas>
+      <p class="dt">점 하나가 전체 평균에서 벗어난 양 X − μ를 두 토막으로: 점에서 자기 slice 평균까지 D = X − E[X | Y] (빨강), slice 평균에서 전체 평균까지 V = E[X | Y] − μ (보라).</p>
+      <div class="dm" data-tex="X - \mu = \Cr{D} + \Cv{V}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="한 slice 안의 빨간 토막들이 위아래로 서로 지워지는 그림"></canvas>
+      <p class="dt">제곱해서 평균하면 cross term 2E[DV]도 생기지만, slice 안에서 빨간 토막 D의 합은 0이라 E[DV] = 0입니다.</p>
+      <div class="dm" data-tex="E[\Cr{D}\,\Cv{V}] = 0"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="within 0.875와 between 1.75를 쌓으면 Var(X) 2.625"></canvas>
+      <p class="dt">그래서 Var(X) = E[(D + V)²]에는 두 몫만 남습니다: 빨강 E[D²] = E[Var(X | Y)] (slice 안 퍼짐의 평균), 보라 E[V²] = Var(E[X | Y]) (slice 평균의 퍼짐).</p>
+      <div class="dm" data-tex="\mathrm{Var}(X) = \Cr{E[D^2]} + \Cv{E[V^2]}"></div></div>
+  </div>
+  <p class="derive-cap">2단계에서 cross term이 0인 이유: Y = y로 고정하면 <span class="m" data-tex="E[X \mid Y] - \mu">E[X \mid Y] - \mu</span>는 상수이고, slice 안에서 <span class="m" data-tex="X - E[X \mid Y = y]">X - E[X \mid Y = y]</span>의 평균은 0이기 때문입니다. 그래서 '전체 퍼짐 = slice 안 퍼짐의 평균 + slice 평균의 퍼짐'.</p>
+  <div class="eq" data-tex="\mathrm{Var}(X \mid Y = y) = E\big[(X - E[X \mid Y = y])^2 \,\big|\, Y = y\big], \qquad \mathrm{Var}(X) = \Cr{E[\mathrm{Var}(X \mid Y)]} + \Cv{\mathrm{Var}(E[X \mid Y])}"></div>
+  <p class="say">쉽게 말하면: X가 흔들리는 이유를 'Y 때문'과 'Y를 알아도 남는 것'으로 나눕니다. 보라 부분은 Y를 알면 사라지는 불확실성이고 (estimate가 설명하는 몫), 빨간 부분은 Y를 알아도 남는 불확실성입니다. 다음 절에서 보듯 빨간 부분 <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>이 바로 가장 좋은 estimate의 MSE입니다. 생산 line 예에서는 variance의 2/3가 line 사이의 차이에서 옵니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>저항 (기본값): line 평균 99, 100, 102.5 Ω, 비율 0.5, 0.3, 0.2, line 안 standard deviation 0.5, 1, 1.5 Ω. between <span class="m" data-tex="= 0.5 \cdot 1^2 + 0.3 \cdot 0^2 + 0.2 \cdot 2.5^2 = 1.75">= 0.5 \cdot 1^2 + 0.3 \cdot 0^2 + 0.2 \cdot 2.5^2 = 1.75</span>, within <span class="m" data-tex="= 0.5 \cdot 0.25 + 0.3 \cdot 1 + 0.2 \cdot 2.25 = 0.875">= 0.5 \cdot 0.25 + 0.3 \cdot 1 + 0.2 \cdot 2.25 = 0.875</span>, 합 <span class="m" data-tex="\mathrm{Var}(X) = 2.625\ \Omega^2">\mathrm{Var}(X) = 2.625\ \Omega^2</span> (standard deviation 1.6202 Ω).</li>
+      <li>packet (2절): within <span class="m" data-tex="= E[L\,p(1-p)] = 1.8981">= E[L\,p(1-p)] = 1.8981</span>, between <span class="m" data-tex="= \mathrm{Var}(pL) = p^2\,\mathrm{Var}(L) = 10^{-6} \cdot 1{,}290{,}000 = 1.29">= \mathrm{Var}(pL) = p^2\,\mathrm{Var}(L) = 10^{-6} \cdot 1{,}290{,}000 = 1.29</span>, 합 3.1881. 길이가 늘 1900 bit라면 1.8981뿐이므로, 길이가 random이라서 1.29가 더해집니다.</li>
+      <li>photon (2절): within <span class="m" data-tex="= E[0.8 \cdot 0.2\,M] = 0.16 \cdot 50 = 8">= E[0.8 \cdot 0.2\,M] = 0.16 \cdot 50 = 8</span>, between <span class="m" data-tex="= \mathrm{Var}(0.8\,M) = 0.64 \cdot 50 = 32">= \mathrm{Var}(0.8\,M) = 0.64 \cdot 50 = 32</span>, 합 40 = 평균 40. detect된 수도 Poisson(40)이라는 사실과 맞습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 9.5–9.6</b> (conditional variance, Adam and Eve 예), <b>MIT 6.041SC L12</b> (Sum of a random number of random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> Var(X) = slice 안 퍼짐의 평균 (빨강) + slice 평균의 퍼짐 (보라).</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="MMSE = E[X | Y]"><span class="no">4</span>MMSE estimate: 가장 좋은 추측은 E[X | Y]</h2>
+  <div class="ask"><p class="tag">질문</p><p>X를 숫자 하나로 추측하고 오차의 제곱만큼 비용을 낸다면, 어떤 숫자가 비용의 평균을 가장 작게 할까요? Y를 먼저 볼 수 있다면 어떻게 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>estimator <span class="m" data-tex="\hat X = g(Y)">\hat X = g(Y)</span></dt><dd>Y를 보고 X를 맞히는 규칙 (함수). 그 값이 estimate입니다.</dd>
+    <dt>MSE</dt><dd>mean-square error <span class="m" data-tex="E[(X - \hat X)^2]">E[(X - \hat X)^2]</span>: 오차 제곱의 평균.</dd>
+    <dt>MMSE</dt><dd>minimum mean-square error: MSE가 가장 작은 estimator <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, 그리고 그 MSE <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>.</dd>
+    <dt>orthogonality</dt><dd>MMSE 오차 <span class="m" data-tex="X - E[X \mid Y]">X - E[X \mid Y]</span>는 Y의 어떤 함수 h(Y)와도 uncorrelated: <span class="m" data-tex="E[(X - E[X \mid Y])\,h(Y)] = 0">E[(X - E[X \mid Y])\,h(Y)] = 0</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>)에서 X는 +1 또는 −1입니다. 왼쪽 파란 막대가 X의 확률, 빨간 선이 내 추측 c입니다. slider c를 움직이거나 그림을 끌어 보세요.</li>
+      <li>오른쪽 파란 포물선이 MSE(c)입니다. 'Y 모름'에서는 가장 낮은 곳이 c = 0입니다. X가 절대 가질 수 없는 값이 가장 좋은 추측입니다.</li>
+      <li>'Y = y를 봄'을 누르면 막대가 conditional probability로 바뀌고, 포물선의 바닥이 <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> (보라)로 옮겨 가며 내려갑니다. 바닥의 높이가 <span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span>입니다. slider y도 움직여 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4m"><span>정보</span>
+        <button type="button" data-v="none" aria-pressed="true">Y 모름</button>
+        <button type="button" data-v="obs" aria-pressed="false">Y = y를 봄</button>
+      </div>
+      <label>y <input type="range" id="i4y" min="-2" max="2" step="0.05" value="0.8"><output id="o4y"></output></label>
+      <label>추측 c <input type="range" id="i4c" min="-1.5" max="1.5" step="0.01" value="0.5"><output id="o4c"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="X의 확률 막대와 추측 c, 그리고 c에 따른 MSE 포물선"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[(X - c)^2] = \mathrm{Var}(X) + (c - E[X])^2 \ \Rightarrow\ c^\ast = E[X], \qquad E[(X - g(Y))^2] = \Cr{E[\mathrm{Var}(X \mid Y)]} + E\big[(\Cv{E[X \mid Y]} - g(Y))^2\big]"></div>
+  <p class="say">쉽게 말하면: 숫자 하나로 X를 맞혀야 하면 평균이 가장 좋습니다. 평균에서 벗어난 만큼 (c − E[X])²이 variance 위에 더해지기 때문입니다. Y를 볼 수 있으면 같은 논리를 slice마다 쓰면 됩니다. Y = y인 slice 안에서는 그 slice의 평균 <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span>가 가장 좋고, 모든 y에서 그렇게 고르면 함수 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>가 됩니다. 다른 어떤 함수 g(Y)도 <span class="m" data-tex="E[(E[X \mid Y] - g(Y))^2]">E[(E[X \mid Y] - g(Y))^2]</span>만큼 더 나쁩니다. 오차가 Y의 모든 함수와 orthogonal하므로 생기는 Pythagoras 관계입니다 (B&amp;H의 기하학적 해석).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>BPSK, Y 모름: 가장 좋은 c는 0이고 MSE = Var(X) = 1. c = 0.5로 추측하면 <span class="m" data-tex="1 + 0.5^2 = 1.25">1 + 0.5^2 = 1.25</span>.</li>
+      <li>BPSK, Y = 0.8을 봄: 가장 좋은 c는 0.9264, 그때 MSE = <span class="m" data-tex="\mathrm{Var}(X \mid Y = 0.8) = 1 - 0.9264^2 = 0.1417">\mathrm{Var}(X \mid Y = 0.8) = 1 - 0.9264^2 = 0.1417</span>. hard decision c = 1은 <span class="m" data-tex="0.1417 + 0.0736^2 = 0.1471">0.1417 + 0.0736^2 = 0.1471</span>로 조금 나쁘고, c = 0.5는 0.3236입니다.</li>
+      <li>저항 (3절): line을 모르면 100 Ω으로 추측해 MSE 2.625, line을 알면 line 평균으로 추측해 MSE 0.875 (3분의 1).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 9.3–9.4</b> (성질, conditional expectation의 기하학적 해석), <b>MIT 6.041SC L21</b> (Bayesian Statistical Inference I).</p>
+  <p class="key"><b>기억할 한 줄.</b> 오차 제곱의 평균을 가장 작게 하는 추측은 평균. Y를 보면 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>이고 그 MSE는 <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="LMMSE 직선"><span class="no">5</span>Linear MMSE: 가장 좋은 직선과 regression line</h2>
+  <div class="ask"><p class="tag">질문</p><p><span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>를 구하려면 joint distribution 전체가 필요합니다. 평균, variance, covariance만 안다면 어떻게 할까요? a + bY 꼴의 직선 가운데 가장 좋은 것은 무엇이고, 곡선보다 얼마나 손해를 볼까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>LMMSE</dt><dd>linear MMSE: <span class="m" data-tex="a + bY">a + bY</span> 꼴에서 MSE가 가장 작은 estimator <span class="m" data-tex="\hat X_L">\hat X_L</span>.</dd>
+    <dt>regression line</dt><dd>data의 sample 평균·variance·covariance를 같은 공식에 넣은 직선 (least squares 직선).</dd>
+    <dt><span class="m" data-tex="\rho">\rho</span></dt><dd>correlation coefficient <span class="m" data-tex="\mathrm{Cov}(X, Y)/(\sigma_X \sigma_Y)">\mathrm{Cov}(X, Y)/(\sigma_X \sigma_Y)</span> (11장).</dd>
+    <dt>residual</dt><dd>오차 <span class="m" data-tex="X - \hat X_L">X - \hat X_L</span>: 그림에서 점과 직선 사이의 세로 거리.</dd>
+  </dl></div>
+  <div class="eq" data-tex="\Cb{\hat X_L} = E[X] + \frac{\mathrm{Cov}(X, Y)}{\mathrm{Var}(Y)}\,(Y - E[Y]) = E[X] + \rho\,\frac{\sigma_X}{\sigma_Y}\,(Y - E[Y]), \qquad E[(X - \hat X_L)^2] = \sigma_X^2\,(1 - \rho^2)"></div>
+  <div class="derive" aria-label="LMMSE 유도 띠: intercept, 기울기, 남는 MSE">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="기울기가 같은 직선 세 개 중 중심을 지나는 직선"></canvas>
+      <p class="dt">기울기 b가 무엇이든, 오차의 평균이 0이 되게 a를 고르면 MSE가 줄어듭니다. 그 직선은 중심 (E[Y], E[X])를 지납니다.</p>
+      <div class="dm" data-tex="a = E[X] - b\,E[Y]"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="기울기가 틀리면 residual에 기울어짐이 남고, 맞으면 평평한 그림"></canvas>
+      <p class="dt">residual에 Y로 설명되는 기울어짐이 남아 있으면 기울기를 고쳐 더 줄일 수 있습니다. 그래서 Cov(X − bY, Y) = 0이어야 합니다.</p>
+      <div class="dm" data-tex="b = \frac{\mathrm{Cov}(X, Y)}{\mathrm{Var}(Y)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="variance 1 가운데 0.64는 직선이 설명하고 0.36이 남는 막대"></canvas>
+      <p class="dt">Y가 설명하는 몫 ρ²<span class="m" data-tex="\sigma_X^2">σ_X²</span>을 빼면 MSE가 남습니다. Gaussian 예 (ρ = 0.8)에서는 1 = 0.64 + 0.36.</p>
+      <div class="dm" data-tex="\Cr{E[(X - \hat X_L)^2]} = \sigma_X^2 (1 - \rho^2)"></div></div>
+  </div>
+  <p class="derive-cap">세 단계는 평균, variance, covariance만 씁니다. 그래서 joint distribution을 몰라도 계산할 수 있고, data에 쓰면 regression line이 됩니다. (X, Y)가 jointly Gaussian이면 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>가 정확히 이 직선이라 LMMSE = MMSE입니다 (7절).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>점 300개는 고른 model에서 뽑은 (Y, X)입니다. 직선 위의 동그라미 두 개를 끌면 직선이 바뀌고, 빨간 세로선 (residual)과 MSE가 따라 바뀝니다.</li>
+      <li>처음 직선은 <span class="m" data-tex="\hat X = Y">\hat X = Y</span> ('측정값을 그대로 믿음')입니다. 'least squares 직선'을 누르면 이 점들에서 MSE가 가장 작은 직선으로 갑니다. 아무리 끌어도 그보다 작아지지 않습니다.</li>
+      <li>Gaussian 신호에서는 보라 곡선 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>가 그 직선과 거의 겹칩니다. BPSK와 4-PAM에서는 곡선의 MSE가 어떤 직선보다도 작습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>Model</span>
+        <button type="button" data-v="gauss" aria-pressed="true">Gaussian 신호</button>
+        <button type="button" data-v="bpsk" aria-pressed="false">BPSK (±1)</button>
+        <button type="button" data-v="pam" aria-pressed="false">4-PAM</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5b">least squares 직선</button>
+      <button type="button" id="b5i">측정값 그대로 믿기</button>
+      <button type="button" id="b5f">평평한 직선 (0)</button>
+    </div>
+    <canvas id="cv5" aria-label="scatter 위에서 끌 수 있는 직선, residual, 그리고 내 직선·least squares 직선·E[X | Y] 곡선의 MSE 막대"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <p class="say">쉽게 말하면: 가장 좋은 직선은 두 조건으로 정해집니다. 오차가 평균적으로 0이어야 하고 (그래서 직선은 중심 (E[Y], E[X])를 지남), 오차가 Y와 uncorrelated여야 합니다 (오차에 Y로 설명할 수 있는 기울어짐이 남으면 기울기를 고쳐 더 줄일 수 있으므로). 남는 MSE는 <span class="m" data-tex="\sigma_X^2(1-\rho^2)">\sigma_X^2(1-\rho^2)</span>이라, correlation이 강할수록 Y가 X의 variance를 많이 없앱니다. <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>가 곡선이면 직선은 그만큼 손해를 봅니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>Gaussian 신호 (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>): <span class="m" data-tex="\mathrm{Cov}(X, Y) = 1">\mathrm{Cov}(X, Y) = 1</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 1.5625">\mathrm{Var}(Y) = 1.5625</span>이므로 b = 0.64, ρ = 0.8, MSE = <span class="m" data-tex="1 - 0.64 = 0.36">1 - 0.64 = 0.36</span>. 측정값을 그대로 믿으면 (<span class="m" data-tex="\hat X = Y">\hat X = Y</span>) MSE = <span class="m" data-tex="\sigma_N^2 = 0.5625">\sigma_N^2 = 0.5625</span>.</li>
+      <li>BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>): b = 1/1.49 = 0.6711, LMMSE의 MSE = 0.49/1.49 = 0.3289인데 곡선 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>의 MSE는 0.2251. 4-PAM (<span class="m" data-tex="\sigma = 0.5">\sigma = 0.5</span>): 직선 0.2381, 곡선 0.1029.</li>
+      <li>chip 온도: <span class="m" data-tex="E[X] = E[Y] = 60">E[X] = E[Y] = 60</span> °C, <span class="m" data-tex="\sigma_X = 8">\sigma_X = 8</span>, <span class="m" data-tex="\sigma_Y = 10">\sigma_Y = 10</span>, ρ = 0.9이면 b = 0.72. sensor가 75 °C를 읽으면 <span class="m" data-tex="\hat X = 60 + 0.72 \cdot 15 = 70.8">\hat X = 60 + 0.72 \cdot 15 = 70.8</span> °C, MSE = <span class="m" data-tex="64 \cdot 0.19 = 12.16">64 \cdot 0.19 = 12.16</span> (RMS 오차 3.4871 °C; Y를 안 쓰면 64).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (covariance와 correlation), <b>B&amp;H 9.4</b> (기하학적 해석), <b>MIT 6.041SC L22</b> (Bayesian Statistical Inference II: linear LMS).</p>
+  <p class="key"><b>기억할 한 줄.</b> 가장 좋은 직선은 중심 (E[Y], E[X])를 지나고 기울기는 Cov/Var(Y); MSE = <span class="m" data-tex="\sigma_X^2(1 - \rho^2)">\sigma_X^2(1 - \rho^2)</span>.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="BPSK: tanh vs 직선"><span class="no">6</span>±1 신호: E[X | Y] = tanh(y/σ²)와 직선의 비교</h2>
+  <div class="ask"><p class="tag">질문</p><p>±1 bit가 Gaussian noise를 지나 Y = X + N으로 옵니다. 요즘 decoder는 0/1 판정 대신 'soft bit' <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>를 씁니다. 왜 tanh 모양이고, 직선이나 hard decision보다 얼마나 나을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>LLR</dt><dd>log-likelihood ratio <span class="m" data-tex="\ln\frac{P(X = 1 \mid y)}{P(X = -1 \mid y)} = 2y/\sigma^2">\ln\frac{P(X = 1 \mid y)}{P(X = -1 \mid y)} = 2y/\sigma^2</span> (+1과 −1이 반반일 때).</dd>
+    <dt>soft bit</dt><dd><span class="m" data-tex="E[X \mid Y = y] = \tanh(y/\sigma^2)">E[X \mid Y = y] = \tanh(y/\sigma^2)</span>: '얼마나 확실한가'를 −1과 1 사이의 숫자로 나타낸 것.</dd>
+    <dt>hard decision</dt><dd>sign(y): 무조건 ±1로 판정. 틀리면 오차가 2입니다.</dd>
+    <dt>SNR</dt><dd>여기서는 <span class="m" data-tex="1/\sigma^2">1/\sigma^2</span> (신호 power 1 ÷ noise power), dB로는 <span class="m" data-tex="10\log_{10}(1/\sigma^2)">10\log_{10}(1/\sigma^2)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 받은 y마다의 estimate입니다: 보라 = <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span> (MMSE), 파란 점선 = LMMSE 직선 <span class="m" data-tex="y/(1 + \sigma^2)">y/(1 + \sigma^2)</span>, 빨강 = hard decision sign(y). 회색은 Y의 PDF입니다. 그림을 끌면 y 위치의 세 값이 읽기 칸에 나옵니다.</li>
+      <li>slider σ를 줄이면 (SNR이 높으면) tanh가 sign에 가까워지고, 키우면 직선에 가까워집니다.</li>
+      <li>오른쪽은 σ에 따른 세 estimator의 MSE입니다. 보라가 늘 가장 낮습니다. σ가 1.4826보다 크면 hard decision은 '0이라고 추측' (MSE 1)보다도 나빠집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i6s" min="0.2" max="2" step="0.05" value="0.7"><output id="o6s"></output></label>
+      <label>y <input type="range" id="i6y" min="-3" max="3" step="0.05" value="0.8"><output id="o6y"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="y에 따른 tanh, LMMSE 직선, sign 그래프와 σ에 따른 세 estimator의 MSE"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X = 1 \mid Y = y) = \frac{e^{-(y-1)^2/2\sigma^2}}{e^{-(y-1)^2/2\sigma^2} + e^{-(y+1)^2/2\sigma^2}} = \frac{1}{1 + e^{-2y/\sigma^2}}, \qquad \Cv{E[X \mid Y = y]} = 2P(X = 1 \mid y) - 1 = \tanh(y/\sigma^2)"></div>
+  <div class="eq" data-tex="\text{MSE:}\quad \Cv{1 - E[\tanh^2(Y/\sigma^2)]} \ \le\ \Cb{\frac{\sigma^2}{1 + \sigma^2}} \ \ (\text{line}), \qquad E[(X - \mathrm{sign}(Y))^2] = \Cr{4\,Q(1/\sigma)}"></div>
+  <p class="say">쉽게 말하면: Bayes rule로 '+1을 보냈을 확률'을 구하면 logistic 곡선이 되고, 평균 (+1)·P + (−1)·(1 − P)를 계산하면 tanh가 됩니다. y가 크면 거의 확실하니 ±1에 붙고, y가 0 근처면 모르니 0 근처를 말합니다. SNR이 높으면 tanh는 거의 sign(y)이고 hard decision이 직선보다 낫습니다. SNR이 낮으면 tanh는 거의 직선이고 hard decision은 1보다도 나빠질 수 있습니다. 곡선은 어느 SNR에서나 둘보다 낫습니다. 이 '얼마나 확실한가'를 decoder에 넘기는 것이 soft decoding입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 0.7, y = 0.8: LLR = 2·0.8/0.49 = 3.2653, <span class="m" data-tex="P(X = 1 \mid y) = 1/(1 + e^{-3.2653}) = 0.9632">P(X = 1 \mid y) = 1/(1 + e^{-3.2653}) = 0.9632</span>, soft bit tanh(1.6327) = 0.9264, 직선 0.8/1.49 = 0.5369.</li>
+      <li>σ = 0.7 (SNR 3.10 dB)의 MSE: tanh 0.2251, 직선 0.3289, sign <span class="m" data-tex="4Q(1/0.7) = 0.3063">4Q(1/0.7) = 0.3063</span> (Q(1/0.7) = 0.0766). σ = 0.5 (6.02 dB)에서는 0.0686, 0.2, 0.0910이라 hard decision이 직선보다 낫습니다.</li>
+      <li>σ = 2 (SNR −6.02 dB): tanh(y/4)는 0 근처에서 거의 직선이고 (y = 1에서 0.2449, y/4 = 0.25), MSE 0.7959는 직선의 0.8과 거의 같습니다. sign의 MSE는 <span class="m" data-tex="4Q(0.5) = 1.2342">4Q(0.5) = 1.2342</span>로, 0을 말하는 것 (MSE 1)보다 나쁩니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (Bayes rule), <b>B&amp;H 9.2</b> (random variable에 대한 conditional expectation), <b>MIT 6.041SC L21</b> (Bayesian Statistical Inference I).</p>
+  <p class="key"><b>기억할 한 줄.</b> ±1 신호의 MMSE estimate = soft bit <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span>: SNR이 높으면 sign, 낮으면 직선에 가깝고, 늘 둘보다 낫다.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Gaussian shrinkage"><span class="no">7</span>Gaussian 신호와 Gaussian noise: prior 쪽으로 당기기</h2>
+  <div class="ask"><p class="tag">질문</p><p>amplifier의 offset 전압 X는 datasheet대로 평균 0, standard deviation 2 mV로 퍼져 있습니다. noise가 3 mV인 측정에서 5 mV가 나왔습니다. offset이 5 mV라고 믿어야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>prior</dt><dd>측정 전에 X에 대해 아는 것: <span class="m" data-tex="X \sim \mathcal N(\mu_X, \sigma_X^2)">X \sim \mathcal N(\mu_X, \sigma_X^2)</span>.</dd>
+    <dt>posterior</dt><dd>측정값 Y = y를 본 뒤의 distribution <span class="m" data-tex="f_{X|Y}(x \mid y)">f_{X|Y}(x \mid y)</span>. Gaussian끼리면 다시 Gaussian입니다.</dd>
+    <dt>gain k</dt><dd><span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>: prior 평균에서 측정값 쪽으로 옮겨 가는 비율 (0과 1 사이).</dd>
+    <dt>precision</dt><dd>1/variance. 정보의 양으로, prior와 측정의 precision이 더해집니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>파란 곡선은 prior (측정 전), 주황 곡선은 측정값 y가 말해 주는 likelihood, 보라 곡선은 둘을 곱해 넓이를 1로 맞춘 posterior입니다. 주황 세로선 (측정값)을 끌어 보세요.</li>
+      <li>보라 세로선 (estimate)은 늘 0과 y 사이, 0에서 y까지 거리의 k만큼 간 곳에 있습니다. <span class="m" data-tex="\sigma_N">\sigma_N</span>을 줄이면 (좋은 sensor) k가 1로 가서 측정값을 믿고, <span class="m" data-tex="\sigma_X">\sigma_X</span>를 줄이면 (offset이 원래 작음) 0 근처에 머뭅니다.</li>
+      <li>오른쪽 막대는 세 추측의 MSE입니다: 측정값 그대로 (<span class="m" data-tex="\sigma_N^2">\sigma_N^2</span>), prior 평균 그대로 (<span class="m" data-tex="\sigma_X^2">\sigma_X^2</span>), posterior 평균 (MMSE). 보라가 늘 가장 낮습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\sigma_X">\sigma_X</span> (mV) <input type="range" id="i7x" min="0.5" max="5" step="0.1" value="2"><output id="o7x"></output></label>
+      <label><span class="m" data-tex="\sigma_N">\sigma_N</span> (mV) <input type="range" id="i7n" min="0.5" max="6" step="0.1" value="3"><output id="o7n"></output></label>
+      <label>y (mV) <input type="range" id="i7y" min="-9" max="9" step="0.1" value="5"><output id="o7y"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="prior, likelihood, posterior 곡선과 estimate, 그리고 세 추측의 MSE 막대"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{X|Y}(x \mid y) \propto \Cb{e^{-(x - \mu_X)^2/2\sigma_X^2}}\ \Co{e^{-(y - x)^2/2\sigma_N^2}} \ \Rightarrow\ \Cv{E[X \mid Y = y]} = \mu_X + \underbrace{\frac{\sigma_X^2}{\sigma_X^2 + \sigma_N^2}}_{k}\,(y - \mu_X)"></div>
+  <div class="eq" data-tex="\Cv{\sigma_{X|Y}^2} = \frac{\sigma_X^2\, \sigma_N^2}{\sigma_X^2 + \sigma_N^2} = \Big(\frac{1}{\sigma_X^2} + \frac{1}{\sigma_N^2}\Big)^{-1} = (1 - k)\,\sigma_X^2"></div>
+  <p class="say">쉽게 말하면: prior와 측정은 각자 'X는 여기쯤'이라고 말하는 두 bell curve이고, posterior는 둘을 곱한 것입니다. 곱한 bell curve의 중심은 두 중심의 가중 평균인데, 무게가 precision (1/variance)입니다. 더 확실한 쪽이 더 세게 당깁니다. 그래서 estimate는 측정값을 그대로 쓰지 않고 prior 평균 쪽으로 줄여서 (shrink) 씁니다. Gaussian에서는 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>가 직선이라 MMSE와 LMMSE가 같습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>offset: <span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span> mV, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV, y = 5 mV: k = 4/13 = 0.3077, estimate 1.5385 mV, posterior standard deviation <span class="m" data-tex="\sqrt{36/13} = 1.6641">\sqrt{36/13} = 1.6641</span> mV.</li>
+      <li>precision으로: 1/4 + 1/9 = 0.3611, 그 역수 2.7692 = 36/13. MSE는 측정값 그대로 9, prior 평균 그대로 4, posterior 평균 2.7692 (단위 mV²).</li>
+      <li>좋은 sensor (<span class="m" data-tex="\sigma_N = 1">\sigma_N = 1</span> mV): k = 0.8, estimate 4 mV, posterior standard deviation 0.8944 mV.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II).</p>
+  <p class="key"><b>기억할 한 줄.</b> Gaussian 신호 + Gaussian noise: estimate = prior 평균 + k(y − prior 평균), <span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>; precision은 더해진다.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="응용: sequential estimate"><span class="no">8</span>응용: 측정이 쌓일 때 estimate가 움직이는 모습</h2>
+  <div class="ask"><p class="tag">질문</p><p>같은 offset X를 여러 번 측정합니다 (측정마다 새 noise). 측정이 하나씩 들어올 때 가장 좋은 estimate는 어떻게 움직이고, 오차는 얼마나 빨리 줄어들까요? 그냥 측정값들의 평균보다 나을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\bar Y_n">\bar Y_n</span></dt><dd>측정값 n개의 sample mean.</dd>
+    <dt><span class="m" data-tex="P_n">P_n</span></dt><dd>측정 n개 뒤의 posterior variance = MMSE: <span class="m" data-tex="P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}">P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}</span>.</dd>
+    <dt><span class="m" data-tex="K_n">K_n</span></dt><dd>새 측정을 얼마나 따라갈지 정하는 gain <span class="m" data-tex="P_{n-1}/(P_{n-1} + \sigma_N^2)">P_{n-1}/(P_{n-1} + \sigma_N^2)</span>. 1차원 Kalman filter의 gain과 같은 모양입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 측정값 (주황 점)이 하나씩 들어옵니다. 초록 점선이 참 offset X (실제로는 모르는 값), 보라 선이 MMSE estimate, 보라 띠가 ±2√<span class="m" data-tex="P_n">P_n</span>입니다.</li>
+      <li>주황 점선은 측정값들의 평균 <span class="m" data-tex="\bar Y_n">\bar Y_n</span>입니다. 처음 몇 번은 크게 흔들리지만, 보라 estimate는 prior 평균 0에서 출발해 조심스럽게 움직입니다. n이 커지면 둘이 같아집니다.</li>
+      <li>오른쪽은 n에 따른 MSE입니다: 보라 = <span class="m" data-tex="P_n">P_n</span>, 파란 점선 = sample mean의 <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>. '새 X'로 다른 offset을 뽑거나 <span class="m" data-tex="\sigma_N">\sigma_N</span>을 바꿔 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8o">측정 한 번</button><button type="button" id="b8r">처음으로</button><button type="button" id="b8x">새 X</button>
+      <label><span class="m" data-tex="\sigma_N">\sigma_N</span> (mV) <input type="range" id="i8n" min="0.5" max="6" step="0.5" value="3"><output id="o8n"></output></label>
+    </div>
+    <canvas id="cv8" aria-label="측정값이 쌓일 때 MMSE estimate와 그 띠, sample mean, 참값, 그리고 n에 따른 MSE"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\hat X_n} = \mu_X + \frac{\sigma_X^2}{\sigma_X^2 + \sigma_N^2/n}\,(\Co{\bar Y_n} - \mu_X), \qquad \Cv{P_n} = \Big(\frac{1}{\sigma_X^2} + \frac{n}{\sigma_N^2}\Big)^{-1}"></div>
+  <div class="eq" data-tex="\hat X_n = \hat X_{n-1} + K_n\,(\Co{Y_n} - \hat X_{n-1}), \qquad K_n = \frac{P_{n-1}}{P_{n-1} + \sigma_N^2}, \qquad P_n = (1 - K_n)\,P_{n-1}, \qquad \hat X_0 = \mu_X,\ P_0 = \sigma_X^2"></div>
+  <p class="say">쉽게 말하면: 측정 n개는 측정 하나의 n배 precision을 줍니다 (sample mean의 variance가 <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>이므로). 그래서 7절의 공식에서 <span class="m" data-tex="\sigma_N^2">\sigma_N^2</span>을 <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>으로 바꾸면 됩니다. 매번 처음부터 다시 계산하지 않고, 새 측정이 올 때마다 '(측정값 − 지금 estimate) × gain'만큼 고쳐 가도 같은 답이 나옵니다. gain은 점점 작아집니다: 이미 많이 알수록 새 측정 하나의 무게가 작습니다. prior가 있으면 처음 몇 번은 sample mean보다 훨씬 안정적이고, n이 크면 prior의 영향은 사라집니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV: <span class="m" data-tex="K_1 = 0.3077">K_1 = 0.3077</span>, <span class="m" data-tex="P_1 = 2.7692">P_1 = 2.7692</span>; <span class="m" data-tex="K_2 = 0.2353">K_2 = 0.2353</span>, <span class="m" data-tex="P_2 = 2.1176">P_2 = 2.1176</span>. n = 10이면 <span class="m" data-tex="P_{10} = 0.7347">P_{10} = 0.7347</span> (standard deviation 0.8571 mV)이고, sample mean만 쓰면 0.9 (0.9487 mV).</li>
+      <li>n = 9에서 <span class="m" data-tex="P_9 = 0.8">P_9 = 0.8</span>이고 평균에 곱하는 gain은 <span class="m" data-tex="\sigma_X^2/(\sigma_X^2 + \sigma_N^2/9) = 4/5 = 0.8">\sigma_X^2/(\sigma_X^2 + \sigma_N^2/9) = 4/5 = 0.8</span>: sample mean을 0.8배로 줄여 씁니다.</li>
+      <li>standard deviation 0.5 mV 이하 (<span class="m" data-tex="P_n \le 0.25">P_n \le 0.25</span>)가 되려면 MMSE는 n = 34 (<span class="m" data-tex="P_{34} = 0.2483">P_{34} = 0.2483</span>), sample mean만으로는 n = 36 (<span class="m" data-tex="9/36 = 0.25">9/36 = 0.25</span>).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II), <b>B&amp;H 9.2–9.3</b>. sample mean 자체는 13장과 14장에서 다룹니다.</p>
+  <p class="key"><b>기억할 한 줄.</b> 측정 n개 = precision <span class="m" data-tex="n/\sigma_N^2">n/\sigma_N^2</span> 추가. estimate는 gain만큼 측정 쪽으로 움직이고 MSE는 대략 <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>로 줄어든다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> channel 상태가 좋을 확률은 0.6이고, 전송 성공 확률은 좋은 상태에서 0.8, 나쁜 상태에서 0.3입니다. 성공할 때까지의 전송 횟수 X의 평균은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>상태를 알면 X는 geometric: <span class="m" data-tex="E[X \mid \text{good}] = 1/0.8 = 1.25">E[X \mid \text{good}] = 1/0.8 = 1.25</span>, <span class="m" data-tex="E[X \mid \text{bad}] = 1/0.3 = 3.3333">E[X \mid \text{bad}] = 1/0.3 = 3.3333</span>.</li>
+      <li>tower property: <span class="m" data-tex="0.6 \cdot 1.25 + 0.4 \cdot 3.3333 = 0.75 + 1.3333 = 2.0833">0.6 \cdot 1.25 + 0.4 \cdot 3.3333 = 0.75 + 1.3333 = 2.0833</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> 보낸 bit X와 받은 bit Y의 joint PMF가 P(0,0) = 0.4, P(0,1) = 0.1, P(1,0) = 0.1, P(1,1) = 0.4입니다 (앞이 X). <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>를 Y의 식으로 쓰고 tower property를 확인하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[X \mid Y = 1] = 0.4/0.5 = 0.8">E[X \mid Y = 1] = 0.4/0.5 = 0.8</span>, <span class="m" data-tex="E[X \mid Y = 0] = 0.1/0.5 = 0.2">E[X \mid Y = 0] = 0.1/0.5 = 0.2</span>.</li>
+      <li>그래서 <span class="m" data-tex="E[X \mid Y] = 0.2 + 0.6\,Y">E[X \mid Y] = 0.2 + 0.6\,Y</span> (Y가 두 값뿐이면 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>는 늘 직선으로 쓸 수 있습니다).</li>
+      <li><span class="m" data-tex="E[E[X \mid Y]] = 0.5 \cdot 0.2 + 0.5 \cdot 0.8 = 0.5 = E[X]">E[E[X \mid Y]] = 0.5 \cdot 0.2 + 0.5 \cdot 0.8 = 0.5 = E[X]</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> 1초에 도착하는 packet 수 <span class="m" data-tex="K \sim \mathrm{Poisson}(4)">K \sim \mathrm{Poisson}(4)</span>이고, packet 크기 B는 서로 independent하며 평균 1500 byte, standard deviation 500 byte입니다. 1초 동안 도착한 byte 수 S의 평균과 standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[S \mid K] = 1500\,K">E[S \mid K] = 1500\,K</span>이므로 <span class="m" data-tex="E[S] = 1500 \cdot 4 = 6000">E[S] = 1500 \cdot 4 = 6000</span>.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(S) = E[K]\,\mathrm{Var}(B) + \mathrm{Var}(K)\,E[B]^2 = 4 \cdot 250{,}000 + 4 \cdot 2{,}250{,}000 = 10{,}000{,}000">\mathrm{Var}(S) = E[K]\,\mathrm{Var}(B) + \mathrm{Var}(K)\,E[B]^2 = 4 \cdot 250{,}000 + 4 \cdot 2{,}250{,}000 = 10{,}000{,}000</span>, standard deviation 3162.3 byte.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> within 몫 <span class="m" data-tex="E[K]\mathrm{Var}(B)">E[K]\mathrm{Var}(B)</span>만 쓰는 것. packet 수가 흔들리는 몫 (between, 9,000,000)이 훨씬 큽니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> 두 lot (확률 반반)의 평균이 10과 14, lot 안 standard deviation이 1과 2입니다. Var(X)를 within과 between으로 나눠 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[X] = 12. between = 0.5·(10 − 12)² + 0.5·(14 − 12)² = 4.</li>
+      <li>within = 0.5·1 + 0.5·4 = 2.5.</li>
+      <li>Var(X) = 4 + 2.5 = 6.5.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> E[X] = 2, E[Y] = 0, Var(X) = 4, Var(Y) = 1, Cov(X, Y) = 1.2입니다. LMMSE estimate와 그 MSE, 그리고 Y = 1.5일 때의 estimate를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>b = 1.2/1 = 1.2, <span class="m" data-tex="\hat X_L = 2 + 1.2\,Y">\hat X_L = 2 + 1.2\,Y</span>.</li>
+      <li>MSE = 4 − 1.2²/1 = 4 − 1.44 = 2.56 (ρ = 0.6이므로 4·(1 − 0.36)과 같음).</li>
+      <li>Y = 1.5이면 2 + 1.8 = 3.8.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> BPSK, σ = 0.5에서 y = 0.3을 받았습니다. MMSE estimate, LMMSE estimate, <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>MMSE: tanh(0.3/0.25) = tanh(1.2) = 0.8337.</li>
+      <li><span class="m" data-tex="P(X = 1 \mid y) = (1 + 0.8337)/2 = 0.9168">P(X = 1 \mid y) = (1 + 0.8337)/2 = 0.9168</span>.</li>
+      <li>LMMSE: 0.3/(1 + 0.25) = 0.24.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> prior <span class="m" data-tex="X \sim \mathcal N(10, 3^2)">X \sim \mathcal N(10, 3^2)</span>, noise standard deviation 4, 측정값 y = 16입니다. MMSE estimate와 posterior standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>k = 9/(9 + 16) = 0.36.</li>
+      <li>estimate = 10 + 0.36·6 = 12.16.</li>
+      <li>posterior variance = 9·16/25 = 5.76, standard deviation 2.4.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 측정값 16을 그대로 쓰거나 단순 평균 (10 + 16)/2 = 13을 쓰는 것. 무게는 반반이 아니라 precision의 비율 (1/9 : 1/16)입니다.</p></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 표에서 conditional expectation</span><span class="chip lvl">★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E1.</b> X ∈ {0, 1, 2}, Y ∈ {0, 1}의 joint PMF가 P(0,0) = 0.2, P(1,0) = 0.2, P(2,0) = 0.1, P(0,1) = 0.1, P(1,1) = 0.1, P(2,1) = 0.3입니다 (앞이 X). (a) <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> (b) <span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span> (c) Var(X)를 두 몫으로 나눠 확인하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(Y = 0) = P(Y = 1) = 0.5. <span class="m" data-tex="E[X \mid Y = 0] = (0.2 + 2 \cdot 0.1)/0.5 = 0.8">E[X \mid Y = 0] = (0.2 + 2 \cdot 0.1)/0.5 = 0.8</span>, <span class="m" data-tex="E[X \mid Y = 1] = (0.1 + 2 \cdot 0.3)/0.5 = 1.4">E[X \mid Y = 1] = (0.1 + 2 \cdot 0.3)/0.5 = 1.4</span>.</li>
+      <li><span class="m" data-tex="E[X^2 \mid Y = 0] = (0.2 + 4 \cdot 0.1)/0.5 = 1.2">E[X^2 \mid Y = 0] = (0.2 + 4 \cdot 0.1)/0.5 = 1.2</span>이므로 Var = 1.2 − 0.64 = 0.56; <span class="m" data-tex="E[X^2 \mid Y = 1] = (0.1 + 4 \cdot 0.3)/0.5 = 2.6">E[X^2 \mid Y = 1] = (0.1 + 4 \cdot 0.3)/0.5 = 2.6</span>이므로 Var = 2.6 − 1.96 = 0.64.</li>
+      <li>within = 0.5·0.56 + 0.5·0.64 = 0.6, between = 0.5·0.3² + 0.5·0.3² = 0.09 (E[X] = 1.1). 합 0.69 = <span class="m" data-tex="E[X^2] - E[X]^2 = 1.9 - 1.21">E[X^2] - E[X]^2 = 1.9 - 1.21</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: random sum</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> photon <span class="m" data-tex="M \sim \mathrm{Poisson}(3)">M \sim \mathrm{Poisson}(3)</span>개가 도착하고, 각각 서로 independent한 전하 Q (평균 2, variance 1)를 만듭니다. 총 전하 S의 평균, variance, standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[S \mid M] = 2M">E[S \mid M] = 2M</span>이므로 E[S] = 6.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(S) = E[M]\,\mathrm{Var}(Q) + \mathrm{Var}(M)\,E[Q]^2 = 3 \cdot 1 + 3 \cdot 4 = 15">\mathrm{Var}(S) = E[M]\,\mathrm{Var}(Q) + \mathrm{Var}(M)\,E[Q]^2 = 3 \cdot 1 + 3 \cdot 4 = 15</span> (Poisson이면 <span class="m" data-tex="\lambda E[Q^2] = 3 \cdot 5">\lambda E[Q^2] = 3 \cdot 5</span>와 같음). standard deviation 3.873.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="\mathrm{Var}(S) = M\,\mathrm{Var}(Q)">\mathrm{Var}(S) = M\,\mathrm{Var}(Q)</span>처럼 random한 M이 답에 남는 것. 답은 숫자여야 하고, M의 흔들림 (between 몫)도 들어가야 합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: LMMSE</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> E[X] = 5, Var(X) = 9, E[Y] = 2, Var(Y) = 4, Cov(X, Y) = 3입니다. (a) LMMSE 직선 (b) Y = 4일 때의 estimate (c) MSE와 ρ.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>b = 3/4 = 0.75, <span class="m" data-tex="\hat X_L = 5 + 0.75\,(Y - 2)">\hat X_L = 5 + 0.75\,(Y - 2)</span>.</li>
+      <li>Y = 4이면 5 + 1.5 = 6.5.</li>
+      <li>MSE = 9 − 3²/4 = 6.75. ρ = 3/(3·2) = 0.5이므로 9·(1 − 0.25) = 6.75로 확인.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: Gaussian shrinkage와 측정 횟수</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> prior <span class="m" data-tex="X \sim \mathcal N(0, 4^2)">X \sim \mathcal N(0, 4^2)</span>, 측정 noise standard deviation 2. (a) y = 3일 때의 estimate와 posterior variance (b) posterior standard deviation을 0.5 이하로 만들려면 측정이 몇 개 필요할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>k = 16/20 = 0.8, estimate 0.8·3 = 2.4, posterior variance 16·4/20 = 3.2.</li>
+      <li><span class="m" data-tex="P_n = (1/16 + n/4)^{-1} \le 0.25">P_n = (1/16 + n/4)^{-1} \le 0.25</span> ⇔ <span class="m" data-tex="1/16 + n/4 \ge 4">1/16 + n/4 \ge 4</span> ⇔ n ≥ 15.75. 그래서 n = 16 (<span class="m" data-tex="P_{16} = 0.2462">P_{16} = 0.2462</span>; n = 15는 0.2623).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: BPSK soft bit 유도</span><span class="chip lvl">★★★</span><span class="chip">약 10분</span></p>
+    <p class="q"><b>E5.</b> X = ±1 (반반), Y = X + N, <span class="m" data-tex="N \sim \mathcal N(0, 0.6^2)">N \sim \mathcal N(0, 0.6^2)</span>. (a) <span class="m" data-tex="E[X \mid Y = y] = \tanh(y/\sigma^2)">E[X \mid Y = y] = \tanh(y/\sigma^2)</span>를 유도하세요. (b) y = 0.3일 때의 값과 <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span> (c) hard decision의 MSE를 Q로 쓰고 값을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Bayes: <span class="m" data-tex="P(X = 1 \mid y)/P(X = -1 \mid y) = e^{-(y-1)^2/2\sigma^2}/e^{-(y+1)^2/2\sigma^2} = e^{2y/\sigma^2}">P(X = 1 \mid y)/P(X = -1 \mid y) = e^{-(y-1)^2/2\sigma^2}/e^{-(y+1)^2/2\sigma^2} = e^{2y/\sigma^2}</span>이므로 <span class="m" data-tex="P(X = 1 \mid y) = 1/(1 + e^{-2y/\sigma^2})">P(X = 1 \mid y) = 1/(1 + e^{-2y/\sigma^2})</span>, 그리고 <span class="m" data-tex="E[X \mid y] = 2P - 1 = \tanh(y/\sigma^2)">E[X \mid y] = 2P - 1 = \tanh(y/\sigma^2)</span>.</li>
+      <li>y = 0.3: <span class="m" data-tex="y/\sigma^2 = 0.8333">y/\sigma^2 = 0.8333</span>, tanh = 0.6823, <span class="m" data-tex="P(X = 1 \mid y) = 0.8411">P(X = 1 \mid y) = 0.8411</span>.</li>
+      <li>sign(Y)가 틀리면 오차가 2이므로 MSE = 4·P(틀림) = <span class="m" data-tex="4Q(1/0.6) = 4Q(1.6667) = 0.1912">4Q(1/0.6) = 4Q(1.6667) = 0.1912</span> (Q = 0.0478). 비교: MMSE 0.1423, LMMSE 0.2647.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="E[X \mid y]">E[X \mid y]</span> 대신 <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span>를 estimate로 쓰는 것. P는 0과 1 사이의 확률이고, ±1의 평균은 2P − 1입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: uncorrelated지만 dependent</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E6.</b> X는 {−1, 0, 1}에서 같은 확률이고 Y = X²입니다. (a) Cov(X, Y) (b) <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>와 그 MSE (c) X와 Y는 independent인가요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Cov(X, Y) = E[X³] − E[X]E[X²] = 0 − 0 = 0.</li>
+      <li>Y = 1이면 X = ±1 반반이라 평균 0, Y = 0이면 X = 0. 그래서 <span class="m" data-tex="E[X \mid Y] = 0">E[X \mid Y] = 0</span>이고 MSE = Var(X) = 2/3 = 0.6667.</li>
+      <li>independent가 아닙니다: Y = 0이면 X = 0이 확실합니다. uncorrelated ≠ independent.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 'Cov = 0이니 Y는 쓸모없다'는 결론. Y는 X의 부호에 대해서는 아무것도 말하지 않지만, |X|나 X² 같은 양은 완벽하게 맞힙니다.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (numpy 2.4, tools/ch12_numbers.py와 같은 이론값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">slice 평균 = E[X | Y = y]</b> Gaussian 신호 + noise를 200,000번 뽑고, 얇은 slice 안의 X 평균을 이론 0.64y와 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(12)
+x = rng.normal(0, 1, 200_000)              # 신호
+y = x + rng.normal(0, 0.75, 200_000)       # 측정값
+for y0 in [-1.0, 0.0, 0.8, 1.5]:
+    s = np.abs(y - y0) &lt; 0.05              # 얇은 slice
+    print(y0, s.sum(), round(x[s].mean(), 3), round(0.64 * y0, 3))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">-1.0 4602 -0.641 -0.64
+0.0 6326 0.005 0.0
+0.8 5245 0.505 0.512
+1.5 3066 0.958 0.96</p><p>열은 y0, slice 안 점의 수, slice 안 X의 평균, 이론 0.64·y0입니다. simulation이라 seed에 따라 셋째 자리가 조금씩 다릅니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">BPSK: tanh, 직선, sign의 MSE</b> σ = 0.7에서 세 estimator의 MSE를 simulation으로 재고 이론과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(6)
+s = 0.7
+x = rng.choice([-1.0, 1.0], 500_000)
+y = x + rng.normal(0, s, x.size)
+for name, xh in [("tanh", np.tanh(y / s**2)), ("line", y / (1 + s**2)), ("sign", np.sign(y))]:
+    print(name, round(np.mean((x - xh)**2), 4))
+print("theory line", round(s**2 / (1 + s**2), 4), "sign", round(4 * norm.sf(1 / s), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">tanh 0.2248
+line 0.3285
+sign 0.3062
+theory line 0.3289 sign 0.3063</p><p>이론값은 tanh 0.2251, 직선 0.3289, sign 0.3063 (6절).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">측정마다 고치는 sequential estimate</b> 8절의 offset 예 (<span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV)를 gain 식으로 돌립니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(8)
+sx, sn = 2.0, 3.0
+X = rng.normal(0, sx)                      # 참 offset (mV)
+xh, P = 0.0, sx**2                         # prior에서 출발
+for n in range(1, 11):
+    yn = X + rng.normal(0, sn)             # 새 측정값
+    K = P / (P + sn**2)
+    xh, P = xh + K * (yn - xh), (1 - K) * P
+    if n in (1, 2, 5, 10):
+        print(n, round(K, 4), round(P, 4), round(xh, 3))
+print("true X", round(X, 3))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">1 0.3077 2.7692 -2.304
+2 0.2353 2.1176 -3.54
+5 0.1379 1.2414 -4.695
+10 0.0816 0.7347 -3.45
+true X -3.477</p><p>K와 P는 random이 아니라서 8절의 값 (0.3077, 2.7692, …, 0.7347)과 정확히 같습니다. estimate와 참 X는 seed 8의 값입니다 (numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> = Y가 y인 slice 안의 X 평균; y를 움직이면 곡선 (직선, tanh, 계단).</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>는 random variable, <span class="m" data-tex="E[E[X \mid Y]] = E[X]">E[E[X \mid Y]] = E[X]</span>; random sum의 평균 = p E[L].</td></tr>
+      <tr><td class="num">3</td><td><span class="m" data-tex="\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])">\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])</span> = within + between.</td></tr>
+      <tr><td class="num">4</td><td>MSE를 가장 작게 하는 추측은 <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, 그 MSE는 <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>; 오차는 Y의 함수와 orthogonal.</td></tr>
+      <tr><td class="num">5</td><td>LMMSE: <span class="m" data-tex="E[X] + \frac{\mathrm{Cov}}{\mathrm{Var}(Y)}(Y - E[Y])">E[X] + \frac{\mathrm{Cov}}{\mathrm{Var}(Y)}(Y - E[Y])</span>, MSE <span class="m" data-tex="\sigma_X^2(1 - \rho^2)">\sigma_X^2(1 - \rho^2)</span>; data에서는 regression line.</td></tr>
+      <tr><td class="num">6</td><td>±1 신호: soft bit <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span>, hard decision의 MSE <span class="m" data-tex="4Q(1/\sigma)">4Q(1/\sigma)</span>.</td></tr>
+      <tr><td class="num">7</td><td>Gaussian: estimate = prior 평균 + k(y − prior 평균), <span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>; precision은 더해진다.</td></tr>
+      <tr><td class="num">8</td><td>측정 n개: <span class="m" data-tex="P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}">P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}</span>, gain <span class="m" data-tex="K_n">K_n</span>으로 하나씩 고쳐 간다.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>E[X | Y = y]</td><td>conditional expectation of X given Y = y</td><td>slice 안의 평균</td></tr>
+      <tr><td>E[X | Y]</td><td>conditional expectation (a random variable)</td><td>Y의 함수인 random variable</td></tr>
+      <tr><td>E[E[X | Y]] = E[X]</td><td>tower property, law of iterated expectation</td><td>평균의 평균 = 평균</td></tr>
+      <tr><td>Var(X | Y)</td><td>conditional variance</td><td>slice 안의 퍼짐</td></tr>
+      <tr><td>MSE</td><td>mean-square error</td><td>오차 제곱의 평균</td></tr>
+      <tr><td>MMSE</td><td>minimum mean-square error</td><td>E[X | Y]와 가장 작은 MSE</td></tr>
+      <tr><td>LMMSE</td><td>linear minimum mean-square error</td><td>가장 좋은 직선 a + bY</td></tr>
+      <tr><td>residual</td><td>residual (estimation error)</td><td>점과 직선 사이의 세로 거리</td></tr>
+      <tr><td>LLR</td><td>log-likelihood ratio</td><td>BPSK에서 2y/σ²</td></tr>
+      <tr><td>prior, posterior</td><td>prior and posterior distributions</td><td>측정 전과 후의 distribution</td></tr>
+      <tr><td>k, <span class="m" data-tex="K_n">K_n</span></td><td>gain (shrinkage factor, Kalman gain)</td><td>측정 쪽으로 옮겨 가는 비율</td></tr>
+      <tr><td>1/σ²</td><td>precision</td><td>정보의 양; 더해진다</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 13장 RV의 합, law of large numbers, central limit theorem. 측정을 평균하면 왜 참값으로 모이는지 (8절의 <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>), 그리고 그 흔들림이 왜 Gaussian인지 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch12.js"></script>
+</body>
+</html>

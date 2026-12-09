@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Engineering Probability · Contents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="0" data-base="index">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CONTENTS</p>
+  <h1>Probability, drawn</h1>
+  <p class="lead">Study pages that turn an electrical and computer engineering probability course into a 15-chapter book. The topics are the 18 topics on the course page of the University of Maryland's ENEE 324 (Engineering Probability), plus the introduction to random processes at the end of its catalog description (correlation functions, spectral densities, linear systems), spread over 15 weeks. Three principles: <b>the picture first</b> (an event is a set of points in the sample space, probability is area, a distribution is bars and curves), <b>moving pictures</b> (press play on a simulation and watch the histogram pile up towards the theoretical curve), and <b>formulas derived from the idea</b> (numbered step pictures with the formula coloured to match). The examples come from engineering, mostly EE: bit errors, channels, packet arrivals, thermal and shot noise, SNR, filters. Every chapter runs question → picture → derivation → in words → worked example → problems → exam-style problems → Python practice.</p>
+  <div class="stage mapstage" id="homeMap"></div>
+</header>
+
+<section id="plan">
+  <h2 data-short="The 15-chapter plan"><span class="no">§</span>The 15-chapter plan</h2>
+  <p class="note">Click a chapter name to see what it covers, its goal, the week and further reading, the Python practice, and its sections and figures.</p>
+  <div class="ctl"><button id="toggleAll" type="button">Expand all</button></div>
+  <div class="plan" id="planList"></div>
+</section>
+
+<section id="umd">
+  <h2 data-short="ENEE 324 topics and chapters"><span class="no">§</span>UMD ENEE 324 topics and chapters</h2>
+  <p>Each line of the topic list on the ENEE 324 course page (read 2026-12-08) is mapped to the chapter that covers it. That page names no textbook, so further reading points to the Fall 2026 section's textbook (A. Barg), <i>Introduction to Probability</i>, 2nd ed. (Blitzstein &amp; Hwang; B&amp;H in the table, section numbers in the publisher's contents order), and to lecture numbers of MIT OpenCourseWare 6.041SC (an open course using the Bertsekas &amp; Tsitsiklis textbook). An earlier section (2011, J. Z. Simon) used the EE textbook by Yates &amp; Goodman, <i>Probability and Stochastic Processes</i>, with MATLAB, and ended with engineering statistics and random processes (chapters 14–15).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ENEE 324 topic</th><th>Chapter</th><th>B&amp;H</th><th>MIT 6.041SC</th></tr></thead>
+    <tbody>
+      <tr><td>Sample space and events · Axioms of probability · Computing probabilities</td><td>1</td><td>1.1–1.6</td><td>L1, L4</td></tr>
+      <tr><td>Conditional probability and independence (conditioning, Bayes' rule)</td><td>2</td><td>2.1–2.4, 2.6–2.8</td><td>L2</td></tr>
+      <tr><td>Conditional probability and independence (independence) · Sequential experiments</td><td>3</td><td>2.5, 2.7</td><td>L3</td></tr>
+      <tr><td>Random variables · Some important random variables (discrete)</td><td>4</td><td>3.1–3.9, 4.3</td><td>L5–6</td></tr>
+      <tr><td>Functions of a random variable and expected value (expectation, variance)</td><td>5</td><td>4.1–4.6</td><td>L5–6</td></tr>
+      <tr><td>Some important random variables (Poisson) · noise (shot noise)</td><td>6</td><td>4.7–4.8, 5.6, 13.1–13.2</td><td>L14–15</td></tr>
+      <tr><td>Some important random variables (continuous: uniform, exponential)</td><td>7</td><td>5.1–5.3, 5.5, 5.7</td><td>L8</td></tr>
+      <tr><td>Some important random variables (Gaussian) · digital communications</td><td>8</td><td>5.4</td><td>L8</td></tr>
+      <tr><td>Functions of a random variable · Moment generating functions</td><td>9</td><td>3.7, 6.1–6.6, 8.1</td><td>L10–11</td></tr>
+      <tr><td>Multiple random variables · Joint, marginal and conditional probability distributions</td><td>10</td><td>7.1–7.2</td><td>L7, L9</td></tr>
+      <tr><td>Covariance, correlation matrices</td><td>11</td><td>7.3, 7.5</td><td>L11</td></tr>
+      <tr><td>Conditional expectation · estimation</td><td>12</td><td>9.1–9.6, 7.3, 7.5</td><td>L12, L21–22</td></tr>
+      <tr><td>Functions of multiple random variables · Sums of independent random variables · Central limit theorem</td><td>13</td><td>6.3–6.6, 8.2, 10.1–10.3, 4.8</td><td>L11, L19–20</td></tr>
+      <tr><td>Sample mean · Introduction to parameter estimation via sample mean, confidence intervals</td><td>14</td><td>6.3, 10.4</td><td>L21–25</td></tr>
+      <tr><td>(catalog) Introduction to random processes: correlation functions, spectral densities, linear systems; noise, filtering</td><td>15</td><td>11.1–11.3, 13.1</td><td>L13–18</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="pattern">
+  <h2 data-short="How a section reads"><span class="no">§</span>How a section reads</h2>
+  <div class="cmp">
+    <div><h4>① Question</h4><p>The one question the section answers.</p></div>
+    <div><h4>② Picture</h4><p>Pick points, move sliders, play simulations. Follow the 'things to try' list.</p></div>
+    <div><h4>③ Derivation strip</h4><p>The way to a formula as numbered step pictures; each step's piece has the same colour in the full formula.</p></div>
+    <div><h4>④ In words</h4><p>The formula read back as sentences.</p></div>
+    <div><h4>⑤ Worked example</h4><p>A calculation with numbers. Every number was recomputed with <code>tools/chNN_numbers.py</code> (Python, SciPy).</p></div>
+    <div><h4>⑥ One line to remember</h4><p>The section's conclusion, collected again in the chapter summary.</p></div>
+  </div>
+  <p class="note">Colour code (every chapter): theory (PMFs, PDFs, computed probabilities) is blue, simulations and measured data (histograms, samples) are orange, the area of the event being computed is green, errors, tails and decision thresholds are red, means and estimates are violet. When two events are drawn together, A is orange and B is green. The text under each figure repeats the names, so colour is never the only cue.</p>
+</section>
+
+<section id="howto">
+  <h2 data-short="Using these pages"><span class="no">§</span>Using these pages</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>To do this</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Run a simulation</td><td>'▶ Play' piles up samples one by one and '❚❚ Pause' stops them. 'Once' takes one step and 'Reset' clears. A figure rests by itself when it scrolls off screen.</td></tr>
+      <tr><td>Pick points and cells</td><td>Click or drag points and cells of the sample space (fingers work too).</td></tr>
+      <tr><td>Reduced motion</td><td>With 'reduce motion' on in your device settings, nothing moves by itself; figures move only when you press play.</td></tr>
+      <tr><td>Switch language</td><td>The English / 한국어 button at the top of the left menu.</td></tr>
+      <tr><td>Worked solutions</td><td>Click 'Show the solution' under a problem. Try it first.</td></tr>
+      <tr><td>Python practice</td><td>Use the 'Copy' button and paste into Python (numpy, scipy, matplotlib). Expected results are under the code, checked by running it on this Mac.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">All figures are drawn new; no textbook or web figures were copied. Notation: a random variable is a capital (X) and its value a small letter (x); <span class="m" data-tex="P(A)">P(A)</span>, <span class="m" data-tex="p_X(k)">p_X(k)</span> (PMF), <span class="m" data-tex="f_X(x)">f_X(x)</span> (PDF), <span class="m" data-tex="F_X(x)">F_X(x)</span> (CDF), <span class="m" data-tex="E[X]">E[X]</span>, <span class="m" data-tex="\mathrm{Var}(X)">\mathrm{Var}(X)</span>.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

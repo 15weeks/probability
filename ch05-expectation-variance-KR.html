@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 5장 · Expected value와 variance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="5" data-base="ch05-expectation-variance">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 5장 · PART II · WEEK 5</p>
+  <h1>Expected value와 variance</h1>
+  <p class="topic">expected value = PMF의 무게 중심, 긴 평균 (running average), linearity of expectation, indicator random variable로 세기 (bit 오류 수, permutation의 fixed point), LOTUS (함수의 expected value), variance와 standard deviation, binomial·geometric의 평균과 variance, E[X²] = variance + 평균²: AC power + DC power</p>
+  <p class="lead">4장은 distribution 전체를 막대로 그렸습니다. 이 장은 그 막대를 숫자 두 개로 줄입니다: 어디에 모여 있나 (expected value, 무게 중심)와 얼마나 퍼져 있나 (variance). 그리고 복잡한 개수의 평균을 PMF 없이 한 줄로 구하는 도구 두 가지 (linearity와 indicator)와, 함수의 평균을 구하는 LOTUS를 익힙니다. 예는 packet의 평균 오류 수, 평균 전송 횟수, 평균 지연, 4-level 신호의 평균 power, DC offset 위 noise의 RMS입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="5장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">5장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--vio)">평균: 무게 중심</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Σ x p(x) = 받침점</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Expected value</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">긴 평균 → E[X]</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Running average</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">E[X + Y] = E[X] + E[Y]</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Linearity</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">개수 = 0과 1의 합</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Indicator</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">함수와 퍼짐</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">E[g(X)] = Σ g(x) p(x)</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ LOTUS</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">E[(X − μ)²], σ</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Variance</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">np, np(1 − p); 1/p</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Bin · Geom</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">E[X²] = μ² + σ²</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ AC + DC power</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m5a)"/><path d="M376 81H394" marker-end="url(#m5a)"/><path d="M566 81H592" marker-end="url(#m5a)"/><path d="M186 173H204" marker-end="url(#m5a)"/><path d="M376 173H394" marker-end="url(#m5a)"/><path d="M566 173H592" marker-end="url(#m5a)"/><path d="M679 110V124H500V142" stroke-dasharray="3 3" marker-end="url(#m5a)"/></g>
+      <text x="512" y="137" font-size="10.5" fill="var(--muted)">indicator로 np</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="무게 중심"><span class="no">1</span>Expected value: PMF의 무게 중심</h2>
+  <div class="ask"><p class="tag">질문</p><p>PMF 막대를 가벼운 판자 위에 세운 추라고 생각해 봅시다. 받침점을 어디에 두어야 판자가 수평이 될까요? 그 자리는 왜 '평균'일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="E[X]">E[X]</span>, μ</dt><dd>expected value (평균). 값마다 그 확률을 weight로 곱해 더한 것: <span class="m" data-tex="\sum_x x\,p_X(x)">\sum_x x\,p_X(x)</span>.</dd>
+    <dt>받침점</dt><dd>판자를 받치는 점. 받침점 c에서의 torque <span class="m" data-tex="\sum_x (x - c)\,p_X(x)">\sum_x (x - c)\,p_X(x)</span>가 0이면 수평입니다.</dd>
+    <dt>weighted average</dt><dd>확률을 weight로 한 평균. 모든 값의 확률이 같으면 보통 평균.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>막대 윗부분을 끌어 확률을 바꾸세요 (나머지 막대는 합이 1이 되게 함께 바뀝니다). 보라 삼각형 받침점이 늘 E[X]에 섭니다.</li>
+      <li>'받침점 옮기기'를 고르고 삼각형을 끌어 보세요. E[X]가 아닌 곳에서는 판자가 기울고, 기울기는 torque Σ (x − c) p(x) = E[X] − c에 비례합니다.</li>
+      <li>'지연'에서 E[X] = 2.1은 가장 흔한 값 1과 다릅니다: 드물지만 먼 값 10이 받침점을 끌어당깁니다. '양 끝'에서는 E[X] = 5인데 5가 나올 확률은 0입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1d"><span>PMF</span>
+        <button type="button" data-v="die" aria-pressed="true">주사위</button>
+        <button type="button" data-v="bin" aria-pressed="false">Bin(10, 0.3)</button>
+        <button type="button" data-v="delay" aria-pressed="false">지연 (ms)</button>
+        <button type="button" data-v="ends" aria-pressed="false">양 끝 (1과 9)</button>
+      </div>
+      <div class="seg" id="i1m"><span>받침점</span>
+        <button type="button" data-v="auto" aria-pressed="true">E[X]에 두기</button>
+        <button type="button" data-v="move" aria-pressed="false">받침점 옮기기</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="판자 위의 PMF 막대와 E[X]에 선 받침점"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[X] = \sum_x x\, p_X(x), \qquad \sum_x \big(x - \Cv{E[X]}\big)\, p_X(x) = 0 \quad (\text{balance})"></div>
+  <p class="say">쉽게 말하면: expected value는 확률을 weight로 한 평균이고, 물리로는 막대들의 무게 중심입니다. 받침점을 c에 두면 오른쪽 막대는 (x − c)p(x)만큼 판자를 한쪽으로, 왼쪽 막대는 반대쪽으로 돌리고, 그 합 Σ (x − c)p(x) = E[X] − c가 0이 되는 곳이 바로 c = E[X]입니다. 주의할 것 두 가지: E[X]는 실제로 나올 수 없는 값일 수도 있고 (주사위 3.5), 가장 흔한 값 (mode)과도 다릅니다 (지연 2.1 대 1).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위: E[X] = (1 + 2 + ⋯ + 6)/6 = 21/6 = 3.5.</li>
+      <li>3 bit 오류 수 (4장 1절, p = 0.1): E[X] = 0 × 0.729 + 1 × 0.243 + 2 × 0.027 + 3 × 0.001 = 0.3.</li>
+      <li>packet 지연 D가 1 ms (0.7), 2 ms (0.2), 10 ms (0.1)이면 E[D] = 0.7 + 0.4 + 1.0 = 2.1 ms. 가장 흔한 값은 1 ms이지만 드문 10 ms가 평균을 끌어올립니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.1</b> (Definition of expectation), <b>MIT 6.041SC L5</b> (Discrete random variables; PMFs; Expectations).</p>
+  <p class="key"><b>기억할 한 줄.</b> E[X] = Σ x p(x) = PMF 막대의 무게 중심 (받침점).</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="긴 평균"><span class="no">2</span>긴 평균: running average가 E[X]로 모인다</h2>
+  <div class="ask"><p class="tag">질문</p><p>실험을 계속 되풀이하며 나온 값을 평균내면 E[X]에 다가갈까요? 처음 몇 번의 평균은 얼마나 흔들릴까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\bar X_n">\bar X_n</span></dt><dd>running average (sample mean): 처음 n개 값의 평균 <span class="m" data-tex="(X_1 + \cdots + X_n)/n">(X_1 + \cdots + X_n)/n</span>.</dd>
+    <dt>상대 빈도</dt><dd>값 x가 나온 횟수 ÷ n. n이 크면 <span class="m" data-tex="p_X(x)">p_X(x)</span>에 가까워집니다 (1장 3절).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 같은 실험을 서로 따로 5줄 되풀이하며 running average (주황 선 5개)를 그립니다. 보라 점선이 E[X]이고, 가로축은 log 눈금 (1, 10, 100, …)입니다.</li>
+      <li>처음에는 선들이 크게 흔들리다가 n이 커질수록 E[X] 근처로 모입니다. 흔들림의 폭은 대략 1/√n로 줄어듭니다 (13장).</li>
+      <li>distribution을 바꿔 보세요. geometric이나 '지연'처럼 드물게 큰 값이 나오면 평균이 늦게 자리 잡습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2d"><span>distribution</span>
+        <button type="button" data-v="die" aria-pressed="true">주사위 (3.5)</button>
+        <button type="button" data-v="bern" aria-pressed="false">bit 오류 Bern(0.1)</button>
+        <button type="button" data-v="geom" aria-pressed="false">Geom(0.25) (4)</button>
+        <button type="button" data-v="delay" aria-pressed="false">지연 (2.1)</button>
+      </div>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2o">한 번 (+1000개)</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="running average 다섯 줄이 E[X]로 모이는 그림 (가로축 log)"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\bar X_n = \frac{X_1 + \cdots + X_n}{n} = \sum_x x \cdot \underbrace{\frac{\#\{i \le n : X_i = x\}}{n}}_{\to\, p_X(x)} \;\longrightarrow\; \sum_x x\, p_X(x) = \Cv{E[X]}"></div>
+  <p class="say">쉽게 말하면: n개 값의 평균은 '값 × 그 값이 나온 비율'을 더한 것입니다. 실험을 많이 하면 비율이 확률 <span class="m" data-tex="p_X(x)">p_X(x)</span>에 다가가므로, 평균은 Σ x p(x) = E[X]에 다가갑니다. 그래서 expected value는 '한 번에 기대하는 값'이 아니라 '여러 번 했을 때의 평균'입니다. 이 '다가간다'를 정확하게 말하는 것이 13장의 law of large numbers입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>3 bit packet 20개의 오류 수가 0이 14번, 1이 5번, 2가 1번이면 평균 = (0 × 14 + 1 × 5 + 2 × 1)/20 = 7/20 = 0.35. 이론값 E[X] = 0.3 (p = 0.1)에 가깝지만 20개로는 아직 흔들립니다.</li>
+      <li>지연의 E[D] = 2.1 ms는 어떤 packet도 실제로 겪지 않는 값이지만, packet 수천 개의 평균 지연은 2.1 ms 근처입니다.</li>
+      <li>Geom(0.25)의 평균은 4번입니다 (7절에서 유도). numpy로 packet 100,000개를 simulation하면 평균 3.987 (M2).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.1</b>, <b>B&amp;H 10.2</b> (Law of large numbers), <b>MIT 6.041SC L19</b> (Weak law of large numbers).</p>
+  <p class="key"><b>기억할 한 줄.</b> E[X] = 같은 실험을 많이 되풀이했을 때의 평균. running average는 E[X]로 모인다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Linearity"><span class="no">3</span>Linearity of expectation</h2>
+  <div class="ask"><p class="tag">질문</p><p>E[X + Y]를 구하려면 X + Y의 distribution부터 알아야 할까요? X와 Y가 서로 영향을 주어도 (independent가 아니어도) E[X + Y] = E[X] + E[Y]일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="E[aX + b]">E[aX + b]</span></dt><dd>= aE[X] + b. 단위를 바꾸거나 (°C → V) 눈금을 옮겨도 평균이 그대로 따라갑니다.</dd>
+    <dt><span class="m" data-tex="E[X + Y]">E[X + Y]</span></dt><dd>= E[X] + E[Y]. independence가 필요 없습니다.</dd>
+    <dt>Pebble World</dt><dd>outcome을 무게 P(ω)인 조약돌로 보는 그림 (B&H). random variable은 조약돌마다 적힌 숫자.</dd>
+  </dl></div>
+  <div class="derive" aria-label="linearity 유도 띠: 조약돌의 두 숫자, 합의 평균, 두 줄로 나누기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="3 bit 오류 pattern 8개와 각 조약돌의 X, Y 값"></canvas>
+      <p class="dt">3 bit 오류 pattern 8개 (무게 각 1/8)에 숫자 두 개를 적습니다: X = 1, 2번째 bit의 오류 수, Y = 2, 3번째 bit의 오류 수. 2번째 bit를 함께 쓰므로 X와 Y는 independent가 아닙니다.</p>
+      <div class="dm" data-tex="P(\omega) = \tfrac18:\quad \Co{X}(\omega),\ \Cg{Y}(\omega)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="조약돌마다 X와 Y를 쌓은 막대"></canvas>
+      <p class="dt">E[X + Y]는 조약돌마다 (X + Y)에 무게를 곱해 더한 것입니다. 막대를 모두 더하면 16, 무게 1/8을 곱하면 2.</p>
+      <div class="dm" data-tex="E[X+Y] = \sum_\omega (\Co{X} + \Cg{Y})(\omega)\,P(\omega)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="X 부분과 Y 부분을 따로 모은 두 줄"></canvas>
+      <p class="dt">합을 두 줄로 나누면 각 줄이 E[X]와 E[Y]: 8/8 + 8/8 = 1 + 1. 어디에서도 independence를 쓰지 않았습니다.</p>
+      <div class="dm" data-tex="= \Co{E[X]} + \Cg{E[Y]} = 1 + 1"></div></div>
+  </div>
+  <p class="derive-cap">같은 방법으로 <span class="m" data-tex="E[aX + b] = aE[X] + b">E[aX + b] = aE[X] + b</span> (조약돌마다 aX + b를 적고 합을 나눔), 그리고 여러 개의 합 <span class="m" data-tex="E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]">E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]</span>이 나옵니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'aX + b' 보기: 위는 주사위 X의 PMF (파랑), 아래는 Y = aX + b의 PMF (초록). slider a는 늘이고 (음수면 뒤집고) b는 옮깁니다. 받침점 (보라)도 aE[X] + b로 함께 갑니다.</li>
+      <li>'X + Y' 보기: 4장의 3 bit word에서 X = 1, 2번째 bit 오류 수, Y = 2, 3번째 bit 오류 수. X + Y의 PMF는 두 PMF로 쉽게 만들 수 없지만 평균은 그냥 더해집니다.</li>
+      <li>p를 바꿔도 늘 E[X + Y] = 4p = 2p + 2p입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3v"><span>보기</span>
+        <button type="button" data-v="lin" aria-pressed="true">aX + b</button>
+        <button type="button" data-v="sum" aria-pressed="false">X + Y (independent 아님)</button>
+      </div>
+      <label>a <input type="range" id="i3a" min="-2" max="3" step="0.5" value="2"><output id="o3a"></output></label>
+      <label>b <input type="range" id="i3b" min="-4" max="4" step="1" value="-1"><output id="o3b"></output></label>
+      <label>p <input type="range" id="i3p" min="0.05" max="0.5" step="0.05" value="0.1"><output id="o3p"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="X와 aX + b의 PMF와 받침점, 또는 X, Y, X + Y의 PMF와 받침점"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[aX + b] = a\,E[X] + b, \qquad E[X + Y] = E[X] + E[Y], \qquad E\Big[\sum_i a_i X_i\Big] = \sum_i a_i\, E[X_i]"></div>
+  <p class="say">쉽게 말하면: expected value는 weight를 곱해 더하는 계산이라, 더하기를 먼저 하든 나중에 하든 결과가 같습니다. 그래서 X와 Y가 서로 얽혀 있어도 평균은 그냥 더해집니다. 이 성질 덕분에 복잡한 양 (오류 수, 충돌 수, 지연의 합)의 평균을 간단한 조각의 평균으로 나눠 구할 수 있습니다. 다만 variance는 이렇게 그냥 더해지지 않습니다 (6, 7절).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위 두 개의 합: E = 3.5 + 3.5 = 7. 36칸을 셀 필요가 없습니다.</li>
+      <li>온도 sensor 출력 V = 0.01 T + 0.5 (V는 volt, T는 °C)이고 E[T] = 25이면 E[V] = 0.01 × 25 + 0.5 = 0.75 V.</li>
+      <li>위의 X, Y (p = 0.1): X + Y의 PMF는 0.729, 0.162, 0.09, 0.018, 0.001 (값 0–4)이고 평균 = 0.162 + 0.18 + 0.054 + 0.004 = 0.4 = E[X] + E[Y] = 0.2 + 0.2.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.2</b> (Linearity of expectation), <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> E[aX + b] = aE[X] + b, E[X + Y] = E[X] + E[Y]: independence가 없어도.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Indicator"><span class="no">4</span>Indicator random variable: 개수 = 0과 1의 합</h2>
+  <div class="ask"><p class="tag">질문</p><p>n bit packet의 평균 오류 수를 binomial PMF 없이 한 줄로 구할 수 있을까요? n개 packet을 n개 주소에 무작위 순서로 하나씩 배달하면 (random permutation) 제 주소로 간 packet은 평균 몇 개일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="I_A">I_A</span></dt><dd>indicator: event A가 일어나면 1, 아니면 0인 random variable.</dd>
+    <dt>fundamental bridge</dt><dd><span class="m" data-tex="E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)">E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)</span>: 확률과 expected value를 잇는 다리 (B&amp;H의 이름).</dd>
+    <dt>fixed point</dt><dd>permutation σ에서 σ(i) = i인 자리: 제 주소로 간 packet.</dd>
+  </dl></div>
+  <div class="derive" aria-label="indicator 유도 띠: bit마다 indicator, indicator 하나의 평균, 더하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="8 bit packet과 bit마다의 indicator 값"></canvas>
+      <p class="dt">8 bit packet의 오류 수 X를 bit마다 indicator로 씁니다: 틀린 bit는 1, 맞은 bit는 0. 이 pattern이면 X = 0 + 1 + 0 + 0 + 1 + 0 + 0 + 0 = 2.</p>
+      <div class="dm" data-tex="X = I_1 + I_2 + \cdots + I_8"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="indicator 하나의 PMF와 p에 선 받침점"></canvas>
+      <p class="dt">indicator 하나는 0 (확률 1 − p)과 1 (확률 p)뿐이라 받침점이 p에 섭니다: <span class="m" data-tex="E[I_j] = p">E[I_j] = p</span>.</p>
+      <div class="dm" data-tex="E[I_j] = P(\text{bit } j \text{ wrong}) = \Cr{p}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="Bin(8, 0.1) PMF와 8p에 선 받침점"></canvas>
+      <p class="dt">linearity로 더하면 E[X] = 8p (p = 0.1이면 0.8). Bin(8, 0.1) PMF의 받침점과 같지만 PMF는 쓰지 않았습니다.</p>
+      <div class="dm" data-tex="E[X] = \underbrace{p + \cdots + p}_{n} = \Cv{np}"></div></div>
+  </div>
+  <p class="derive-cap">bit 오류가 서로 independent일 필요도 없습니다: 오류가 몰려 오더라도 bit마다 오류 확률이 p면 평균은 np입니다. bit마다 확률이 다르면 <span class="m" data-tex="E[X] = p_1 + \cdots + p_n">E[X] = p_1 + \cdots + p_n</span>.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 packet n개를 주소 n개에 무작위 순서로 배달합니다 (random permutation). 제 주소로 간 packet (fixed point)은 초록 세로선이고, 그 indicator가 1입니다.</li>
+      <li>아래 주황 막대는 판마다의 fixed point 개수 비율, 파란 점은 정확한 PMF, 보라 선은 E[N] = 1, 주황 점선은 지금까지의 평균입니다.</li>
+      <li>n을 2에서 12까지 바꿔 보세요. 평균은 n과 관계없이 1이고, fixed point가 하나도 없을 확률은 n이 커지면 1/e ≈ 0.3679에 가까워집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i4n" min="2" max="12" step="1" value="8"><output id="o4n"></output></label>
+      <button type="button" id="b4p">▶ 재생</button><button type="button" id="b4o">한 번 (1000판)</button><button type="button" id="b4r">처음으로</button>
+    </div>
+    <canvas id="cv4" aria-label="packet n개의 무작위 배달과 fixed point, 그 개수의 histogram과 평균"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="N = \sum_{i=1}^{n} I_i,\ \ I_i = 1\{\sigma(i) = i\}, \qquad E[I_i] = P(\sigma(i) = i) = \frac{1}{n} \;\Rightarrow\; E[N] = n \cdot \frac{1}{n} = \Cv{1}"></div>
+  <p class="say">쉽게 말하면: '몇 개인가'를 묻는 양은 '하나하나가 해당하는가 (1) 아닌가 (0)'를 모두 더한 것으로 쓸 수 있습니다. indicator의 평균은 그 일이 일어날 확률이고, linearity로 더하면 끝입니다. fixed point의 indicator들은 서로 얽혀 있지만 (하나가 제 주소면 다른 것이 제 주소일 확률이 바뀜) linearity에는 상관없습니다. 그래서 '평균 1'은 n = 3이든 n = 100만이든 같습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>1500 byte packet = 12,000 bit, p = <span class="m" data-tex="10^{-5}">10^{-5}</span>: 평균 오류 수 = 12,000 × <span class="m" data-tex="10^{-5}">10^{-5}</span> = 0.12.</li>
+      <li>n = 3의 permutation 6개는 fixed point가 3, 1, 1, 0, 0, 1개: 평균 6/6 = 1. n = 10이면 fixed point가 없을 확률 = 1,334,961 / 3,628,800 = 0.3679 ≈ 1/e.</li>
+      <li>기기 10대가 slot 8개 중 하나를 고르게 고르면, 비는 slot의 평균 수 = 8 × <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> = 2.1046 (slot마다 indicator '아무도 안 고름', 확률 <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> = 0.2631).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.4</b> (Indicator rvs and the fundamental bridge), <b>MIT 6.041SC L7</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> 개수 = indicator의 합 → 평균 개수 = 확률의 합. independence가 없어도 됩니다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="LOTUS"><span class="no">5</span>LOTUS: 함수의 expected value</h2>
+  <div class="ask"><p class="tag">질문</p><p>4-level 신호 (PAM-4)의 voltage V가 −3, −1, 1, 3 V 중 하나일 때, 1 Ω에 거는 평균 power E[V²]는 얼마일까요? E[V] = 0이면 power도 0일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>LOTUS</dt><dd>law of the unconscious statistician: <span class="m" data-tex="E[g(X)] = \sum_x g(x)\,p_X(x)">E[g(X)] = \sum_x g(x)\,p_X(x)</span>. g(X)의 PMF를 따로 구하지 않아도 됩니다.</dd>
+    <dt><span class="m" data-tex="g(E[X])">g(E[X])</span></dt><dd>평균을 함수에 넣은 값. g가 직선이 아니면 보통 E[g(X)]와 다릅니다.</dd>
+    <dt>1 Ω 기준 power</dt><dd>voltage v를 1 Ω에 걸 때의 power v² (W). 신호 처리에서 흔한 normalization.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 축은 V의 PMF (파랑, 받침점 = E[V])이고, 화살표가 값 v마다 아래 축의 g(v)로 갑니다. 아래 초록 막대는 g(V)의 PMF, 보라 받침점은 E[g(V)]입니다.</li>
+      <li>g = V²에서는 −1과 1이 같은 1로, −3과 3이 같은 9로 갑니다. 확률이 화살표를 따라 옮겨져 합쳐질 뿐, 새로 계산할 것이 없습니다: 그것이 LOTUS입니다.</li>
+      <li>빨간 표시는 g(E[V])입니다. E[V] = 0이라 g(E[V]) = 0이지만, 평균 power E[V²]는 5 (같은 확률일 때)입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5g"><span>g</span>
+        <button type="button" data-v="sq" aria-pressed="true">V² (power)</button>
+        <button type="button" data-v="abs" aria-pressed="false">|V| (full-wave rectifier)</button>
+        <button type="button" data-v="half" aria-pressed="false">max(V, 0) (half-wave rectifier)</button>
+      </div>
+      <div class="seg" id="i5p"><span>P(V)</span>
+        <button type="button" data-v="eq" aria-pressed="true">모두 1/4</button>
+        <button type="button" data-v="in" aria-pressed="false">안쪽 0.4, 바깥 0.1</button>
+      </div>
+    </div>
+    <canvas id="cv5" aria-label="V의 PMF에서 g(V)의 PMF로 가는 화살표와 두 받침점, g(E[V])"></canvas>
+    <div class="read tex" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[g(X)] = \sum_x \Cg{g(x)}\, p_X(x), \qquad E[V^2] = \tfrac14\big((-3)^2 + (-1)^2 + 1^2 + 3^2\big) = 5 \ne \big(E[V]\big)^2 = 0"></div>
+  <p class="say">쉽게 말하면: X의 값마다 g를 적용하고, 확률은 그대로 들고 가서 평균내면 됩니다. g(X)의 PMF를 따로 만들 필요가 없습니다 (같은 값으로 가는 것은 저절로 합쳐짐). 그러나 '평균의 함수'와 '함수의 평균'은 다릅니다: 평균 voltage가 0이어도 평균 power는 0이 아닙니다. rectifier 출력의 평균 E[|V|]도 마찬가지입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>PAM-4, 모두 같은 확률: E[V²] = (9 + 1 + 1 + 9)/4 = 5 (1 Ω 기준 5 W), E[|V|] = 2, E[max(V, 0)] = (1 + 3)/4 = 1.</li>
+      <li>안쪽 level이 0.4씩, 바깥이 0.1씩이면 E[V²] = 2 × 0.1 × 9 + 2 × 0.4 × 1 = 2.6: 같은 4 level인데 power는 0.52배입니다. E[|V|] = 1.4, E[max(V, 0)] = 0.7.</li>
+      <li>주사위: E[X²] = 91/6 ≈ 15.1667인데 <span class="m" data-tex="(E[X])^2">(E[X])^2</span> = 12.25, E[1/X] = 0.4083인데 1/E[X] = 0.2857. 차이 91/6 − 49/4 = 35/12는 6절의 variance입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.5</b> (LOTUS), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> E[g(X)] = Σ g(x) p(x). 평균 power E[V²] ≠ (평균 voltage)².</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Variance"><span class="no">6</span>Variance와 standard deviation: 평균 둘레의 퍼짐</h2>
+  <div class="ask"><p class="tag">질문</p><p>평균이 같은 두 신호 중 하나는 늘 평균 근처에 있고, 다른 하나는 자주 멀리 떨어집니다. 이 퍼짐을 숫자 하나로 어떻게 잴까요? 왜 거리를 제곱해서 평균낼까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Var}(X)">\mathrm{Var}(X)</span></dt><dd>variance: 평균에서의 거리 제곱의 평균, <span class="m" data-tex="E[(X - \mu)^2]">E[(X - \mu)^2]</span>.</dd>
+    <dt>σ</dt><dd>standard deviation <span class="m" data-tex="\sqrt{\mathrm{Var}(X)}">\sqrt{\mathrm{Var}(X)}</span>. X와 단위가 같습니다 (V, ms).</dd>
+    <dt><span class="m" data-tex="\mathrm{Var}(aX + b)">\mathrm{Var}(aX + b)</span></dt><dd>= a² Var(X): 옮기면 그대로, a배로 늘이면 a²배.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>3 level 신호: μ − d, μ, μ + d가 확률 q/2, 1 − q, q/2입니다. slider d를 키우면 양 끝 level이 멀어지고, q를 키우면 양 끝에 확률이 몰립니다.</li>
+      <li>빨간 화살표가 평균에서의 거리 x − μ이고, 아래 빨간 막대가 (x − μ)² p(x)입니다. 그 합이 variance = q d². 보라 띠는 μ ± σ.</li>
+      <li>slider μ로 전체를 옮겨 보세요. 평균은 따라가지만 variance는 그대로입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>μ <input type="range" id="i6m" min="0" max="6" step="0.5" value="3"><output id="o6m"></output></label>
+      <label>d <input type="range" id="i6d" min="0" max="3" step="0.25" value="2"><output id="o6d"></output></label>
+      <label>q <input type="range" id="i6q" min="0" max="1" step="0.05" value="0.5"><output id="o6q"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="3 level PMF, 평균에서의 거리, 거리 제곱 × 확률 막대와 μ ± σ 띠"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Var = E[X²] − μ² 유도 띠: 정사각형 나누기, 가운데 항 지우기, 남는 것">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="변이 x인 정사각형을 μ²와 (x − μ)²와 직사각형 둘로 나눈 그림"></canvas>
+      <p class="dt">값 x 하나에서: 변이 x인 정사각형은 μ² (보라), (x − μ)² (빨강), 직사각형 두 개 μ(x − μ) (주황)로 나뉩니다.</p>
+      <div class="dm" data-tex="x^2 = \Cv{\mu^2} + \Co{2\mu(x - \mu)} + \Cr{(x-\mu)^2}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="주사위의 (x − μ)p(x) 막대가 서로 지워지는 그림"></canvas>
+      <p class="dt">평균을 내면 직사각형 쪽은 사라집니다: (x − μ)p(x)의 합은 0 (1절의 수평). 주사위면 −5/12, …, 5/12가 서로 지웁니다.</p>
+      <div class="dm" data-tex="E[\Co{2\mu(X - \mu)}] = 2\mu \cdot 0 = 0"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="E[X²]를 μ²와 variance로 나눈 막대 (주사위)"></canvas>
+      <p class="dt">남는 것: E[X²] = μ² + Var(X). 주사위면 91/6 = 49/4 + 35/12.</p>
+      <div class="dm" data-tex="\mathrm{Var}(X) = E[X^2] - \Cv{\mu^2}"></div></div>
+  </div>
+  <p class="derive-cap">계산에는 이 형태가 편합니다: E[X²]과 E[X]만 구하면 됩니다. 같은 식을 거꾸로 읽은 것이 8절의 'AC power + DC power'입니다.</p>
+  <div class="eq" data-tex="\mathrm{Var}(X) = E\big[(X - \Cv{\mu})^2\big] = \sum_x \Cr{(x - \mu)^2}\, p_X(x), \qquad \sigma = \sqrt{\mathrm{Var}(X)}, \qquad \mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)"></div>
+  <p class="say">쉽게 말하면: variance는 '평균에서 얼마나 떨어져 있나'의 평균입니다. 그냥 거리 x − μ를 평균내면 양쪽이 지워져 늘 0이므로 (1절의 수평) 제곱해서 모두 양수로 만듭니다. 제곱이라 멀리 떨어진 값이 크게 셉니다. 단위가 제곱 (V², ms²)이라 원래 단위로 되돌린 σ를 함께 씁니다. 상수를 더하면 퍼짐은 그대로, a배 하면 σ도 |a|배입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위: E[X²] = 91/6, μ = 7/2 → Var = 91/6 − 49/4 = 35/12 ≈ 2.9167, σ ≈ 1.7078.</li>
+      <li>3 bit 오류 수 (p = 0.1): E[X²] = 0.243 + 4 × 0.027 + 9 × 0.001 = 0.36, Var = 0.36 − <span class="m" data-tex="0.3^2">0.3^2</span> = 0.27 (= 3 × 0.1 × 0.9, 7절).</li>
+      <li>±1 V와 0 V의 3 level 신호, q = 0.5: Var = 0.5 V², σ = 0.7071 V. 2배로 키우면 (±2 V) Var = 4 × 0.5 = 2.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.6</b> (Variance), <b>MIT 6.041SC L5–L6</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> Var = E[(X − μ)²] = E[X²] − μ², σ = √Var, Var(aX + b) = a² Var(X).</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Bin·Geom의 평균"><span class="no">7</span>Binomial과 geometric의 평균과 variance</h2>
+  <div class="ask"><p class="tag">질문</p><p>Bin(n, p)의 평균 np와 variance np(1 − p), geometric의 평균 1/p와 variance (1 − p)/p²는 어디서 나올까요? 전송 성공 확률이 0.25면 평균 몇 번 보내야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>Bin(n, p)</dt><dd>E = np, Var = np(1 − p): indicator n개의 합이므로 (4절).</dd>
+    <dt>Geom(p)</dt><dd>전송 횟수: E = 1/p, Var = (1 − p)/p². B&H의 실패 횟수 X − 1은 E = (1 − p)/p, variance는 같음.</dd>
+    <dt>first-step analysis</dt><dd>첫 시도의 결과로 나눠 식을 세우는 방법. memoryless라서 실패한 뒤에는 같은 문제가 처음부터 다시 시작됩니다.</dd>
+    <dt>variance의 덧셈</dt><dd>X, Y가 independent면 Var(X + Y) = Var(X) + Var(Y) (11장에서 covariance로 증명).</dd>
+  </dl></div>
+  <div class="derive" aria-label="geometric의 평균과 variance 유도 띠: 첫 전송으로 나누기, 평균, 제곱의 평균">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="첫 전송에서 성공과 실패로 갈라지는 tree"></canvas>
+      <p class="dt">첫 전송에서 갈라집니다: 성공 (p)이면 X = 1로 끝, 실패 (1 − p)면 이미 1번 썼고 같은 문제를 처음부터 다시 (X = 1 + X′, X′는 X와 같은 distribution).</p>
+      <div class="dm" data-tex="X = \begin{cases} 1 & \Cg{p} \\ 1 + X' & \Cr{1-p} \end{cases}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="E[X] = 1/p 곡선과 p = 0.25의 점"></canvas>
+      <p class="dt">평균을 내면 E[X] = p · 1 + (1 − p)(1 + E[X]) = 1 + (1 − p)E[X]. 풀면 E[X] = 1/p: p = 0.25면 4번.</p>
+      <div class="dm" data-tex="E[X] = 1 + (1-p)E[X] \Rightarrow \Cv{E[X] = \tfrac1p}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="Geom(0.25) PMF와 μ ± σ 띠"></canvas>
+      <p class="dt">E[X²]도 같은 방법: E[X²] = p + (1 − p)E[(1 + X)²]에서 E[X²] = (2 − p)/p². p = 0.25면 E[X²] = 28, Var = 28 − 16 = 12, σ = 3.4641.</p>
+      <div class="dm" data-tex="\mathrm{Var}(X) = \frac{2-p}{p^2} - \frac{1}{p^2} = \frac{1-p}{p^2}"></div></div>
+  </div>
+  <p class="derive-cap">binomial은 4절의 indicator 그대로: X = <span class="m" data-tex="I_1 + \cdots + I_n">I_1 + \cdots + I_n</span>이고 <span class="m" data-tex="\mathrm{Var}(I_j) = E[I_j^2] - p^2 = p - p^2 = p(1-p)">\mathrm{Var}(I_j) = E[I_j^2] - p^2 = p - p^2 = p(1-p)</span> (<span class="m" data-tex="I_j^2 = I_j">I_j^2 = I_j</span>이므로). indicator들이 independent라 variance가 더해져 np(1 − p).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>binomial 보기: n, p를 바꾸면 PMF (파랑), 평균 np (보라 선), μ ± σ 띠 (보라)가 함께 바뀝니다. 띠 안의 막대는 초록입니다.</li>
+      <li>p(1 − p)는 p = 1/2에서 가장 크고 (0.25), p가 0이나 1에 가까우면 퍼짐이 작아집니다.</li>
+      <li>geometric 보기: p를 줄이면 σ = √(1 − p)/p도 평균 1/p와 거의 같은 빠르기로 커집니다. 오래 기다리는 일이 흔해집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7v"><span>보기</span>
+        <button type="button" data-v="bin" aria-pressed="true">Binomial</button>
+        <button type="button" data-v="geom" aria-pressed="false">Geometric</button>
+      </div>
+      <label>n <input type="range" id="i7n" min="1" max="60" step="1" value="20"><output id="o7n"></output></label>
+      <label>p <input type="range" id="i7p" min="0.05" max="0.95" step="0.05" value="0.25"><output id="o7p"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="binomial 또는 geometric PMF와 평균, μ ± σ 띠"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X \sim \mathrm{Bin}(n,p):\ E[X] = \Cv{np},\ \ \mathrm{Var}(X) = np(1-p); \qquad X \sim \mathrm{Geom}(p):\ E[X] = \Cv{\tfrac{1}{p}},\ \ \mathrm{Var}(X) = \tfrac{1-p}{p^2}"></div>
+  <p class="say">쉽게 말하면: binomial은 Bernoulli n개를 더한 것이라 평균과 variance가 Bernoulli 하나 (p와 p(1 − p))의 n배입니다. geometric은 '한 번 시도하고, 실패하면 처음으로'라는 구조 덕분에 E[X] = 1 + (1 − p)E[X] 한 줄로 풀립니다. 성공 확률이 p면 평균 1/p번이므로, ARQ의 효율 (전송 하나당 배달된 packet)은 p입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>100 bit packet, p = 0.01: E[X] = 1, Var = 0.99, σ = 0.995.</li>
+      <li>Geom(0.25): E[X] = 4번, Var = 12, σ = 3.4641. B&H의 실패 횟수로는 평균 3, variance 12.</li>
+      <li>ARQ, p = 0.8: 배달된 packet 하나에 평균 1/p = 1.25번 전송, 효율 0.8.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.2–4.4, 4.6</b>, <b>MIT 6.041SC L6</b> (geometric의 평균).</p>
+  <p class="key"><b>기억할 한 줄.</b> Bin: np, np(1 − p). Geom (전송 횟수): 1/p, (1 − p)/p².</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="AC + DC power"><span class="no">8</span>E[X²] = variance + 평균²: AC power + DC power</h2>
+  <div class="ask"><p class="tag">질문</p><p>DC offset μ 위에 noise가 섞인 voltage V의 평균 power E[V²]는 어떻게 나뉠까요? 측정기의 'DC'와 'AC RMS' 값은 각각 무엇을 재는 걸까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>DC power</dt><dd>평균 voltage의 power, μ² = (E[V])².</dd>
+    <dt>AC power</dt><dd>흔들리는 부분 V − μ의 power, E[(V − μ)²] = Var(V) = σ².</dd>
+    <dt>RMS</dt><dd>root mean square <span class="m" data-tex="\sqrt{E[V^2]}">\sqrt{E[V^2]}</span>. AC RMS = σ.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 V = μ + noise의 sample이 시간 순서로 찍힙니다 (주황). 보라 선이 DC level μ, 띠가 μ ± σ입니다.</li>
+      <li>오른쪽 막대: E[V²] = μ² (보라, DC) + σ² (파랑, AC). 주황 표시는 지금까지 sample의 V² 평균입니다.</li>
+      <li>slider μ를 0으로 두면 power가 모두 AC, σ를 0으로 두면 모두 DC입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>μ (DC) <input type="range" id="i8m" min="-2" max="3" step="0.25" value="2"><output id="o8m"></output></label>
+      <label>σ (AC) <input type="range" id="i8s" min="0" max="2" step="0.1" value="1"><output id="o8s"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="DC level 위 noise sample의 시간 그림과 DC + AC power 막대"></canvas>
+    <div class="read tex" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\underbrace{E[V^2]}_{\text{total}} = \underbrace{\Cv{(E[V])^2}}_{\text{DC}} + \underbrace{\Cb{\mathrm{Var}(V)}}_{\text{AC}}, \qquad V_{\text{rms}} = \sqrt{\mu^2 + \sigma^2}"></div>
+  <p class="say">쉽게 말하면: 6절의 Var = E[X²] − μ²를 옮겨 쓰면 E[X²] = μ² + Var입니다. 신호로 읽으면 전체 평균 power = DC 부분의 power + 흔들리는 부분의 power. 그래서 DC까지 함께 재는 true RMS 측정기는 √(μ² + σ²)를, AC-coupled 측정기 (DC를 막음)는 σ를 보여 줍니다. noise power라고 하면 보통 AC 부분 σ²입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>μ = 2 V, σ = 1 V: E[V²] = 4 + 1 = 5 (1 Ω 기준 W), RMS = √5 = 2.2361 V, AC가 전체 power의 20%.</li>
+      <li>sensor 출력: DC offset 0.5 V, noise σ = 0.1 V → DC power 0.25, AC power 0.01, 합 0.26, RMS = 0.5099 V. noise는 power의 3.85%입니다.</li>
+      <li>PAM-4 (−3, −1, 1, 3 V, 같은 확률)에 1 V offset: level −2, 0, 2, 4 → LOTUS로 E[V²] = (4 + 0 + 4 + 16)/4 = 6 = 1 (DC) + 5 (AC).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.6</b> (Variance).</p>
+  <p class="key"><b>기억할 한 줄.</b> E[X²] = μ² + σ²: 전체 power = DC power + AC power.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> X의 PMF가 p(0) = 0.5, p(1) = 0.3, p(2) = 0.2입니다. E[X], E[X²], Var(X), σ는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[X] = 0.3 + 2 × 0.2 = 0.7, E[X²] = 0.3 + 4 × 0.2 = 1.1.</li>
+      <li>Var = 1.1 − <span class="m" data-tex="0.7^2">0.7^2</span> = 0.61, σ = 0.781.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> E[X] = 4, Var(X) = 2일 때 Y = 3X − 2의 평균, variance, standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[Y] = 3 × 4 − 2 = 10.</li>
+      <li>Var(Y) = 9 × 2 = 18, σ = √18 = 4.2426.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> Var(3X − 2) = 3 Var(X) − 2로 계산하는 것. 상수는 퍼짐을 바꾸지 않고, 배수는 제곱으로 들어갑니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> link 5개가 각각 확률 0.9로 살아 있습니다 (서로 independent인지는 모릅니다). 살아 있는 link 수의 평균은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>link마다 indicator (살아 있으면 1)를 두면 개수 = 5개의 합.</li>
+      <li>E = 5 × 0.9 = 4.5. linearity라 independence를 몰라도 됩니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> 주사위 X에 대해 E[(X − 3)²]를 LOTUS로 구하고, Var(X) + (3.5 − 3)²와 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(k − 3)²는 k = 1, …, 6에서 4, 1, 0, 1, 4, 9: E = 19/6 ≈ 3.1667.</li>
+      <li>35/12 + 1/4 = 19/6. 평균이 아닌 점 c를 기준으로 하면 거리 제곱의 평균이 Var보다 (μ − c)²만큼 큽니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> Bin(50, 0.2)의 평균, variance, standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>np = 10, np(1 − p) = 8, σ = √8 = 2.8284.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> sensor 깨우기가 매번 independent하게 p = 0.4로 성공합니다. 시도 횟수의 평균, variance, σ는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>geometric: E = 1/0.4 = 2.5, Var = 0.6/0.16 = 3.75, σ = 1.9365.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> voltage V의 E[V] = 1.5 V, E[V²] = 3.25 V²입니다. AC power, AC RMS, 전체 RMS는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>AC power = Var = 3.25 − 2.25 = 1, AC RMS = 1 V.</li>
+      <li>전체 RMS = √3.25 = 1.8028 V.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 평균과 variance 계산</span><span class="chip lvl">★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E1.</b> packet 지연 D가 1 ms (확률 0.7), 2 ms (0.2), 10 ms (0.1)입니다. E[D], Var(D), σ를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[D] = 0.7 + 0.4 + 1.0 = 2.1 ms.</li>
+      <li>E[D²] = 0.7 × 1 + 0.2 × 4 + 0.1 × 100 = 11.5, Var = 11.5 − <span class="m" data-tex="2.1^2">2.1^2</span> = 11.5 − 4.41 = 7.09 ms², σ = 2.6627 ms.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> Var = E[D²] − E[D]로 제곱을 빠뜨리는 것. 빼는 것은 평균의 제곱입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: indicator로 평균 개수</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> 기기 20대가 channel 10개 중 하나를 각각 고르게, 서로 independent하게 고릅니다. 아무도 안 쓰는 channel, 정확히 한 대만 쓰는 channel, 충돌한 (두 대 이상) channel의 평균 수는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>channel j가 비어 있을 확률 = <span class="m" data-tex="0.9^{20}">0.9^{20}</span> = 0.1216 → 평균 10 × 0.1216 = 1.2158.</li>
+      <li>정확히 한 대: 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 2 × 0.1351 → 평균 10 × 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 2.7017.</li>
+      <li>충돌한 channel = 10 − 1.2158 − 2.7017 = 6.0825 (세 가지 indicator의 합이 1이므로).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: discrete uniform과 단위 바꾸기</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> 3 bit ADC code X가 0–7에서 고르게 나옵니다. E[X], Var(X)를 구하고, 1 LSB = 0.25 V일 때 voltage V = 0.25 X의 평균과 σ를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[X] = 3.5, E[X²] = (0 + 1 + 4 + ⋯ + 49)/8 = 140/8 = 17.5 → Var = 17.5 − 12.25 = 5.25 (= (8² − 1)/12).</li>
+      <li>E[V] = 0.25 × 3.5 = 0.875 V, Var(V) = 0.0625 × 5.25 = 0.328125 V², σ = 0.5728 V.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 전송 횟수에 한도가 있을 때</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> 전송마다 p = 0.5로 성공하고, 최대 3번까지만 보냅니다. 실제로 쓴 전송 횟수 T = min(X, 3)의 평균과 variance는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(T = 1) = 0.5, P(T = 2) = 0.25, P(T = 3) = 0.25 (세 번째는 성공이든 실패든 마지막).</li>
+      <li>E[T] = 0.5 + 0.5 + 0.75 = 1.75. 꼬리 합으로도 P(T ≥ 1) + P(T ≥ 2) + P(T ≥ 3) = 1 + 0.5 + 0.25 = 1.75.</li>
+      <li>E[T²] = 0.5 + 1 + 2.25 = 3.75 → Var = 3.75 − <span class="m" data-tex="1.75^2">1.75^2</span> = 0.6875.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: indicator로 variance</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> random permutation (n ≥ 2)의 fixed point 수 N의 variance를 indicator로 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="N^2 = \sum_i I_i + \sum_{i \ne j} I_i I_j">N^2 = \sum_i I_i + \sum_{i \ne j} I_i I_j</span> (<span class="m" data-tex="I_i^2 = I_i">I_i^2 = I_i</span>).</li>
+      <li><span class="m" data-tex="E[I_i I_j] = P(\sigma(i) = i,\ \sigma(j) = j) = \frac{1}{n(n-1)}">E[I_i I_j] = P(\sigma(i) = i,\ \sigma(j) = j) = \frac{1}{n(n-1)}</span>이고 그런 순서쌍이 n(n − 1)개 → E[N²] = 1 + 1 = 2.</li>
+      <li>Var(N) = 2 − <span class="m" data-tex="1^2">1^2</span> = 1. 평균도 variance도 n과 관계없이 1입니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> indicator들의 variance를 그냥 더해 n × (1/n)(1 − 1/n) = 1 − 1/n로 쓰는 것. fixed point들은 independent가 아니라 variance가 그냥 더해지지 않습니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: AC·DC power 나누기</span><span class="chip lvl">★★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E6.</b> PAM-4 기호 S (−3, −1, 1, 3 V, 같은 확률)에 모르는 DC offset μ가 더해져 V = μ + S입니다. 평균 power E[V²] = 9 (1 Ω 기준)로 측정되었다면 μ는? 전체 RMS와 AC RMS는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Var(V) = Var(S) = E[S²] = 5 (5절), E[V] = μ.</li>
+      <li>E[V²] = μ² + 5 = 9 → μ² = 4, μ = ±2 V (power로는 부호를 알 수 없음).</li>
+      <li>전체 RMS = √9 = 3 V, AC RMS = √5 = 2.2361 V.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch05_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">PMF에서 평균과 variance</b> 주사위를 정의대로 계산하고, scipy의 stats로 binomial과 geometric을 확인합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import binom, geom
+k = np.arange(1, 7); p = np.full(6, 1 / 6)          # 공정한 주사위
+m = np.sum(k * p)                                    # E[X]
+v = np.sum((k - m) ** 2 * p)                         # Var(X) = E[(X - m)^2]
+print(round(m, 4), round(v, 4), round(np.sum(k**2 * p) - m**2, 4))
+print([float(s) for s in binom.stats(10, 0.3, moments="mv")])
+print([float(s) for s in geom.stats(0.25, moments="mv")])</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">3.5 2.9167 2.9167
+[3.0, 2.1]
+[4.0, 12.0]</p><p>첫 줄의 두 variance는 정의 E[(X − μ)²]와 E[X²] − μ²로 같은 값입니다. Bin(10, 0.3)은 np = 3, np(1 − p) = 2.1.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">running average가 E[X]로</b> Geom(0.25) 전송 횟수 100,000개 (2절).</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(5)
+x = rng.geometric(0.25, size=100_000)                # 성공까지 전송 횟수, p = 0.25
+avg = np.cumsum(x) / np.arange(1, x.size + 1)        # running average
+print(avg[[9, 99, 999, 9_999, 99_999]].round(3))
+print(round(x.mean(), 3), round(x.var(), 3))         # E[X] = 4, Var = 12</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[2.9   4.02  3.843 3.974 3.987]
+3.987 11.886</p><p>n = 10, 100, …, 100,000에서의 running average입니다. simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 5로 위 값.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">indicator로 fixed point 세기</b> n = 10인 random permutation 100,000개 (4절, E5).</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(7)
+n, runs = 10, 100_000
+perm = np.argsort(rng.random((runs, n)), axis=1)     # 0..9의 random permutation 100,000개
+N = (perm == np.arange(n)).sum(axis=1)               # fixed point 수 = indicator의 합
+print(N.mean(), round(N.var(), 4))                   # E[N] = 1, Var(N) = 1
+print((N == 0).mean())                               # fixed point가 없을 확률, 약 1/e</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">1.00159 1.0049
+0.36884</p><p>이론값은 평균 1, variance 1, P(N = 0) = 0.3679. 이 Mac (numpy 2.4)에서는 seed 7로 위 값.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>E[X] = Σ x p(x) = PMF의 무게 중심; 받침점에서의 torque = E[X] − c.</td></tr>
+      <tr><td class="num">2</td><td>running average <span class="m" data-tex="\bar X_n">\bar X_n</span>은 E[X]로 모인다 (13장의 law of large numbers).</td></tr>
+      <tr><td class="num">3</td><td>E[aX + b] = aE[X] + b, E[X + Y] = E[X] + E[Y] (independence 없이도).</td></tr>
+      <tr><td class="num">4</td><td>개수 = indicator의 합, <span class="m" data-tex="E[I_A] = P(A)">E[I_A] = P(A)</span>: 오류 수 np, fixed point 1.</td></tr>
+      <tr><td class="num">5</td><td>LOTUS: E[g(X)] = Σ g(x) p(x); E[g(X)] ≠ g(E[X]).</td></tr>
+      <tr><td class="num">6</td><td>Var = E[(X − μ)²] = E[X²] − μ², Var(aX + b) = a² Var(X).</td></tr>
+      <tr><td class="num">7</td><td>Bin: np, np(1 − p); Geom: 1/p, (1 − p)/p² (first-step analysis).</td></tr>
+      <tr><td class="num">8</td><td>E[X²] = μ² + σ²: 전체 power = DC power + AC power.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>E[X], μ</td><td>expected value (mean)</td><td>확률을 weight로 한 평균, 무게 중심</td></tr>
+      <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean (running average)</td><td>처음 n개 값의 평균</td></tr>
+      <tr><td><span class="m" data-tex="I_A">I_A</span></td><td>indicator random variable</td><td>A면 1, 아니면 0</td></tr>
+      <tr><td><span class="m" data-tex="E[I_A] = P(A)">E[I_A] = P(A)</span></td><td>fundamental bridge</td><td>indicator의 평균 = 확률</td></tr>
+      <tr><td>LOTUS</td><td>law of the unconscious statistician</td><td>E[g(X)] = Σ g(x) p(x)</td></tr>
+      <tr><td>Var(X)</td><td>variance</td><td>평균에서의 거리 제곱의 평균</td></tr>
+      <tr><td>σ</td><td>standard deviation</td><td>√Var, X와 같은 단위</td></tr>
+      <tr><td>RMS</td><td>root mean square</td><td><span class="m" data-tex="\sqrt{E[V^2]}">\sqrt{E[V^2]}</span>; AC RMS = σ</td></tr>
+      <tr><td>DC, AC power</td><td>DC power, AC power</td><td>μ²와 σ²</td></tr>
+      <tr><td>fixed point</td><td>fixed point of a permutation</td><td>σ(i) = i인 자리</td></tr>
+      <tr><td>first-step analysis</td><td>first-step analysis</td><td>첫 시도로 나눠 식 세우기</td></tr>
+      <tr><td>PAM-4</td><td>4-level pulse amplitude modulation</td><td>voltage level 4개로 2 bit를 보내는 신호</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 6장 Poisson distribution과 Poisson process. 드문 사건의 개수 (n이 크고 p가 작은 binomial)와 무작위 도착 사이의 시간을 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch05.js"></script>
+</body>
+</html>

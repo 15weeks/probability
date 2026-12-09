@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 8 · The Gaussian and the Q-Function</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="8" data-base="ch08-gaussian">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 8 · PART II · WEEK 8</p>
+  <h1>The Gaussian and the Q-Function</h1>
+  <p class="topic">The Gaussian (normal) PDF and its shape, standardizing Z = (X − μ)/σ, Φ and the Q-function, 68–95–99.7, deep tails and Q⁻¹, why thermal noise is Gaussian (a preview), BPSK detection and the bit error rate <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>, the BER curve in dB, decision thresholds and MAP</p>
+  <p class="lead">The Gaussian is the distribution engineers meet most often: noise, measurement error, the spread of component values. This chapter moves the bell curve with its two handles, μ (the centre) and σ (the width), turns any Gaussian into one standard curve by shifting and rescaling, and reads probabilities as its area Φ and its tail Q. Then it turns to the basic problem of digital communication: when deciding in noise whether +√<span class="m" data-tex="E_b">E_b</span> or −√<span class="m" data-tex="E_b">E_b</span> was sent, the probability of a wrong decision is <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>, and drawn against a dB axis this is the BER curve. Finally we see where the threshold should move when 0s and 1s are not equally frequent.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 8 map" style="font-family: var(--sans);">
+      <defs><marker id="m8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Reading a Gaussian</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">μ = centre, σ = width</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① The Gaussian PDF</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">Z = (X − μ)/σ</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Standardizing</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Q(z) = 1 − Φ(z)</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Φ, Q, 68–95–99.7</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">Q⁻¹(10⁻⁶) = 4.75</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Deep tails</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Deciding in noise</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">the sum of many small kicks</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Thermal noise</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">r = ±√<tspan font-style="italic">E</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">b</tspan><tspan dy="-3.3"> + N</tspan></text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ BPSK detection</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--ink)"><tspan font-style="italic">P</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">b</tspan><tspan dy="-3.3"> = Q(√(2 </tspan><tspan font-style="italic">E</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">b</tspan><tspan dy="-3.3">/</tspan><tspan font-style="italic">N</tspan><tspan dy="3.3" font-size="7.92">0</tspan><tspan dy="-3.3">))</tspan></text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ The BER curve</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">priors move the threshold</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ MAP threshold</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m8a)"/><path d="M376 81H394" marker-end="url(#m8a)"/><path d="M566 81H592" marker-end="url(#m8a)"/><path d="M186 173H204" marker-end="url(#m8a)"/><path d="M376 173H394" marker-end="url(#m8a)"/><path d="M566 173H592" marker-end="url(#m8a)"/><path d="M481 110V124H291V142" stroke-dasharray="3 3" marker-end="url(#m8a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">the tail area Q becomes the error rate</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="The Gaussian PDF"><span class="no">1</span>The Gaussian PDF: the bell, μ and σ</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Voltage readings, the actual values of resistors and the noise at a receiver output all look alike: most values near a centre, and fewer and fewer farther away. What formula is this bell, and what do its two parameters μ and σ move in the picture?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="X \sim \mathcal N(\mu, \sigma^2)">X \sim \mathcal N(\mu, \sigma^2)</span></dt><dd>A Gaussian (normal) random variable with mean μ and variance σ². The second entry is σ², not σ.</dd>
+    <dt>μ, σ</dt><dd>The centre (the mean, where the peak sits) and the width (the standard deviation). σ is the distance from the peak to an inflection point.</dd>
+    <dt>inflection point</dt><dd>Where the curve switches from bending down to bending up; at μ ± σ for a Gaussian.</dd>
+    <dt><span class="m" data-tex="\varphi(z)">\varphi(z)</span></dt><dd>The standard normal PDF <span class="m" data-tex="\frac{1}{\sqrt{2\pi}}e^{-z^2/2}">\frac{1}{\sqrt{2\pi}}e^{-z^2/2}</span> (μ = 0, σ = 1).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move the μ slider: the curve slides left and right without changing shape. The violet dashed line is μ; the grey dashed curve is N(0, 1) for comparison.</li>
+      <li>Halve σ and the peak doubles: the area is always 1, so a narrower curve must be taller.</li>
+      <li>The two violet dots are the inflection points μ ± σ. The width between them is 2σ; the width at half the peak height (in the readout) is 2.355σ.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>μ <input type="range" id="i1m" min="-3" max="3" step="0.1" value="0"><output id="o1m"></output></label>
+      <label>σ <input type="range" id="i1s" min="0.4" max="2.5" step="0.05" value="1"><output id="o1s"></output></label>
+    </div>
+    <canvas id="cv1" aria-label="A Gaussian PDF moved by μ and σ, with its peak height and inflection points"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_X(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/(2\sigma^2)}, \qquad \Cb{\int_{-\infty}^{\infty} f_X(x)\,dx = 1}, \qquad E[X] = \Cv{\mu},\quad \mathrm{Var}(X) = \sigma^2"></div>
+  <p class="say">In words: the Gaussian is highest at the centre μ, and at a distance d from μ its height drops by the factor <span class="m" data-tex="e^{-d^2/(2\sigma^2)}">e^{-d^2/(2\sigma^2)}</span>. μ is the handle that slides the curve, σ the one that stretches it. The height of a PDF is not a probability but a probability density, so it can exceed 1 when σ is small. Probability is always area under the curve, and over a short interval Δx it is about f(x)·Δx.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Peak height <span class="m" data-tex="1/(\sigma\sqrt{2\pi})">1/(\sigma\sqrt{2\pi})</span>: 0.3989 for σ = 1, 0.7979 for σ = 0.5, 0.1995 for σ = 2. Halving σ doubles the height and keeps the area at 1.</li>
+      <li>A sensor output <span class="m" data-tex="X \sim \mathcal N(5.0, 0.1^2)">X \sim \mathcal N(5.0, 0.1^2)</span> (V): <span class="m" data-tex="f_X(5.0) = 3.989">f_X(5.0) = 3.989</span> V⁻¹, more than 1 (a density, not a probability). <span class="m" data-tex="P(4.99 \lt X \le 5.01) = 0.07966">P(4.99 \lt X \le 5.01) = 0.07966</span>, almost the height × width <span class="m" data-tex="3.989 \times 0.02 = 0.07979">3.989 \times 0.02 = 0.07979</span>.</li>
+      <li>Shape: at μ ± σ the height is <span class="m" data-tex="e^{-1/2} = 0.6065">e^{-1/2} = 0.6065</span> of the peak (the inflection points), at μ ± 2σ it is <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>, at μ ± 3σ <span class="m" data-tex="e^{-4.5} = 0.0111">e^{-4.5} = 0.0111</span>. The full width at half maximum is <span class="m" data-tex="2\sqrt{2\ln 2}\,\sigma \approx 2.355\sigma">2\sqrt{2\ln 2}\,\sigma \approx 2.355\sigma</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
+  <p class="key"><b>One line to remember.</b> The Gaussian is a bell that μ slides and σ stretches; height <span class="m" data-tex="1/(\sigma\sqrt{2\pi})">1/(\sigma\sqrt{2\pi})</span>, inflection points μ ± σ, area 1.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Standardizing"><span class="no">2</span>Standardizing: Z = (X − μ)/σ shifts and rescales</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>For <span class="m" data-tex="X \sim \mathcal N(5, 2^2)">X \sim \mathcal N(5, 2^2)</span>, must we solve a new integral to get <span class="m" data-tex="P(6 \lt X \le 9)">P(6 \lt X \le 9)</span>? Can a single table serve all the Gaussians with different μ and σ?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>standardizing</dt><dd>Replacing X by <span class="m" data-tex="Z = (X-\mu)/\sigma">Z = (X-\mu)/\sigma</span>. Z counts how many σ the value lies from μ (the z-score).</dd>
+    <dt><span class="m" data-tex="\mathcal N(0, 1)">\mathcal N(0, 1)</span></dt><dd>The standard normal: the Gaussian with μ = 0 and σ = 1.</dd>
+    <dt><span class="m" data-tex="\Phi(z)">\Phi(z)</span></dt><dd>The CDF of the standard normal, <span class="m" data-tex="P(Z \le z)">P(Z \le z)</span>; section 3 shows it as an area.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and the curve changes in two steps: ① shift left by μ (X − μ), ② divide by σ so the width becomes 1 ((X − μ)/σ).</li>
+      <li>The green area (the event 6 &lt; X ≤ 9) moves along, but its size never changes; the end points 6 and 9 become 0.5 and 2.</li>
+      <li>Stop at any moment with the 'step' slider, and change μ and σ before playing again. The green area always equals the difference of Φ values in the readout.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>μ <input type="range" id="i2m" min="2" max="7" step="0.5" value="5"><output id="o2m"></output></label>
+      <label>σ <input type="range" id="i2s" min="0.5" max="2.5" step="0.1" value="2"><output id="o2s"></output></label>
+      <label>step <input type="range" id="i2t" min="0" max="2" step="0.01" value="0"><output id="o2t"></output></label>
+      <button type="button" id="b2p">▶ Play</button><button type="button" id="b2r">Reset</button>
+    </div>
+    <canvas id="cv2" aria-label="Animation turning N(μ, σ²) into N(0, 1) by shifting by μ and rescaling by σ; the green area stays the same"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Standardizing derivation strip: the area, the shift, the rescaling">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="The area left of x = 8 under N(5, 2²)"></canvas>
+      <p class="dt">For <span class="m" data-tex="X \sim \mathcal N(5, 2^2)">X \sim \mathcal N(5, 2^2)</span>, the area of X ≤ 8 (green): the number we want.</p>
+      <div class="dm" data-tex="\Cg{P(X \le x)} = \int_{-\infty}^{x} f_X(t)\,dt"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="The curve moved to 0, with the area left of x − μ = 3"></canvas>
+      <p class="dt">Substituting u = t − μ moves the curve to 0 and the end point to x − μ = 3; shape and area are unchanged.</p>
+      <div class="dm" data-tex="= \int_{-\infty}^{x-\mu} \frac{e^{-u^2/(2\sigma^2)}}{\sigma\sqrt{2\pi}}\,du"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="The area left of z = 1.5 under the standard normal"></canvas>
+      <p class="dt">Substituting z = u/σ (dz = du/σ) makes the width 1 and cancels the 1/σ in front: the standard normal value Φ(1.5) = 0.9332.</p>
+      <div class="dm" data-tex="= \int_{-\infty}^{(x-\mu)/\sigma} \varphi(z)\,dz = \Cg{\Phi\Big(\frac{x-\mu}{\sigma}\Big)}"></div></div>
+  </div>
+  <p class="derive-cap">So <span class="m" data-tex="Z = (X-\mu)/\sigma \sim \mathcal N(0,1)">Z = (X-\mu)/\sigma \sim \mathcal N(0,1)</span>, and every Gaussian probability is a difference of two Φ values. Conversely, <span class="m" data-tex="X = \mu + \sigma Z">X = \mu + \sigma Z</span> makes any Gaussian from standard normal random numbers (the everyday method in simulations).</p>
+  <div class="eq" data-tex="Z = \frac{X - \mu}{\sigma} \sim \mathcal N(0, 1), \qquad \Cg{P(a \lt X \le b)} = \Phi\Big(\frac{b-\mu}{\sigma}\Big) - \Phi\Big(\frac{a-\mu}{\sigma}\Big)"></div>
+  <p class="say">In words: the z-score is a ruler that counts how many σ a value sits from the mean. Shifting (− μ) does not change areas, and stretching or squeezing (÷ σ) changes width and height in opposite ways, keeping the area. So every Gaussian problem reduces to converting the limits into z and reading the single standard normal.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="X \sim \mathcal N(5, 2^2)">X \sim \mathcal N(5, 2^2)</span>: <span class="m" data-tex="P(6 \lt X \le 9) = \Phi(2) - \Phi(0.5) = 0.9772 - 0.6915 = 0.2858">P(6 \lt X \le 9) = \Phi(2) - \Phi(0.5) = 0.9772 - 0.6915 = 0.2858</span>.</li>
+      <li>A battery voltage <span class="m" data-tex="V \sim \mathcal N(3.3, 0.05^2)">V \sim \mathcal N(3.3, 0.05^2)</span>: <span class="m" data-tex="P(V \lt 3.2) = \Phi\big(\tfrac{3.2-3.3}{0.05}\big) = \Phi(-2) = 0.02275">P(V \lt 3.2) = \Phi\big(\tfrac{3.2-3.3}{0.05}\big) = \Phi(-2) = 0.02275</span>.</li>
+      <li>In reverse: the 95th percentile of <span class="m" data-tex="\mathcal N(5, 2^2)">\mathcal N(5, 2^2)</span> is <span class="m" data-tex="x = \mu + \sigma\,\Phi^{-1}(0.95) = 5 + 2 \times 1.6449 = 8.290">x = \mu + \sigma\,\Phi^{-1}(0.95) = 5 + 2 \times 1.6449 = 8.290</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal: standardization), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="Z = (X-\mu)/\sigma">Z = (X-\mu)/\sigma</span>: shifting and rescaling keep areas, so every Gaussian probability is a difference of Φ values.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Φ and Q"><span class="no">3</span>Φ and the Q-function as areas; 68–95–99.7</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Every Gaussian probability has become an area under the standard normal. Where are that area Φ(z) and the right tail Q(z) in the picture, and how much lies within ±1σ, ±2σ, ±3σ?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\Phi(z)">\Phi(z)</span></dt><dd>The left area <span class="m" data-tex="P(Z \le z)">P(Z \le z)</span> (the CDF of the standard normal).</dd>
+    <dt><span class="m" data-tex="Q(z)">Q(z)</span></dt><dd>The right tail <span class="m" data-tex="P(Z \gt z) = 1 - \Phi(z)">P(Z \gt z) = 1 - \Phi(z)</span>, the function communication engineers write error rates with.</dd>
+    <dt>symmetry</dt><dd><span class="m" data-tex="\Phi(-z) = Q(z)">\Phi(-z) = Q(z)</span>: the left and right tails have equal areas.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move the z slider: the area is shaded on the left, and the dot on the Φ curve at the right shows the same value as a height. Area = height of the CDF.</li>
+      <li>Press 'Q(z)' to shade the right tail red. Go to z = −1 and check that Φ(−1) and Q(1) are the same area (0.1587).</li>
+      <li>Choose '|Z| ≤ z' and press the quick values 1, 2, 3 in turn to get 68–95–99.7.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3m"><span>Area</span>
+        <button type="button" data-v="phi" aria-pressed="true">Φ(z)</button>
+        <button type="button" data-v="q" aria-pressed="false">Q(z)</button>
+        <button type="button" data-v="in" aria-pressed="false">|Z| ≤ z</button>
+        <button type="button" data-v="out" aria-pressed="false">|Z| &gt; z</button>
+      </div>
+      <label>z <input type="range" id="i3z" min="-4" max="4" step="0.01" value="1"><output id="o3z"></output></label>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i3k"><span>Quick values</span>
+        <button type="button" data-v="1" aria-pressed="true">1</button>
+        <button type="button" data-v="1.645" aria-pressed="false">1.645</button>
+        <button type="button" data-v="1.96" aria-pressed="false">1.96</button>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+        <button type="button" data-v="3" aria-pressed="false">3</button>
+      </div>
+    </div>
+    <canvas id="cv3" aria-label="Shaded areas under the standard normal PDF and the same values on the CDF Φ"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Phi(z) = \int_{-\infty}^{z} \varphi(t)\,dt, \qquad \Cr{Q(z)} = 1 - \Phi(z) = \Phi(-z), \qquad P(|Z| \le k) = 1 - 2\,\Cr{Q(k)}"></div>
+  <div class="eq" data-tex="P(|X-\mu| \le \sigma) = 0.6827, \qquad P(|X-\mu| \le 2\sigma) = 0.9545, \qquad P(|X-\mu| \le 3\sigma) = 0.9973"></div>
+  <p class="say">In words: Φ is the area piled up to the left of a point, Q the tail left over to its right. The curve is symmetric, so the left tail Φ(−z) equals Q(z), and the area within ±z of the centre is 1 minus both tails, 1 − 2Q(z). 68–95–99.7 is this formula at z = 1, 2, 3, and it holds for every Gaussian read as 'mean ± so many σ'.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="Q(1) = 0.1587">Q(1) = 0.1587</span>, <span class="m" data-tex="Q(2) = 0.02275">Q(2) = 0.02275</span>, <span class="m" data-tex="Q(3) = 0.001350">Q(3) = 0.001350</span>; <span class="m" data-tex="\Phi(-1.5) = Q(1.5) = 0.0668">\Phi(-1.5) = Q(1.5) = 0.0668</span>.</li>
+      <li>A resistor <span class="m" data-tex="R \sim \mathcal N(1000, 20^2)">R \sim \mathcal N(1000, 20^2)</span> Ω: <span class="m" data-tex="P(980 \lt R \le 1040) = \Phi(2) - \Phi(-1) = 0.9772 - 0.1587 = 0.8186">P(980 \lt R \le 1040) = \Phi(2) - \Phi(-1) = 0.9772 - 0.1587 = 0.8186</span>.</li>
+      <li>Two-sided 5%: <span class="m" data-tex="P(|Z| \le 1.96) = 1 - 2Q(1.96) = 0.9500">P(|Z| \le 1.96) = 1 - 2Q(1.96) = 0.9500</span>. One-sided 5%: <span class="m" data-tex="Q(1.645) = 0.0500">Q(1.645) = 0.0500</span>. Chapter 14 uses both again for confidence intervals.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal; the 68–95–99.7% rule), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
+  <p class="key"><b>One line to remember.</b> Φ = left area, Q = right tail = Φ(−z); within ±kσ = 1 − 2Q(k) → 68–95–99.7.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Deep tails"><span class="no">4</span>Deep tails: Q on a log scale and Q⁻¹</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Systems whose errors must be as rare as 10⁻⁶ or 10⁻⁹ care about the area far out in the tail. How fast does Q(z) shrink as z grows, and how do we go back from a target probability p to z?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="Q^{-1}(p)">Q^{-1}(p)</span></dt><dd>The z whose tail area is p: <span class="m" data-tex="Q(Q^{-1}(p)) = p">Q(Q^{-1}(p)) = p</span>; norm.isf in scipy.</dd>
+    <dt>log scale</dt><dd>A vertical axis that steps by factors of 10, so tiny probabilities fit in one picture.</dd>
+    <dt>bound</dt><dd>A simple formula that is always above (upper bound) or below (lower bound) the true value; here <span class="m" data-tex="\varphi(z)/z">\varphi(z)/z</span> and <span class="m" data-tex="\tfrac12 e^{-z^2/2}">\tfrac12 e^{-z^2/2}</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The blue curve is Q(z) on a log scale. Each unit step in z shrinks the tail by a growing factor, so the curve bends like a parabola (<span class="m" data-tex="\ln Q(z) \approx -z^2/2">\ln Q(z) \approx -z^2/2</span>).</li>
+      <li>Move the target-probability slider: the red lines find <span class="m" data-tex="z = Q^{-1}(p)">z = Q^{-1}(p)</span>, 4.75 for 10⁻⁶ and 6.00 for 10⁻⁹.</li>
+      <li>The violet dashed <span class="m" data-tex="\varphi(z)/z">\varphi(z)/z</span> is an upper bound, the grey dashed <span class="m" data-tex="\tfrac12 e^{-z^2/2}">\tfrac12 e^{-z^2/2}</span> a cruder one. The violet curve hugs the blue one as z grows.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>target probability p <input type="range" id="i4p" min="-12" max="-1" step="0.5" value="-6"><output id="o4p"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="Q(z) on a log scale with two bounds and the z found from a target probability"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Derivation strip for Q(z) ≤ φ(z)/z: the tail, multiplying by t/z, integrating at once">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="The tail area to the right of z"></canvas>
+      <p class="dt">The tail Q(z) is the area to the right of z (red).</p>
+      <div class="dm" data-tex="\Cr{Q(z)} = \int_z^{\infty} \varphi(t)\,dt"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="The curve multiplied by t/z in the tail, slightly larger"></canvas>
+      <p class="dt">Inside the tail t ≥ z, so t/z ≥ 1; multiplying the curve by t/z makes it slightly larger (violet dashed).</p>
+      <div class="dm" data-tex="\le \int_z^{\infty} \Cv{\frac{t}{z}}\,\varphi(t)\,dt"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The violet area φ(z)/z covering the red tail"></canvas>
+      <p class="dt">But tφ(t) is the derivative of −φ(t), so it integrates at once: the covering area is φ(z)/z.</p>
+      <div class="dm" data-tex="= \frac{1}{z}\Big[-\varphi(t)\Big]_z^{\infty} = \Cv{\frac{\varphi(z)}{z}}"></div></div>
+  </div>
+  <p class="derive-cap">As z grows, t/z inside the tail gets closer to 1 and the bound hugs Q: it is only 9.4% too large at z = 3 and 2.6% at z = 6. One more round of the same trick gives the lower bound <span class="m" data-tex="(1 - 1/z^2)\,\varphi(z)/z">(1 - 1/z^2)\,\varphi(z)/z</span>.</p>
+  <div class="eq" data-tex="\Big(1 - \frac{1}{z^2}\Big)\frac{\varphi(z)}{z} \le \Cr{Q(z)} \le \Cv{\frac{\varphi(z)}{z}} \ \ (z \gt 0), \qquad Q(z) \le \tfrac12 e^{-z^2/2}\ \ (z \ge 0), \qquad \tau = \sigma\, Q^{-1}(p)"></div>
+  <p class="say">In words: a Gaussian tail shrinks like <span class="m" data-tex="e^{-z^2/2}">e^{-z^2/2}</span>, so a slightly larger z makes the probability tens or hundreds of times smaller. To be 1000 times safer, from 10⁻⁶ to 10⁻⁹, the threshold only rises from 4.75σ to 6.00σ. Design goes the other way: from a target probability p, <span class="m" data-tex="Q^{-1}">Q^{-1}</span> gives z, and the threshold or margin is set to <span class="m" data-tex="z\sigma">z\sigma</span>.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="Q(4) = 3.17 \times 10^{-5}">Q(4) = 3.17 \times 10^{-5}</span>, <span class="m" data-tex="Q(5) = 2.87 \times 10^{-7}">Q(5) = 2.87 \times 10^{-7}</span>, <span class="m" data-tex="Q(6) = 9.87 \times 10^{-10}">Q(6) = 9.87 \times 10^{-10}</span>: each extra σ divides the tail by about 110, then by about 290.</li>
+      <li>A comparator that samples noise of σ = 1 mV 10⁶ times a second: a threshold of <span class="m" data-tex="Q^{-1}(10^{-6})\,\sigma = 4.75">Q^{-1}(10^{-6})\,\sigma = 4.75</span> mV gives on average one false trigger per second; at 6 mV (6σ) it is <span class="m" data-tex="Q(6) \times 10^6 = 9.9 \times 10^{-4}">Q(6) \times 10^6 = 9.9 \times 10^{-4}</span> per second, about one every 1014 s (16.9 min).</li>
+      <li>At z = 3: <span class="m" data-tex="\varphi(3)/3 = 0.001477 \ge Q(3) = 0.001350 \ge (1 - 1/9)\,\varphi(3)/3 = 0.001313">\varphi(3)/3 = 0.001477 \ge Q(3) = 0.001350 \ge (1 - 1/9)\,\varphi(3)/3 = 0.001313</span>; the cruder bound gives <span class="m" data-tex="\tfrac12 e^{-4.5} = 0.005554">\tfrac12 e^{-4.5} = 0.005554</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal), <b>B&amp;H 10.1</b> (Inequalities).</p>
+  <p class="key"><b>One line to remember.</b> Q(z) ≈ φ(z)/z falls like <span class="m" data-tex="e^{-z^2/2}">e^{-z^2/2}</span>; design goes backwards with <span class="m" data-tex="z = Q^{-1}(p)">z = Q^{-1}(p)</span>: 10⁻⁶ → 4.75σ, 10⁻⁹ → 6.00σ.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Thermal noise"><span class="no">5</span>Why thermal noise is Gaussian (a preview)</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Measure the voltage across a resistor precisely enough and you see noise jittering around 0. Why is its histogram a Gaussian, of all shapes?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>thermal (Johnson) noise</dt><dd>Voltage noise from the random thermal motion of electrons in a conductor: mean 0, rms value <span class="m" data-tex="\sqrt{4kTRB}">\sqrt{4kTRB}</span>.</dd>
+    <dt>kick</dt><dd>The tiny contribution of one electron to the voltage. One noise sample = the sum of a huge number of kicks.</dd>
+    <dt><span class="m" data-tex="S_n">S_n</span></dt><dd>The sum of n kicks (mean 0, variance 1) divided by √n, so its variance is always 1.</dd>
+    <dt><span class="m" data-tex="k, T, R, B">k, T, R, B</span></dt><dd>Boltzmann's constant 1.380649 × 10⁻²³ J/K, absolute temperature (K), resistance (Ω), measurement bandwidth (Hz).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a kind of kick and press '▶ Play': the orange histogram on the right piles up <span class="m" data-tex="S_n">S_n</span>, the sum of n kicks. The blue curve is the standard normal φ.</li>
+      <li>With n = 1 the histogram is the shape of one kick (a coin, flat, lopsided). Raise n to 2, 5, 30 and all three head to the same bell; the lopsided kick gets there a little later.</li>
+      <li>The orange path at the bottom left shows how the latest sample is built from n kicks: many small steps add up to one value.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5k"><span>Kick</span>
+        <button type="button" data-v="coin" aria-pressed="false">±1 (coin)</button>
+        <button type="button" data-v="unif" aria-pressed="false">flat (uniform)</button>
+        <button type="button" data-v="expo" aria-pressed="true">lopsided (exponential)</button>
+      </div>
+      <label>n <input type="range" id="i5n" min="1" max="60" step="1" value="3"><output id="o5n"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b5p">▶ Play</button><button type="button" id="b5o">Once (1000 sums)</button><button type="button" id="b5r">Reset</button></div>
+    <canvas id="cv5" aria-label="The shape of one kick, the path of the latest sample, and the histogram of sums of n kicks against the standard normal"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="S_n = \frac{K_1 + K_2 + \cdots + K_n}{\sqrt{n}}, \quad E[S_n] = 0,\ \ \mathrm{Var}(S_n) = 1 \ \ \xrightarrow{\ n \to \infty\ }\ \ \Cb{\mathcal N(0, 1)}, \qquad v_{\text{rms}} = \sqrt{4kTRB}"></div>
+  <p class="say">In words: the noise voltage of a resistor is the sum of tiny pushes and pulls from an enormous number of electrons. Whatever the shape of one push (coin, flat, lopsided), if they are independent and none dominates, the sum heads to a Gaussian. This is the central limit theorem of chapter 13 (CLT). That is why thermal noise, and measurement errors with many small causes, fit a Gaussian model well. It fails when single kicks are large (impulse noise) or when the kicks are tied together.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>A 1 kΩ resistor at 290 K over a 1 MHz bandwidth: <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB} = 4.00">v_{\text{rms}} = \sqrt{4kTRB} = 4.00</span> μV. Being Gaussian, <span class="m" data-tex="P(|v| \gt 12.0\ \mu\text{V}) = 2Q(3) = 0.0027">P(|v| \gt 12.0\ \mu\text{V}) = 2Q(3) = 0.0027</span>.</li>
+      <li>At 290 K, <span class="m" data-tex="kT = 4.00 \times 10^{-21}">kT = 4.00 \times 10^{-21}</span> W/Hz = −174.0 dBm/Hz: the noise floor <span class="m" data-tex="N_0">N_0</span> used in the link budget of section 7. For 50 Ω and 1 MHz, <span class="m" data-tex="v_{\text{rms}} = 0.895">v_{\text{rms}} = 0.895</span> μV.</li>
+      <li>The sum S of 100 kicks of ±1: mean 0, σ = 10. Exactly (binomial), <span class="m" data-tex="P(|S| \le 10) = 0.7287">P(|S| \le 10) = 0.7287</span>. S moves in steps of 2, so taking the edge halfway, at 11, the Gaussian gives the same <span class="m" data-tex="1 - 2Q(1.1) = 0.7287">1 - 2Q(1.1) = 0.7287</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.3</b> (Central limit theorem), <b>MIT 6.041SC L20</b> (Central Limit Theorem). This chapter only previews it; the statement and proof come in chapter 13.</p>
+  <p class="key"><b>One line to remember.</b> A sum of many small independent kicks → Gaussian (a CLT preview); thermal noise <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>, <span class="m" data-tex="kT">kT</span> = −174 dBm/Hz.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="BPSK detection"><span class="no">6</span>BPSK detection: two bells in noise and a threshold</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>BPSK sends bit 1 as +√<span class="m" data-tex="E_b">E_b</span> and bit 0 as −√<span class="m" data-tex="E_b">E_b</span>. Deciding the bit from the received value r = (sent value) + noise, where should the threshold be, and how often is the decision wrong?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="E_b">E_b</span></dt><dd>The energy per bit; the signal amplitude is <span class="m" data-tex="\sqrt{E_b}">\sqrt{E_b}</span>.</dd>
+    <dt><span class="m" data-tex="N_0">N_0</span></dt><dd>The noise power spectral density. The noise at the decision is <span class="m" data-tex="N \sim \mathcal N(0, N_0/2)">N \sim \mathcal N(0, N_0/2)</span>.</dd>
+    <dt>threshold τ</dt><dd>Decide 1 if r &gt; τ, otherwise 0.</dd>
+    <dt><span class="m" data-tex="P_b">P_b</span> (BER)</dt><dd>The bit error rate: the probability that a decision is wrong.</dd>
+    <dt><span class="m" data-tex="E_b/N_0">E_b/N_0</span></dt><dd>The SNR per bit, usually in dB: <span class="m" data-tex="10\log_{10}(E_b/N_0)">10\log_{10}(E_b/N_0)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' to send random bits; the received values r pile up as orange histograms. The left bell is r when 0 was sent, the right bell when 1 was sent.</li>
+      <li>The red areas are errors: 0 sent but r &gt; τ, 1 sent but r ≤ τ. Raise <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span>: both bells narrow and the red areas shrink fast.</li>
+      <li>Move the threshold τ away from 0. One error shrinks but the other grows faster, so the average <span class="m" data-tex="P_b">P_b</span> is smallest at τ = 0 (when 0s and 1s are equally frequent).</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> (dB) <input type="range" id="i6e" min="-2" max="10" step="0.5" value="3"><output id="o6e"></output></label>
+      <label>threshold τ <input type="range" id="i6t" min="-0.8" max="0.8" step="0.01" value="0"><output id="o6t"></output></label>
+      <button type="button" id="b6p">▶ Play</button><button type="button" id="b6r">Reset</button>
+    </div>
+    <canvas id="cv6" aria-label="The two bells of the received value for 0 and 1 sent, the threshold, the red error areas and the simulated histograms"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="BPSK error-probability derivation strip: the tail of the bell for 1, standardizing, averaging both bells">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="The bell of r when 1 is sent, with the error tail left of 0"></canvas>
+      <p class="dt">Send 1 and r = √<span class="m" data-tex="E_b">E_b</span> + N; receiving below the threshold 0 is an error (red).</p>
+      <div class="dm" data-tex="\Cr{P(e \mid 1)} = P\big(\sqrt{E_b} + N \lt 0\big) = P\big(N \lt -\sqrt{E_b}\big)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="The right tail Q(√E_b/σ) of the standard normal"></canvas>
+      <p class="dt">Standardize N/σ: the probability of falling below −√<span class="m" data-tex="E_b">E_b</span>/σ, which by symmetry is the right tail Q(√<span class="m" data-tex="E_b">E_b</span>/σ).</p>
+      <div class="dm" data-tex="= \Phi\Big(-\frac{\sqrt{E_b}}{\sigma}\Big) = \Cr{Q\Big(\frac{\sqrt{E_b}}{\sigma}\Big)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="Both bells with their two equal error tails"></canvas>
+      <p class="dt">With σ² = <span class="m" data-tex="N_0">N_0</span>/2, <span class="m" data-tex="\sqrt{E_b}/\sigma = \sqrt{2E_b/N_0}">\sqrt{E_b}/\sigma = \sqrt{2E_b/N_0}</span>. Sending 0 gives the same area, so the average is the same.</p>
+      <div class="dm" data-tex="P_b = \tfrac12 P(e \mid 0) + \tfrac12 P(e \mid 1) = \Cr{Q\big(\sqrt{2E_b/N_0}\big)}"></div></div>
+  </div>
+  <p class="derive-cap">What goes inside Q is the square root of the SNR at the decision, <span class="m" data-tex="(\sqrt{E_b})^2/\sigma^2 = 2E_b/N_0">(\sqrt{E_b})^2/\sigma^2 = 2E_b/N_0</span>. With the threshold moved to τ, the two tails differ: <span class="m" data-tex="P(e\mid 1) = Q\big((\sqrt{E_b} - \tau)/\sigma\big)">P(e\mid 1) = Q\big((\sqrt{E_b} - \tau)/\sigma\big)</span> and <span class="m" data-tex="P(e\mid 0) = Q\big((\sqrt{E_b} + \tau)/\sigma\big)">P(e\mid 0) = Q\big((\sqrt{E_b} + \tau)/\sigma\big)</span>.</p>
+  <div class="eq" data-tex="r = \pm\sqrt{E_b} + N,\quad N \sim \mathcal N\Big(0, \frac{N_0}{2}\Big), \qquad \Cr{P_b} = Q\Big(\sqrt{\frac{2E_b}{N_0}}\Big) \quad (\tau = 0)"></div>
+  <p class="say">In words: at the receiver, 0 and 1 are two bells centred at −√<span class="m" data-tex="E_b">E_b</span> and +√<span class="m" data-tex="E_b">E_b</span>, and deciding means drawing one line (the threshold) between them. The error probability is the area of the other bell's tail that crosses the line: a Q value. A stronger signal or weaker noise moves the bells apart in units of σ, and the tail area falls very fast, as section 4 showed.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>At <span class="m" data-tex="E_b/N_0">E_b/N_0</span> = 3 dB (= 1.995) with <span class="m" data-tex="E_b = 1">E_b = 1</span>: <span class="m" data-tex="\sigma = \sqrt{N_0/2} = 0.5006">\sigma = \sqrt{N_0/2} = 0.5006</span> and <span class="m" data-tex="P_b = Q(1.998) = 0.0229">P_b = Q(1.998) = 0.0229</span>.</li>
+      <li>At 6 dB, <span class="m" data-tex="P_b = Q(2.822) = 0.00239">P_b = Q(2.822) = 0.00239</span>; at 9.6 dB, <span class="m" data-tex="P_b = 9.7 \times 10^{-6}">P_b = 9.7 \times 10^{-6}</span> (about 10⁻⁵).</li>
+      <li>At 6 dB with the threshold misplaced at <span class="m" data-tex="\tau = 0.2\sqrt{E_b}">\tau = 0.2\sqrt{E_b}</span>: <span class="m" data-tex="P(e\mid 1) = Q(2.257) = 0.0120">P(e\mid 1) = Q(2.257) = 0.0120</span>, <span class="m" data-tex="P(e\mid 0) = Q(3.386) = 0.00035">P(e\mid 0) = Q(3.386) = 0.00035</span>, average 0.00617, 2.6 times the error rate at τ = 0.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal), <b>MIT 6.041SC L8</b> (Continuous Random Variables); ENEE 324 topic: Some important random variables, applications to digital communications.</p>
+  <p class="key"><b>One line to remember.</b> BPSK: <span class="m" data-tex="P_b = Q(\sqrt{2E_b/N_0})">P_b = Q(\sqrt{2E_b/N_0})</span>, the area of the other bell's tail beyond the threshold 0.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="The BER curve"><span class="no">7</span><span class="ht">The BER curve: <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> in dB and the error rate</span></h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>As <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> rises in dB, what curve does the BER trace? How many dB does 10⁻⁶ need, and how many bits must a simulation send to confirm the curve?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>dB</dt><dd><span class="m" data-tex="10\log_{10}">10\log_{10}</span>(ratio): 3 dB ≈ ×2, 10 dB = ×10.</dd>
+    <dt>Monte Carlo</dt><dd>A simulation that actually sends random bits through generated noise and counts the errors.</dd>
+    <dt>OOK (on–off keying)</dt><dd>Send for 1, stay silent for 0; at the same average energy <span class="m" data-tex="P_b = Q(\sqrt{E_b/N_0})">P_b = Q(\sqrt{E_b/N_0})</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': bits are sent at 0 dB, 1 dB, …, 9 dB in turn, and an orange point is placed once 100 errors are collected (the bar shows the rough ±2√(errors) scatter).</li>
+      <li>Higher dB needs far more bits per point: about 3 million at 9 dB. That is why a BER of 10⁻⁹ is hard to confirm by simulation.</li>
+      <li>Move the target-BER slider: the red lines show the <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> needed. Press 'BPSK + OOK' to see OOK needing 3 dB more for the same BER.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7m"><span>Curves</span>
+        <button type="button" data-v="bpsk" aria-pressed="true">BPSK</button>
+        <button type="button" data-v="both" aria-pressed="false">BPSK + OOK</button>
+      </div>
+      <label>target BER <input type="range" id="i7g" min="-9" max="-2" step="0.5" value="-6"><output id="o7g"></output></label>
+      <button type="button" id="b7p">▶ Play</button><button type="button" id="b7r">Reset</button>
+    </div>
+    <canvas id="cv7" aria-label="The BPSK BER curve on a dB axis with Monte Carlo points and the E_b/N_0 needed for a target BER"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Big(\frac{E_b}{N_0}\Big)_{\mathrm{dB}} = 10\log_{10}\frac{E_b}{N_0}, \qquad \frac{E_b}{N_0}\Big|_{\text{needed}} = \frac{\big[Q^{-1}(P_b)\big]^2}{2}, \qquad P_{b,\,\text{OOK}} = Q\Big(\sqrt{\frac{E_b}{N_0}}\Big)"></div>
+  <p class="say">In words: on a dB axis the BER curve is a waterfall, gentle at first and then ever steeper. Because the tail falls like <span class="m" data-tex="e^{-z^2/2}">e^{-z^2/2}</span>, improving 1000-fold from 10⁻³ to 10⁻⁶ costs only 3.74 dB. A simulation finds the BER by counting errors, so at BER p it needs about 100/p bits to collect 100 errors.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="E_b/N_0">E_b/N_0</span> needed by BPSK: 10⁻³ → 6.79 dB, 10⁻⁶ → 10.53 dB, 10⁻⁹ → 12.55 dB.</li>
+      <li>OOK at the same average energy has <span class="m" data-tex="P_b = Q(\sqrt{E_b/N_0})">P_b = Q(\sqrt{E_b/N_0})</span>, so 10⁻³ needs 9.80 dB, 3.01 dB more than BPSK, because its two signal points are <span class="m" data-tex="\sqrt{2}">\sqrt{2}</span> times closer.</li>
+      <li>Link budget: received power −105 dBm, bit rate 1 Mb/s, <span class="m" data-tex="N_0">N_0</span> = −174 dBm/Hz → <span class="m" data-tex="E_b/N_0">E_b/N_0</span> = −105 − 60 + 174 = 9 dB → <span class="m" data-tex="P_b = 3.36 \times 10^{-5}">P_b = 3.36 \times 10^{-5}</span>, about 34 bit errors per second.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal), <b>MIT 6.041SC L8</b> (Continuous Random Variables); ENEE 324 topic: applications to digital communications.</p>
+  <p class="key"><b>One line to remember.</b> The BER curve is the waterfall <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>; 10⁻⁶ needs 10.53 dB, and a simulation needs about <span class="m" data-tex="100/P_b">100/P_b</span> bits for 100 errors.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="MAP threshold"><span class="no">8</span>Unequal priors: the MAP threshold</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A sensor link sends 1 80% of the time and 0 20% of the time. Knowing that 1 is more frequent, is the middle, 0, still the best threshold?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>prior <span class="m" data-tex="p_0, p_1">p_0, p_1</span></dt><dd>The probabilities of the bits, known before sending; <span class="m" data-tex="p_0 + p_1 = 1">p_0 + p_1 = 1</span>.</dd>
+    <dt>MAP</dt><dd>Maximum a posteriori: decide for the bit with the larger posterior <span class="m" data-tex="P(\text{bit} \mid r)">P(\text{bit} \mid r)</span> (Bayes' rule, chapter 2).</dd>
+    <dt>ML</dt><dd>Maximum likelihood: ignore the priors and pick the larger <span class="m" data-tex="f(r \mid \text{bit})">f(r \mid \text{bit})</span>; τ = 0 for BPSK.</dd>
+    <dt><span class="m" data-tex="\tau^*">\tau^*</span>, <span class="m" data-tex="P_e(\tau)">P_e(\tau)</span></dt><dd>The threshold that minimizes the average error rate <span class="m" data-tex="P_e(\tau)">P_e(\tau)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The two curves on the left are the bells weighted by their priors, <span class="m" data-tex="p_0 f(r\mid 0)">p_0 f(r\mid 0)</span> and <span class="m" data-tex="p_1 f(r\mid 1)">p_1 f(r\mid 1)</span>. Raise <span class="m" data-tex="p_1">p_1</span>: the right bell grows and the crossing point (violet dashed, τ*) moves left.</li>
+      <li>Move the threshold slider: the red error areas and the red dot on the <span class="m" data-tex="P_e(\tau)">P_e(\tau)</span> curve at the right move together. The lowest point (violet dot) is τ*.</li>
+      <li>Lower <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span>: the noisier the channel, the farther τ* moves from 0. The less the received signal can be trusted, the more the decision leans on the prior.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="p_1">p_1</span> <input type="range" id="i8p" min="0.05" max="0.95" step="0.01" value="0.8"><output id="o8p"></output></label>
+      <label><span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> (dB) <input type="range" id="i8e" min="-2" max="10" step="0.5" value="3"><output id="o8e"></output></label>
+      <label>threshold τ <input type="range" id="i8t" min="-1.5" max="1.5" step="0.01" value="0"><output id="o8t"></output></label>
+      <button type="button" id="b8m">Set τ = τ*</button>
+    </div>
+    <canvas id="cv8" aria-label="The two prior-weighted bells with the MAP threshold, and the average error rate as a function of the threshold"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="MAP threshold derivation strip: compare the weighted bells, the likelihood ratio, the log">
+    <div class="dstep"><span class="dn">1</span><canvas id="d8a" aria-label="The two prior-weighted bells and their crossing point"></canvas>
+      <p class="dt">The posterior is proportional to <span class="m" data-tex="p_b f(r\mid b)">p_b f(r\mid b)</span> (Bayes), so MAP picks the larger one; the boundary is where the two curves cross.</p>
+      <div class="dm" data-tex="\hat b = 1 \iff \Cb{p_1 f(r\mid 1)} \gt \Cb{p_0 f(r\mid 0)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d8b" aria-label="The likelihood ratio e^(2Ar/σ²) and the line p₀/p₁"></canvas>
+      <p class="dt">The ratio of the two Gaussians collapses into one exponential (A = √<span class="m" data-tex="E_b">E_b</span>): the evidence for 1 grows exponentially with r.</p>
+      <div class="dm" data-tex="\frac{f(r\mid 1)}{f(r\mid 0)} = e^{\frac{(r+A)^2-(r-A)^2}{2\sigma^2}} = e^{2Ar/\sigma^2} \gt \frac{p_0}{p_1}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d8c" aria-label="After ln: a straight line meets the constant ln(p₀/p₁) at τ*"></canvas>
+      <p class="dt">Taking ln compares a straight line with a constant; they meet at τ*. For <span class="m" data-tex="p_1">p_1</span> = 0.8 at 3 dB, τ* = −0.174.</p>
+      <div class="dm" data-tex="r \gt \Cv{\tau^*} = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1} = \frac{N_0}{4\sqrt{E_b}}\ln\frac{p_0}{p_1}"></div></div>
+  </div>
+  <p class="derive-cap">If <span class="m" data-tex="p_0 = p_1">p_0 = p_1</span>, ln 1 = 0 and τ* = 0 (the same as ML). If 1 is more common (<span class="m" data-tex="p_1 \gt p_0">p_1 \gt p_0</span>), τ* moves toward the less common symbol (−√<span class="m" data-tex="E_b">E_b</span>), widening the region decided as 1, and it moves farther when σ² is larger.</p>
+  <div class="eq" data-tex="P_e(\tau) = p_0\,Q\Big(\frac{A+\tau}{\sigma}\Big) + p_1\,Q\Big(\frac{A-\tau}{\sigma}\Big), \qquad \Cv{\tau^*} = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1}"></div>
+  <p class="say">In words: a decision multiplies what the received value says (the likelihood) by how often each bit comes anyway (the prior) and picks the larger. When 1 is much more common, an ambiguous r is better called 1 on average, so the threshold moves toward the bell of 0 (to the left). With little noise, r speaks almost for certain, the prior matters less, and τ* returns close to 0.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="p_1 = 0.8">p_1 = 0.8</span> at 3 dB (<span class="m" data-tex="\sigma^2 = 0.2506">\sigma^2 = 0.2506</span>, A = 1): <span class="m" data-tex="\tau^* = \tfrac{0.2506}{2}\ln\tfrac{0.2}{0.8} = 0.1253 \times (-1.3863) = -0.174">\tau^* = \tfrac{0.2506}{2}\ln\tfrac{0.2}{0.8} = 0.1253 \times (-1.3863) = -0.174</span>, with <span class="m" data-tex="P_e(\tau^*) = 0.0175">P_e(\tau^*) = 0.0175</span> against 0.0229 at τ = 0.</li>
+      <li>With the same priors at 0 dB (<span class="m" data-tex="\sigma^2 = 0.5">\sigma^2 = 0.5</span>), <span class="m" data-tex="\tau^* = -0.347">\tau^* = -0.347</span>, twice as far, and <span class="m" data-tex="P_e">P_e</span> drops from 0.0786 (τ = 0) to 0.0583.</li>
+      <li>With <span class="m" data-tex="p_1 = 0.5">p_1 = 0.5</span>, <span class="m" data-tex="\tau^* = 0">\tau^* = 0</span>: equal priors make MAP and ML the same decision. With <span class="m" data-tex="p_1 = 0.9">p_1 = 0.9</span> at 3 dB, <span class="m" data-tex="\tau^* = -0.275">\tau^* = -0.275</span> and <span class="m" data-tex="P_e = 0.0123">P_e = 0.0123</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule and the law of total probability), <b>MIT 6.041SC L10</b> (Continuous Bayes' Rule; Derived Distributions), <b>L21</b> (Bayesian Statistical Inference I).</p>
+  <p class="key"><b>One line to remember.</b> MAP threshold <span class="m" data-tex="\tau^* = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1}">\tau^* = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1}</span>: it widens the region of the common bit, and moves more when the noise is larger.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> For <span class="m" data-tex="X \sim \mathcal N(10, 4)">X \sim \mathcal N(10, 4)</span>, find <span class="m" data-tex="P(X \gt 13)">P(X \gt 13)</span> and <span class="m" data-tex="P(8 \lt X \le 12)">P(8 \lt X \le 12)</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The variance is 4, so σ = 2. <span class="m" data-tex="P(X \gt 13) = Q\big(\tfrac{13-10}{2}\big) = Q(1.5) = 0.0668">P(X \gt 13) = Q\big(\tfrac{13-10}{2}\big) = Q(1.5) = 0.0668</span>.</li>
+      <li><span class="m" data-tex="P(8 \lt X \le 12) = P(-1 \lt Z \le 1) = 1 - 2Q(1) = 0.6827">P(8 \lt X \le 12) = P(-1 \lt Z \le 1) = 1 - 2Q(1) = 0.6827</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> The second entry of <span class="m" data-tex="\mathcal N(10, 4)">\mathcal N(10, 4)</span> is the variance; dividing by σ = 4 is wrong.</p></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> Find the 99th percentile of <span class="m" data-tex="X \sim \mathcal N(50, 25)">X \sim \mathcal N(50, 25)</span> (the x with P(X ≤ x) = 0.99).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\Phi^{-1}(0.99) = 2.3263">\Phi^{-1}(0.99) = 2.3263</span> and σ = 5.</li>
+      <li><span class="m" data-tex="x = 50 + 5 \times 2.3263 = 61.63">x = 50 + 5 \times 2.3263 = 61.63</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> A comparator with a 10 μV threshold sees noise <span class="m" data-tex="v \sim \mathcal N(0, (4\ \mu\text{V})^2)">v \sim \mathcal N(0, (4\ \mu\text{V})^2)</span>. What is the probability that one sample exceeds the threshold, and that |v| exceeds 10 μV?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(v \gt 10) = Q(10/4) = Q(2.5) = 0.00621">P(v \gt 10) = Q(10/4) = Q(2.5) = 0.00621</span>.</li>
+      <li>Both sides: <span class="m" data-tex="P(|v| \gt 10) = 2Q(2.5) = 0.01242">P(|v| \gt 10) = 2Q(2.5) = 0.01242</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> Find <span class="m" data-tex="P_b">P_b</span> for BPSK at <span class="m" data-tex="E_b/N_0">E_b/N_0</span> = 7 dB.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E_b/N_0 = 10^{0.7} = 5.012">E_b/N_0 = 10^{0.7} = 5.012</span> and <span class="m" data-tex="\sqrt{2 \times 5.012} = 3.166">\sqrt{2 \times 5.012} = 3.166</span>.</li>
+      <li><span class="m" data-tex="P_b = Q(3.166) = 7.73 \times 10^{-4}">P_b = Q(3.166) = 7.73 \times 10^{-4}</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Putting the dB value 7 straight into Q. First turn it into a ratio, <span class="m" data-tex="10^{7/10}">10^{7/10}</span>.</p></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> What <span class="m" data-tex="E_b/N_0">E_b/N_0</span> in dB gives <span class="m" data-tex="P_b = 10^{-4}">P_b = 10^{-4}</span> for BPSK?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="Q^{-1}(10^{-4}) = 3.719">Q^{-1}(10^{-4}) = 3.719</span>, so <span class="m" data-tex="\sqrt{2E_b/N_0} = 3.719">\sqrt{2E_b/N_0} = 3.719</span>.</li>
+      <li><span class="m" data-tex="E_b/N_0 = 3.719^2/2 = 6.916">E_b/N_0 = 3.719^2/2 = 6.916</span> → <span class="m" data-tex="10\log_{10} 6.916 = 8.40">10\log_{10} 6.916 = 8.40</span> dB.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> Resistors <span class="m" data-tex="R \sim \mathcal N(1000, 15^2)">R \sim \mathcal N(1000, 15^2)</span> Ω must meet 1000 ± 20 Ω. What fraction passes? How small must σ be for a 99% pass rate?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>z = 20/15 = 1.333, pass rate = 1 − 2Q(1.333) = 0.8176.</li>
+      <li>For 99% each tail holds 0.5%: <span class="m" data-tex="20/\sigma = Q^{-1}(0.005) = 2.5758">20/\sigma = Q^{-1}(0.005) = 2.5758</span> → σ ≤ 7.764 Ω.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> For BPSK with <span class="m" data-tex="A = \sqrt{E_b} = 1">A = \sqrt{E_b} = 1</span>, σ = 0.5 and <span class="m" data-tex="p_1 = 0.9">p_1 = 0.9</span>, find the MAP threshold.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\tau^* = \tfrac{\sigma^2}{2A}\ln\tfrac{p_0}{p_1} = \tfrac{0.25}{2}\ln\tfrac{0.1}{0.9}">\tau^* = \tfrac{\sigma^2}{2A}\ln\tfrac{p_0}{p_1} = \tfrac{0.25}{2}\ln\tfrac{0.1}{0.9}</span>.</li>
+      <li><span class="m" data-tex="= 0.125 \times (-2.1972) = -0.2747">= 0.125 \times (-2.1972) = -0.2747</span>: 0.27 toward the bell of 0.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets. Assume Φ and Q values come from a table or a calculator.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: standardizing</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> A 1.2 V regulator output is <span class="m" data-tex="V \sim \mathcal N(1.2, 0.02^2)">V \sim \mathcal N(1.2, 0.02^2)</span> V, and a chip works for 1.16 V ≤ V ≤ 1.25 V. What is the probability that the chip works?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Limits in z: (1.16 − 1.2)/0.02 = −2 and (1.25 − 1.2)/0.02 = 2.5.</li>
+      <li>Φ(2.5) − Φ(−2) = 0.99379 − 0.02275 = 0.9710.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using Φ(2) where Φ(−2) belongs: the left limit is below the mean, so its z is negative.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: μ and σ from two percentiles</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> A Gaussian X has <span class="m" data-tex="P(X \le 10) = 0.1587">P(X \le 10) = 0.1587</span> and <span class="m" data-tex="P(X \le 16) = 0.9772">P(X \le 16) = 0.9772</span>. Find μ and σ.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Since Φ(−1) = 0.1587 and Φ(2) = 0.9772: (10 − μ)/σ = −1 and (16 − μ)/σ = 2.</li>
+      <li>Subtracting, 6/σ = 3 → σ = 2 and μ = 10 + 2 = 12.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: BPSK with an offset threshold</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E3.</b> A BPSK receiver at <span class="m" data-tex="E_b/N_0">E_b/N_0</span> = 6 dB has its threshold offset to <span class="m" data-tex="0.2\sqrt{E_b}">0.2\sqrt{E_b}</span>. How many times larger is <span class="m" data-tex="P_b">P_b</span> than at τ = 0?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Taking <span class="m" data-tex="E_b = 1">E_b = 1</span>: <span class="m" data-tex="\sigma = \sqrt{1/(2 \times 3.981)} = 0.3544">\sigma = \sqrt{1/(2 \times 3.981)} = 0.3544</span>.</li>
+      <li><span class="m" data-tex="P(e\mid 1) = Q(0.8/0.3544) = Q(2.257) = 0.0120">P(e\mid 1) = Q(0.8/0.3544) = Q(2.257) = 0.0120</span> and <span class="m" data-tex="P(e\mid 0) = Q(1.2/0.3544) = Q(3.386) = 0.00035">P(e\mid 0) = Q(1.2/0.3544) = Q(3.386) = 0.00035</span>.</li>
+      <li>The average is 0.00617. At τ = 0 it is <span class="m" data-tex="Q(2.822) = 0.00239">Q(2.822) = 0.00239</span>, so about 2.6 times larger.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Shifting both errors the same way: moving τ right increases the error for 1 (distance √<span class="m" data-tex="E_b">E_b</span> − τ) and decreases the error for 0 (distance √<span class="m" data-tex="E_b">E_b</span> + τ).</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: link budget</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E4.</b> A receiver gets −105 dBm at 1 Mb/s, with noise PSD <span class="m" data-tex="N_0">N_0</span> = −174 dBm/Hz. Find the BPSK <span class="m" data-tex="P_b">P_b</span> and the mean number of bit errors per second.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E_b = P/R_b">E_b = P/R_b</span>, so in dB <span class="m" data-tex="E_b/N_0 = -105 - 10\log_{10}(10^6) + 174 = 9">E_b/N_0 = -105 - 10\log_{10}(10^6) + 174 = 9</span> dB (= 7.943).</li>
+      <li><span class="m" data-tex="P_b = Q(\sqrt{2 \times 7.943}) = Q(3.986) = 3.36 \times 10^{-5}">P_b = Q(\sqrt{2 \times 7.943}) = Q(3.986) = 3.36 \times 10^{-5}</span>.</li>
+      <li>Errors per second = <span class="m" data-tex="P_b R_b">P_b R_b</span> = 33.6.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: MAP threshold</span><span class="chip lvl">★★★</span><span class="chip">about 9 min</span></p>
+    <p class="q"><b>E5.</b> BPSK (<span class="m" data-tex="A = \sqrt{E_b} = 1">A = \sqrt{E_b} = 1</span>, <span class="m" data-tex="E_b/N_0">E_b/N_0</span> = 3 dB) with <span class="m" data-tex="p_1 = 0.8">p_1 = 0.8</span>. Find (a) the MAP threshold τ*, (b) <span class="m" data-tex="P_e(\tau^*)">P_e(\tau^*)</span>, (c) <span class="m" data-tex="P_e">P_e</span> when τ = 0 is used.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sigma^2 = N_0/2 = 1/(2 \times 1.995) = 0.2506">\sigma^2 = N_0/2 = 1/(2 \times 1.995) = 0.2506</span>, σ = 0.5006.</li>
+      <li>(a) <span class="m" data-tex="\tau^* = \tfrac{0.2506}{2}\ln\tfrac{0.2}{0.8} = -0.174">\tau^* = \tfrac{0.2506}{2}\ln\tfrac{0.2}{0.8} = -0.174</span>.</li>
+      <li>(b) <span class="m" data-tex="P_e = 0.2\,Q(0.8263/0.5006) + 0.8\,Q(1.1737/0.5006) = 0.2\,Q(1.6506) + 0.8\,Q(2.3446) = 0.00988 + 0.00762 = 0.0175">P_e = 0.2\,Q(0.8263/0.5006) + 0.8\,Q(1.1737/0.5006) = 0.2\,Q(1.6506) + 0.8\,Q(2.3446) = 0.00988 + 0.00762 = 0.0175</span>.</li>
+      <li>(c) τ = 0: <span class="m" data-tex="P_e = Q(1.998) = 0.0229">P_e = Q(1.998) = 0.0229</span>; MAP errs 23.5% less.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Swapping the priors, <span class="m" data-tex="\ln(p_1/p_0)">\ln(p_1/p_0)</span>, sends the threshold the wrong way. Check that the common bit's region has grown.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: from BER to packet errors</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> A 1000-bit packet is sent by BPSK (bit errors independent). (a) At 7 dB, what is the probability that the packet has no bit error? (b) What <span class="m" data-tex="E_b/N_0">E_b/N_0</span> keeps the packet error rate at or below 1%?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="p = Q(3.166) = 7.73 \times 10^{-4}">p = Q(3.166) = 7.73 \times 10^{-4}</span> and <span class="m" data-tex="(1-p)^{1000} = 0.4616">(1-p)^{1000} = 0.4616</span>.</li>
+      <li>(b) <span class="m" data-tex="(1-p)^{1000} \ge 0.99">(1-p)^{1000} \ge 0.99</span> → <span class="m" data-tex="p \le 1 - 0.99^{1/1000} = 1.005 \times 10^{-5}">p \le 1 - 0.99^{1/1000} = 1.005 \times 10^{-5}</span>.</li>
+      <li><span class="m" data-tex="Q^{-1}(1.005 \times 10^{-5}) = 4.264">Q^{-1}(1.005 \times 10^{-5}) = 4.264</span> → <span class="m" data-tex="E_b/N_0 = 4.264^2/2 = 9.09">E_b/N_0 = 4.264^2/2 = 9.09</span> → 9.59 dB.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Computing (a) as <span class="m" data-tex="1 - 1000p = 0.2273">1 - 1000p = 0.2273</span>: that shortcut needs <span class="m" data-tex="1000p \ll 1">1000p \ll 1</span>, but here <span class="m" data-tex="1000p = 0.773">1000p = 0.773</span>.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch08_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Probabilities and percentiles with scipy.stats.norm</b> Recompute Φ, Q, 68–95–99.7 and the resistor example.</p>
+    <div class="codebox"><pre>from scipy.stats import norm
+print(round(norm.cdf(1.0), 4), round(norm.sf(2.0), 5), round(norm.sf(3.0), 6))
+print([round(float(1 - 2 * norm.sf(k)), 4) for k in (1, 2, 3)])
+R = norm(loc=1000, scale=20)             # resistor, Ω
+print(round(R.cdf(1040) - R.cdf(980), 4), round(R.ppf(0.99), 2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.8413 0.02275 0.00135
+[0.6827, 0.9545, 0.9973]
+0.8186 1046.53</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">The Q-function, Q⁻¹ and the <span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span> needed</b> sf = Q and isf = Q⁻¹; erfc gives the same values.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+from scipy.special import erfc
+Q, Qinv = norm.sf, norm.isf
+print(Q(3.0), 0.5 * erfc(3.0 / np.sqrt(2)))
+for p in (1e-3, 1e-6, 1e-9):
+    z = Qinv(p)
+    print(p, round(z, 3), round(10 * np.log10(z**2 / 2), 2), "dB")</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.001349898031630093 0.0013498980316300959
+0.001 3.09 6.79 dB
+1e-06 4.753 10.53 dB
+1e-09 5.998 12.55 dB</p><p>The two values on the first line differ only in the last digits (floating-point error from different methods).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">The BER curve from a BPSK simulation</b> Send a million bits at 0, 2, 4, 6 and 8 dB and compare with theory.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(8)
+n = 1_000_000
+bits = rng.integers(0, 2, n)
+s = 2 * bits - 1                         # 0 → −1, 1 → +1 (E_b = 1)
+for dB in range(0, 9, 2):
+    ebn0 = 10 ** (dB / 10)
+    sigma = np.sqrt(1 / (2 * ebn0))
+    r = s + sigma * rng.standard_normal(n)
+    ber = np.mean((r > 0) != (bits == 1))
+    print(dB, ber, f"{norm.sf(np.sqrt(2 * ebn0)):.6f}")</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0 0.078595 0.078650
+2 0.037305 0.037506
+4 0.012601 0.012501
+6 0.002315 0.002388
+8 0.000191 0.000191</p><p>The middle column is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 8 gives the values above. At 8 dB there are only about 191 errors, so the relative scatter is about 7%.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="\mathcal N(\mu, \sigma^2)">\mathcal N(\mu, \sigma^2)</span>: a bell slid by μ and stretched by σ, height <span class="m" data-tex="1/(\sigma\sqrt{2\pi})">1/(\sigma\sqrt{2\pi})</span>, inflection points μ ± σ.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="Z = (X-\mu)/\sigma \sim \mathcal N(0,1)">Z = (X-\mu)/\sigma \sim \mathcal N(0,1)</span>; <span class="m" data-tex="P(a \lt X \le b) = \Phi(z_b) - \Phi(z_a)">P(a \lt X \le b) = \Phi(z_b) - \Phi(z_a)</span>.</td></tr>
+      <tr><td class="num">3</td><td><span class="m" data-tex="Q(z) = 1 - \Phi(z) = \Phi(-z)">Q(z) = 1 - \Phi(z) = \Phi(-z)</span>; within ±1, 2, 3σ: 0.6827, 0.9545, 0.9973.</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="Q(z) \le \varphi(z)/z">Q(z) \le \varphi(z)/z</span>, <span class="m" data-tex="\ln Q \approx -z^2/2">\ln Q \approx -z^2/2</span>; <span class="m" data-tex="Q^{-1}(10^{-6}) = 4.75">Q^{-1}(10^{-6}) = 4.75</span>, <span class="m" data-tex="Q^{-1}(10^{-9}) = 6.00">Q^{-1}(10^{-9}) = 6.00</span>.</td></tr>
+      <tr><td class="num">5</td><td>Many small independent kicks add up to a Gaussian; <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>.</td></tr>
+      <tr><td class="num">6</td><td>BPSK <span class="m" data-tex="P_b = Q(\sqrt{2E_b/N_0})">P_b = Q(\sqrt{2E_b/N_0})</span>, the other bell's tail.</td></tr>
+      <tr><td class="num">7</td><td>10⁻³ → 6.79 dB, 10⁻⁶ → 10.53 dB; OOK needs 3 dB more; a simulation needs about <span class="m" data-tex="100/P_b">100/P_b</span> bits.</td></tr>
+      <tr><td class="num">8</td><td>MAP: <span class="m" data-tex="\tau^* = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1}">\tau^* = \frac{\sigma^2}{2A}\ln\frac{p_0}{p_1}</span>, widening the region of the common bit.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>N(μ, σ²)</td><td>Gaussian (normal) distribution</td><td>the bell with mean μ and variance σ²</td></tr>
+      <tr><td>φ(z)</td><td>standard normal PDF</td><td>the height of the bell with μ = 0, σ = 1</td></tr>
+      <tr><td>Φ(z)</td><td>standard normal CDF</td><td>the area left of z</td></tr>
+      <tr><td>Q(z)</td><td>Q-function (Gaussian tail probability)</td><td>the tail area right of z</td></tr>
+      <tr><td>Q⁻¹(p)</td><td>inverse Q-function</td><td>the z whose tail is p</td></tr>
+      <tr><td>Z = (X − μ)/σ</td><td>standardized variable (z-score)</td><td>how many σ from the mean</td></tr>
+      <tr><td><span class="m" data-tex="v_{rms}">v_rms</span> = √(4kTRB)</td><td>Johnson–Nyquist (thermal) noise</td><td>the rms noise voltage of a resistor</td></tr>
+      <tr><td>BPSK</td><td>binary phase-shift keying</td><td>sending bits as ±√<span class="m" data-tex="E_b">E_b</span></td></tr>
+      <tr><td>OOK</td><td>on–off keying</td><td>send for 1, silent for 0</td></tr>
+      <tr><td><span class="m" data-tex="E_b">E_b</span>/<span class="m" data-tex="N_0">N_0</span></td><td>energy per bit to noise power spectral density ratio</td><td>the SNR per bit (usually in dB)</td></tr>
+      <tr><td><span class="m" data-tex="P_b">P_b</span>, BER</td><td>bit error rate</td><td>the probability of a wrong bit decision</td></tr>
+      <tr><td>MAP, ML</td><td>maximum a posteriori, maximum likelihood</td><td>the larger posterior, the larger likelihood</td></tr>
+      <tr><td>dB</td><td>decibel</td><td>10 lo<span class="m" data-tex="g_{10}">g₁₀</span>(ratio)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 9, functions of a random variable and moment generating functions. We see what distribution comes out when Gaussian noise enters a square-law detector (chi-square), and how one MGF yields every moment.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch08.js"></script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 6 · The Poisson Distribution and Process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="6" data-base="ch06-poisson">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 6 · PART II · WEEK 6</p>
+  <h1>The Poisson Distribution and Process</h1>
+  <p class="topic">Counts of rare events are Poisson; from binomial to Poisson (large n, small p); the Poisson process as random arrivals in time; exponential gaps between arrivals; superposition and thinning; shot noise and photon counting; packet arrivals and router capacity; the time of the k-th arrival (Erlang)</p>
+  <p class="lead">Things that have very many chances but are individually rare — bit errors in a long packet, packets reaching a router, photons hitting a detector — all have counts with the same shape of distribution. This chapter derives that Poisson distribution as a limit of the binomial and looks at random arrivals on a time axis (the Poisson process) through two eyes: the count in each interval (Poisson) and the waiting time between arrivals (exponential). It then extends to merging and thinning streams, the graininess noise of photons and electrons (shot noise), sizing a router, and the time of the k-th arrival (Erlang).</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 6 map" style="font-family: var(--sans);">
+      <defs><marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Counts and waiting times</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">fixed by the mean λ</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Poisson PMF</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">n → ∞, np = λ</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Binomial → Poisson</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">count in τ ~ Pois(λτ)</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Poisson process</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">P(T &gt; t) = e<tspan dy="-5" font-size="8.5">−λt</tspan></text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Gaps: exponential</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Handling streams, applications</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">λ<tspan dy="3.3" font-size="7.92">1</tspan><tspan dy="-3.3"> + </tspan>λ<tspan dy="3.3" font-size="7.92">2</tspan><tspan dy="-3.3">, pλ</tspan></text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Merge and thin</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">σ/μ = 1/√λ</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Shot noise</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">P(N &gt; c) ≤ 10⁻³</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Router capacity</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">T</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">k</tspan><tspan dy="-3.3"> ≤ t ⇔ N(t) ≥ k</tspan></text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ k-th arrival: Erlang</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m6a)"/><path d="M376 81H394" marker-end="url(#m6a)"/><path d="M566 81H592" marker-end="url(#m6a)"/><path d="M186 173H204" marker-end="url(#m6a)"/><path d="M376 173H394" marker-end="url(#m6a)"/><path d="M566 173H592" marker-end="url(#m6a)"/><path d="M679 110V142" stroke-dasharray="3 3" marker-end="url(#m6a)"/></g>
+      <text x="672" y="131" font-size="10.5" text-anchor="end" fill="var(--muted)">add up k gaps</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Poisson PMF"><span class="no">1</span>Counting rare events: the Poisson PMF</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If a 1 Gb/s link has a bit error rate of <span class="m" data-tex="10^{-9}">10^{-9}</span>, how many errors occur in one second? What distribution do counts such as the packets reaching a router in 1 ms or the photons hitting a detector in 1 μs follow — counts of things that have very many chances but are individually rare?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="X \sim \mathrm{Pois}(\lambda)">X \sim \mathrm{Pois}(\lambda)</span></dt><dd>A count taking the values 0, 1, 2, …; λ (lambda) is the mean count.</dd>
+    <dt><span class="m" data-tex="p_X(k)">p_X(k)</span></dt><dd>The PMF: the probability that the count is exactly k (chapter 4).</dd>
+    <dt><span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span></dt><dd>The probability of a zero count; e = 2.71828… (the base of the natural log).</dd>
+    <dt>mode</dt><dd>The k with the largest PMF; for the Poisson it is ⌊λ⌋ (the largest integer not above λ).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move λ and the bars change shape: piled near 0 for small λ, spread around λ for large λ. The violet line is the mean λ; the violet band is the mean ± the standard deviation <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span> (section 6).</li>
+      <li>Pick <span class="m" data-tex="P(X = k)">P(X = k)</span>, <span class="m" data-tex="P(X \le k)">P(X \le k)</span> or <span class="m" data-tex="P(X &gt; k)">P(X &gt; k)</span> with the event buttons and move k. The coloured bars (green, or red for the tail) add up to the probability in the readout.</li>
+      <li>Set λ to a whole number such as 3 and the two tallest bars are k = 2 and k = 3 (both 0.2240), because the ratio of neighbours <span class="m" data-tex="p_X(k)/p_X(k-1) = \lambda/k">p_X(k)/p_X(k-1) = \lambda/k</span> equals 1 at k = λ.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ <input type="range" id="i1l" min="0.2" max="20" step="0.1" value="2"><output id="o1l"></output></label>
+      <label>k <input type="range" id="i1k" min="0" max="40" step="1" value="3"><output id="o1k"></output></label>
+      <div class="seg" id="i1m"><span>Event</span>
+        <button type="button" data-v="eq" aria-pressed="false">P(X = k)</button>
+        <button type="button" data-v="le" aria-pressed="true">P(X ≤ k)</button>
+        <button type="button" data-v="gt" aria-pressed="false">P(X &gt; k)</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="Poisson PMF bars with the chosen event, the mean and a ± standard deviation band"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = P(X = k) = e^{-\lambda}\,\frac{\lambda^k}{k!}, \quad k = 0, 1, 2, \ldots \qquad \sum_{k=0}^{\infty} e^{-\lambda}\frac{\lambda^k}{k!} = e^{-\lambda}\,e^{\lambda} = 1"></div>
+  <div class="eq" data-tex="\frac{p_X(k)}{p_X(k-1)} = \frac{\lambda}{k} \quad\Rightarrow\quad \text{bars rise while } k < \lambda \text{ and fall after: } \text{mode} = \lfloor \lambda \rfloor"></div>
+  <p class="say">In words: the Poisson PMF is fixed by one number, λ, the mean count. The probability of zero is <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>, and each next bar is the previous one times λ/k: the bars grow while k is below λ and shrink after. Adding them all, the series <span class="m" data-tex="\sum \lambda^k/k! = e^{\lambda}">\sum \lambda^k/k! = e^{\lambda}</span> meets <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span> and gives exactly 1. Why this shape appears is the subject of the next section (the binomial limit).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>λ = 2: <span class="m" data-tex="p_X(0) = e^{-2} = 0.1353">p_X(0) = e^{-2} = 0.1353</span>, <span class="m" data-tex="p_X(1) = p_X(2) = 2e^{-2} = 0.2707">p_X(1) = p_X(2) = 2e^{-2} = 0.2707</span>, <span class="m" data-tex="P(X \le 2) = 5e^{-2} = 0.6767">P(X \le 2) = 5e^{-2} = 0.6767</span>, <span class="m" data-tex="P(X \ge 3) = 0.3233">P(X \ge 3) = 0.3233</span>.</li>
+      <li>1 Gb/s link, BER <span class="m" data-tex="10^{-9}">10^{-9}</span>: <span class="m" data-tex="10^9">10^9</span> bits per second, so the mean number of errors is λ = 1. No error: <span class="m" data-tex="P(X = 0) = e^{-1} = 0.3679">P(X = 0) = e^{-1} = 0.3679</span>; two or more: <span class="m" data-tex="P(X \ge 2) = 1 - 2e^{-1} = 0.2642">P(X \ge 2) = 1 - 2e^{-1} = 0.2642</span>.</li>
+      <li>λ = 3.5: the mode is 3, <span class="m" data-tex="p_X(3) = 0.2158">p_X(3) = 0.2158</span>, and <span class="m" data-tex="p_X(4) = p_X(3) \cdot 3.5/4 = 0.1888">p_X(4) = p_X(3) \cdot 3.5/4 = 0.1888</span> (ratio 0.875).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 4.7</b> (Poisson), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="p_X(k) = e^{-\lambda}\lambda^k/k!">p_X(k) = e^{-\lambda}\lambda^k/k!</span>: fixed by λ alone; neighbouring bars differ by the factor λ/k.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Binomial → Poisson"><span class="no">2</span>From binomial to Poisson: large n, small p</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Send a 1000-bit packet over a channel with BER <span class="m" data-tex="10^{-3}">10^{-3}</span> and the number of errors is <span class="m" data-tex="\mathrm{Bin}(1000, 0.001)">\mathrm{Bin}(1000, 0.001)</span> (chapter 4). Why does this become Poisson when n is large and p is small, and how good is the match?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>n, p, λ = np</dt><dd>The number of chances (bits, time slots), the probability per chance, and the mean count. λ stays fixed while n grows.</dd>
+    <dt><span class="m" data-tex="(1 - \lambda/n)^n \to e^{-\lambda}">(1 - \lambda/n)^n \to e^{-\lambda}</span></dt><dd>For large n, <span class="m" data-tex="(1 - \lambda/n)^n">(1 - \lambda/n)^n</span> approaches <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span> (the same limit as in continuously compounded interest).</dd>
+    <dt>Poisson approximation</dt><dd><span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)</span> when n is large and p is small.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip from binomial to Poisson: cut into n slots, split the formula into four pieces, let n → ∞">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="Time [0, 1] cut into n slots, some holding an arrival"></canvas>
+      <p class="dt">Cut the time [0, 1] into n slots and let each slot hold one arrival with probability p = λ/n, independently. The number of arrivals is <span class="m" data-tex="\mathrm{Bin}(n, \lambda/n)">\mathrm{Bin}(n, \lambda/n)</span>.</p>
+      <div class="dm" data-tex="P(X = k) = \binom{n}{k}\Big(\frac{\lambda}{n}\Big)^{k}\Big(1 - \frac{\lambda}{n}\Big)^{n-k}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="As n grows the orange piece goes to 1 and the green piece to e to the minus λ"></canvas>
+      <p class="dt">Split the formula into four pieces. As n grows the orange piece goes to 1 and the green piece to <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span> (picture: λ = 2, k = 2).</p>
+      <div class="dm" data-tex="= \Co{\frac{n(n-1)\cdots(n-k+1)}{n^k}}\cdot\frac{\lambda^k}{k!}\cdot\Cg{\Big(1-\frac{\lambda}{n}\Big)^{n}}\cdot\Big(1-\frac{\lambda}{n}\Big)^{-k}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="The binomial with n = 1000 lying on the Poisson PMF"></canvas>
+      <p class="dt">As n → ∞: orange → 1, green → <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>, the last piece → 1. What remains is the Poisson PMF.</p>
+      <div class="dm" data-tex="\longrightarrow\ \frac{\lambda^k}{k!}\,\Cg{e^{-\lambda}} = \Cb{p_X(k)}"></div></div>
+  </div>
+  <p class="derive-cap">The green piece in numbers: for λ = 2, <span class="m" data-tex="(1 - 2/n)^n">(1 - 2/n)^n</span> = 0.1074 (n = 10), 0.1326 (n = 100), 0.1351 (n = 1000) → <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>. So a count of 'many chances × small probability' always takes the same shape: Poisson.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Keep λ fixed and raise n (so p = λ/n shrinks): the grey binomial bars close in on the blue Poisson dots. The red segments are the difference at each k.</li>
+      <li>'▶ Play' raises n step by step up to 1000. For λ = 2 the largest gap is 0.0313 (n = 10), 0.0027 (n = 100), 0.0003 (n = 1000): ten times the n, about a tenth of the gap.</li>
+      <li>With small n (λ = 2, n = 4) the binomial lives only on k ≤ 4, while the Poisson still puts 0.0527 in total on k ≥ 5.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ <input type="range" id="i2l" min="0.5" max="8" step="0.5" value="2"><output id="o2l"></output></label>
+      <label>n <input type="range" id="i2n" min="0" max="21" step="1" value="6"><output id="o2n"></output></label>
+      <button type="button" id="b2p">▶ Play</button><button type="button" id="b2r">Reset</button>
+    </div>
+    <canvas id="cv2" aria-label="Binomial(n, λ/n) bars, Poisson(λ) dots and their difference"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Bin}\Big(n, \frac{\lambda}{n}\Big) \;\longrightarrow\; \mathrm{Pois}(\lambda) \qquad (n \to \infty,\ np = \lambda \text{ fixed})"></div>
+  <p class="say">In words: with very many chances (n) and a very small probability per chance (p), the distribution of the count depends only on the product λ = np, not on n and p separately. 1000 bits at BER <span class="m" data-tex="10^{-3}">10^{-3}</span> or <span class="m" data-tex="10^6">10^6</span> bits at BER <span class="m" data-tex="10^{-6}">10^{-6}</span> give nearly the same <span class="m" data-tex="\mathrm{Pois}(1)">\mathrm{Pois}(1)</span> error count (<span class="m" data-tex="P(X = 0)">P(X = 0)</span> is 0.3677 and 0.3679). The arithmetic gets easier too: <span class="m" data-tex="e^{-\lambda}\lambda^k/k!">e^{-\lambda}\lambda^k/k!</span> instead of <span class="m" data-tex="\binom{1000}{k}">\binom{1000}{k}</span> and <span class="m" data-tex="0.999^{1000}">0.999^{1000}</span>.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>1000 bits, BER <span class="m" data-tex="10^{-3}">10^{-3}</span> (λ = 1): <span class="m" data-tex="P(X = 0)">P(X = 0)</span> is <span class="m" data-tex="0.999^{1000} = 0.3677">0.999^{1000} = 0.3677</span> (binomial) and <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span> (Poisson). <span class="m" data-tex="P(X \le 2)">P(X \le 2)</span> is 0.9198 (binomial) and 0.9197 (Poisson).</li>
+      <li>The largest gap <span class="m" data-tex="\max_k |p_{\text{bin}}(k) - p_X(k)|">\max_k |p_{\text{bin}}(k) - p_X(k)|</span> for λ = 2: n = 10 → 0.0313, n = 20 → 0.0145, n = 100 → 0.0027, n = 1000 → 0.0003 (all at k = 2).</li>
+      <li>Even for a modest n, such as n = 20 and p = 0.05 (λ = 1), the largest gap is 0.0095. Roughly, for n ≥ 20 and p ≤ 0.05 the Poisson is good enough.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 4.8</b> (connections between Poisson and binomial), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>One line to remember.</b> Large n, small p, np = λ → <span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(\lambda)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(\lambda)</span>; the gap shrinks roughly like 1/n.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Poisson process"><span class="no">3</span>The Poisson process: random arrivals in time</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Packets reach a router at random, 4 per ms on average. What is the distribution of the number arriving in a given millisecond? Do the counts in different milliseconds influence each other?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>λ (rate)</dt><dd>The mean number of arrivals per unit time (e.g. 4 packets/ms).</dd>
+    <dt><span class="m" data-tex="N(t)">N(t)</span></dt><dd>The number of arrivals from time 0 to t; the number in any interval of length τ is <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>.</dd>
+    <dt>independent increments</dt><dd>Counts in non-overlapping intervals are independent.</dd>
+    <dt>δ</dt><dd>A very short time: the chance of one arrival in it is ≈ λδ, and of two or more negligibly small.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': arrivals (orange ticks) appear on the time axis and are counted in each window of length τ (between dashed lines); the number above a window is its count. The clock speeds up as it runs.</li>
+      <li>The orange histogram below (relative frequency of the window counts) settles on the blue dots of <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>. Change τ and the mean λτ changes with it.</li>
+      <li>Arrivals do not spread evenly; there are always clumps and gaps — that is what random arrivals look like. The simulation cuts time into slots of δ = 0.001 ms and puts an arrival in each slot with probability λδ (the binomial model of section 2).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (per ms) <input type="range" id="i3l" min="0.5" max="8" step="0.5" value="4"><output id="o3l"></output></label>
+      <div class="seg" id="i3t"><span>τ (ms)</span>
+        <button type="button" data-v="0.5" aria-pressed="false">0.5</button>
+        <button type="button" data-v="1" aria-pressed="true">1</button>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+      </div>
+      <button type="button" id="b3p">▶ Play</button><button type="button" id="b3o">Once (100 windows)</button><button type="button" id="b3r">Reset</button>
+    </div>
+    <canvas id="cv3" aria-label="Random arrivals on a time axis, the histogram of window counts and the Poisson PMF"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P\big(N(s, s+\tau] = k\big) = e^{-\lambda\tau}\frac{(\lambda\tau)^k}{k!}, \qquad N(t_0, t_1],\ N(t_1, t_2],\ \ldots \ \text{independent for } t_0 < t_1 < t_2 < \cdots"></div>
+  <p class="say">In words: the Poisson process is the limit of a model that cuts time into tiny slots and flips a very biased coin in each. An interval of length τ has τ/δ slots, each with probability λδ, so by section 2 its count is <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>; non-overlapping intervals use different coins, so their counts are independent. The only numbers needed are the rate λ and the interval length.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>λ = 4 packets/ms, τ = 1 ms: <span class="m" data-tex="P(N = 0) = e^{-4} = 0.0183">P(N = 0) = e^{-4} = 0.0183</span>, <span class="m" data-tex="P(N = 4) = 0.1954">P(N = 4) = 0.1954</span>, <span class="m" data-tex="P(N \ge 8) = 0.0511">P(N \ge 8) = 0.0511</span>.</li>
+      <li>With τ = 0.5 ms the count is <span class="m" data-tex="\mathrm{Pois}(2)">\mathrm{Pois}(2)</span>: an empty window has probability <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>. Two consecutive 0.5 ms windows are both empty with probability <span class="m" data-tex="0.1353^2 = 0.0183 = e^{-4}">0.1353^2 = 0.0183 = e^{-4}</span> by independence — the same as one empty 1 ms window, as it must be.</li>
+      <li>Over 10 ms: mean 40, standard deviation <span class="m" data-tex="\sqrt{40} = 6.32">\sqrt{40} = 6.32</span> (section 6); <span class="m" data-tex="P(N \le 30) = 0.0617">P(N \le 30) = 0.0617</span> and <span class="m" data-tex="P(N \ge 50) = 0.0703">P(N \ge 50) = 0.0703</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.6</b> (Poisson processes), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>One line to remember.</b> Poisson process = rate λ; the count in an interval of length τ is <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>, and non-overlapping intervals are independent.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Gaps between arrivals"><span class="no">4</span>Gaps between arrivals: the exponential</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A packet has just arrived. How long until the next one? With 4 per ms on average the mean gap should be 0.25 ms, but what is the distribution of the gap?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>T (interarrival time)</dt><dd>The time between one arrival and the next.</dd>
+    <dt><span class="m" data-tex="P(T &gt; t)">P(T &gt; t)</span></dt><dd>The probability of waiting longer than t (the survival function).</dd>
+    <dt><span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span></dt><dd>The continuous distribution with <span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span>; mean 1/λ.</dd>
+    <dt>density <span class="m" data-tex="f_T(t)">f_T(t)</span></dt><dd>'The probability of a narrow window near t, divided by its width'; chapter 7 treats this PDF in full.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip for the gap: an empty interval, the CDF, the density">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="A time axis with the arrival-free interval from just after an arrival up to time t shaded"></canvas>
+      <p class="dt">'Waiting longer than t for the next arrival' is the same event as 'zero arrivals in (0, t]'.</p>
+      <div class="dm" data-tex="P(T > t) = P\big(\Cg{N(0, t] = 0}\big) = e^{-\lambda t}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="The survival curve e to the minus λt and the CDF one minus it"></canvas>
+      <p class="dt">So the CDF is one minus that: it starts at 0 when t = 0 and rises to 1.</p>
+      <div class="dm" data-tex="F_T(t) = P(T \le t) = 1 - e^{-\lambda t}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The density curve and a narrow window near t"></canvas>
+      <p class="dt">The chance of the narrow window (t, t + dt] is how much the CDF rises across it; divide by the width to get the density.</p>
+      <div class="dm" data-tex="\Cb{f_T(t)} = \frac{d}{dt}F_T(t) = \lambda e^{-\lambda t}, \quad t \ge 0"></div></div>
+  </div>
+  <p class="derive-cap">The mean gap is <span class="m" data-tex="E[T] = 1/\lambda">E[T] = 1/\lambda</span> (checked by an integral in chapter 7): 0.25 ms for λ = 4/ms. And given that you have already waited s, the remaining wait is again <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span>: the coins in different slots are independent, so the empty slots already passed do not change the future (memorylessness, chapter 7).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>'▶ Play': every gap between arrivals is measured and added to the orange histogram, drawn on the density scale (fraction in a bin ÷ bin width) so that it compares directly with the blue curve <span class="m" data-tex="\lambda e^{-\lambda t}">\lambda e^{-\lambda t}</span>.</li>
+      <li>Move the slider t: the fraction of gaps longer than t (green area) appears next to the computed <span class="m" data-tex="e^{-\lambda t}">e^{-\lambda t}</span>.</li>
+      <li>The most common gaps are near 0: short gaps are the most frequent and long ones are rare, which is why arrivals look clumped. Only <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span> (about 37%) of the gaps exceed the mean 1/λ.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (per ms) <input type="range" id="i4l" min="1" max="8" step="0.5" value="4"><output id="o4l"></output></label>
+      <label>t (ms) <input type="range" id="i4t" min="0" max="1.5" step="0.01" value="0.5"><output id="o4t"></output></label>
+      <button type="button" id="b4p">▶ Play</button><button type="button" id="b4o">Once (500 gaps)</button><button type="button" id="b4r">Reset</button>
+    </div>
+    <canvas id="cv4" aria-label="Histogram of the gaps between arrivals with the exponential density and the area beyond t"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(T > t) = e^{-\lambda t}, \qquad f_T(t) = \lambda e^{-\lambda t}\ \ (t \ge 0), \qquad E[T] = \frac{1}{\lambda}"></div>
+  <p class="say">In words: count the arrivals of a process and you get the Poisson; time them and you get the exponential. 'Waiting longer than t for the next arrival' = 'no arrivals in an interval of length t', so the Poisson <span class="m" data-tex="p(0) = e^{-\lambda t}">p(0) = e^{-\lambda t}</span> is directly the gap's survival function. Conversely, stringing together independent <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span> gaps builds a Poisson process (Python practice M2).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>λ = 4/ms: <span class="m" data-tex="P(T &gt; 0.5\ \text{ms}) = e^{-2} = 0.1353">P(T &gt; 0.5\ \text{ms}) = e^{-2} = 0.1353</span>, <span class="m" data-tex="P(T \le 0.1\ \text{ms}) = 1 - e^{-0.4} = 0.3297">P(T \le 0.1\ \text{ms}) = 1 - e^{-0.4} = 0.3297</span>, mean 0.25 ms.</li>
+      <li>The median gap (half are shorter) is <span class="m" data-tex="\ln 2/\lambda = 0.1733">\ln 2/\lambda = 0.1733</span> ms, shorter than the mean 0.25 ms: the long tail pulls the mean up.</li>
+      <li>Photons reach a detector at <span class="m" data-tex="10^6">10^6</span> per second on average, so the next photon comes within 50 ns of the previous one with probability <span class="m" data-tex="1 - e^{-10^6 \cdot 50 \times 10^{-9}} = 1 - e^{-0.05} = 0.0488">1 - e^{-10^6 \cdot 50 \times 10^{-9}} = 1 - e^{-0.05} = 0.0488</span> (the chance it lands in a 50 ns dead time of the detector).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.5–5.6</b> (Exponential, Poisson processes), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>One line to remember.</b> Gap T &gt; t ⇔ no arrivals in a window of length t → <span class="m" data-tex="T \sim \mathrm{Expo}(\lambda)">T \sim \mathrm{Expo}(\lambda)</span>, mean 1/λ.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Superposition, thinning"><span class="no">5</span>Superposition and thinning</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Packets from two links (3 and 5 per ms on average) merge into one router. What process is the merged stream? Conversely, if the router drops each packet independently with probability 10% (or a detector catches only 60% of the photons), what is the surviving stream?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>superposition</dt><dd>Merging independent Poisson streams; the rates add.</dd>
+    <dt>thinning</dt><dd>Keeping each arrival independently with probability p (dropping it with 1 − p); both the kept and the dropped streams are Poisson.</dd>
+    <dt><span class="m" data-tex="\lambda_1">λ₁</span>, <span class="m" data-tex="\lambda_2">λ₂</span>, p</dt><dd>The two rates and the keep probability.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Thinning derivation strip: a coin per arrival, binomial given N = n, summing over n">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="A time axis with each arrival marked kept (green) or dropped (red ×)"></canvas>
+      <p class="dt">There are N arrivals in the interval (<span class="m" data-tex="N \sim \mathrm{Pois}(\lambda)">N \sim \mathrm{Pois}(\lambda)</span>). A coin for each arrival keeps it with probability p (green) and drops it otherwise (red ×).</p>
+      <div class="dm" data-tex="N \sim \mathrm{Pois}(\lambda)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="The binomial PMF of the kept count given N = 6"></canvas>
+      <p class="dt">Given N = n, the kept count K is the number of successes in n tries: binomial.</p>
+      <div class="dm" data-tex="K \mid N = n \;\sim\; \mathrm{Bin}(n, p)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="The PMFs of the original count Pois(λ) and the kept count Pois(pλ)"></canvas>
+      <p class="dt">Summing over n with total probability (chapter 2) gives a Poisson with pλ in place of λ.</p>
+      <div class="dm" data-tex="P(K = k) = \Cg{e^{-p\lambda}\frac{(p\lambda)^k}{k!}}"></div></div>
+  </div>
+  <p class="derive-cap">The calculation: <span class="m" data-tex="P(K = k) = \sum_{n \ge k} P(N = n)\,P(K = k \mid N = n) = e^{-\lambda}\sum_{n \ge k} \frac{\lambda^n}{n!}\binom{n}{k}p^k(1-p)^{n-k}">P(K = k) = \sum_{n \ge k} P(N = n)\,P(K = k \mid N = n) = e^{-\lambda}\sum_{n \ge k} \frac{\lambda^n}{n!}\binom{n}{k}p^k(1-p)^{n-k}</span>. With m = n − k the sum is <span class="m" data-tex="\frac{(p\lambda)^k}{k!}\sum_{m \ge 0}\frac{((1-p)\lambda)^m}{m!} = \frac{(p\lambda)^k}{k!}e^{(1-p)\lambda}">\frac{(p\lambda)^k}{k!}\sum_{m \ge 0}\frac{((1-p)\lambda)^m}{m!} = \frac{(p\lambda)^k}{k!}e^{(1-p)\lambda}</span>, and multiplying by <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span> gives <span class="m" data-tex="e^{-p\lambda}(p\lambda)^k/k!">e^{-p\lambda}(p\lambda)^k/k!</span>. The same calculation makes the dropped count <span class="m" data-tex="\mathrm{Pois}((1-p)\lambda)">\mathrm{Pois}((1-p)\lambda)</span>, and the kept and dropped counts are independent of each other (even though they were split from one total!).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>'Merge': the top two lines are independent streams 1 (orange ▲, rate <span class="m" data-tex="\lambda_1">λ₁</span>) and 2 (green ●, <span class="m" data-tex="\lambda_2">λ₂</span>); the third line merges them. Press '▶ Play' and the histogram below checks that the merged count per 1 ms follows <span class="m" data-tex="\mathrm{Pois}(\lambda_1 + \lambda_2)">\mathrm{Pois}(\lambda_1 + \lambda_2)</span>.</li>
+      <li>'Thin': each arrival of the merged stream (black) is kept with probability p (green) and dropped otherwise (red ×). The kept count follows <span class="m" data-tex="\mathrm{Pois}(p(\lambda_1 + \lambda_2))">\mathrm{Pois}(p(\lambda_1 + \lambda_2))</span>.</li>
+      <li>In the 'merge' readout, watch the share of merged arrivals that came from stream 1 approach <span class="m" data-tex="\lambda_1/(\lambda_1 + \lambda_2)">\lambda_1/(\lambda_1 + \lambda_2)</span> (3/8 = 0.375 at the start): each merged arrival came from stream 1 with that probability.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>View</span>
+        <button type="button" data-v="merge" aria-pressed="true">Merge</button>
+        <button type="button" data-v="thin" aria-pressed="false">Thin</button>
+      </div>
+      <label><span class="m" data-tex="\lambda_1">λ₁</span> <input type="range" id="i5a" min="0.5" max="8" step="0.5" value="3"><output id="o5a"></output></label>
+      <label><span class="m" data-tex="\lambda_2">λ₂</span> <input type="range" id="i5b" min="0.5" max="8" step="0.5" value="5"><output id="o5b"></output></label>
+      <label>p (keep) <input type="range" id="i5p" min="0.05" max="1" step="0.05" value="0.9"><output id="o5p"></output></label>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="Time axes merging or thinning two streams, and the histogram of counts per 1 ms"></canvas>
+    <div class="read tex" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="N_1 \sim \mathrm{Pois}(\lambda_1\tau),\ N_2 \sim \mathrm{Pois}(\lambda_2\tau)\ \text{indep.} \;\Rightarrow\; N_1 + N_2 \sim \mathrm{Pois}\big((\lambda_1+\lambda_2)\tau\big); \qquad \text{thinning: } K \sim \mathrm{Pois}(p\lambda\tau)"></div>
+  <p class="say">In words: Poisson streams stay Poisson when merged and when randomly thinned. In a tiny slot δ the merged stream has arrival probability <span class="m" data-tex="\lambda_1\delta + \lambda_2\delta">\lambda_1\delta + \lambda_2\delta</span> and the thinned one <span class="m" data-tex="p\lambda\delta">p\lambda\delta</span>, and slots remain independent. So whether links merge into a router, packets are dropped at random, or a detector catches only part of the photons, the calculation only needs the new rate.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Router: 3/ms + 5/ms = 8/ms. No packet in 0.25 ms: <span class="m" data-tex="e^{-8 \cdot 0.25} = e^{-2} = 0.1353">e^{-8 \cdot 0.25} = e^{-2} = 0.1353</span>. A given packet came from link 1 with probability 3/8 = 0.375.</li>
+      <li>Dropping 10% of the packets leaves a delivered stream of 0.9 × 8 = 7.2/ms; 10 or more delivered in 1 ms has probability <span class="m" data-tex="P(K \ge 10) = 0.1904">P(K \ge 10) = 0.1904</span>.</li>
+      <li>If 50 photons per gate arrive on average and the detector catches 60% (quantum efficiency 0.6), the count is <span class="m" data-tex="\mathrm{Pois}(30)">\mathrm{Pois}(30)</span>: standard deviation <span class="m" data-tex="\sqrt{30} = 5.48">\sqrt{30} = 5.48</span>, 18.3% of the mean.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 13.2</b> (Conditioning, superposition, thinning), <b>MIT 6.041SC L15</b> (Poisson Process - II).</p>
+  <p class="key"><b>One line to remember.</b> Merging adds the rates (<span class="m" data-tex="\lambda_1 + \lambda_2">\lambda_1 + \lambda_2</span>); thinning with probability p leaves rate pλ; both stay Poisson.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Shot noise"><span class="no">6</span>Shot noise and photon counting: variance = mean</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A photodiode counts 100 photons per μs on average. How much does the count fluctuate from one count to the next? If the light is made 100 times stronger, how does the fluctuation change?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Var}(X) = \lambda">\mathrm{Var}(X) = \lambda</span></dt><dd>The variance of a Poisson equals its mean (variance: chapter 5).</dd>
+    <dt><span class="m" data-tex="\sigma/\mu = 1/\sqrt\lambda">\sigma/\mu = 1/\sqrt\lambda</span></dt><dd>Relative fluctuation (standard deviation ÷ mean).</dd>
+    <dt>SNR</dt><dd><span class="m" data-tex="\mu^2/\sigma^2">\mu^2/\sigma^2</span> (a power ratio); for a Poisson it is λ, or <span class="m" data-tex="10\log_{10}\lambda">10\log_{10}\lambda</span> in dB.</dd>
+    <dt>shot noise</dt><dd>Noise caused by charge or light arriving as independent discrete particles (electrons, photons).</dd>
+    <dt>q, I, B</dt><dd>The electron charge 1.602 × 10⁻¹⁹ C, the mean current, the measurement bandwidth.</dd>
+  </dl></div>
+  <div class="eq" data-tex="E[X(X-1)] = \sum_{k \ge 2} k(k-1)\,e^{-\lambda}\frac{\lambda^k}{k!} = \lambda^2\sum_{j \ge 0} e^{-\lambda}\frac{\lambda^j}{j!} = \lambda^2 \;\Rightarrow\; \mathrm{Var}(X) = E[X^2] - (E[X])^2 = (\lambda^2 + \lambda) - \lambda^2 = \Cv{\lambda}"></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Use the slider to change the mean photon count per bin, λ, from 1 to 10,000. The orange bars on the left (on top on narrow screens; counts in 40 bins) wander around the violet mean line, mostly within ±<span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span> (blue band).</li>
+      <li>The size of the fluctuation, <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span>, grows, but relative to the mean it shrinks as <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>: the blue line of slope −1/2 in the log–log plot on the right (below on narrow screens).</li>
+      <li>Keep counting with '▶ Play' and the orange dot (the simulated <span class="m" data-tex="\hat\sigma/\hat\mu">\hat\sigma/\hat\mu</span>) jitters around the blue line.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (mean photons per bin) <input type="range" id="i6l" min="0" max="4" step="0.05" value="2"><output id="o6l"></output></label>
+      <button type="button" id="b6p">▶ Play</button><button type="button" id="b6r">Reset</button>
+    </div>
+    <canvas id="cv6" aria-label="Photon counts per bin with the mean ± √λ band, and a log–log plot of the relative fluctuation 1/√λ"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\sigma_X = \sqrt{\lambda}, \qquad \frac{\sigma_X}{\mu_X} = \frac{1}{\sqrt{\lambda}}, \qquad \mathrm{SNR} = \frac{\mu_X^2}{\sigma_X^2} = \lambda"></div>
+  <div class="eq" data-tex="\hat I = \frac{q\,N}{T},\quad N \sim \mathrm{Pois}\Big(\frac{IT}{q}\Big) \;\Rightarrow\; \mathrm{Var}(\hat I) = \frac{q^2}{T^2}\cdot\frac{IT}{q} = \frac{qI}{T} = \Cr{2qIB} \qquad \Big(B = \frac{1}{2T}\Big)"></div>
+  <p class="say">In words: when photons or electrons arrive one by one and independently, the count is Poisson and its variance equals its mean. Make the signal 100 times larger and the noise (standard deviation) grows only 10 times, so the relative fluctuation drops to a tenth. Measuring a current by counting electrons for a time T turns the same calculation into Schottky's shot-noise formula <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span> (averaging over T seconds acts like a filter of bandwidth B = 1/(2T)). This noise comes from the graininess of charge and light, not from heat, so cooling the circuit does not remove it.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>100 photons per gate on average: σ = 10, σ/μ = 10%, SNR = 100 (20 dB). With 10,000 photons, σ = 100, 1%, 40 dB.</li>
+      <li>For a relative fluctuation of 1%, <span class="m" data-tex="1/\sqrt\lambda = 0.01">1/\sqrt\lambda = 0.01</span> gives λ = 10,000 photons; counting <span class="m" data-tex="10^6">10^6</span> photons per second, that takes a 10 ms gate.</li>
+      <li>Photodiode current I = 1 mA, B = 100 MHz: <span class="m" data-tex="\sigma_I = \sqrt{2qIB} = 1.79 \times 10^{-7}">\sigma_I = \sqrt{2qIB} = 1.79 \times 10^{-7}</span> A = 0.179 μA (<span class="m" data-tex="1.79 \times 10^{-4}">1.79 \times 10^{-4}</span> of the mean). Seen as counting: T = 1/(2B) = 5 ns holds <span class="m" data-tex="3.12 \times 10^7">3.12 \times 10^7</span> electrons, and <span class="m" data-tex="1/\sqrt{3.12 \times 10^7} = 1.79 \times 10^{-4}">1/\sqrt{3.12 \times 10^7} = 1.79 \times 10^{-4}</span>, the same value.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 4.6–4.7</b> (Variance, Poisson), <b>MIT 6.041SC L14</b> (Poisson Process - I); ENEE 324 topic: Some important random variables (applications to noise, shot noise).</p>
+  <p class="key"><b>One line to remember.</b> Poisson: variance = mean = λ, relative fluctuation <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>, shot noise <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span>.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Application: router capacity"><span class="no">7</span>Application: router capacity and the Poisson tail</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Packets arrive at λ = 5 per ms on average, and a router can hold at most c packets in each millisecond; extra packets are dropped (assume it empties every ms). How large must c be to keep the overflow probability <span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span> below <span class="m" data-tex="10^{-3}">10^{-3}</span>?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>c</dt><dd>The number of packets that can be accepted per ms (the capacity).</dd>
+    <dt><span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span></dt><dd>The overflow probability = the right tail of the Poisson = <span class="m" data-tex="1 - F_N(c)">1 - F_N(c)</span> (<span class="m" data-tex="F_N">F_N</span> is the CDF).</dd>
+    <dt>c*</dt><dd>The smallest c with <span class="m" data-tex="P(N &gt; c) \le 10^{-3}">P(N &gt; c) \le 10^{-3}</span>.</dd>
+    <dt>statistical multiplexing</dt><dd>The effect that pooling many users' traffic on one link needs less headroom relative to the mean.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move c and the total of the bars beyond c (red = overflow) changes. The right panel (below on narrow screens) plots the same probability <span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span> against c on a log scale.</li>
+      <li>Find the first c below the red dashed line <span class="m" data-tex="10^{-3}">10^{-3}</span>. For λ = 5 it is c = 13 (<span class="m" data-tex="P(N &gt; 13) = 0.000698">P(N &gt; 13) = 0.000698</span>). Preparing only for the mean (c = 5) overflows with probability 0.3840.</li>
+      <li>Raise λ: the needed c grows, but c/λ (headroom relative to the mean) shrinks: λ = 5 → 2.60, λ = 50 → 1.46, λ = 500 → 1.14.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7l"><span>λ (per ms)</span>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+        <button type="button" data-v="5" aria-pressed="true">5</button>
+        <button type="button" data-v="20" aria-pressed="false">20</button>
+        <button type="button" data-v="50" aria-pressed="false">50</button>
+        <button type="button" data-v="500" aria-pressed="false">500</button>
+      </div>
+      <label>c <input type="range" id="i7c" min="0" max="29" step="1" value="10"><output id="o7c"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="The Poisson PMF with the tail beyond c, and the overflow probability against c on a log scale"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cr{N > c}) = 1 - \sum_{k=0}^{c} e^{-\lambda}\frac{\lambda^k}{k!}, \qquad c^{*} = \min\{c : P(N > c) \le 10^{-3}\}"></div>
+  <p class="say">In words: preparing only for the mean (c = λ) leaves a large overflow probability (0.3840 at λ = 5). Blocking the tail takes a few standard deviations <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span> above the mean — here 3.2 to 3.6 of them (3.58 at λ = 5, 3.18 at λ = 500). Since <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span> grows more slowly than λ, the headroom ratio c/λ approaches 1 as the traffic grows. That is why pooling many users' packets on one link pays off (statistical multiplexing).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>λ = 5: <span class="m" data-tex="P(N &gt; 5) = 0.3840">P(N &gt; 5) = 0.3840</span>, <span class="m" data-tex="P(N &gt; 12) = 0.00202">P(N &gt; 12) = 0.00202</span>, <span class="m" data-tex="P(N &gt; 13) = 0.000698">P(N &gt; 13) = 0.000698</span> → c* = 13.</li>
+      <li>The 'mean + 3σ' rule: 5 + 3√5 = 11.71, so c = 12 gives <span class="m" data-tex="P(N &gt; 12) = 0.0020">P(N &gt; 12) = 0.0020</span>, still above <span class="m" data-tex="10^{-3}">10^{-3}</span>. The Poisson tail is a little heavier than the rule assumes.</li>
+      <li>λ = 50 → c* = 73 (c/λ = 1.46); λ = 500 → c* = 571 (c/λ = 1.14). The mean grew 100 times, the needed c about 44 times.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 4.7</b> (Poisson), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14–15</b> (Poisson Process - I, II).</p>
+  <p class="key"><b>One line to remember.</b> Overflow probability = the Poisson tail <span class="m" data-tex="1 - F(c)">1 - F(c)</span>. Headroom scales with √λ, so heavier traffic needs less headroom relative to its mean.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="k-th arrival: Erlang"><span class="no">8</span>The time of the k-th arrival: Erlang (gamma)</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A photon-counting receiver decides '1' once it has received 3 photons. With photons arriving at 2 per μs on average, what is the chance the decision is made within 1 μs? What is the distribution of <span class="m" data-tex="T_3">T_3</span>, the arrival time of the third photon?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="T_k">T_k</span></dt><dd>The time of the k-th arrival = the sum of the first k gaps.</dd>
+    <dt>Erlang(k, λ)</dt><dd>The distribution of <span class="m" data-tex="T_k">T_k</span>: the Gamma(k, λ) with a whole-number k.</dd>
+    <dt>counts ↔ times</dt><dd>'The k-th arrival comes by time t' ⇔ 'at least k arrivals by time t'.</dd>
+  </dl></div>
+  <div class="eq" data-tex="\{T_k \le t\} = \{N(t) \ge k\} \;\Rightarrow\; F_{T_k}(t) = 1 - \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}"></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>'▶ Play': each run strings together k exponential gaps to get the k-th arrival time (top time axis, violet ◆) and adds it to the orange histogram below. The blue curve is the Erlang PDF.</li>
+      <li>Move t: the green area <span class="m" data-tex="P(T_k \le t)">P(T_k \le t)</span> and the Poisson probability <span class="m" data-tex="P(N(t) \ge k)">P(N(t) \ge k)</span> show the same value — 0.5768 for the starting values (k = 3, λ = 2, t = 1.5).</li>
+      <li>k = 1 is the exponential of section 4. Larger k moves the histogram right and makes it more bell-shaped (a sum of k gaps; the CLT of chapter 13). The mean k/λ (violet line) grows like k, the spread <span class="m" data-tex="\sqrt{k}/\lambda">\sqrt{k}/\lambda</span> like √k.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>k <input type="range" id="i8k" min="1" max="10" step="1" value="3"><output id="o8k"></output></label>
+      <label>λ (per μs) <input type="range" id="i8l" min="1" max="4" step="0.5" value="2"><output id="o8l"></output></label>
+      <label>t (μs) <input type="range" id="i8t" min="0" max="5.7" step="0.05" value="1.5"><output id="o8t"></output></label>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8o">Once (500 runs)</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="One run's arrivals with the k-th arrival time, and the histogram of many k-th arrival times with the Erlang PDF"></canvas>
+    <div class="read tex" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{T_k}(t) = \frac{d}{dt}F_{T_k}(t) = \lambda e^{-\lambda t}\frac{(\lambda t)^{k-1}}{(k-1)!}\ \ (t \ge 0), \qquad E[T_k] = \Cv{\frac{k}{\lambda}}, \qquad \mathrm{Var}(T_k) = \frac{k}{\lambda^2}"></div>
+  <p class="say">In words: 'the k-th arrival comes by time t' and 'k or more arrivals by time t' are the same statement. So the CDF of <span class="m" data-tex="T_k">T_k</span> is a Poisson tail, and differentiating it gives the Erlang PDF (the terms of the sum cancel in pairs and only the last one survives). The mean and variance are those of a sum of k independent gaps: k times the gap's mean 1/λ and variance 1/λ² (variances of sums: chapter 13).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>λ = 2/μs, k = 3, t = 1 μs: <span class="m" data-tex="P(T_3 \le 1) = P(N(1) \ge 3) = 1 - e^{-2}(1 + 2 + 2) = 1 - 5e^{-2} = 0.3233">P(T_3 \le 1) = P(N(1) \ge 3) = 1 - e^{-2}(1 + 2 + 2) = 1 - 5e^{-2} = 0.3233</span>. <span class="m" data-tex="E[T_3] = 1.5">E[T_3] = 1.5</span> μs, standard deviation <span class="m" data-tex="\sqrt3/2 = 0.866">\sqrt3/2 = 0.866</span> μs.</li>
+      <li>Packets at λ = 4/ms, the 10th packet: mean 2.5 ms, standard deviation <span class="m" data-tex="\sqrt{10}/4 = 0.7906">\sqrt{10}/4 = 0.7906</span> ms. <span class="m" data-tex="P(T_{10} \le 2\ \text{ms}) = P(N(2) \ge 10)">P(T_{10} \le 2\ \text{ms}) = P(N(2) \ge 10)</span> with <span class="m" data-tex="N(2) \sim \mathrm{Pois}(8)">N(2) \sim \mathrm{Pois}(8)</span>, which is 0.2834.</li>
+      <li>The peak (mode) of the Erlang PDF is at <span class="m" data-tex="t = (k-1)/\lambda">t = (k-1)/\lambda</span>: 1 μs for k = 3 and λ = 2, with height <span class="m" data-tex="f_{T_3}(1) = 0.5413">f_{T_3}(1) = 0.5413</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.4</b> (Gamma), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14–15</b> (Poisson Process - I, II).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="\{T_k \le t\} = \{N(t) \ge k\}">\{T_k \le t\} = \{N(t) \ge k\}</span>: the k-th arrival time is Erlang with mean k/λ and variance k/λ².</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> For a Poisson X with mean 3, find <span class="m" data-tex="P(X = 0)">P(X = 0)</span> and <span class="m" data-tex="P(X \ge 2)">P(X \ge 2)</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(X = 0) = e^{-3} = 0.0498">P(X = 0) = e^{-3} = 0.0498</span>.</li>
+      <li><span class="m" data-tex="P(X \ge 2) = 1 - p_X(0) - p_X(1) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} = 0.8009">P(X \ge 2) = 1 - p_X(0) - p_X(1) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} = 0.8009</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> A web server receives requests at 120 per minute on average (a Poisson process). For a given second, what is the probability of no requests, and of more than 4?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The mean for one second: λτ = 120/60 = 2.</li>
+      <li><span class="m" data-tex="P(N = 0) = e^{-2} = 0.1353">P(N = 0) = e^{-2} = 0.1353</span>, <span class="m" data-tex="P(N &gt; 4) = 1 - P(N \le 4) = 0.0527">P(N &gt; 4) = 1 - P(N \le 4) = 0.0527</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using the per-minute rate 120 as is. Scale the rate to the window: λτ.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> Each of 500 chips is defective independently with probability 0.004. Find the probability of at most one defective chip, exactly (binomial) and with the Poisson approximation.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Binomial: <span class="m" data-tex="0.996^{500} + 500 \cdot 0.004 \cdot 0.996^{499} = 0.4055">0.996^{500} + 500 \cdot 0.004 \cdot 0.996^{499} = 0.4055</span>.</li>
+      <li>Poisson (λ = 500 × 0.004 = 2): <span class="m" data-tex="e^{-2}(1 + 2) = 3e^{-2} = 0.4060">e^{-2}(1 + 2) = 3e^{-2} = 0.4060</span>; the difference is 0.0005.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> An alarm goes off 6 times per hour on average (a Poisson process). It just went off. What is the probability of waiting more than 20 minutes for the next one, and what is the mean wait?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>λ = 6/h = 0.1/min. <span class="m" data-tex="P(T &gt; 20) = e^{-0.1 \cdot 20} = e^{-2} = 0.1353">P(T &gt; 20) = e^{-0.1 \cdot 20} = e^{-2} = 0.1353</span>.</li>
+      <li>Mean wait 1/λ = 10 minutes.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> Two independent sources produce arrivals at 2/s and 3/s. What is the probability of exactly 5 arrivals in total in one second? What is the probability that the first arrival of the merged stream comes from source 1?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Merged rate 5/s: <span class="m" data-tex="e^{-5}5^5/5! = 0.1755">e^{-5}5^5/5! = 0.1755</span>.</li>
+      <li><span class="m" data-tex="\lambda_1/(\lambda_1 + \lambda_2) = 2/5 = 0.4">\lambda_1/(\lambda_1 + \lambda_2) = 2/5 = 0.4</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> On average 20 photons per gate arrive, and the detector catches each one independently with probability 0.25. What is the distribution of the count, the probability of counting none, and the standard deviation?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Thinning: <span class="m" data-tex="K \sim \mathrm{Pois}(20 \times 0.25) = \mathrm{Pois}(5)">K \sim \mathrm{Pois}(20 \times 0.25) = \mathrm{Pois}(5)</span>.</li>
+      <li><span class="m" data-tex="P(K = 0) = e^{-5} = 0.0067">P(K = 0) = e^{-5} = 0.0067</span>, <span class="m" data-tex="\sigma = \sqrt5 = 2.236">\sigma = \sqrt5 = 2.236</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Computing <span class="m" data-tex="\sigma = 0.25 \times \sqrt{20} = 1.118">\sigma = 0.25 \times \sqrt{20} = 1.118</span>. The thinned count is itself Poisson, so <span class="m" data-tex="\sigma = \sqrt{5}">\sigma = \sqrt{5}</span>.</p></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> With one arrival per minute on average, what is the probability that the second arrival comes after 3 minutes?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\{T_2 &gt; 3\} = \{N(3) \le 1\}">\{T_2 &gt; 3\} = \{N(3) \le 1\}</span> with <span class="m" data-tex="N(3) \sim \mathrm{Pois}(3)">N(3) \sim \mathrm{Pois}(3)</span>.</li>
+      <li><span class="m" data-tex="e^{-3}(1 + 3) = 4e^{-3} = 0.1991">e^{-3}(1 + 3) = 4e^{-3} = 0.1991</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: Poisson approximation</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> A 1 Mb (= <span class="m" data-tex="10^6">10^6</span> bit) file is sent over a channel with BER <span class="m" data-tex="2 \times 10^{-6}">2 \times 10^{-6}</span>. Find the probability of at least one error and of two or more.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The error count is ≈ <span class="m" data-tex="\mathrm{Pois}(\lambda)">\mathrm{Pois}(\lambda)</span> with λ = <span class="m" data-tex="10^6 \times 2 \times 10^{-6}">10^6 \times 2 \times 10^{-6}</span> = 2.</li>
+      <li><span class="m" data-tex="P(X \ge 1) = 1 - e^{-2} = 0.8647">P(X \ge 1) = 1 - e^{-2} = 0.8647</span>, <span class="m" data-tex="P(X \ge 2) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940">P(X \ge 2) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: binomial versus Poisson</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> For n = 200 and p = 0.01, compute <span class="m" data-tex="P(X = 2)">P(X = 2)</span> exactly (binomial) and with the Poisson approximation, and give the relative error.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Binomial: <span class="m" data-tex="\binom{200}{2}(0.01)^2(0.99)^{198} = 0.2720">\binom{200}{2}(0.01)^2(0.99)^{198} = 0.2720</span>.</li>
+      <li>Poisson (λ = 2): <span class="m" data-tex="e^{-2}2^2/2! = 2e^{-2} = 0.2707">e^{-2}2^2/2! = 2e^{-2} = 0.2707</span>.</li>
+      <li>Relative error |0.2707 − 0.2720| / 0.2720 = 0.0050 (0.5%).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: independent intervals and conditioning</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E3.</b> Packets arrive at 3 per ms. (a) What is the probability of exactly 2 in the first ms and exactly 1 in the second? (b) Given that 3 arrived in the 2 ms, what is the probability that all 3 came in the first ms?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) The two intervals are independent: <span class="m" data-tex="e^{-3}\frac{3^2}{2!} \cdot e^{-3}\,3 = 13.5\,e^{-6} = 0.0335">e^{-3}\frac{3^2}{2!} \cdot e^{-3}\,3 = 13.5\,e^{-6} = 0.0335</span>.</li>
+      <li>(b) <span class="m" data-tex="\frac{P(N_1 = 3)\,P(N_2 = 0)}{P(N(2) = 3)} = \frac{e^{-3}3^3/3! \cdot e^{-3}}{e^{-6}6^3/3!} = \frac{27}{216} = \frac{1}{8}">\frac{P(N_1 = 3)\,P(N_2 = 0)}{P(N(2) = 3)} = \frac{e^{-3}3^3/3! \cdot e^{-3}}{e^{-6}6^3/3!} = \frac{27}{216} = \frac{1}{8}</span>.</li>
+      <li>That is, given the total, each arrival sits in the first ms independently with probability 1/2: <span class="m" data-tex="(1/2)^3">(1/2)^3</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Forgetting the condition in (b) and using only <span class="m" data-tex="P(N_1 = 3)\,P(N_2 = 0)">P(N_1 = 3)\,P(N_2 = 0)</span>.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: superposition + thinning</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E4.</b> Two links (4/ms and 6/ms) merge, and the router drops each packet independently with probability 5%. What is the probability that no packet is delivered in 0.2 ms?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Delivered rate: (4 + 6) × 0.95 = 9.5/ms; the mean for 0.2 ms is 9.5 × 0.2 = 1.9.</li>
+      <li><span class="m" data-tex="P(0) = e^{-1.9} = 0.1496">P(0) = e^{-1.9} = 0.1496</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: shot noise</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E5.</b> A photodiode's mean current of 10 μA is measured with a 10 MHz bandwidth. Find the standard deviation of the shot-noise current and the SNR = <span class="m" data-tex="I^2/\sigma_I^2">I^2/\sigma_I^2</span> in dB (<span class="m" data-tex="q = 1.602 \times 10^{-19}">q = 1.602 \times 10^{-19}</span> C).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sigma_I = \sqrt{2qIB} = \sqrt{2 \cdot 1.602 \times 10^{-19} \cdot 10^{-5} \cdot 10^{7}} = 5.66 \times 10^{-9}">\sigma_I = \sqrt{2qIB} = \sqrt{2 \cdot 1.602 \times 10^{-19} \cdot 10^{-5} \cdot 10^{7}} = 5.66 \times 10^{-9}</span> A = 5.66 nA.</li>
+      <li>SNR = <span class="m" data-tex="I^2/(2qIB) = I/(2qB) = 3.12 \times 10^6">I^2/(2qIB) = I/(2qB) = 3.12 \times 10^6</span>, that is 64.9 dB.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Taking the SNR as <span class="m" data-tex="I/\sigma_I">I/\sigma_I</span> (an amplitude ratio). Here the SNR is the power ratio <span class="m" data-tex="I^2/\sigma_I^2">I^2/\sigma_I^2</span>.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: Erlang and counts</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> Requests arrive at 2 per second. What is the probability that the fourth request comes later than 3 s, and what is its mean arrival time?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\{T_4 &gt; 3\} = \{N(3) \le 3\}">\{T_4 &gt; 3\} = \{N(3) \le 3\}</span> with <span class="m" data-tex="N(3) \sim \mathrm{Pois}(6)">N(3) \sim \mathrm{Pois}(6)</span>.</li>
+      <li><span class="m" data-tex="e^{-6}(1 + 6 + 18 + 36) = 61e^{-6} = 0.1512">e^{-6}(1 + 6 + 18 + 36) = 61e^{-6} = 0.1512</span>.</li>
+      <li><span class="m" data-tex="E[T_4] = 4/2 = 2">E[T_4] = 4/2 = 2</span> s.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Writing <span class="m" data-tex="P(N(3) \le 4)">P(N(3) \le 4)</span> instead of <span class="m" data-tex="P(N(3) \le 3)">P(N(3) \le 3)</span> (off by one at the boundary).</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch06_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Binomial → Poisson: the largest gap</b> Find the largest PMF gap for n = 10, 100, 1000 with scipy.stats and compare error probabilities for a 1000-bit packet.</p>
+    <div class="codebox"><pre>from scipy.stats import binom, poisson
+lam = 2
+k = range(0, 31)
+for n in [10, 100, 1000]:
+    gap = max(abs(binom.pmf(j, n, lam / n) - poisson.pmf(j, lam)) for j in k)
+    print(n, round(gap, 4))
+print(round(binom.pmf(0, 1000, 0.001), 4), round(poisson.pmf(0, 1), 4))
+print(round(binom.cdf(2, 1000, 0.001), 4), round(poisson.cdf(2, 1), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">10 0.0313
+100 0.0027
+1000 0.0003
+0.3677 0.3679
+0.9198 0.9197</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Building a Poisson process</b> String exponential gaps together into arrival times and count them per 1 ms.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(6)
+lam, T = 4.0, 10_000                       # 4 per ms, 10,000 ms
+gaps = rng.exponential(1 / lam, size=50_000)
+t = np.cumsum(gaps)
+t = t[t &lt; T]                               # arrival times in [0, T)
+counts = np.bincount(t.astype(int), minlength=T)   # count per 1 ms
+print(len(t), counts.mean().round(3), counts.var(ddof=1).round(3))
+print(np.mean(counts == 0).round(4), np.exp(-lam).round(4))
+print(np.diff(t).mean().round(4), np.mean(np.diff(t) &gt; 0.5).round(4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">40014 4.001 3.921
+0.0174 0.0183
+0.2499 0.1331</p><p>This is a simulation, so the numbers move a little with the seed; on this Mac (numpy 2.4) seed 6 gives a mean count per ms of 4.001 and a variance of 3.921 (both 4 in theory), a fraction of empty milliseconds of 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), a mean gap of 0.2499 (1/λ = 0.25) and a fraction of gaps longer than 0.5 ms of 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Thinning and shot noise</b> Check that counting 25% of the photons gives <span class="m" data-tex="\mathrm{Pois}(5)">\mathrm{Pois}(5)</span> and that the relative fluctuation is <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(7)
+n = rng.poisson(20, size=100_000)          # photons per gate
+k = rng.binomial(n, 0.25)                  # each detected with p = 0.25
+print(k.mean().round(3), k.var(ddof=1).round(3))
+print(np.mean(k == 0).round(4), np.exp(-5).round(4))
+for lam in [1, 100, 10_000]:
+    x = rng.poisson(lam, size=100_000)
+    print(lam, (x.std(ddof=1) / x.mean()).round(4), round(1 / np.sqrt(lam), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">4.988 4.971
+0.0067 0.0067
+1 0.9997 1.0
+100 0.1 0.1
+10000 0.01 0.01</p><p>First line: the mean and variance of the count are both near 5 (equal for a Poisson). Last three lines: the simulated σ/μ matches <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span> (seed 7, numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="p_X(k) = e^{-\lambda}\lambda^k/k!">p_X(k) = e^{-\lambda}\lambda^k/k!</span>; fixed by λ, neighbouring bars differ by λ/k, mode = ⌊λ⌋.</td></tr>
+      <tr><td class="num">2</td><td>Large n, small p: <span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)</span>, <span class="m" data-tex="(1 - \lambda/n)^n \to e^{-\lambda}">(1 - \lambda/n)^n \to e^{-\lambda}</span>.</td></tr>
+      <tr><td class="num">3</td><td>Poisson process: the count in length τ is <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>; non-overlapping intervals are independent.</td></tr>
+      <tr><td class="num">4</td><td>Gaps <span class="m" data-tex="T \sim \mathrm{Expo}(\lambda)">T \sim \mathrm{Expo}(\lambda)</span>: <span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span>, mean 1/λ.</td></tr>
+      <tr><td class="num">5</td><td>Merging gives <span class="m" data-tex="\lambda_1 + \lambda_2">\lambda_1 + \lambda_2</span>, thinning with p gives pλ; both stay Poisson.</td></tr>
+      <tr><td class="num">6</td><td>Variance = mean = λ, <span class="m" data-tex="\sigma/\mu = 1/\sqrt\lambda">\sigma/\mu = 1/\sqrt\lambda</span>, shot noise <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span>.</td></tr>
+      <tr><td class="num">7</td><td>Overflow probability = the Poisson tail <span class="m" data-tex="1 - F(c)">1 - F(c)</span>; headroom scales with √λ (statistical multiplexing).</td></tr>
+      <tr><td class="num">8</td><td><span class="m" data-tex="\{T_k \le t\} = \{N(t) \ge k\}">\{T_k \le t\} = \{N(t) \ge k\}</span>; <span class="m" data-tex="T_k">T_k</span> is Erlang with mean k/λ and variance k/λ².</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="\mathrm{Pois}(\lambda)">\mathrm{Pois}(\lambda)</span></td><td>Poisson distribution</td><td>the count of rare events with mean λ</td></tr>
+      <tr><td>λ</td><td>rate, mean count</td><td>mean arrivals per unit time</td></tr>
+      <tr><td><span class="m" data-tex="N(t)">N(t)</span></td><td>counting process</td><td>arrivals up to time t</td></tr>
+      <tr><td>Poisson approximation</td><td>Poisson approximation to the binomial</td><td>Bin ≈ Pois for large n and small p</td></tr>
+      <tr><td>T</td><td>interarrival time</td><td>the gap between arrivals</td></tr>
+      <tr><td><span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span></td><td>exponential distribution</td><td><span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span></td></tr>
+      <tr><td>superposition</td><td>superposition (merging)</td><td>merging streams; rates add</td></tr>
+      <tr><td>thinning</td><td>thinning (random splitting)</td><td>keeping with probability p; rate pλ</td></tr>
+      <tr><td>shot noise</td><td>shot noise</td><td>the Poisson fluctuation of discrete arrivals</td></tr>
+      <tr><td>SNR</td><td>signal-to-noise ratio</td><td><span class="m" data-tex="\mu^2/\sigma^2">\mu^2/\sigma^2</span>; λ for a Poisson</td></tr>
+      <tr><td><span class="m" data-tex="T_k">T_k</span></td><td>k-th arrival time (Erlang, gamma)</td><td>the sum of k gaps</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 7, continuous random variables. The density (PDF) used briefly here as 'the probability of a narrow window ÷ its width' gets a proper definition, and the uniform (ADC quantization noise) and the exponential (component lifetimes, memorylessness) are studied in detail.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch06.js"></script>
+</body>
+</html>

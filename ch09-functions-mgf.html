@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 9 · Functions of a Random Variable and MGFs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="9" data-base="ch09-functions-mgf">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 9 · PART II · WEEK 9</p>
+  <h1>Functions of a Random Variable and MGFs</h1>
+  <p class="topic">The distribution of Y = g(X): collecting probabilities in the discrete case, the CDF method, monotone maps and |g′(x)| (density stretching and squeezing), non-monotone maps (the square-law detector Y = X², chi-square), linear maps and the Gaussian, moments, the moment generating function (MGF) and its derivatives at t = 0, the MGF of an independent sum is a product (Bernoulli → binomial, Poisson + Poisson)</p>
+  <p class="lead">Circuits transform signals: an amplifier stretches and shifts, a saturating one squeezes, a power detector squares. If the input is a random variable X, the output Y = g(X) is one too, and this chapter learns, in pictures, how to find its distribution. In the discrete case we collect the probabilities that land on the same y; in the continuous case we pull {Y ≤ y} back to the x-axis and measure the area. For monotone maps this becomes the one-liner 'divide the density by |g′|', and when two x land on one y, as with squaring, two terms add. The second half is about moments: E[X^k] seen as an area, the MGF that holds every moment in one function, and the fact that the MGF of an independent sum is a product, which names at once the distributions of bit-error counts and packet counts.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 9 map" style="font-family: var(--sans);">
+      <defs><marker id="m9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">The distribution of Y = g(X)</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">collect per y</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Discrete Y = g(X)</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">F</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(y) = P(g(X) ≤ y)</tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② The CDF method</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--ink)"><tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(x) / |g′(x)|</tspan></text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Monotone maps</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">+x and −x meet</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Square-law detector</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--vio)">Moments and the MGF</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">aX + b</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Linear maps</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">E[X], E[X²], E[X³], …</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Moments</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">M(t) = E[exp(tX)]</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ The MGF and its slopes</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)"><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92">X+Y</tspan><tspan dy="-3.3"> = </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3"> · </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3"></tspan></text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ The MGF of a sum</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m9a)"/><path d="M376 81H394" marker-end="url(#m9a)"/><path d="M566 81H592" marker-end="url(#m9a)"/><path d="M186 173H204" marker-end="url(#m9a)"/><path d="M376 173H394" marker-end="url(#m9a)"/><path d="M566 173H592" marker-end="url(#m9a)"/><path d="M679 110V124H291V142" stroke-dasharray="3 3" marker-end="url(#m9a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">the scatter Var(X²) of a square needs E[X⁴]</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Discrete Y = g(X)"><span class="no">1</span>A function of a discrete RV: collecting probabilities per y</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>When X takes only integer values, how do we get the PMF of Y = X² (power), Y = sign(X) (a comparator) or a clipped Y (a limiter)? What happens when several x land on the same y?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="Y = g(X)">Y = g(X)</span></dt><dd>A new RV made by applying g to each value of X, as a circuit transforms a signal.</dd>
+    <dt><span class="m" data-tex="p_Y(y)">p_Y(y)</span></dt><dd>The PMF of Y: the sum of the probabilities of every x that lands on y.</dd>
+    <dt>LOTUS</dt><dd><span class="m" data-tex="E[g(X)] = \sum_x g(x)\,p_X(x)">E[g(X)] = \sum_x g(x)\,p_X(x)</span>: the mean without the PMF of Y (chapter 5).</dd>
+    <dt>X in this section</dt><dd>The sum of six ±0.5 V offsets: X ∈ {−3, …, 3}, <span class="m" data-tex="p_X(x) = \binom{6}{x+3}/64">p_X(x) = \binom{6}{x+3}/64</span> = 1, 6, 15, 20, 15, 6, 1 (/64).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a function: lines run from the top bars (the PMF of X) to the bottom bars (the PMF of Y). Lines that land on the same y pile into one bar.</li>
+      <li>Click a bottom bar: the x values that feed it turn green, and the readout adds up their probabilities.</li>
+      <li>Y = X² and Y = |X| give the same bar heights (the same groups of x). The clip piles the cut-off probability onto the end values.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1g"><span>Function</span>
+        <button type="button" data-v="sq" aria-pressed="true">Y = X²</button>
+        <button type="button" data-v="abs" aria-pressed="false">Y = |X|</button>
+        <button type="button" data-v="sign" aria-pressed="false">Y = sign(X)</button>
+        <button type="button" data-v="clip" aria-pressed="false">Y = clip(X, ±2)</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="Probabilities flowing from the PMF bars of X to the PMF bars of Y = g(X)"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cg{p_Y(y)} = \sum_{x:\ g(x) = y} p_X(x), \qquad E[Y] = \sum_x g(x)\,p_X(x) \quad (\text{LOTUS})"></div>
+  <p class="say">In words: the probabilities of Y are not new; they are the probabilities of X repacked by y. When g sends different x to the same y (−1 and 1 under X²), their probabilities merge; when g is one-to-one, the bars only move. If only the mean is needed, there is no need to build the PMF of Y: multiply g(x) by <span class="m" data-tex="p_X">p_X</span>(x) and add.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="Y = X^2">Y = X^2</span>: <span class="m" data-tex="P(Y = 0) = 20/64 = 0.3125">P(Y = 0) = 20/64 = 0.3125</span>, <span class="m" data-tex="P(Y = 1) = (15 + 15)/64 = 0.4688">P(Y = 1) = (15 + 15)/64 = 0.4688</span>, <span class="m" data-tex="P(Y = 4) = 12/64 = 0.1875">P(Y = 4) = 12/64 = 0.1875</span>, <span class="m" data-tex="P(Y = 9) = 2/64 = 0.03125">P(Y = 9) = 2/64 = 0.03125</span>. <span class="m" data-tex="E[Y] = 96/64 = 1.5">E[Y] = 96/64 = 1.5</span> = Var(X).</li>
+      <li>A comparator <span class="m" data-tex="Y = \mathrm{sign}(X)">Y = \mathrm{sign}(X)</span>: <span class="m" data-tex="P(Y = 1) = P(Y = -1) = 22/64 = 0.3438">P(Y = 1) = P(Y = -1) = 22/64 = 0.3438</span> and <span class="m" data-tex="P(Y = 0) = 20/64 = 0.3125">P(Y = 0) = 20/64 = 0.3125</span>.</li>
+      <li>A limiter clip(X, ±2): the clipped values pile onto the ends, so <span class="m" data-tex="P(Y = 2) = (6 + 1)/64 = 7/64 = 0.1094">P(Y = 2) = (6 + 1)/64 = 7/64 = 0.1094</span>, and the same for <span class="m" data-tex="P(Y = -2)">P(Y = -2)</span>. Also <span class="m" data-tex="E[|X|] = 60/64 = 0.9375">E[|X|] = 60/64 = 0.9375</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.7</b> (Functions of random variables), <b>B&amp;H 4.5</b> (LOTUS), <b>MIT 6.041SC L5</b> (Discrete Random Variables).</p>
+  <p class="key"><b>One line to remember.</b> Discrete Y = g(X): collect the probabilities of the x that land on the same y; the mean comes straight from LOTUS.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="The CDF method"><span class="no">2</span>The CDF method: pulling {Y ≤ y} back to the x-axis</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>For a continuous X, how do we 'collect the x that land on y'? P(Y = y) is 0, so what do we collect instead?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="F_Y(y) = P(g(X) \le y)">F_Y(y) = P(g(X) \le y)</span></dt><dd>The CDF of Y. Pull {Y ≤ y} back to the set {x : g(x) ≤ y} on the x-axis and measure its area.</dd>
+    <dt><span class="m" data-tex="g^{-1}">g^{-1}</span></dt><dd>The inverse function, from y back to x (when g is monotone).</dd>
+    <dt>monotone</dt><dd>Always increasing or always decreasing; then {g(X) ≤ y} is a single half-line.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move the y slider: the part of the curve below the red line (green) and its x-set (the green bar on the x-axis) change.</li>
+      <li>The lower picture shows the area of that x-set under the PDF of X ~ N(0, 1) (green). That area is the height of the <span class="m" data-tex="F_Y">F_Y</span>(y) curve on the right.</li>
+      <li>Choose 1 − 2X: it decreases, so the x-set is a right half-line. Choose X²: it becomes the middle interval [−√y, √y].</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2g"><span>Y =</span>
+        <button type="button" data-v="exp" aria-pressed="true">exp(X)</button>
+        <button type="button" data-v="lin" aria-pressed="false">1 − 2X</button>
+        <button type="button" data-v="sq" aria-pressed="false">X²</button>
+      </div>
+      <label>y <input type="range" id="i2y" min="0.05" max="6" step="0.05" value="2"><output id="o2y"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="The curve of g with the x-set below level y, its area under the PDF of X, and the curve F_Y(y)"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="CDF-method derivation strip: pull back to a half-line, the width of a band, a decreasing map">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="The part of an increasing curve below level y and the half-line on the x-axis"></canvas>
+      <p class="dt">If g increases, 'g(X) ≤ y' is the same as 'X ≤ g⁻¹(y)': the part of the curve below y maps back to one half-line on the x-axis.</p>
+      <div class="dm" data-tex="F_Y(y) = P\big(X \le g^{-1}(y)\big) = F_X\big(g^{-1}(y)\big)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="A band of width dx going to a band of width dy"></canvas>
+      <p class="dt">Differentiate in y: the chain rule brings in the derivative of <span class="m" data-tex="g^{-1}">g^{-1}</span>. Picture: a band of width dx goes to a band of width dy = g′(x) dx.</p>
+      <div class="dm" data-tex="f_Y(y) = f_X\big(g^{-1}(y)\big)\,\frac{d\,g^{-1}(y)}{dy} = \frac{f_X(x)}{g'(x)}\Big|_{x = g^{-1}(y)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="The part of a decreasing curve below level y and the right half-line"></canvas>
+      <p class="dt">If g decreases the inequality flips, <span class="m" data-tex="F_Y(y) = 1 - F_X(g^{-1}(y))">F_Y(y) = 1 - F_X(g^{-1}(y))</span>, and differentiating brings a negative g′(x) that removes the sign. Together: |g′(x)|.</p>
+      <div class="dm" data-tex="\Cg{f_Y(y) = \frac{f_X(x)}{|g'(x)|}\Big|_{x = g^{-1}(y)}}"></div></div>
+  </div>
+  <p class="derive-cap">A quick check: for g(x) = 2x + 1, g′ = 2, so <span class="m" data-tex="f_Y(y) = \tfrac12 f_X\big(\tfrac{y-1}{2}\big)">f_Y(y) = \tfrac12 f_X\big(\tfrac{y-1}{2}\big)</span>: twice as wide, half as tall. The area (the probability) moves unchanged from the dx band to the dy band: <span class="m" data-tex="f_Y\,dy = f_X\,dx">f_Y\,dy = f_X\,dx</span>.</p>
+  <div class="eq" data-tex="F_Y(y) = P\big(X \in \{x : g(x) \le y\}\big), \qquad f_Y(y) = \frac{d}{dy}\,F_Y(y)"></div>
+  <p class="say">In words: for a continuous RV a single point has probability 0, so we cannot collect 'the x that land on y', but we can collect 'the x that land at or below y'. The area of that x-set is <span class="m" data-tex="F_Y">F_Y</span>(y), and differentiating it in y gives <span class="m" data-tex="f_Y">f_Y</span>(y). This basic move works whether or not g is monotone.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Making random numbers: U ~ Uniform(0, 1), Y = −ln(U)/2. <span class="m" data-tex="F_Y(y) = P(U \ge e^{-2y}) = 1 - e^{-2y}">F_Y(y) = P(U \ge e^{-2y}) = 1 - e^{-2y}</span>: an exponential (λ = 2), with <span class="m" data-tex="F_Y(1) = 1 - e^{-2} = 0.8647">F_Y(1) = 1 - e^{-2} = 0.8647</span>.</li>
+      <li>X ~ N(0, 1), Y = 1 − 2X (decreasing): <span class="m" data-tex="F_Y(2) = P(X \ge -0.5) = \Phi(0.5) = 0.6915">F_Y(2) = P(X \ge -0.5) = \Phi(0.5) = 0.6915</span>.</li>
+      <li>X ~ N(0, 1), <span class="m" data-tex="Y = e^X">Y = e^X</span>: <span class="m" data-tex="F_Y(2) = \Phi(\ln 2) = \Phi(0.6931) = 0.7559">F_Y(2) = \Phi(\ln 2) = \Phi(0.6931) = 0.7559</span>. <span class="m" data-tex="Y = X^2">Y = X^2</span>: <span class="m" data-tex="F_Y(1) = 2\Phi(1) - 1 = 0.6827">F_Y(1) = 2\Phi(1) - 1 = 0.6827</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.1</b> (Change of variables), <b>B&amp;H 5.3</b> (Universality of the Uniform), <b>MIT 6.041SC L10–L11</b> (Derived Distributions).</p>
+  <p class="key"><b>One line to remember.</b> The CDF method: pull {g(X) ≤ y} back to an x-set, measure its area, differentiate in y.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Monotone maps"><span class="no">3</span>Monotone maps: |g′(x)| stretches and squeezes density</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>When an amplifier saturates (a soft limiter, y = tanh x), the output crowds near ±1. Can a single |g′(x)| explain where the density piles up and where it thins out?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="|g'(x)|">|g'(x)|</span></dt><dd>How many times a small interval near x is stretched on the y side (the stretch factor).</dd>
+    <dt>soft limiter</dt><dd><span class="m" data-tex="y = \tanh x">y = \tanh x</span>: an amplifier model that passes small signals almost unchanged and squeezes large ones inside ±1.</dd>
+    <dt>log-normal</dt><dd>The distribution of <span class="m" data-tex="Y = e^X">Y = e^X</span> when X is Gaussian (the dB-to-linear <span class="m" data-tex="10^{X/10}">10^{X/10}</span> has the same form).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': samples of X ~ N(0, σ²) (bottom) rise to the curve, then travel left and pile into the histogram of Y (left, sideways bars).</li>
+      <li>With tanh, raise σ above 1.2. Samples that land where the curve is flat (small |g′|) crowd into a narrow y range, and the density near ±1 shoots up.</li>
+      <li>Click or drag on the curve plot to move <span class="m" data-tex="x_0">x₀</span>. The green band dx becomes a band dy that is |g′(<span class="m" data-tex="x_0">x₀</span>)| times as wide, and the density is divided by that factor.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3g"><span>g(x)</span>
+        <button type="button" data-v="tanh" aria-pressed="true">tanh x (soft limiter)</button>
+        <button type="button" data-v="exp" aria-pressed="false">exp x (log-normal)</button>
+        <button type="button" data-v="lin" aria-pressed="false">2x + 1 (linear)</button>
+      </div>
+      <label>σ <input type="range" id="i3s" min="0.2" max="1.6" step="0.05" value="1"><output id="o3s"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b3p">▶ Play</button><button type="button" id="b3o">Once (2000)</button><button type="button" id="b3r">Reset</button></div>
+    <canvas id="cv3" aria-label="Animation of samples of X passing through the curve g into the histogram of Y, with the dx and dy bands"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_Y(y) = \frac{f_X(x)}{|g'(x)|}\Big|_{x = g^{-1}(y)}: \qquad \tanh:\ f_Y(y) = \frac{f_X(\operatorname{artanh} y)}{1 - y^2}, \qquad \exp:\ f_Y(y) = \frac{f_X(\ln y)}{y}"></div>
+  <p class="say">In words: probability is neither lost nor created; it moves from an x-band to a y-band (<span class="m" data-tex="f_Y\,dy = f_X\,dx">f_Y\,dy = f_X\,dx</span>). Where g is steep (large |g′|) the same probability spreads out and the density drops; where g is flat it crowds together and the density rises. A saturating amplifier's output crowding at ±1, and fading that is Gaussian in dB having a long right tail in linear units, are both this picture.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Soft limiter, X ~ N(0, 1), Y = tanh X: <span class="m" data-tex="P(|Y| \gt 0.9) = P(|X| \gt \operatorname{artanh} 0.9) = 2Q(1.4722) = 0.1410">P(|Y| \gt 0.9) = P(|X| \gt \operatorname{artanh} 0.9) = 2Q(1.4722) = 0.1410</span>. <span class="m" data-tex="f_Y(0) = 0.3989">f_Y(0) = 0.3989</span> and <span class="m" data-tex="f_Y(0.9) = \varphi(1.4722)/0.19 = 0.1350/0.19 = 0.7104">f_Y(0.9) = \varphi(1.4722)/0.19 = 0.1350/0.19 = 0.7104</span>: the density near the edge exceeds the centre.</li>
+      <li>Shadow fading: in dB <span class="m" data-tex="X \sim \mathcal N(0, 8^2)">X \sim \mathcal N(0, 8^2)</span>, linear gain <span class="m" data-tex="Y = 10^{X/10}">Y = 10^{X/10}</span>. The median is 1, yet <span class="m" data-tex="P(Y \lt 0.1) = \Phi(-1.25) = 0.1056">P(Y \lt 0.1) = \Phi(-1.25) = 0.1056</span> and the mean is <span class="m" data-tex="E[Y] = 5.455">E[Y] = 5.455</span> (computed with the MGF in section 7), far above the median: a long right tail.</li>
+      <li>With tanh at <span class="m" data-tex="x_0">x₀</span> = 0.8: <span class="m" data-tex="g(0.8) = 0.664">g(0.8) = 0.664</span> and <span class="m" data-tex="g'(0.8) = 0.5591">g'(0.8) = 0.5591</span>, so <span class="m" data-tex="f_Y(0.664) = \varphi(0.8)/0.5591 = 0.2897/0.5591 = 0.5182">f_Y(0.664) = \varphi(0.8)/0.5591 = 0.2897/0.5591 = 0.5182</span>. For linear <span class="m" data-tex="Y = 2X + 1">Y = 2X + 1</span>, <span class="m" data-tex="f_Y(1) = \varphi(0)/2 = 0.1995">f_Y(1) = \varphi(0)/2 = 0.1995</span> (half the height).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.1</b> (Change of variables), <b>MIT 6.041SC L11</b> (Derived Distributions).</p>
+  <p class="key"><b>One line to remember.</b> Monotone g: <span class="m" data-tex="f_Y = f_X/|g'|">f_Y = f_X/|g'|</span>. Steep stretches thin, flat piles up.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Square-law detector"><span class="no">4</span>Non-monotone maps: the square-law detector Y = X²</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A power detector outputs the square of its input voltage: Y = X². When X is Gaussian noise, what is the PDF of Y, and how does '+x and −x land on the same y' show up in the formula?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>square-law detector</dt><dd>A detector whose output is proportional to the square of its input (a diode power detector, for example).</dd>
+    <dt><span class="m" data-tex="\chi^2_1">\chi^2_1</span></dt><dd>Chi-square with one degree of freedom: the distribution of a squared standard normal; mean 1, variance 2.</dd>
+    <dt>branch</dt><dd>Each of several x that map to one y; here the two, +√y and −√y.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' to square samples of X ~ N(m, σ²) and pile up the histogram of Y (orange). The solid blue curve is the derived PDF.</li>
+      <li>The two dashed blue curves are the two branches (from +√y and from −√y); the solid curve is their sum. With m = 0 they are equal; raise the signal m and the +√y branch grows.</li>
+      <li>Move the <span class="m" data-tex="y_0">y₀</span> slider: on the left, the two points ±√<span class="m" data-tex="y_0">y₀</span> of the parabola land on one <span class="m" data-tex="y_0">y₀</span>; on the right, the heights of their two contributions.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i4s" min="0.5" max="1.2" step="0.05" value="1"><output id="o4s"></output></label>
+      <label>signal m <input type="range" id="i4m" min="0" max="1.5" step="0.05" value="0"><output id="o4m"></output></label>
+      <label><span class="m" data-tex="y_0">y₀</span> <input type="range" id="i4y" min="0.1" max="8" step="0.05" value="1"><output id="o4y"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b4p">▶ Play</button><button type="button" id="b4o">Once (5000)</button><button type="button" id="b4r">Reset</button></div>
+    <canvas id="cv4" aria-label="The two branches of the parabola y = x², and the histogram of the square-law detector output with the derived PDF"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Square-law derivation strip: the middle interval, two branches, chi-square">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="The middle interval where the parabola is below height y"></canvas>
+      <p class="dt">Y ≤ y is where the parabola is below height y: the middle interval −√y ≤ X ≤ √y.</p>
+      <div class="dm" data-tex="F_Y(y) = P(-\sqrt y \le X \le \sqrt y) = F_X(\sqrt y) - F_X(-\sqrt y)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="The bands at both ends ±√y going to the same y band"></canvas>
+      <p class="dt">Differentiating in y gives one contribution from each end ±√y, the two branches (<span class="m" data-tex="d\sqrt y/dy = 1/(2\sqrt y)">d\sqrt y/dy = 1/(2\sqrt y)</span>).</p>
+      <div class="dm" data-tex="f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The chi-square PDF with one degree of freedom"></canvas>
+      <p class="dt">For X ~ N(0, 1) the two terms are equal: <span class="m" data-tex="f_Y(y) = e^{-y/2}/\sqrt{2\pi y}">f_Y(y) = e^{-y/2}/\sqrt{2\pi y}</span>, chi-square with one degree of freedom. It grows without bound as y → 0 and has a long right tail.</p>
+      <div class="dm" data-tex="\Cb{f_Y(y) = \frac{e^{-y/2}}{\sqrt{2\pi y}}} \ \ (y \gt 0), \qquad Y \sim \chi^2_1"></div></div>
+  </div>
+  <p class="derive-cap">At y = 1 each branch contributes φ(1)/2 = 0.1210, so <span class="m" data-tex="f_Y(1) = 0.2420">f_Y(1) = 0.2420</span>. For X ~ N(0, σ²), <span class="m" data-tex="Y/\sigma^2 \sim \chi^2_1">Y/\sigma^2 \sim \chi^2_1</span>, so <span class="m" data-tex="E[Y] = \sigma^2">E[Y] = \sigma^2</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 2\sigma^4">\mathrm{Var}(Y) = 2\sigma^4</span> (from <span class="m" data-tex="E[X^4] = 3\sigma^4">E[X^4] = 3\sigma^4</span> in section 6).</p>
+  <div class="eq" data-tex="f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y}, \qquad X \sim \mathcal N(m, \sigma^2):\ \ E[Y] = m^2 + \sigma^2,\ \ \mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4"></div>
+  <p class="say">In words: squaring erases the sign, so +x and −x give the same output, and the PDF adds two terms. Near 0 a wide input interval is squeezed into a very narrow output interval (g′ = 2x → 0), so the density spikes. With noise alone the output is chi-square; adding a signal m pushes the distribution to the right and raises the chance of crossing a detection threshold.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>X ~ N(0, 1): <span class="m" data-tex="P(Y \gt 1) = 2Q(1) = 0.3173">P(Y \gt 1) = 2Q(1) = 0.3173</span>, <span class="m" data-tex="P(Y \gt 4) = 2Q(2) = 0.0455">P(Y \gt 4) = 2Q(2) = 0.0455</span>, <span class="m" data-tex="E[Y] = 1">E[Y] = 1</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 2">\mathrm{Var}(Y) = 2</span>.</li>
+      <li>False alarms with noise alone: a threshold of <span class="m" data-tex="3\sigma^2">3\sigma^2</span> gives <span class="m" data-tex="P(Y \gt 3\sigma^2) = 2Q(\sqrt 3) = 0.0833">P(Y \gt 3\sigma^2) = 2Q(\sqrt 3) = 0.0833</span>; <span class="m" data-tex="9\sigma^2">9\sigma^2</span> gives <span class="m" data-tex="2Q(3) = 0.0027">2Q(3) = 0.0027</span>.</li>
+      <li>Signal plus noise (m = 2, σ = 1) with threshold 4: <span class="m" data-tex="P(Y \gt 4) = Q(0) + \Phi(-4) = 0.5000">P(Y \gt 4) = Q(0) + \Phi(-4) = 0.5000</span> (0.0455 with noise alone). <span class="m" data-tex="E[Y] = m^2 + \sigma^2 = 5">E[Y] = m^2 + \sigma^2 = 5</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 18">\mathrm{Var}(Y) = 18</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.1</b> (Change of variables), <b>B&amp;H 10.4</b> (Chi-Square and Student-t), <b>MIT 6.041SC L11</b> (Derived Distributions).</p>
+  <p class="key"><b>One line to remember.</b> Y = X²: <span class="m" data-tex="f_Y = [f_X(\sqrt y) + f_X(-\sqrt y)]/(2\sqrt y)">f_Y = [f_X(\sqrt y) + f_X(-\sqrt y)]/(2\sqrt y)</span>; chi-square for Gaussian noise.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Linear maps"><span class="no">5</span>Linear maps: a Gaussian stays Gaussian</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>After an amplifier with gain a and offset b (Y = aX + b), what happens to the shape of the distribution? Does Gaussian noise stay Gaussian through an amplifier?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="Y = aX + b">Y = aX + b</span></dt><dd>A linear (strictly, affine) map: stretch by a, shift by b. With a &lt; 0 left and right also flip.</dd>
+    <dt>quantile</dt><dd>The point with <span class="m" data-tex="F_X(x_q) = q">F_X(x_q) = q</span>. A linear map sends quantiles to quantiles (in reverse order when a &lt; 0).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The top picture is X; the bottom one (the curve hanging downward) is Y = aX + b. The lines in between show where 7 quantiles of X land in Y.</li>
+      <li>Increase a: the bottom curve becomes a times wider and 1/a times lower. Make a negative: the lines cross and left and right flip.</li>
+      <li>Switch the input to uniform or exponential: the shape stays, only the place and the width change. A Gaussian staying Gaussian is the same fact.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5d"><span>Input X</span>
+        <button type="button" data-v="norm" aria-pressed="true">Gaussian</button>
+        <button type="button" data-v="unif" aria-pressed="false">uniform</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential</button>
+      </div>
+      <label>a <input type="range" id="i5a" min="-3" max="3" step="0.25" value="2"><output id="o5a"></output></label>
+      <label>b <input type="range" id="i5b" min="-4" max="4" step="0.5" value="1"><output id="o5b"></output></label>
+    </div>
+    <canvas id="cv5" aria-label="The PDF of X, the PDF of Y = aX + b, and lines showing where the quantiles go"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_Y(y) = \frac{1}{|a|}\, f_X\Big(\frac{y-b}{a}\Big), \qquad X \sim \mathcal N(\mu, \sigma^2) \ \Rightarrow\ aX + b \sim \mathcal N\big(\Cv{a\mu + b},\ a^2\sigma^2\big)"></div>
+  <p class="say">In words: a linear map is just relabelling the axis. Every point is stretched by the same factor |a|, so the shape stays, the location becomes aμ + b and the width |a|σ. That is why Gaussian noise stays Gaussian through amplifiers, unit changes like °C → °F, and ADC scaling, and why simulations build <span class="m" data-tex="X = \mu + \sigma Z">X = \mu + \sigma Z</span> from a standard normal Z.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>°C → °F: <span class="m" data-tex="F = 1.8C + 32">F = 1.8C + 32</span> with <span class="m" data-tex="C \sim \mathcal N(25, 0.5^2)">C \sim \mathcal N(25, 0.5^2)</span> gives <span class="m" data-tex="F \sim \mathcal N(77, 0.9^2)">F \sim \mathcal N(77, 0.9^2)</span>, and <span class="m" data-tex="P(F \gt 78.8) = Q(2) = 0.0228">P(F \gt 78.8) = Q(2) = 0.0228</span>.</li>
+      <li>Noise <span class="m" data-tex="X \sim \mathcal N(0, (2\ \mu\text{V})^2)">X \sim \mathcal N(0, (2\ \mu\text{V})^2)</span> through an amplifier with gain 100 (40 dB) and offset 1 mV gives <span class="m" data-tex="Y \sim \mathcal N(1\ \text{mV}, (0.2\ \text{mV})^2)">Y \sim \mathcal N(1\ \text{mV}, (0.2\ \text{mV})^2)</span>, so <span class="m" data-tex="P(|Y - 1\ \text{mV}| \gt 0.5\ \text{mV}) = 2Q(2.5) = 0.0124">P(|Y - 1\ \text{mV}| \gt 0.5\ \text{mV}) = 2Q(2.5) = 0.0124</span>.</li>
+      <li>With a &lt; 0: <span class="m" data-tex="X \sim \mathcal N(2, 9)">X \sim \mathcal N(2, 9)</span> and <span class="m" data-tex="Y = -2X + 1 \sim \mathcal N(-3, 36)">Y = -2X + 1 \sim \mathcal N(-3, 36)</span>, so <span class="m" data-tex="P(Y \gt 0) = Q(3/6) = Q(0.5) = 0.3085">P(Y \gt 0) = Q(3/6) = Q(0.5) = 0.3085</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 5.4</b> (Normal: location and scale), <b>B&amp;H 8.1</b> (Change of variables), <b>MIT 6.041SC L10</b> (Derived Distributions).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="aX + b">aX + b</span>: the same shape, mean aμ + b, width |a|σ; a Gaussian stays Gaussian.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Moments"><span class="no">6</span>Moments: E[X], E[X²], E[X³], E[X⁴] as areas</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>The mean and variance do not tell the whole shape. What are E[X²], E[X³] and E[X⁴] in the picture, and where do engineers use them?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="E[X^k]">E[X^k]</span> (moment)</dt><dd>The k-th moment = <span class="m" data-tex="\int x^k f_X(x)\,dx">\int x^k f_X(x)\,dx</span>, the area under the curve <span class="m" data-tex="x^k f_X(x)">x^k f_X(x)</span>.</dd>
+    <dt>central moment</dt><dd><span class="m" data-tex="E[(X-\mu)^k]">E[(X-\mu)^k]</span>: the moment measured from the mean; k = 2 is the variance.</dd>
+    <dt>skewness, kurtosis</dt><dd><span class="m" data-tex="E[(X-\mu)^3]/\sigma^3">E[(X-\mu)^3]/\sigma^3</span> (lopsidedness) and <span class="m" data-tex="E[(X-\mu)^4]/\sigma^4">E[(X-\mu)^4]/\sigma^4</span> (tail weight); 0 and 3 for a Gaussian.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Change k from 1 to 4: the curve <span class="m" data-tex="x^k f_X(x)">x^k f_X(x)</span> is drawn, and its area (green where positive, red where negative) is <span class="m" data-tex="E[X^k]">E[X^k]</span>.</li>
+      <li>For N(0, 1), k = 1 and 3 cancel left against right to 0; at k = 4 the tails weigh in heavily and give 3.</li>
+      <li>Press 'from the mean' to switch to <span class="m" data-tex="(x-\mu)^k">(x-\mu)^k</span>. For the exponential, k = 3 gives a positive area (lopsided to the right, skewness 2).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6d"><span>distribution</span>
+        <button type="button" data-v="n0" aria-pressed="true">N(0, 1)</button>
+        <button type="button" data-v="n1" aria-pressed="false">N(1, 1)</button>
+        <button type="button" data-v="unif" aria-pressed="false">Uniform(0, 1)</button>
+        <button type="button" data-v="expo" aria-pressed="false">Exp(1)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i6c"><span>Measured</span>
+        <button type="button" data-v="raw" aria-pressed="true">from 0</button>
+        <button type="button" data-v="cen" aria-pressed="false">from the mean</button>
+      </div>
+      <label>k <input type="range" id="i6k" min="1" max="4" step="1" value="2"><output id="o6k"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="The curve x^k f(x) and its area (positive green, negative red), the k-th moment"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[X^k] = \int_{-\infty}^{\infty} x^k f_X(x)\,dx, \qquad \mathrm{Var}(X) = E[X^2] - (E[X])^2, \qquad E[X^2] = \underbrace{\mu^2}_{\text{DC}} + \underbrace{\sigma^2}_{\text{noise}}"></div>
+  <p class="say">In words: a moment is an average weighted by x^k. The larger k, the more weight far-away values get, so E[X⁴] is very sensitive to the tails. In circuits E[X²] is the average power (into 1 Ω), split into the DC part μ² and the noise power σ². The scatter of a measured power X², Var(X²), needs E[X⁴].</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>DC 1 V plus noise N(0, 0.5²) V: <span class="m" data-tex="E[X^2] = 1 + 0.25 = 1.25">E[X^2] = 1 + 0.25 = 1.25</span> V², an average power of 1.25 W into 1 Ω (1 W DC + 0.25 W noise).</li>
+      <li>Gaussian N(0, σ²): <span class="m" data-tex="E[X^4] = 3\sigma^4">E[X^4] = 3\sigma^4</span>, so a single power reading X² has variance <span class="m" data-tex="3\sigma^4 - \sigma^4 = 2\sigma^4">3\sigma^4 - \sigma^4 = 2\sigma^4</span> and standard deviation <span class="m" data-tex="\sqrt2\,\sigma^2">\sqrt2\,\sigma^2</span>: one reading scatters as much as the average power itself.</li>
+      <li>A table of moments: N(1, 1) gives 1, 2, 4, 10; Uniform(0, 1) gives 1/2, 1/3, 1/4, 1/5; Exp(1) gives k! = 1, 2, 6, 24. Skewness and kurtosis: Gaussian 0, 3; uniform 0, 1.8; exponential 2, 9.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.1–6.3</b> (Summaries of a distribution, Interpreting moments, Sample moments), <b>B&amp;H 4.6</b> (Variance).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="E[X^k]">E[X^k]</span> = the area under <span class="m" data-tex="x^k f_X">x^k f_X</span>; E[X²] = DC² + noise power, and E[X⁴] measures the tails and the scatter of power readings.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="The MGF"><span class="no">7</span>The MGF: one function holding every moment, and its slopes at t = 0</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Instead of one integral per moment, can a single function hold all the moments? What do its slopes at t = 0 say?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="M_X(t) = E[e^{tX}]">M_X(t) = E[e^{tX}]</span></dt><dd>The moment generating function (MGF): one number per t, the area under <span class="m" data-tex="e^{tx} f_X(x)">e^{tx} f_X(x)</span>.</dd>
+    <dt><span class="m" data-tex="M^{(k)}(0)">M^{(k)}(0)</span></dt><dd>The k-th derivative at t = 0, equal to <span class="m" data-tex="E[X^k]">E[X^k]</span>.</dd>
+    <dt>where it exists</dt><dd>The range of t where <span class="m" data-tex="E[e^{tX}]">E[e^{tX}]</span> is finite; t &lt; λ for Exp(λ).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move the t slider: on the left <span class="m" data-tex="e^{tx} f_X(x)">e^{tx} f_X(x)</span> (green) changes; t &gt; 0 weights the right side, t &lt; 0 the left. Its area is the dot on the M(t) curve at the right.</li>
+      <li>The violet line is the tangent line at t = 0; its slope is the mean: M′(0) = E[X].</li>
+      <li>The violet dashed parabola is 1 + E[X]t + E[X²]t²/2; it hugs M(t) near t = 0. How much it bends is E[X²].</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7d"><span>X</span>
+        <button type="button" data-v="bern" aria-pressed="false">Bernoulli(0.3)</button>
+        <button type="button" data-v="expo" aria-pressed="true">Exp(2)</button>
+        <button type="button" data-v="norm" aria-pressed="false">N(1, 0.5²)</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson(1)</button>
+      </div>
+      <label>t <input type="range" id="i7t" min="-1" max="1" step="0.01" value="0.5"><output id="o7t"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="The area of e^(tx) f(x) as M(t), and the curve M(t) with its tangent line and parabola at t = 0"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="MGF derivation strip: power series, expected value, differentiating at t = 0">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="e^u and the first terms of its power series"></canvas>
+      <p class="dt">Expand the exponential as a power series (picture: <span class="m" data-tex="e^u">e^u</span> and its first terms).</p>
+      <div class="dm" data-tex="e^{tX} = 1 + tX + \frac{t^2X^2}{2!} + \frac{t^3X^3}{3!} + \cdots"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="M(t) of Exp(2) and its first three terms"></canvas>
+      <p class="dt">Take the expected value (linearity): each term carries a moment. Picture: M(t) of Exp(2) and its first three terms.</p>
+      <div class="dm" data-tex="M(t) = 1 + t\,\Cv{E[X]} + \frac{t^2}{2!}E[X^2] + \frac{t^3}{3!}E[X^3] + \cdots"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="The tangent line of M(t) at t = 0, with slope E[X]"></canvas>
+      <p class="dt">Differentiate k times and set t = 0: only the <span class="m" data-tex="t^k">t^k</span> term survives. Picture: the slope at t = 0 is E[X] = 0.5.</p>
+      <div class="dm" data-tex="M^{(k)}(0) = E[X^k], \qquad M'(0) = \Cv{E[X]},\ \ M''(0) = E[X^2]"></div></div>
+  </div>
+  <p class="derive-cap">For Exp(2), <span class="m" data-tex="M(t) = 2/(2-t)">M(t) = 2/(2-t)</span> and its first three terms are <span class="m" data-tex="1 + 0.5t + 0.25t^2">1 + 0.5t + 0.25t^2</span>: 1.3333 against 1.3125 at t = 0.5. An MGF is usable only if it exists on some interval around 0.</p>
+  <div class="eq" data-tex="M_X(t) = E[e^{tX}] = \int e^{tx} f_X(x)\,dx, \qquad M_X(0) = 1, \qquad E[X^k] = M_X^{(k)}(0), \qquad \mathrm{Var}(X) = M''(0) - M'(0)^2"></div>
+  <p class="say">In words: the MGF folds every moment into one function. Its height at t = 0 is always 1, its slope is the mean, its bend is E[X²]. And equal MGFs around 0 mean equal distributions, so an MGF lets us name a distribution. That is the key to the distribution of a sum in the next section.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Exp(λ): <span class="m" data-tex="M(t) = \lambda/(\lambda - t)">M(t) = \lambda/(\lambda - t)</span> (t &lt; λ). <span class="m" data-tex="M'(0) = 1/\lambda">M'(0) = 1/\lambda</span>, <span class="m" data-tex="M''(0) = 2/\lambda^2">M''(0) = 2/\lambda^2</span>, Var = <span class="m" data-tex="1/\lambda^2">1/\lambda^2</span>; for λ = 2: 0.5, 0.5, 0.25.</li>
+      <li>Gaussian: <span class="m" data-tex="M(t) = e^{\mu t + \sigma^2 t^2/2}">M(t) = e^{\mu t + \sigma^2 t^2/2}</span>. <span class="m" data-tex="M'(0) = \mu">M'(0) = \mu</span> and <span class="m" data-tex="M''(0) = \mu^2 + \sigma^2">M''(0) = \mu^2 + \sigma^2</span>; 1 and 1.25 for N(1, 0.5²). The shadow-fading mean of section 3 is <span class="m" data-tex="E[10^{X/10}] = M_X(\ln 10/10) = 5.455">E[10^{X/10}] = M_X(\ln 10/10) = 5.455</span> (σ = 8 dB).</li>
+      <li>Bernoulli(p): <span class="m" data-tex="M(t) = 1 - p + pe^t">M(t) = 1 - p + pe^t</span>, and since <span class="m" data-tex="X^k = X">X^k = X</span> every moment is p. For p = 0.3, E[X] = E[X²] = 0.3 and Var = 0.21.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.4–6.5</b> (Moment generating functions, Generating moments with MGFs).</p>
+  <p class="key"><b>One line to remember.</b> The MGF <span class="m" data-tex="M(t) = E[e^{tX}]">M(t) = E[e^{tX}]</span>: M(0) = 1, slope M′(0) = E[X], <span class="m" data-tex="M^{(k)}(0) = E[X^k]">M^{(k)}(0) = E[X^k]</span>.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="MGF of a sum"><span class="no">8</span>The MGF of an independent sum is a product</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>The number of bit errors in a packet is a sum of per-bit errors (Bernoulli), and the number of packets from two sources is a sum of two Poissons. Can we name the distribution of a sum without a convolution?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="M_{X+Y}(t) = M_X(t)\,M_Y(t)">M_{X+Y}(t) = M_X(t)\,M_Y(t)</span></dt><dd>For independent X and Y, the MGF of the sum is the product of the two MGFs.</dd>
+    <dt>convolution</dt><dd>The direct computation of the PMF or PDF of a sum (chapter 13); with MGFs a single product does it.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>In 'n Bernoullis', choose n and p: the left plot shows the MGFs, dashed for one bit, <span class="m" data-tex="1 - p + pe^t">1 - p + pe^t</span>, solid for its n-th power, and violet dots for the MGF of Bin(n, p).</li>
+      <li>Press '▶ Play' to build actual sums and pile up their PMF (orange). The blue stems are the PMF of the distribution identified from the MGF.</li>
+      <li>In 'Poisson + Poisson', vary <span class="m" data-tex="\lambda_1">λ₁</span> and <span class="m" data-tex="\lambda_2">λ₂</span>. The product of the MGFs is <span class="m" data-tex="e^{(\lambda_1 + \lambda_2)(e^t - 1)}">e^{(\lambda_1 + \lambda_2)(e^t - 1)}</span>, so the sum is Poisson(<span class="m" data-tex="\lambda_1">λ₁</span> + <span class="m" data-tex="\lambda_2">λ₂</span>).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i8m"><span>Sum</span>
+        <button type="button" data-v="bern" aria-pressed="true">n Bernoullis</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson + Poisson</button>
+      </div>
+      <label><span id="l8a">n</span> <input type="range" id="i8a" min="1" max="30" step="1" value="8"><output id="o8a"></output></label>
+      <label><span id="l8b">p</span> <input type="range" id="i8b" min="0.02" max="0.5" step="0.01" value="0.1"><output id="o8b"></output></label>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="The single MGFs and their product, and the PMF of the sum (simulated and theory)"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="M_{X+Y}(t) = E\big[e^{tX}e^{tY}\big] = E[e^{tX}]\,E[e^{tY}] = M_X(t)\,M_Y(t) \quad (X, Y \text{ independent})"></div>
+  <div class="eq" data-tex="\big(1 - p + pe^t\big)^n = M_{\mathrm{Bin}(n,p)}(t), \qquad e^{\lambda_1(e^t-1)}\,e^{\lambda_2(e^t-1)} = e^{(\lambda_1+\lambda_2)(e^t-1)} = M_{\mathrm{Pois}(\lambda_1+\lambda_2)}(t)"></div>
+  <p class="say">In words: adding independent RVs multiplies their MGFs, because <span class="m" data-tex="e^{t(X+Y)}">e^{t(X+Y)}</span> splits into <span class="m" data-tex="e^{tX}e^{tY}">e^{tX}e^{tY}</span> and independence turns the mean of the product into the product of the means. When the product is a known MGF (binomial, Poisson, Gaussian), the name of the sum's distribution follows at once. The central limit theorem of chapter 13 is proved by looking at this product too.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>An 8-bit packet with bit-error probability 0.1: <span class="m" data-tex="(0.9 + 0.1e^t)^8">(0.9 + 0.1e^t)^8</span> → Bin(8, 0.1). <span class="m" data-tex="E[S] = M'(0) = 0.8">E[S] = M'(0) = 0.8</span>, <span class="m" data-tex="P(S = 0) = 0.9^8 = 0.4305">P(S = 0) = 0.9^8 = 0.4305</span> and <span class="m" data-tex="P(S \le 1) = 0.8131">P(S \le 1) = 0.8131</span>.</li>
+      <li>Two sources sending Poisson(2) and Poisson(3) packets per ms give a Poisson(5) total: <span class="m" data-tex="P(N = 0) = e^{-5} = 0.00674">P(N = 0) = e^{-5} = 0.00674</span> and <span class="m" data-tex="P(N \le 2) = 0.1247">P(N \le 2) = 0.1247</span>.</li>
+      <li>Two independent Gaussian noises of 3 μV rms and 4 μV rms: the product of their MGFs is <span class="m" data-tex="e^{(9 + 16)t^2/2}">e^{(9 + 16)t^2/2}</span> (in μV), so the sum is Gaussian with 5 μV rms.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.6</b> (Sums of independent rvs via MGFs), <b>B&amp;H 4.8</b> (Connections between Poisson and Binomial), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>One line to remember.</b> The MGF of an independent sum is the product → n Bernoullis = binomial, Poisson + Poisson = Poisson.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> X is equally likely on {−2, −1, 0, 1, 2}. Find the PMF of Y = X² and E[Y].</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Y = 0 ← {0}: 1/5; Y = 1 ← {−1, 1}: 2/5; Y = 4 ← {−2, 2}: 2/5.</li>
+      <li><span class="m" data-tex="E[Y] = 0 \cdot \tfrac15 + 1 \cdot \tfrac25 + 4 \cdot \tfrac25 = 2">E[Y] = 0 \cdot \tfrac15 + 1 \cdot \tfrac25 + 4 \cdot \tfrac25 = 2</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> For X ~ Uniform(0, 1) and Y = X², find the CDF, the PDF and P(Y ≤ 0.25).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="F_Y(y) = P(X \le \sqrt y) = \sqrt y">F_Y(y) = P(X \le \sqrt y) = \sqrt y</span> (0 ≤ y ≤ 1).</li>
+      <li><span class="m" data-tex="f_Y(y) = 1/(2\sqrt y)">f_Y(y) = 1/(2\sqrt y)</span> and <span class="m" data-tex="P(Y \le 0.25) = \sqrt{0.25} = 0.5">P(Y \le 0.25) = \sqrt{0.25} = 0.5</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Writing <span class="m" data-tex="f_Y(y) = f_X(\sqrt y) = 1">f_Y(y) = f_X(\sqrt y) = 1</span> forgets the factor |dx/dy| = 1/(2√y).</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> For X ~ Exp(1), find the PDF of Y = √X and P(Y &gt; 1).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="F_Y(y) = P(X \le y^2) = 1 - e^{-y^2}">F_Y(y) = P(X \le y^2) = 1 - e^{-y^2}</span> (y ≥ 0).</li>
+      <li><span class="m" data-tex="f_Y(y) = 2y\,e^{-y^2}">f_Y(y) = 2y\,e^{-y^2}</span> (a Rayleigh shape) and <span class="m" data-tex="P(Y \gt 1) = e^{-1} = 0.3679">P(Y \gt 1) = e^{-1} = 0.3679</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> Find a &gt; 0 and b so that Y = aX + b is standard normal for X ~ N(2, 9).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="aX + b \sim \mathcal N(2a + b, 9a^2)">aX + b \sim \mathcal N(2a + b, 9a^2)</span>.</li>
+      <li>9a² = 1 → a = 1/3; 2a + b = 0 → b = −2/3. That is, Y = (X − 2)/3 (the standardization of chapter 8).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> X ~ N(0, 4) (σ = 2) enters a square-law detector. Find P(Y &gt; 16), E[Y] and Var(Y).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(X^2 \gt 16) = P(|X| \gt 4) = 2Q(4/2) = 2Q(2) = 0.0455">P(X^2 \gt 16) = P(|X| \gt 4) = 2Q(4/2) = 2Q(2) = 0.0455</span>.</li>
+      <li><span class="m" data-tex="E[Y] = \sigma^2 = 4">E[Y] = \sigma^2 = 4</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 2\sigma^4 = 32">\mathrm{Var}(Y) = 2\sigma^4 = 32</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> A RV has MGF <span class="m" data-tex="M(t) = (0.6 + 0.4e^t)^5">M(t) = (0.6 + 0.4e^t)^5</span>. Name its distribution and find its mean and variance.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>It is the fifth power of the Bernoulli(0.4) MGF, so Bin(5, 0.4) (section 8).</li>
+      <li>Mean <span class="m" data-tex="M'(0) = 5 \times 0.4 = 2">M'(0) = 5 \times 0.4 = 2</span>, variance <span class="m" data-tex="5 \times 0.4 \times 0.6 = 1.2">5 \times 0.4 \times 0.6 = 1.2</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> From the Poisson(λ) MGF <span class="m" data-tex="e^{\lambda(e^t - 1)}">e^{\lambda(e^t - 1)}</span>, find the mean and the variance.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="M'(t) = \lambda e^t M(t)">M'(t) = \lambda e^t M(t)</span> → <span class="m" data-tex="M'(0) = \lambda">M'(0) = \lambda</span>.</li>
+      <li><span class="m" data-tex="M''(t) = (\lambda e^t + \lambda^2 e^{2t}) M(t)">M''(t) = (\lambda e^t + \lambda^2 e^{2t}) M(t)</span> → <span class="m" data-tex="M''(0) = \lambda + \lambda^2">M''(0) = \lambda + \lambda^2</span>, Var = <span class="m" data-tex="M''(0) - M'(0)^2 = \lambda">M''(0) - M'(0)^2 = \lambda</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets. Assume Φ and Q values come from a table or a calculator.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a function of a discrete RV</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> X = K − 2 with K ~ Bin(4, 1/2), so X ∈ {−2, …, 2}. Find the PMF of Y = |X| and E[Y].</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="p_X">p_X</span> = 1/16, 4/16, 6/16, 4/16, 1/16 (x = −2, …, 2).</li>
+      <li>P(Y = 0) = 6/16 = 3/8, P(Y = 1) = 8/16 = 1/2, P(Y = 2) = 2/16 = 1/8.</li>
+      <li>E[Y] = 1 · 1/2 + 2 · 1/8 = 3/4.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: dB and the log-normal</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> The received power in dB is <span class="m" data-tex="X \sim \mathcal N(0, 4^2)">X \sim \mathcal N(0, 4^2)</span> (shadow fading). What is the probability that the linear gain <span class="m" data-tex="Y = 10^{X/10}">Y = 10^{X/10}</span> exceeds 2, and that it is below 0.5?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Y &gt; 2 ⇔ X &gt; 10 lo<span class="m" data-tex="g_{10}">g₁₀</span> 2 = 3.0103 dB (an increasing map keeps the inequality).</li>
+      <li><span class="m" data-tex="P = Q(3.0103/4) = Q(0.7526) = 0.2259">P = Q(3.0103/4) = Q(0.7526) = 0.2259</span>.</li>
+      <li>Y &lt; 0.5 ⇔ X &lt; −3.0103 dB: by symmetry the same 0.2259.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the CDF method (angle → position)</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E3.</b> A light source sits at distance 1 from a straight wall and fires at a random angle Θ ~ Uniform(−π/2, π/2). Find the PDF of the hit position Y = tan Θ and P(|Y| ≤ 1).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>tan is increasing: <span class="m" data-tex="F_Y(y) = P(\Theta \le \arctan y) = \tfrac12 + \tfrac{\arctan y}{\pi}">F_Y(y) = P(\Theta \le \arctan y) = \tfrac12 + \tfrac{\arctan y}{\pi}</span>.</li>
+      <li><span class="m" data-tex="f_Y(y) = \dfrac{1}{\pi(1 + y^2)}">f_Y(y) = \dfrac{1}{\pi(1 + y^2)}</span> (Cauchy), with <span class="m" data-tex="f_Y(0) = 1/\pi = 0.3183">f_Y(0) = 1/\pi = 0.3183</span>.</li>
+      <li><span class="m" data-tex="P(|Y| \le 1) = P(|\Theta| \le \pi/4) = 0.5">P(|Y| \le 1) = P(|\Theta| \le \pi/4) = 0.5</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Writing 'symmetric, so the mean is 0'. The Cauchy tail is so heavy that the integral for the mean is not finite: there is no mean.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: square-law detection of signal plus noise</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E4.</b> X ~ N(2, 1) (signal 2 plus noise) enters a square-law detector with threshold 4. Find P(Y &gt; 4), E[Y] and Var(Y), and compare P(Y &gt; 4) with noise alone (m = 0).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Y &gt; 4 ⇔ X &gt; 2 or X &lt; −2: <span class="m" data-tex="Q(0) + \Phi(-4) = 0.5 + 3.17 \times 10^{-5} = 0.5000">Q(0) + \Phi(-4) = 0.5 + 3.17 \times 10^{-5} = 0.5000</span>.</li>
+      <li><span class="m" data-tex="E[Y] = m^2 + \sigma^2 = 5">E[Y] = m^2 + \sigma^2 = 5</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4 = 16 + 2 = 18">\mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4 = 16 + 2 = 18</span>.</li>
+      <li>With noise alone it is <span class="m" data-tex="2Q(2) = 0.0455">2Q(2) = 0.0455</span>: the signal makes crossing the threshold about 11 times more likely.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Forgetting the X &lt; −2 side. Squaring counts both branches (tiny here, but there).</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: moments from an MGF</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E5.</b> Find the distribution of X with <span class="m" data-tex="M(t) = e^{3t + 2t^2}">M(t) = e^{3t + 2t^2}</span>, and E[X], E[X²], E[X³].</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Comparing with <span class="m" data-tex="e^{\mu t + \sigma^2 t^2/2}">e^{\mu t + \sigma^2 t^2/2}</span>: μ = 3 and σ² = 4, so X ~ N(3, 4).</li>
+      <li>E[X] = 3 and E[X²] = μ² + σ² = 13.</li>
+      <li><span class="m" data-tex="M'''(0) = \mu^3 + 3\mu\sigma^2 = 27 + 36 = 63">M'''(0) = \mu^3 + 3\mu\sigma^2 = 27 + 36 = 63</span> = E[X³].</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the distribution of a sum via MGFs</span><span class="chip lvl">★★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E6.</b> Two photon detectors count, independently, Poisson(1.5) and Poisson(2.5) photons in 1 μs. Find the distribution of the total N and P(N ≥ 2).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The product of MGFs: <span class="m" data-tex="e^{1.5(e^t-1)}e^{2.5(e^t-1)} = e^{4(e^t-1)}">e^{1.5(e^t-1)}e^{2.5(e^t-1)} = e^{4(e^t-1)}</span> → N ~ Poisson(4).</li>
+      <li><span class="m" data-tex="P(N \ge 2) = 1 - e^{-4}(1 + 4) = 1 - 5e^{-4} = 0.9084">P(N \ge 2) = 1 - e^{-4}(1 + 4) = 1 - 5e^{-4} = 0.9084</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Adding the MGFs or multiplying the means: an independent sum multiplies the MGFs, and the Poisson parameters add.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy, scipy and sympy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch09_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">The square-law detector output and the chi-square</b> Compare probabilities and per-interval fractions of 200,000 squared N(0, 1) samples with <span class="m" data-tex="\chi^2_1">\chi^2_1</span>.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import chi2
+rng = np.random.default_rng(9)
+y = rng.standard_normal(200_000) ** 2      # square-law detector output
+print(round(float((y &lt;= 1).mean()), 4), round(chi2(1).cdf(1), 4))
+print(round(float((y &gt; 4).mean()), 4), round(chi2(1).sf(4), 4))
+edges = np.array([0, 0.5, 1, 2, 4, 8])
+print(np.round(np.histogram(y, edges)[0] / y.size, 4))
+print(np.round(np.diff(chi2(1).cdf(edges)), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.6822 0.6827
+0.0462 0.0455
+[0.5189 0.1633 0.1609 0.1107 0.0415]
+[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>The first value on each line (and the third line) is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 9 gives the values above.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Differentiating MGFs with sympy</b> Get E[X], E[X²] and the variance symbolically from the exponential, Gaussian and Poisson MGFs.</p>
+    <div class="codebox"><pre>import sympy as sp
+t = sp.symbols("t")
+lam, mu, s = sp.symbols("lambda mu sigma", positive=True)
+for M in (lam / (lam - t), sp.exp(mu * t + s**2 * t**2 / 2), sp.exp(lam * (sp.exp(t) - 1))):
+    m1 = sp.diff(M, t).subs(t, 0)
+    m2 = sp.diff(M, t, 2).subs(t, 0)
+    print(sp.simplify(m1), "|", sp.expand(m2), "|", sp.simplify(m2 - m1**2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">1/lambda | 2/lambda**2 | lambda**(-2)
+mu | mu**2 + sigma**2 | sigma**2
+lambda | lambda**2 + lambda | lambda</p><p>Checked with sympy 1.14. Each line reads E[X] | E[X²] | variance.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Poisson + Poisson = Poisson</b> Build sums of two Poissons and compare the PMF and one value of the MGF with Poisson(5).</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import poisson
+rng = np.random.default_rng(3)
+s = rng.poisson(2, 100_000) + rng.poisson(3, 100_000)
+print([round(float((s == k).mean()), 4) for k in range(5)])
+print([round(float(poisson(5).pmf(k)), 4) for k in range(5)])
+t = 0.3                                    # one MGF value: E[e^{tS}] vs e^{5(e^t − 1)}
+print(round(float(np.exp(t * s).mean()), 3), round(float(np.exp(5 * (np.exp(t) - 1))), 3))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[0.0065, 0.0331, 0.0846, 0.1392, 0.1749]
+[0.0067, 0.0337, 0.0842, 0.1404, 0.1755]
+5.767 5.751</p><p>The first line and the first value on the last line are simulations (seed 3, numpy 2.4) and move a little with the seed.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Discrete: <span class="m" data-tex="p_Y(y) = \sum_{g(x) = y} p_X(x)">p_Y(y) = \sum_{g(x) = y} p_X(x)</span>; the mean by LOTUS.</td></tr>
+      <tr><td class="num">2</td><td>The CDF method: <span class="m" data-tex="F_Y(y) = P(g(X) \le y)">F_Y(y) = P(g(X) \le y)</span> = the area of an x-set, then differentiate.</td></tr>
+      <tr><td class="num">3</td><td>Monotone: <span class="m" data-tex="f_Y = f_X/|g'|">f_Y = f_X/|g'|</span>; density piles up where g is flat.</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="Y = X^2">Y = X^2</span>: the sum of two branches; chi-square for Gaussian noise.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="aX + b">aX + b</span>: the same shape; <span class="m" data-tex="\mathcal N(a\mu + b, a^2\sigma^2)">\mathcal N(a\mu + b, a^2\sigma^2)</span>.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="E[X^k]">E[X^k]</span> = the area of <span class="m" data-tex="x^k f_X">x^k f_X</span>; E[X²] = DC² + noise power.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="M(t) = E[e^{tX}]">M(t) = E[e^{tX}]</span>, <span class="m" data-tex="M^{(k)}(0) = E[X^k]">M^{(k)}(0) = E[X^k]</span>.</td></tr>
+      <tr><td class="num">8</td><td>Independent sums multiply MGFs → binomial, Poisson, Gaussian.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Y = g(X)</td><td>function of a random variable</td><td>a RV passed through a function</td></tr>
+      <tr><td><span class="m" data-tex="F_Y">F_Y</span>(y)</td><td>CDF of Y</td><td>the probability of {g(X) ≤ y}</td></tr>
+      <tr><td>g⁻¹</td><td>inverse function</td><td>from y back to x</td></tr>
+      <tr><td>|g′(x)|</td><td>stretch factor (Jacobian)</td><td>how much a band is stretched</td></tr>
+      <tr><td>LOTUS</td><td>law of the unconscious statistician</td><td>E[g(X)] = Σ g(x) <span class="m" data-tex="p_X">p_X</span>(x)</td></tr>
+      <tr><td>χ²₁</td><td>chi-square, one degree of freedom</td><td>a squared standard normal</td></tr>
+      <tr><td>log-normal</td><td>log-normal distribution</td><td>Gaussian after taking the log</td></tr>
+      <tr><td>E[X^k]</td><td>k-th moment</td><td>the average weighted by x^k</td></tr>
+      <tr><td>skewness, kurtosis</td><td>standardized third and fourth central moments</td><td>lopsidedness, tail weight</td></tr>
+      <tr><td><span class="m" data-tex="M_X">M_X</span>(t)</td><td>moment generating function (MGF)</td><td><span class="m" data-tex="E[e^{tX}]">E[e^{tX}]</span>: one function holding every moment</td></tr>
+      <tr><td><span class="m" data-tex="M_{X+Y}">M_{X+Y}</span> = <span class="m" data-tex="M_X">M_X</span> <span class="m" data-tex="M_Y">M_Y</span></td><td>MGF of an independent sum</td><td>a sum becomes a product</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 10, joint, marginal and conditional distributions: how to see two RVs together (tables and surfaces), summing to the edge for marginals and slicing for conditionals.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch09.js"></script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 11장 · Covariance, correlation, Gaussian vector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="11" data-base="ch11-covariance-gaussian-vectors">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 11장 · PART III · WEEK 11</p>
+  <h1>Covariance, correlation, Gaussian vector</h1>
+  <p class="topic">covariance와 correlation coefficient, uncorrelated와 independent의 차이, random vector의 mean vector와 covariance matrix, linear transformation AX의 covariance, bivariate Gaussian의 등고선 타원, correlated noise와 whitening</p>
+  <p class="lead">10장의 joint distribution은 모든 것을 담지만 숫자가 많습니다. 이 장은 두 RV가 '함께 움직이는 정도'를 숫자 하나 (covariance, correlation coefficient)로 줄이고, 여러 RV는 matrix 하나 (covariance matrix)로 묶습니다. 그림으로는 점 구름의 기울기와 타원입니다. Gaussian vector에서는 이 matrix가 distribution 전체를 정하므로, 등고선 타원, linear transformation, correlated noise 만들기 (Cholesky)와 없애기 (whitening)가 모두 matrix 계산이 됩니다. 끝에서 두 receiver의 noise를 평균할 때 correlation이 gain을 얼마나 깎는지 계산합니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="11장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">11장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">두 RV를 숫자 하나로</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">E[(X − μ)(Y − μ)]</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Covariance</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">−1 ≤ ρ ≤ 1, 단위 없음</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Correlation ρ</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">X와 X²</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ ρ = 0이어도 dependent</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Σ = 모든 쌍의 Cov</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Covariance matrix</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--ok)">Gaussian vector: matrix로</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">Cov(AX) = AΣAᵀ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Linear transformation</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">등고선 = 타원</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Bivariate Gaussian</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">X = LZ, W = L⁻¹X</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Cholesky, whitening</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">평균의 gain 2/(1 + ρ)</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 응용: receiver 두 개</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m11a)"/><path d="M376 81H394" marker-end="url(#m11a)"/><path d="M566 81H592" marker-end="url(#m11a)"/><path d="M186 173H204" marker-end="url(#m11a)"/><path d="M376 173H394" marker-end="url(#m11a)"/><path d="M566 173H592" marker-end="url(#m11a)"/><path d="M679 110V122H291V142" stroke-dasharray="3 3" marker-end="url(#m11a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">Gaussian에서는 μ와 Σ가 distribution 전체를 정한다</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Covariance"><span class="no">1</span>Covariance: 함께 움직이는 정도</h2>
+  <div class="ask"><p class="tag">질문</p><p>두 sensor가 같은 방 안의 온도를 잽니다. 한쪽이 평균보다 높을 때 다른 쪽도 높은 경향이 있다면, 그 '함께 움직이는 정도'를 숫자 하나로 어떻게 잴까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Cov}(X, Y)">\mathrm{Cov}(X, Y)</span></dt><dd><span class="m" data-tex="E[(X - \mu_X)(Y - \mu_Y)]">E[(X - \mu_X)(Y - \mu_Y)]</span>: 평균에서 벗어난 양을 곱한 것의 평균. 함께 위로, 함께 아래로 가면 +, 반대로 움직이면 −.</dd>
+    <dt>부호 있는 사각형</dt><dd>점 (x, y)와 평균점 <span class="m" data-tex="(\mu_X, \mu_Y)">(\mu_X, \mu_Y)</span>를 마주 보는 꼭짓점으로 하는 사각형. 넓이 <span class="m" data-tex="(x - \mu_X)(y - \mu_Y)">(x - \mu_X)(y - \mu_Y)</span>에 부호를 붙인 것이 그 점의 몫입니다.</dd>
+    <dt>sample covariance</dt><dd>data의 부호 있는 넓이를 평균한 것 (n − 1로 나눔). 점이 많아지면 Cov에 다가갑니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 점 (주황)이 하나씩 찍히고, 방금 찍힌 점과 평균점 (보라 십자)이 만드는 사각형이 칠해집니다. 오른쪽 위나 왼쪽 아래면 초록 (+), 나머지는 빨강 (−).</li>
+      <li>오른쪽 그래프는 지금까지의 부호 있는 넓이의 평균, 즉 sample covariance입니다. 점이 쌓이면 파란 점선 <span class="m" data-tex="\rho\,\sigma_X\sigma_Y">\rho\,\sigma_X\sigma_Y</span>로 갑니다.</li>
+      <li>ρ를 음수로 바꾸면 구름이 반대로 기울고 covariance가 음수가 됩니다. <span class="m" data-tex="\sigma_Y">σ_Y</span>를 키우면 기운 방향은 같아도 covariance 값이 커집니다: 값이 단위를 따라갑니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i1r" min="-0.95" max="0.95" step="0.05" value="0.6"><output id="o1r"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i1s" min="0.5" max="2" step="0.1" value="1"><output id="o1s"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b1p">▶ 재생</button><button type="button" id="b1o">한 번 (50개)</button><button type="button" id="b1r">처음으로</button></div>
+    <canvas id="cv1" aria-label="점마다 평균점과 만드는 부호 있는 사각형, 그리고 sample covariance가 다가가는 모습"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Cov}(X, Y) = E\big[(\Co{X - \mu_X})(\Cg{Y - \mu_Y})\big] = E[XY] - \mu_X\,\mu_Y, \qquad \mathrm{Cov}(X, X) = \mathrm{Var}(X)"></div>
+  <div class="eq" data-tex="\mathrm{Var}(X \pm Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) \pm 2\,\mathrm{Cov}(X, Y), \qquad \mathrm{Cov}(aX + b,\ cY + d) = ac\,\mathrm{Cov}(X, Y)"></div>
+  <p class="say">쉽게 말하면: 점마다 '평균에서 얼마나, 어느 쪽으로 벗어났나'를 두 축에서 곱합니다. 같은 쪽으로 벗어나면 곱이 +, 반대쪽이면 −이고, 그 평균이 covariance입니다. independent이면 +와 −가 상쇄되어 0이 됩니다. 공학에서 중요한 이유는 합의 variance에 2Cov가 들어가기 때문입니다: noise 두 개를 더하면 correlation에 따라 variance가 늘기도 하고 줄기도 합니다 (8절).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>두 sensor의 noise가 <span class="m" data-tex="\sigma_1 = 2">\sigma_1 = 2</span> mV, <span class="m" data-tex="\sigma_2 = 3">\sigma_2 = 3</span> mV, Cov = 3 mV²이면 합의 variance = 4 + 9 + 6 = 19 mV², 차이의 variance = 4 + 9 − 6 = 7 mV².</li>
+      <li>10장의 주사위 min과 max: <span class="m" data-tex="\mathrm{Cov} = E[XY] - E[X]E[Y] = 49/4 - 14651/1296 = 1225/1296 \approx 0.9452">\mathrm{Cov} = E[XY] - E[X]E[Y] = 49/4 - 14651/1296 = 1225/1296 \approx 0.9452</span>. 두 RV의 variance는 모두 <span class="m" data-tex="2555/1296 \approx 1.9715">2555/1296 \approx 1.9715</span>.</li>
+      <li>두 도착 시각 (10장의 삼각형): <span class="m" data-tex="\mathrm{Cov} = 1/4 - (1/3)(2/3) = 1/36 \approx 0.0278">\mathrm{Cov} = 1/4 - (1/3)(2/3) = 1/36 \approx 0.0278</span>. 먼저 온 packet이 늦으면 나중 packet도 늦습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> Cov = 평균에서 벗어난 양의 곱의 평균 = E[XY] − <span class="m" data-tex="\mu_X\mu_Y">μ_Xμ_Y</span>. Var(X + Y)에는 2Cov가 들어간다.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Correlation ρ"><span class="no">2</span>Correlation coefficient ρ: 단위 없는 −1 ~ 1</h2>
+  <div class="ask"><p class="tag">질문</p><p>covariance는 단위를 V에서 mV로 바꾸면 1000배가 됩니다. 단위와 상관없이 '얼마나 직선에 가까운가'를 말하는 숫자는 무엇이고, 그 값은 왜 늘 −1과 1 사이일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\rho = \mathrm{Cov}(X, Y)/(\sigma_X\sigma_Y)">\rho = \mathrm{Cov}(X, Y)/(\sigma_X\sigma_Y)</span></dt><dd>correlation coefficient. 표준화한 두 RV의 covariance라 단위가 없습니다.</dd>
+    <dt><span class="m" data-tex="X^* = (X - \mu_X)/\sigma_X">X^* = (X - \mu_X)/\sigma_X</span></dt><dd>표준화: 평균 0, standard deviation 1로 맞춘 RV.</dd>
+    <dt>가장 좋은 직선</dt><dd>Y를 X의 직선 <span class="m" data-tex="a + bX">a + bX</span>로 맞힐 때 평균 제곱 오차가 가장 작은 직선. 기울기 <span class="m" data-tex="b = \mathrm{Cov}/\sigma_X^2 = \rho\,\sigma_Y/\sigma_X">b = \mathrm{Cov}/\sigma_X^2 = \rho\,\sigma_Y/\sigma_X</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="−1 ≤ ρ ≤ 1 유도 띠: 표준화한 합, 차이, 두 끝값">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="표준화한 구름과 X* + Y* 방향의 퍼짐"></canvas>
+      <p class="dt">표준화한 두 RV를 더합니다. variance는 음수가 될 수 없으므로 <span class="m" data-tex="\mathrm{Var}(X^* + Y^*) = 1 + 1 + 2\rho \ge 0">\mathrm{Var}(X^* + Y^*) = 1 + 1 + 2\rho \ge 0</span>.</p>
+      <div class="dm" data-tex="\mathrm{Var}(\Co{X^* + Y^*}) = 2 + 2\rho \ge 0 \Rightarrow \rho \ge -1"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="같은 구름의 X* − Y* 방향 퍼짐"></canvas>
+      <p class="dt">빼도 마찬가지입니다: <span class="m" data-tex="\mathrm{Var}(X^* - Y^*) = 2 - 2\rho \ge 0">\mathrm{Var}(X^* - Y^*) = 2 - 2\rho \ge 0</span>.</p>
+      <div class="dm" data-tex="\mathrm{Var}(\Cg{X^* - Y^*}) = 2 - 2\rho \ge 0 \Rightarrow \rho \le 1"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="ρ = 1과 ρ = −1: 점이 모두 한 직선 위"></canvas>
+      <p class="dt">그래서 <span class="m" data-tex="-1 \le \rho \le 1">-1 \le \rho \le 1</span>. 끝값 ±1은 위 variance 중 하나가 0일 때, 즉 <span class="m" data-tex="Y^* = \pm X^*">Y^* = \pm X^*</span> (점이 모두 한 직선 위)일 때뿐입니다.</p>
+      <div class="dm" data-tex="-1 \le \Cb{\rho} \le 1, \qquad |\rho| = 1 \iff Y = a + bX"></div></div>
+  </div>
+  <p class="derive-cap">이것은 Cauchy–Schwarz inequality <span class="m" data-tex="|\mathrm{Cov}(X, Y)| \le \sigma_X\sigma_Y">|\mathrm{Cov}(X, Y)| \le \sigma_X\sigma_Y</span>를 그림으로 본 것입니다. 표준화한 구름은 ρ와 상관없이 두 축 방향의 폭이 1이고, 기울기만 ρ에 따라 바뀝니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 ρ를 바꾸면 구름 (주황)과 가장 좋은 직선 (파랑)이 함께 기웁니다. 빨간 세로 선분은 직선으로 맞히고 남은 오차입니다.</li>
+      <li>오른쪽 막대는 Var(Y)를 직선이 설명하는 몫 ρ² (파랑)과 남은 오차 1 − ρ² (빨강)으로 나눈 것입니다. ρ = 0.8이면 0.64와 0.36.</li>
+      <li>Y의 단위를 V에서 mV로 바꿔 보세요. 축 숫자와 covariance는 1000배가 되지만 그림과 ρ는 그대로입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i2r" min="-0.99" max="0.99" step="0.01" value="0.8"><output id="o2r"></output></label>
+      <div class="seg" id="i2u"><span>Y의 단위</span>
+        <button type="button" data-v="V" aria-pressed="true">V</button>
+        <button type="button" data-v="mV" aria-pressed="false">mV</button>
+      </div>
+    </div>
+    <canvas id="cv2" aria-label="점 구름, 가장 좋은 직선과 남은 오차, 그리고 Var(Y)를 ρ²과 1 − ρ²으로 나눈 막대"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\rho = \frac{\mathrm{Cov}(X, Y)}{\sigma_X\,\sigma_Y} = \mathrm{Cov}(X^*, Y^*), \qquad \Cv{\hat Y} = \mu_Y + \rho\,\frac{\sigma_Y}{\sigma_X}\,(X - \mu_X), \qquad E\big[(Y - \Cv{\hat Y})^2\big] = \sigma_Y^2\,(1 - \rho^2)"></div>
+  <p class="say">쉽게 말하면: ρ는 표준화해서 단위를 없앤 covariance이고, '점들이 한 직선에 얼마나 붙어 있나'를 말합니다. ρ²은 Y의 variance 가운데 X의 직선으로 설명되는 몫이고, 남은 몫 1 − ρ²이 직선 예측의 오차입니다 (12장의 linear 추정). ρ = 0.5여도 오차의 variance는 25%만 줄어드니, 생각보다 약한 관계입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>온도 X (°C)와 sensor 전압 Y (mV): <span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_Y = 10">\sigma_Y = 10</span>, Cov = 12 °C·mV이면 <span class="m" data-tex="\rho = 12/(2 \times 10) = 0.6">\rho = 12/(2 \times 10) = 0.6</span>. V로 적으면 Cov = 0.012 °C·V이지만 ρ는 0.6 그대로입니다.</li>
+      <li>가장 좋은 직선의 기울기 = Cov/<span class="m" data-tex="\sigma_X^2">σ_X²</span> = 12/4 = 3 mV/°C. 남은 오차의 standard deviation은 <span class="m" data-tex="10\sqrt{1 - 0.36} = 8">10\sqrt{1 - 0.36} = 8</span> mV: 10에서 8로 줄 뿐입니다.</li>
+      <li>주사위 min과 max: <span class="m" data-tex="\rho = (1225/1296)/(2555/1296) = 35/73 \approx 0.4795">\rho = (1225/1296)/(2555/1296) = 35/73 \approx 0.4795</span>. 두 도착 시각: <span class="m" data-tex="\rho = (1/36)/(1/18) = 1/2">\rho = (1/36)/(1/18) = 1/2</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> ρ = 단위 없는 covariance, −1 ≤ ρ ≤ 1; ρ²은 직선이 설명하는 몫, 1 − ρ²은 남은 오차.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="ρ = 0이어도 dependent"><span class="no">3</span>Uncorrelated이지만 dependent</h2>
+  <div class="ask"><p class="tag">질문</p><p>square-law detector의 출력은 입력 전압의 제곱 <span class="m" data-tex="Y = X^2">Y = X^2</span>입니다. Y는 X로 완전히 정해지는데, X가 평균 0인 대칭 noise라면 둘의 covariance는 얼마일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>uncorrelated</dt><dd>Cov(X, Y) = 0 (ρ = 0). 직선 관계가 없다는 뜻일 뿐입니다.</dd>
+    <dt>independent ⇒ uncorrelated</dt><dd>independent이면 E[XY] = E[X]E[Y]라 Cov = 0. 거꾸로는 성립하지 않습니다.</dd>
+    <dt>offset a</dt><dd><span class="m" data-tex="Y = (X - a)^2">Y = (X - a)^2</span>: 입력에 DC offset a가 있는 detector.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>a = 0에서 점 (주황)은 포물선 위에 놓이고 가장 좋은 직선 (파랑)은 수평입니다: Cov = 0인데 Y는 X로 정확히 정해집니다.</li>
+      <li>slider로 offset a를 주면 포물선이 옆으로 밀리고 직선이 기웁니다: Cov = −2a, a = 1이면 ρ = −0.8165.</li>
+      <li>오른쪽 표는 X가 −1, 0, 1 중 하나이고 Y = X²인 이산 예입니다. Cov = 0이지만 칸 (0, 0)의 joint 1/3이 가장자리의 곱 1/9와 달라 dependent입니다.</li>
+    </ol></div>
+    <div class="ctl"><label>offset a <input type="range" id="i3a" min="-1.5" max="1.5" step="0.05" value="0"><output id="o3a"></output></label></div>
+    <canvas id="cv3" aria-label="Y = (X − a)²의 점 구름과 가장 좋은 직선, 그리고 X와 X²의 joint 표"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X, Y \text{ independent} \Rightarrow \mathrm{Cov}(X, Y) = 0, \qquad \mathrm{Cov}(X, X^2) = E[X^3] - E[X]\,E[X^2] = 0 \ \ (X \text{ symmetric about } 0)"></div>
+  <div class="eq" data-tex="\mathrm{Cov}\big(X, (X - a)^2\big) = -2a, \qquad \rho = \frac{-2a}{\sqrt{2 + 4a^2}} \qquad (X \sim \mathcal N(0, 1))"></div>
+  <p class="say">쉽게 말하면: covariance는 '직선으로 기운 정도'만 봅니다. 포물선처럼 좌우가 대칭인 관계에서는 오른쪽의 + 기울기와 왼쪽의 − 기울기가 상쇄되어 0이 됩니다. 그래서 ρ = 0은 'independent'가 아니라 '직선 관계 없음'입니다. independent이면 반드시 uncorrelated이지만 거꾸로는 아닙니다. 예외는 jointly Gaussian일 때로, 그때는 uncorrelated이면 independent입니다 (6절).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>X가 −1, 0, 1 중 하나 (각 1/3)이고 Y = X²: <span class="m" data-tex="E[X] = 0">E[X] = 0</span>, <span class="m" data-tex="E[XY] = E[X^3] = 0">E[XY] = E[X^3] = 0</span>이라 Cov = 0. 그러나 <span class="m" data-tex="P(X = 0, Y = 0) = 1/3">P(X = 0, Y = 0) = 1/3</span>이고 <span class="m" data-tex="P(X = 0)\,P(Y = 0) = 1/9">P(X = 0)\,P(Y = 0) = 1/9</span>: dependent.</li>
+      <li><span class="m" data-tex="X \sim \mathcal N(0, 1)">X \sim \mathcal N(0, 1)</span>이면 Cov(X, X²) = 0. offset이 있으면 <span class="m" data-tex="\mathrm{Cov}(X, (X - a)^2) = -2a">\mathrm{Cov}(X, (X - a)^2) = -2a</span>, <span class="m" data-tex="\mathrm{Var}((X - a)^2) = 2 + 4a^2">\mathrm{Var}((X - a)^2) = 2 + 4a^2</span>이라 a = 0.5에서 ρ = −0.5774, a = 1에서 −0.8165.</li>
+      <li>phase Θ가 [0, 2π)에서 uniform인 신호의 I = cos Θ, Q = sin Θ: Cov = 0이지만 <span class="m" data-tex="I^2 + Q^2 = 1">I^2 + Q^2 = 1</span>이라 하나를 알면 다른 하나의 크기가 정해집니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> independent ⇒ uncorrelated, 거꾸로는 아니다 (X와 X²). ρ = 0은 '직선 관계 없음'일 뿐이다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Covariance matrix"><span class="no">4</span>Random vector: mean vector와 covariance matrix</h2>
+  <div class="ask"><p class="tag">질문</p><p>antenna 세 개의 noise처럼 RV가 여럿이면 평균과 covariance를 어떻게 한 번에 적을까요? 아무 weight a로 섞은 <span class="m" data-tex="a^{\mathsf T}\mathbf X">a^{\mathsf T}\mathbf X</span>의 variance는?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathbf X = (X_1, \ldots, X_n)^{\mathsf T}">\mathbf X = (X_1, \ldots, X_n)^{\mathsf T}</span>, <span class="m" data-tex="\boldsymbol\mu = E[\mathbf X]">\boldsymbol\mu = E[\mathbf X]</span></dt><dd>random vector와 그 mean vector.</dd>
+    <dt><span class="m" data-tex="\Sigma">\Sigma</span> (covariance matrix)</dt><dd><span class="m" data-tex="\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)">\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)</span>; 대각선은 variance. 대칭이고 positive semidefinite입니다.</dd>
+    <dt><span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></dt><dd>방향 a로 본 variance (|a| = 1이면 점들을 그 방향 선 위로 수직으로 내린 위치의 variance).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider θ로 방향 a = (cos θ, sin θ)를 돌리세요. 구름 (주황)의 점을 그 방향 선 위로 수직으로 내린 위치가 선 위의 작은 눈금으로 찍힙니다.</li>
+      <li>오른쪽 곡선은 방향마다의 variance <span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span>입니다 (주황 점 = 선 위로 내린 위치들의 sample variance). 가장 큰 값과 가장 작은 값이 Σ의 eigenvalue이고, 그 방향이 eigenvector (타원의 긴축과 짧은축)입니다.</li>
+      <li>Σ를 바꿔 보세요. correlation이 0이면 최대와 최소가 축 방향에 있고, identity matrix면 어느 방향이나 1입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4m"><span>Σ</span>
+        <button type="button" data-v="a" aria-pressed="true">기운 타원</button>
+        <button type="button" data-v="b" aria-pressed="false">축에 맞춘 타원</button>
+        <button type="button" data-v="c" aria-pressed="false">둥근 (I)</button>
+        <button type="button" data-v="d" aria-pressed="false">음의 correlation</button>
+      </div>
+    </div>
+    <div class="ctl"><label>θ <input type="range" id="i4t" min="0" max="180" step="1" value="30"><output id="o4t"></output></label></div>
+    <canvas id="cv4" aria-label="점 구름과 방향 a, 그리고 방향에 따른 variance 곡선"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\boldsymbol\mu = E[\mathbf X], \qquad \Sigma = E\big[(\mathbf X - \boldsymbol\mu)(\mathbf X - \boldsymbol\mu)^{\mathsf T}\big], \quad \Sigma_{ij} = \mathrm{Cov}(X_i, X_j), \qquad \mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma\,a \ge 0"></div>
+  <p class="say">쉽게 말하면: covariance matrix는 '모든 쌍의 covariance 표'입니다. 진짜 쓰임은 아무 linear combination의 variance를 한 줄로 주는 것입니다: weight vector a를 양쪽에 곱하면 됩니다. variance는 음수가 될 수 없으므로 Σ는 어느 a에서나 <span class="m" data-tex="a^{\mathsf T}\Sigma a \ge 0">a^{\mathsf T}\Sigma a \ge 0</span> (positive semidefinite)이고, variance가 가장 큰 방향과 가장 작은 방향이 eigenvector입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="\Sigma = \begin{bmatrix} 2.25 &amp; 0.9 \\ 0.9 &amp; 1 \end{bmatrix}">\Sigma = \begin{bmatrix} 2.25 &amp; 0.9 \\ 0.9 &amp; 1 \end{bmatrix}</span> (<span class="m" data-tex="\sigma_X">σ_X</span> = 1.5, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6): 0°에서 2.25, 45°에서 2.525, 90°에서 1. 가장 큰 값 2.7207 (27.61° 방향), 가장 작은 값 0.5293.</li>
+      <li>antenna 세 개, variance 1, 이웃끼리 correlation 0.5, 양 끝끼리 0.2: <span class="m" data-tex="\mathbf 1^{\mathsf T}\Sigma\mathbf 1 = 3 + 2(0.5 + 0.2 + 0.5) = 5.4">\mathbf 1^{\mathsf T}\Sigma\mathbf 1 = 3 + 2(0.5 + 0.2 + 0.5) = 5.4</span>, 그래서 세 noise의 평균의 variance는 5.4/9 = 0.6 (independent였다면 1/3).</li>
+      <li>같은 Σ에서 <span class="m" data-tex="a = (1, -2, 1)">a = (1, -2, 1)</span> (second difference)의 variance는 2.4. Σ의 eigenvalue 0.3859, 0.8, 1.8141은 모두 양수입니다: positive definite.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> Σ = 모든 쌍의 covariance; 어떤 linear combination이든 <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Linear transformation"><span class="no">5</span><span class="ht">Linear transformation: <span class="m" data-tex="\mathrm{Cov}(A\mathbf X) = A\Sigma A^{\mathsf T}">\mathrm{Cov}(A\mathbf X) = A\Sigma A^{\mathsf T}</span></span></h2>
+  <div class="ask"><p class="tag">질문</p><p>두 receiver의 신호를 더하고 빼거나 (sum과 difference), 좌표를 돌리면 noise의 covariance matrix는 어떻게 바뀔까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathbf Y = A\mathbf X + b">\mathbf Y = A\mathbf X + b</span></dt><dd>matrix A로 섞고 b만큼 옮긴 새 random vector.</dd>
+    <dt><span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span></dt><dd>Y의 covariance matrix. 옮기는 양 b는 covariance에 영향이 없습니다.</dd>
+    <dt>1σ 타원</dt><dd><span class="m" data-tex="D^2 = 1">D^2 = 1</span>인 점들의 타원 (6절). 구름의 퍼짐과 기울기를 한눈에 보여 줍니다.</dd>
+  </dl></div>
+  <div class="derive" aria-label="AΣAᵀ 유도 띠: 벗어난 양의 변환, X의 타원, Y의 타원">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="평균에서 벗어난 vector d와 그 변환 Ad"></canvas>
+      <p class="dt">평균에서 벗어난 양도 같은 matrix로 바뀝니다: <span class="m" data-tex="\mathbf Y - \boldsymbol\mu_Y = A(\mathbf X - \boldsymbol\mu_X)">\mathbf Y - \boldsymbol\mu_Y = A(\mathbf X - \boldsymbol\mu_X)</span> (b는 빠짐).</p>
+      <div class="dm" data-tex="\Co{\mathbf Y - \boldsymbol\mu_Y} = A\,(\mathbf X - \boldsymbol\mu_X)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="X 구름과 그 1σ 타원"></canvas>
+      <p class="dt">outer product를 만들면 A가 왼쪽에, <span class="m" data-tex="A^{\mathsf T}">A^{\mathsf T}</span>가 오른쪽에 붙습니다.</p>
+      <div class="dm" data-tex="(\mathbf Y - \boldsymbol\mu_Y)(\mathbf Y - \boldsymbol\mu_Y)^{\mathsf T} = A\,(\mathbf X - \boldsymbol\mu_X)(\mathbf X - \boldsymbol\mu_X)^{\mathsf T} A^{\mathsf T}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="sum과 difference를 지난 Y 구름과 그 1σ 타원"></canvas>
+      <p class="dt">expected value는 linear라서 A와 <span class="m" data-tex="A^{\mathsf T}">A^{\mathsf T}</span>를 밖으로 꺼낼 수 있습니다. 그림은 sum과 difference로 축에 맞춰진 타원입니다.</p>
+      <div class="dm" data-tex="\Cb{\Sigma_Y} = A\,\Sigma_X\,A^{\mathsf T}"></div></div>
+  </div>
+  <p class="derive-cap">A가 한 줄짜리 <span class="m" data-tex="a^{\mathsf T}">a^{\mathsf T}</span>이면 4절의 <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a</span>가 그대로 나옵니다. 그림의 예: <span class="m" data-tex="A = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}">A = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}</span>, <span class="m" data-tex="\Sigma_X = \begin{bmatrix}1 &amp; 0.6\\ 0.6 &amp; 1\end{bmatrix}">\Sigma_X = \begin{bmatrix}1 &amp; 0.6\\ 0.6 &amp; 1\end{bmatrix}</span>이면 <span class="m" data-tex="A\Sigma_X A^{\mathsf T} = \begin{bmatrix}3.2 &amp; 0\\ 0 &amp; 0.8\end{bmatrix}">A\Sigma_X A^{\mathsf T} = \begin{bmatrix}3.2 &amp; 0\\ 0 &amp; 0.8\end{bmatrix}</span>: variance가 같은 두 noise의 sum과 difference는 uncorrelated입니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>matrix A를 고르고 '▶ 재생'을 누르면 구름의 점 x가 Ax로 미끄러지고, 1σ 타원 (파랑)이 함께 변합니다.</li>
+      <li>'sum과 difference'는 기운 구름을 축에 맞춘 타원으로 바꿉니다: <span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span>의 대각선 밖이 0, 즉 uncorrelated.</li>
+      <li>'−45° 회전'은 Σ의 eigenvector를 축으로 돌려 대각선에 eigenvalue 1.6과 0.4를 남깁니다. '기울이기'는 <span class="m" data-tex="X_2">X_2</span>에서 <span class="m" data-tex="0.6X_1">0.6X_1</span>을 빼서 correlation을 없앱니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5a"><span>A</span>
+        <button type="button" data-v="sd" aria-pressed="true">sum과 difference</button>
+        <button type="button" data-v="rot" aria-pressed="false">−45° 회전</button>
+        <button type="button" data-v="sc" aria-pressed="false">크기 바꾸기</button>
+        <button type="button" data-v="sh" aria-pressed="false">기울이기 (shear)</button>
+      </div>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="점 x가 Ax로 미끄러지며 변하는 구름과 1σ 타원"></canvas>
+    <div class="read tex" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathbf Y = A\mathbf X + b \ \Rightarrow\ \boldsymbol\mu_Y = A\boldsymbol\mu_X + b, \qquad \Sigma_Y = A\,\Sigma_X\,A^{\mathsf T}"></div>
+  <p class="say">쉽게 말하면: 신호를 matrix로 섞으면 noise의 covariance는 양쪽에서 같은 matrix로 섞입니다. 그래서 회로나 algorithm이 linear인 한, noise의 평균과 covariance는 matrix 곱셈만으로 따라갈 수 있습니다. 잘 고른 A (eigenvector로 돌리기, 앞 변수로 예측되는 몫 빼기)는 correlation을 없앨 수도 있습니다: 7절의 whitening이 바로 그것입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>sum과 difference: <span class="m" data-tex="\mathrm{Var}(X_1 + X_2) = 1 + 1 + 2(0.6) = 3.2">\mathrm{Var}(X_1 + X_2) = 1 + 1 + 2(0.6) = 3.2</span>, <span class="m" data-tex="\mathrm{Var}(X_1 - X_2) = 0.8">\mathrm{Var}(X_1 - X_2) = 0.8</span>, <span class="m" data-tex="\mathrm{Cov}(X_1 + X_2, X_1 - X_2) = \mathrm{Var}(X_1) - \mathrm{Var}(X_2) = 0">\mathrm{Cov}(X_1 + X_2, X_1 - X_2) = \mathrm{Var}(X_1) - \mathrm{Var}(X_2) = 0</span>.</li>
+      <li>크기 바꾸기 A = diag(2, 0.5): <span class="m" data-tex="A\Sigma A^{\mathsf T} = \begin{bmatrix}4 &amp; 0.6\\ 0.6 &amp; 0.25\end{bmatrix}">A\Sigma A^{\mathsf T} = \begin{bmatrix}4 &amp; 0.6\\ 0.6 &amp; 0.25\end{bmatrix}</span>. variance는 제곱 (4배, 1/4배)으로, covariance는 곱 2 × 0.5 = 1배로 변합니다.</li>
+      <li>기울이기 <span class="m" data-tex="Y_2 = X_2 - 0.6X_1">Y_2 = X_2 - 0.6X_1</span>: <span class="m" data-tex="\mathrm{Cov}(X_1, Y_2) = 0.6 - 0.6 = 0">\mathrm{Cov}(X_1, Y_2) = 0.6 - 0.6 = 0</span>, <span class="m" data-tex="\mathrm{Var}(Y_2) = 1 - 0.36 = 0.64">\mathrm{Var}(Y_2) = 1 - 0.36 = 0.64</span>. <span class="m" data-tex="X_1">X_1</span>로 예측되는 몫을 빼면 남는 것은 <span class="m" data-tex="X_1">X_1</span>과 uncorrelated입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="\mathbf Y = A\mathbf X + b">\mathbf Y = A\mathbf X + b</span>이면 <span class="m" data-tex="\Sigma_Y = A\Sigma_X A^{\mathsf T}">\Sigma_Y = A\Sigma_X A^{\mathsf T}</span>; 잘 고른 A는 correlation을 없앤다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Gaussian 타원"><span class="no">6</span>Bivariate Gaussian과 등고선 타원</h2>
+  <div class="ask"><p class="tag">질문</p><p>두 receiver의 noise가 jointly Gaussian이면 distribution 전체가 평균과 Σ로 정해집니다. 그 density는 어떤 모양일까요? 등고선은 왜 타원이고, 그 안에 확률이 얼마나 들어 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>jointly Gaussian</dt><dd>모든 linear combination <span class="m" data-tex="a^{\mathsf T}\mathbf X">a^{\mathsf T}\mathbf X</span>가 Gaussian인 random vector. density는 <span class="m" data-tex="\boldsymbol\mu">\boldsymbol\mu</span>와 Σ만으로 정해집니다.</dd>
+    <dt><span class="m" data-tex="D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu)">D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu)</span></dt><dd>Σ로 잰 거리의 제곱 (Mahalanobis distance). density는 <span class="m" data-tex="e^{-D^2/2}">e^{-D^2/2}</span>에 비례하므로 <span class="m" data-tex="D^2">D^2</span>가 같은 점은 density가 같고, 등고선 <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span>은 타원입니다.</dd>
+    <dt>regression line</dt><dd><span class="m" data-tex="E[Y \mid X = x] = \mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x - \mu_X)">E[Y \mid X = x] = \mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x - \mu_X)</span>: X를 알 때 Y의 평균 (보라). 타원의 긴축과 다릅니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li><span class="m" data-tex="\sigma_X">σ_X</span>, <span class="m" data-tex="\sigma_Y">σ_Y</span>, ρ를 바꾸면 등고선 타원 (k = 1, 2, 3; 파랑)과 점 구름 (주황)이 함께 변합니다. 오른쪽은 같은 density의 surface입니다 (끌어서 돌리기).</li>
+      <li>readout에 각 타원 안에 든 점의 비율이 나옵니다. 이론값 <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>은 0.3935, 0.8647, 0.9889로, 1차원의 68–95–99.7보다 작습니다.</li>
+      <li>보라 직선 (regression line, 기울기 ρ<span class="m" data-tex="\sigma_Y">σ_Y</span>/<span class="m" data-tex="\sigma_X">σ_X</span>)과 점선 (타원의 긴축)을 비교하세요. <span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span>, ρ = 0.6이면 기울기가 0.6과 1로 다릅니다. ρ = 0이면 타원이 축에 맞춰지고 density가 곱으로 갈라집니다: independent.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\sigma_X">σ_X</span> <input type="range" id="i6x" min="0.5" max="2" step="0.05" value="1"><output id="o6x"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i6y" min="0.5" max="2" step="0.05" value="1"><output id="o6y"></output></label>
+      <label>ρ <input type="range" id="i6r" min="-0.95" max="0.95" step="0.05" value="0.6"><output id="o6r"></output></label>
+    </div>
+    <div class="row2">
+      <canvas id="cv6" aria-label="bivariate Gaussian의 등고선 타원, 점 구름, regression line과 긴축"></canvas>
+      <canvas id="cv6s" aria-label="같은 bivariate Gaussian density의 3D surface"></canvas>
+    </div>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{\mathbf X}(\mathbf x) = \frac{1}{2\pi\sqrt{\det\Sigma}}\exp\Big(-\tfrac12 D^2\Big), \qquad D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu), \qquad P(D^2 \le k^2) = 1 - e^{-k^2/2}"></div>
+  <div class="eq" data-tex="Y \mid X = x \ \sim\ \mathcal N\Big(\Cv{\mu_Y + \rho\,\tfrac{\sigma_Y}{\sigma_X}(x - \mu_X)},\ \sigma_Y^2(1 - \rho^2)\Big), \qquad \rho = 0 \Rightarrow f_{X,Y} = f_X\,f_Y"></div>
+  <p class="say">쉽게 말하면: bivariate Gaussian은 '기울어진 종'입니다. 높이가 같은 곳을 이으면 타원이고, 그 타원은 Σ의 eigenvector 방향으로 늘어나 있습니다. 2차원에서는 같은 'k σ' 안에 든 확률이 1차원보다 작습니다 (k = 2에서 0.8647 대 0.9545). 그리고 Gaussian에서만은 ρ = 0이면 density가 곱으로 갈라져 independent가 됩니다. 10장 6절의 '신호 + noise'가 바로 ρ = 0.7071인 이 경우였습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>타원 안의 확률: k = 1, 2, 3에서 0.3935, 0.8647, 0.9889. 95%를 담는 타원은 <span class="m" data-tex="k = \sqrt{-2\ln 0.05} = 2.4477">k = \sqrt{-2\ln 0.05} = 2.4477</span>.</li>
+      <li><span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6: 꼭대기 높이는 <span class="m" data-tex="1/(2\pi\sqrt{1 - 0.36}) = 0.1989">1/(2\pi\sqrt{1 - 0.36}) = 0.1989</span> (ρ = 0이면 0.1592). X = 1을 알면 Y는 평균 0.6, standard deviation 0.8인 Gaussian입니다.</li>
+      <li><span class="m" data-tex="\sigma_X">σ_X</span> = 2, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 3, ρ = 0.5에서 X = 2를 알면 <span class="m" data-tex="E[Y \mid X = 2] = 0.5 \cdot (3/2) \cdot 2 = 1.5">E[Y \mid X = 2] = 0.5 \cdot (3/2) \cdot 2 = 1.5</span>, <span class="m" data-tex="\mathrm{Var}(Y \mid X) = 9(1 - 0.25) = 6.75">\mathrm{Var}(Y \mid X) = 9(1 - 0.25) = 6.75</span>, 그래서 <span class="m" data-tex="P(Y \gt 3 \mid X = 2) = Q(0.5774) = 0.2819">P(Y \gt 3 \mid X = 2) = Q(0.5774) = 0.2819</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> bivariate Gaussian = 기울어진 종; 등고선 <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span>은 타원이고 그 안의 확률은 <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>; Gaussian에서는 ρ = 0 ⇔ independent.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Cholesky·whitening"><span class="no">7</span>Cholesky로 만들기, whitening으로 되돌리기</h2>
+  <div class="ask"><p class="tag">질문</p><p>simulation에서 covariance가 Σ인 Gaussian noise 두 개를 어떻게 만들까요? 반대로 correlated noise를 받았을 때 independent한 noise로 되돌리려면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathbf Z \sim \mathcal N(\mathbf 0, I)">\mathbf Z \sim \mathcal N(\mathbf 0, I)</span></dt><dd>independent한 표준 Gaussian 두 개: 둥근 구름.</dd>
+    <dt>Cholesky</dt><dd><span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>, L은 lower triangular matrix. 2×2에서는 <span class="m" data-tex="L = \begin{bmatrix}\sigma_X &amp; 0\\ \rho\sigma_Y &amp; \sigma_Y\sqrt{1 - \rho^2}\end{bmatrix}">L = \begin{bmatrix}\sigma_X &amp; 0\\ \rho\sigma_Y &amp; \sigma_Y\sqrt{1 - \rho^2}\end{bmatrix}</span>.</dd>
+    <dt>whitening</dt><dd><span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>: covariance를 I로 되돌려 noise를 'white' (서로 uncorrelated, variance 1)로 만드는 것.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Cholesky와 whitening 유도 띠: 둥근 구름, L로 늘이기, L⁻¹로 되돌리기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="둥근 구름 Z와 단위 원"></canvas>
+      <p class="dt">Z의 covariance는 I: 어느 방향으로나 퍼짐이 같은 둥근 구름입니다.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\mathbf Z) = I"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="L로 늘이고 기울인 구름과 타원"></canvas>
+      <p class="dt">L을 곱하면 5절의 규칙으로 covariance가 <span class="m" data-tex="LIL^{\mathsf T} = LL^{\mathsf T} = \Sigma">LIL^{\mathsf T} = LL^{\mathsf T} = \Sigma</span>가 됩니다.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\Co{L\mathbf Z}) = L\,I\,L^{\mathsf T} = \Sigma"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="L⁻¹로 다시 둥글게 된 구름"></canvas>
+      <p class="dt">거꾸로 <span class="m" data-tex="L^{-1}">L^{-1}</span>을 곱하면 covariance가 다시 I: whitening입니다.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\Cb{L^{-1}\mathbf X}) = L^{-1}\,\Sigma\,L^{-\mathsf T} = I"></div></div>
+  </div>
+  <p class="derive-cap">L은 하나로 정해지지 않습니다: 대칭 제곱근 <span class="m" data-tex="\Sigma^{1/2}">\Sigma^{1/2}</span>나 eigenvector 회전 뒤의 크기 조절도 <span class="m" data-tex="AA^{\mathsf T} = \Sigma">AA^{\mathsf T} = \Sigma</span>를 만족합니다. Cholesky는 triangular라서 계산이 가장 싸고, '<span class="m" data-tex="X_1">X_1</span>을 먼저 정하고 <span class="m" data-tex="X_2">X_2</span>에 <span class="m" data-tex="X_1">X_1</span>의 몫을 더한다'는 순서와 같습니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 둥근 구름 Z (주황)가 L로 늘어나고 기울어져 correlated 구름 X가 되었다가, <span class="m" data-tex="L^{-1}">L^{-1}</span>로 다시 둥글게 돌아옵니다 (whitening).</li>
+      <li>ρ와 <span class="m" data-tex="\sigma_Y">σ_Y</span>를 바꾸면 L이 바뀝니다. readout은 지금 구름의 sample covariance를 목표 Σ와 비교합니다.</li>
+      <li>빨간 점 하나를 따라가 보세요. <span class="m" data-tex="X_1 = Z_1">X_1 = Z_1</span>은 그대로이고 <span class="m" data-tex="X_2 = \rho\sigma_Y Z_1 + \sigma_Y\sqrt{1 - \rho^2}\,Z_2">X_2 = \rho\sigma_Y Z_1 + \sigma_Y\sqrt{1 - \rho^2}\,Z_2</span>만 바뀝니다. L이 triangular라서 첫 좌표는 움직이지 않습니다 (<span class="m" data-tex="\sigma_X">σ_X</span> = 1).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i7r" min="-0.9" max="0.9" step="0.05" value="0.6"><output id="o7r"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i7s" min="0.5" max="2" step="0.1" value="1.5"><output id="o7s"></output></label>
+      <button type="button" id="b7p">▶ 재생</button><button type="button" id="b7r">처음으로</button>
+    </div>
+    <canvas id="cv7" aria-label="둥근 구름이 L로 correlated 구름이 되었다가 L⁻¹로 다시 둥글어지는 움직이는 그림"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Sigma = L L^{\mathsf T}, \qquad \Co{\mathbf X} = \boldsymbol\mu + L\,\mathbf Z \sim \mathcal N(\boldsymbol\mu, \Sigma), \qquad \Cb{\mathbf W} = L^{-1}(\mathbf X - \boldsymbol\mu) \sim \mathcal N(\mathbf 0, I)"></div>
+  <p class="say">쉽게 말하면: correlated noise는 'independent noise에 matrix를 곱한 것'이고, whitening은 '그 matrix를 되돌리는 것'입니다. simulation에서는 Z를 뽑아 L을 곱하고 (numpy의 cholesky), receiver에서는 noise가 correlated일 때 먼저 <span class="m" data-tex="L^{-1}">L^{-1}</span>을 곱해 white noise로 만든 뒤 independent noise용 판정 규칙을 그대로 씁니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6: <span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 0.6 &amp; 0.8\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 0.6 &amp; 0.8\end{bmatrix}</span>, <span class="m" data-tex="L^{-1} = \begin{bmatrix}1 &amp; 0\\ -0.75 &amp; 1.25\end{bmatrix}">L^{-1} = \begin{bmatrix}1 &amp; 0\\ -0.75 &amp; 1.25\end{bmatrix}</span>.</li>
+      <li>그림의 처음 값 <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1.5, ρ = 0.6: <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 0.9\\ 0.9 &amp; 2.25\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 0.9\\ 0.9 &amp; 2.25\end{bmatrix}</span>, <span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 0.9 &amp; 1.2\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 0.9 &amp; 1.2\end{bmatrix}</span>.</li>
+      <li><span class="m" data-tex="\Sigma = \begin{bmatrix}4 &amp; 2\\ 2 &amp; 5\end{bmatrix}">\Sigma = \begin{bmatrix}4 &amp; 2\\ 2 &amp; 5\end{bmatrix}</span>: <span class="m" data-tex="L = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 2\end{bmatrix}">L = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 2\end{bmatrix}</span>. 받은 noise x = (2, 3)을 whitening하면 <span class="m" data-tex="w = L^{-1}x = (1, 1)">w = L^{-1}x = (1, 1)</span>이고 <span class="m" data-tex="D^2 = |w|^2 = 2">D^2 = |w|^2 = 2</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>기억할 한 줄.</b> 만들기: <span class="m" data-tex="\mathbf X = \boldsymbol\mu + L\mathbf Z">\mathbf X = \boldsymbol\mu + L\mathbf Z</span> (<span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>); 되돌리기: <span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>. correlated noise = independent noise × matrix.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="응용: receiver 평균"><span class="no">8</span>응용: 두 receiver의 correlated noise와 평균</h2>
+  <div class="ask"><p class="tag">질문</p><p>같은 신호를 receiver 두 개 (antenna 두 개)로 받아 평균하면 noise variance가 반으로 줄어 SNR이 3 dB 오른다고 합니다. 두 noise가 correlated이면 (가까운 antenna, 같은 interference source) gain은 얼마일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="Y_i = s + N_i">Y_i = s + N_i</span></dt><dd>receiver i가 받은 값: 같은 신호 s + noise <span class="m" data-tex="N_i">N_i</span>. <span class="m" data-tex="\mathrm{Var}(N_i) = \sigma^2">\mathrm{Var}(N_i) = \sigma^2</span>, 두 noise의 correlation coefficient는 ρ.</dd>
+    <dt>SNR gain</dt><dd>평균한 뒤의 SNR ÷ receiver 하나의 SNR = σ² ÷ (평균한 noise의 variance). dB로는 10 lo<span class="m" data-tex="g_{10}">g₁₀</span>.</dd>
+    <dt>common-mode</dt><dd>두 noise에 공통으로 든 부분. 차이 <span class="m" data-tex="Y_1 - Y_2">Y_1 - Y_2</span>에서는 빠집니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 receiver 1, 2의 noise (주황 실선과 점선)와 그 평균 (보라)이 흘러갑니다. ρ를 0.9로 올리면 두 선이 함께 움직여 평균이 거의 줄지 않습니다.</li>
+      <li>아래 panel은 receiver M개를 평균했을 때의 variance입니다: 파란 곡선 <span class="m" data-tex="(1 + (M - 1)\rho)/M">(1 + (M - 1)\rho)/M</span>, 주황 점은 simulation. ρ &gt; 0이면 M을 늘려도 ρ (빨간 점선) 아래로 내려가지 않습니다.</li>
+      <li>ρ를 음수로 내리면 두 noise가 서로 상쇄해 평균의 gain이 3 dB보다 커집니다 (ρ = −0.5면 6.02 dB). 그런 ρ는 M이 작을 때만 가능합니다: ρ ≥ −1/(M − 1).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i8r" min="-0.9" max="0.95" step="0.05" value="0.5"><output id="o8r"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8o">한 번 (200개)</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="두 receiver의 noise와 평균의 시간 파형, 그리고 receiver 수에 따른 평균의 variance"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Var}\Big(\frac{N_1 + N_2}{2}\Big) = \frac{\sigma^2}{4}\,(1 + 1 + 2\rho) = \sigma^2\,\frac{1 + \rho}{2}, \qquad \text{gain} = \frac{2}{1 + \rho}"></div>
+  <div class="eq" data-tex="\mathrm{Var}\Big(\frac1M\sum_{i=1}^{M} N_i\Big) = \frac{\mathbf 1^{\mathsf T}\Sigma\,\mathbf 1}{M^2} = \sigma^2\,\frac{1 + (M - 1)\rho}{M} \ \xrightarrow{M \to \infty}\ \Cr{\rho\,\sigma^2}, \qquad \mathrm{Var}(N_1 - N_2) = 2\sigma^2(1 - \rho)"></div>
+  <p class="say">쉽게 말하면: 평균은 independent한 부분만 줄여 줍니다. ρ = 0이면 receiver 2개로 3 dB, 4개로 6 dB를 얻지만, 두 noise가 공통 원인을 가져 ρ = 0.5이면 2개로 1.25 dB밖에 안 됩니다. receiver를 아무리 늘려도 공통 부분 ρσ²은 그대로 남습니다. 거꾸로 공통 부분만 없애고 싶으면 차이를 씁니다: differential 측정은 ρ = 0.9인 noise를 variance 0.2σ²로 줄입니다. antenna 간격을 넓히는 diversity 설계는 바로 ρ를 낮추려는 것입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>M = 2: ρ = 0이면 gain 2 (3.01 dB), ρ = 0.3이면 1.5385 (1.87 dB), ρ = 0.5면 1.3333 (1.25 dB), ρ = 0.9면 1.0526 (0.22 dB).</li>
+      <li>ρ = 0.3에서 M = 4면 variance 0.475σ² (3.23 dB, independent였다면 6.02 dB), M = 8이면 0.3875σ² (4.12 dB). M → ∞의 한계는 gain 1/0.3 = 3.3333 (5.23 dB).</li>
+      <li>ρ = −0.5인 두 receiver: 평균의 variance 0.25σ² (6.02 dB). 차이에서는 common-mode가 빠집니다: ρ = 0.9면 <span class="m" data-tex="\mathrm{Var}(N_1 - N_2) = 0.2\sigma^2">\mathrm{Var}(N_1 - N_2) = 0.2\sigma^2</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation); ENEE 324 주제: Covariance, correlation matrices.</p>
+  <p class="key"><b>기억할 한 줄.</b> 평균한 noise의 variance = σ²(1 + (M − 1)ρ)/M; correlation은 gain을 깎고 ρσ²에서 멈추게 한다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> Var(X) = 4, Var(Y) = 9, ρ = −0.5일 때 Var(X + Y)와 Var(X − Y)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{Cov} = \rho\,\sigma_X\sigma_Y = -0.5 \times 2 \times 3 = -3">\mathrm{Cov} = \rho\,\sigma_X\sigma_Y = -0.5 \times 2 \times 3 = -3</span>.</li>
+      <li>Var(X + Y) = 4 + 9 − 6 = 7, Var(X − Y) = 4 + 9 + 6 = 19.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> binary symmetric channel (P(X = 1) = 0.3, bit가 뒤집힐 확률 0.1)에서 보낸 bit X와 받은 bit Y의 covariance와 ρ를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[XY] = P(X = 1, Y = 1) = 0.27">E[XY] = P(X = 1, Y = 1) = 0.27</span>, <span class="m" data-tex="E[X] = 0.3">E[X] = 0.3</span>, <span class="m" data-tex="E[Y] = 0.34">E[Y] = 0.34</span>이라 Cov = 0.27 − 0.102 = 0.168.</li>
+      <li>Var X = 0.3 × 0.7 = 0.21, Var Y = 0.34 × 0.66 = 0.2244, <span class="m" data-tex="\rho = 0.168/\sqrt{0.21 \times 0.2244} = 0.7739">\rho = 0.168/\sqrt{0.21 \times 0.2244} = 0.7739</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> Y = a + bX (b ≠ 0)이면 ρ = ±1임을 보이세요. 부호는 무엇이 정할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{Cov}(X, a + bX) = b\,\mathrm{Var}(X)">\mathrm{Cov}(X, a + bX) = b\,\mathrm{Var}(X)</span>, <span class="m" data-tex="\sigma_Y = |b|\,\sigma_X">\sigma_Y = |b|\,\sigma_X</span>.</li>
+      <li><span class="m" data-tex="\rho = b\sigma_X^2/(\sigma_X \cdot |b|\sigma_X) = b/|b| = \pm 1">\rho = b\sigma_X^2/(\sigma_X \cdot |b|\sigma_X) = b/|b| = \pm 1</span>: 기울기 b의 부호입니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> X가 −2, −1, 1, 2 중 하나 (각 1/4)이고 Y = X²입니다. Cov(X, Y)를 구하고 independence를 확인하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>E[X] = 0, E[XY] = E[X³] = 0이라 Cov = 0: uncorrelated.</li>
+      <li>그러나 <span class="m" data-tex="P(X = 1, Y = 4) = 0">P(X = 1, Y = 4) = 0</span>이고 <span class="m" data-tex="P(X = 1)\,P(Y = 4) = (1/4)(1/2) = 1/8">P(X = 1)\,P(Y = 4) = (1/4)(1/2) = 1/8</span>: dependent.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> Cov = 0을 보고 independent라고 결론 내리는 것. Cov = 0은 직선 관계만 없다는 뜻입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> 신호 X (variance 1)에 independent noise N (variance 0.25)이 더해져 Y = X + N을 받습니다. (X, Y)의 Σ와 ρ는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Cov(X, X + N) = Var X = 1, Var Y = 1 + 0.25 = 1.25: <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1.25\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1.25\end{bmatrix}</span>.</li>
+      <li><span class="m" data-tex="\rho = 1/\sqrt{1 \times 1.25} = 0.8944">\rho = 1/\sqrt{1 \times 1.25} = 0.8944</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> 4절의 antenna 세 개 (variance 1, 이웃끼리 correlation 0.5, 양 끝끼리 0.2)에서 세 noise의 합과 평균의 variance는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>합: <span class="m" data-tex="\mathbf 1^{\mathsf T}\Sigma\mathbf 1">\mathbf 1^{\mathsf T}\Sigma\mathbf 1</span> = 대각선 3 + 대각선 밖 2(0.5 + 0.2 + 0.5) = 5.4.</li>
+      <li>평균: 5.4/3² = 0.6.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}</span>의 Cholesky factor L을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="L_{11} = \sqrt{1} = 1">L_{11} = \sqrt{1} = 1</span>, <span class="m" data-tex="L_{21} = 2/1 = 2">L_{21} = 2/1 = 2</span>, <span class="m" data-tex="L_{22} = \sqrt{13 - 2^2} = 3">L_{22} = \sqrt{13 - 2^2} = 3</span>.</li>
+      <li><span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 2 &amp; 3\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 2 &amp; 3\end{bmatrix}</span>; 확인: <span class="m" data-tex="LL^{\mathsf T} = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}">LL^{\mathsf T} = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: Cov와 ρ, linear combination</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> E[X] = 2, E[Y] = 3, E[XY] = 7, Var X = 4, Var Y = 1입니다. Cov(X, Y), ρ, Var(2X − 3Y)를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Cov = 7 − 2 × 3 = 1, ρ = 1/(2 × 1) = 0.5.</li>
+      <li>Var(2X − 3Y) = 4 × 4 + 9 × 1 − 2 × 2 × 3 × 1 = 13.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> coefficient의 제곱을 잊거나 (Var(2X) = 4 Var X), cross 항의 부호를 잊는 것.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: Gaussian의 conditional</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> (X, Y)가 jointly Gaussian이고 평균 0, <span class="m" data-tex="\sigma_X">σ_X</span> = 1, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 2, ρ = −0.5입니다. X = 1을 알 때 Y의 conditional 평균과 standard deviation, <span class="m" data-tex="P(Y \lt 0 \mid X = 1)">P(Y \lt 0 \mid X = 1)</span>을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[Y \mid X = 1] = \rho\,(\sigma_Y/\sigma_X)\cdot 1 = -0.5 \times 2 = -1">E[Y \mid X = 1] = \rho\,(\sigma_Y/\sigma_X)\cdot 1 = -0.5 \times 2 = -1</span>.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(Y \mid X) = 4(1 - 0.25) = 3">\mathrm{Var}(Y \mid X) = 4(1 - 0.25) = 3</span>, standard deviation 1.7321.</li>
+      <li><span class="m" data-tex="P(Y \lt 0 \mid X = 1) = \Phi\big((0 - (-1))/1.7321\big) = \Phi(0.5774) = 0.7181">P(Y \lt 0 \mid X = 1) = \Phi\big((0 - (-1))/1.7321\big) = \Phi(0.5774) = 0.7181</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: <span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> 4절의 antenna 세 개 Σ에서 <span class="m" data-tex="X_1 - 2X_2 + X_3">X_1 - 2X_2 + X_3</span> (second difference)의 variance를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>대각선: 1 + 4 + 1 = 6. 대각선 밖: <span class="m" data-tex="2[(1)(-2)(0.5) + (1)(1)(0.2) + (-2)(1)(0.5)] = 2(-1 + 0.2 - 1) = -3.6">2[(1)(-2)(0.5) + (1)(1)(0.2) + (-2)(1)(0.5)] = 2(-1 + 0.2 - 1) = -3.6</span>.</li>
+      <li><span class="m" data-tex="a^{\mathsf T}\Sigma a = 6 - 3.6 = 2.4">a^{\mathsf T}\Sigma a = 6 - 3.6 = 2.4</span> (independent였다면 6).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 타원 안의 확률</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E4.</b> 2차원 Gaussian noise가 2σ 타원 (<span class="m" data-tex="D^2 \le 4">D^2 \le 4</span>) 안에 들 확률을 1차원의 ±2σ와 비교하고, 95%를 담는 타원의 k를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(D^2 \le 4) = 1 - e^{-2} = 0.8647">P(D^2 \le 4) = 1 - e^{-2} = 0.8647</span>; 1차원은 0.9545. 2차원에서는 두 방향 모두 벗어날 수 있어 더 작습니다.</li>
+      <li><span class="m" data-tex="1 - e^{-k^2/2} = 0.95">1 - e^{-k^2/2} = 0.95</span>에서 <span class="m" data-tex="k = \sqrt{-2\ln 0.05} = 2.4477">k = \sqrt{-2\ln 0.05} = 2.4477</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 가장 좋은 weight</span><span class="chip lvl">★★★</span><span class="chip">약 10분</span></p>
+    <p class="q"><b>E5.</b> 두 receiver의 noise standard deviation이 <span class="m" data-tex="\sigma_1">σ₁</span> = 1, <span class="m" data-tex="\sigma_2">σ₂</span> = 2이고 ρ = 0.25입니다. <span class="m" data-tex="wY_1 + (1 - w)Y_2">wY_1 + (1 - w)Y_2</span>의 noise variance를 가장 작게 하는 w와 그때의 variance는? 같은 weight (w = 1/2)와 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>c = ρ<span class="m" data-tex="\sigma_1\sigma_2">σ₁σ₂</span> = 0.5. <span class="m" data-tex="V(w) = w^2 \cdot 1 + (1 - w)^2 \cdot 4 + 2w(1 - w)(0.5)">V(w) = w^2 \cdot 1 + (1 - w)^2 \cdot 4 + 2w(1 - w)(0.5)</span>를 w로 derivative 하면 <span class="m" data-tex="w^* = (\sigma_2^2 - c)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.5/4 = 0.875">w^* = (\sigma_2^2 - c)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.5/4 = 0.875</span>.</li>
+      <li><span class="m" data-tex="V(w^*) = (\sigma_1^2\sigma_2^2 - c^2)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.75/4 = 0.9375">V(w^*) = (\sigma_1^2\sigma_2^2 - c^2)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.75/4 = 0.9375</span>. 같은 weight는 0.25(1 + 4 + 1) = 1.5로, receiver 1 하나 (1)보다도 나쁩니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> noise가 큰 receiver에도 같은 weight를 주는 것. 평균은 variance가 같을 때만 가장 좋습니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: whitening과 <span class="m" data-tex="D^2">D^2</span></span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> noise의 covariance가 <span class="m" data-tex="\Sigma = \begin{bmatrix}9 &amp; 3\\ 3 &amp; 5\end{bmatrix}">\Sigma = \begin{bmatrix}9 &amp; 3\\ 3 &amp; 5\end{bmatrix}</span> (평균 0, Gaussian)입니다. 측정한 noise x = (3, 3)을 whitening하고 <span class="m" data-tex="D^2">D^2</span>를 구한 뒤, 이보다 '더 드문' noise가 나올 확률 <span class="m" data-tex="P(D^2 \gt 2)">P(D^2 \gt 2)</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Cholesky: <span class="m" data-tex="L = \begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}">L = \begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}</span> (확인: <span class="m" data-tex="LL^{\mathsf T} = \Sigma">LL^{\mathsf T} = \Sigma</span>).</li>
+      <li><span class="m" data-tex="w = L^{-1}x">w = L^{-1}x</span>: <span class="m" data-tex="w_1 = 3/3 = 1">w_1 = 3/3 = 1</span>, <span class="m" data-tex="w_2 = (3 - 1 \cdot 1)/2 = 1">w_2 = (3 - 1 \cdot 1)/2 = 1</span>, 그래서 <span class="m" data-tex="D^2 = 1^2 + 1^2 = 2">D^2 = 1^2 + 1^2 = 2</span>.</li>
+      <li><span class="m" data-tex="P(D^2 \gt 2) = e^{-2/2} = e^{-1} = 0.3679">P(D^2 \gt 2) = e^{-2/2} = e^{-1} = 0.3679</span>: 그리 드물지 않은 noise입니다.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch11_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.cov와 corrcoef</b> 1절의 두 sensor noise (σ = 2, 3 mV, Cov = 3)를 만들고 covariance, ρ, 합과 차이의 variance를 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(11)
+x = rng.normal(0, 2, 50_000)                         # sensor 1 noise, σ = 2 mV
+y = 0.75 * x + rng.normal(0, np.sqrt(6.75), 50_000)  # sensor 2: σ = 3 mV, Cov = 3
+print(np.round(np.cov(x, y), 2))
+print(np.round(np.corrcoef(x, y), 3))
+print(round(np.var(x + y, ddof=1), 2), round(np.var(x - y, ddof=1), 2))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[[4.   2.99]
+ [2.99 9.01]]
+[[1.    0.498]
+ [0.498 1.   ]]
+18.99 7.02</p><p>이론값은 Σ = [[4, 3], [3, 9]], ρ = 0.5, 19와 7입니다. simulation이라 seed에 따라 조금씩 다르고, 이 Mac (numpy 2.4)에서 seed 11의 결과입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Cholesky로 만들고 whitening으로 되돌리기</b> np.linalg.cholesky로 L을 구하고 둥근 구름에서 correlated 구름을 만든 뒤 되돌립니다.</p>
+    <div class="codebox"><pre>import numpy as np
+S = np.array([[4.0, 2.0], [2.0, 5.0]])
+L = np.linalg.cholesky(S)
+print(L)
+rng = np.random.default_rng(7)
+Z = rng.standard_normal((2, 100_000))     # 둥근 구름
+X = L @ Z                                 # correlated 구름
+W = np.linalg.solve(L, X)                 # whitening
+print(np.round(np.cov(X), 2))
+print(np.round(np.cov(W), 2))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[[2. 0.]
+ [1. 2.]]
+[[3.99 2.01]
+ [2.01 5.01]]
+[[1. 0.]
+ [0. 1.]]</p><p>마지막 matrix가 identity matrix: whitening한 noise는 uncorrelated이고 variance 1입니다 (seed 7, numpy 2.4).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">receiver M개의 평균</b> correlation이 모두 ρ = 0.3인 receiver 4개의 noise를 평균하고 variance와 SNR gain을 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+M, rho, n = 4, 0.3, 200_000
+S = np.full((M, M), rho) + (1 - rho) * np.eye(M)     # 모든 쌍의 correlation = ρ
+rng = np.random.default_rng(3)
+N = np.linalg.cholesky(S) @ rng.standard_normal((M, n))
+avg = N.mean(axis=0)
+print(round(avg.var(), 4), (1 + (M - 1) * rho) / M)
+print(round(10 * np.log10(1 / avg.var()), 2), "dB")</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.4745 0.475
+3.24 dB</p><p>이론값 0.475 (3.23 dB); independent였다면 0.25 (6.02 dB). simulation이라 seed에 따라 조금씩 다릅니다 (seed 3, numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Cov = E[(X − <span class="m" data-tex="\mu_X">μ_X</span>)(Y − <span class="m" data-tex="\mu_Y">μ_Y</span>)] = E[XY] − <span class="m" data-tex="\mu_X\mu_Y">μ_Xμ_Y</span>; Var(X ± Y) = Var X + Var Y ± 2Cov.</td></tr>
+      <tr><td class="num">2</td><td>ρ = Cov/(<span class="m" data-tex="\sigma_X\sigma_Y">σ_Xσ_Y</span>), −1 ≤ ρ ≤ 1, 단위 없음; 직선 예측의 오차는 <span class="m" data-tex="\sigma_Y^2">σ_Y²</span>(1 − ρ²).</td></tr>
+      <tr><td class="num">3</td><td>independent ⇒ uncorrelated, 거꾸로는 아님 (X와 X²).</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)">\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)</span>, <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a \ge 0">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a \ge 0</span>; 최대·최소 방향 = eigenvector.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="\Sigma_{A\mathbf X + b} = A\Sigma A^{\mathsf T}">\Sigma_{A\mathbf X + b} = A\Sigma A^{\mathsf T}</span>; sum과 difference, 회전, 기울이기로 correlation을 없앨 수 있다.</td></tr>
+      <tr><td class="num">6</td><td>Gaussian 등고선 <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span>은 타원, 그 안의 확률 <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>; Y | X의 평균은 regression line.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>; 만들기 <span class="m" data-tex="\mathbf X = \boldsymbol\mu + L\mathbf Z">\mathbf X = \boldsymbol\mu + L\mathbf Z</span>, 되돌리기 <span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>.</td></tr>
+      <tr><td class="num">8</td><td>평균의 noise variance σ²(1 + (M − 1)ρ)/M; gain은 ρ에서 멈춘다.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Cov(X, Y)</td><td>covariance</td><td>평균에서 벗어난 양의 곱의 평균</td></tr>
+      <tr><td>ρ</td><td>correlation coefficient</td><td>단위 없는 covariance, −1 … 1</td></tr>
+      <tr><td>uncorrelated</td><td>uncorrelated</td><td>ρ = 0, 직선 관계 없음</td></tr>
+      <tr><td><span class="m" data-tex="\boldsymbol\mu">\boldsymbol\mu</span>, Σ</td><td>mean vector, covariance matrix</td><td>평균들, 모든 쌍의 covariance</td></tr>
+      <tr><td><span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></td><td>quadratic form</td><td>방향 a로 본 variance</td></tr>
+      <tr><td>PSD</td><td>positive semidefinite</td><td>모든 a에서 <span class="m" data-tex="a^{\mathsf T}\Sigma a \ge 0">a^{\mathsf T}\Sigma a \ge 0</span></td></tr>
+      <tr><td><span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span></td><td>covariance of a linear transformation</td><td>섞은 뒤의 covariance</td></tr>
+      <tr><td><span class="m" data-tex="D^2">D^2</span></td><td>squared Mahalanobis distance</td><td>Σ로 잰 거리의 제곱</td></tr>
+      <tr><td>L</td><td>Cholesky factor</td><td><span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>인 lower triangular matrix</td></tr>
+      <tr><td>whitening</td><td>whitening transformation</td><td>covariance를 I로 되돌리기</td></tr>
+      <tr><td>regression line</td><td>regression line</td><td>X를 알 때 Y의 평균 직선</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 12장 conditional expectation과 estimation. 2절의 가장 좋은 직선과 6절의 regression line이 '관측으로 신호를 가장 잘 맞히기' (MMSE, LMMSE)의 출발점입니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/pr3d.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch11.js"></script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 14장 · Sample mean, confidence interval, hypothesis test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="14" data-base="ch14-estimation-ci-testing">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 14장 · PART IV · WEEK 14</p>
+  <h1>Sample mean, confidence interval, hypothesis test</h1>
+  <p class="topic">sample mean과 sample variance, unbiased estimator, 평균의 confidence interval (σ를 알 때 z, 모를 때 t), 구간의 '95%'가 뜻하는 것, 측정 횟수 정하기, 0/1 판정 = hypothesis test (MAP·ML 판정, 오류 두 종류), p-value 맛보기</p>
+  <p class="lead">지금까지는 distribution을 알고 확률을 계산했습니다. 이 장은 방향을 뒤집습니다: 측정값 몇 개만 보고 모르는 평균을 추정하고, 그 추정을 얼마나 믿을 수 있는지를 숫자로 말합니다. 중심 도구는 sample mean <span class="m" data-tex="\bar X_n">\bar X_n</span>과 그 흔들림 <span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span>입니다. 여기서 confidence interval (σ를 알면 z, 모르면 t), 측정 횟수 정하기, 그리고 noise 속에서 0과 1을 가르는 판정 (hypothesis test)과 p-value가 나옵니다. 예는 noise가 섞인 ADC 측정으로 DC offset 추정하기, 센 bit 오류로 BER 추정하기, on-off keying receiver의 threshold입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="14장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">14장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">추정: 평균과 그 흔들림</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">평균의 흔들림 σ/√n</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Sample mean</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">n − 1로 나누는 이유</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Sample variance</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">평균 ± 1.96 σ/√n</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ σ를 알 때: z</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">평균 ± t · S/√n</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ σ를 모를 때: t</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">쓰기: 설계와 판정</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">구간 100개 중 약 95개</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ '95%'의 뜻</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">n = (zσ/E)², BER</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ 측정 횟수</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">threshold, α와 β</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 0/1 판정 = test</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">p = 2Q(|z|)</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ p-value</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m14a)"/><path d="M376 81H394" marker-end="url(#m14a)"/><path d="M566 81H592" marker-end="url(#m14a)"/><path d="M186 173H204" marker-end="url(#m14a)"/><path d="M376 173H394" marker-end="url(#m14a)"/><path d="M566 173H592" marker-end="url(#m14a)"/><path d="M481 110V122H740V142" stroke-dasharray="3 3" marker-end="url(#m14a)"/></g>
+      <text x="400" y="136" font-size="10.5" fill="var(--muted)">구간과 test는 같은 동전의 양면</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Sample mean"><span class="no">1</span>Sample mean: 평균을 추정하는 estimator</h2>
+  <div class="ask"><p class="tag">질문</p><p>ADC가 DC offset μ를 읽을 때마다 noise (standard deviation σ = 0.5 mV)가 더해집니다. 측정 n개의 평균 <span class="m" data-tex="\bar X_n">\bar X_n</span>은 μ에 얼마나 가까울까요? 측정을 4배로 늘리면 오차는 얼마나 줄까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="X_1, \ldots, X_n">X_1, \ldots, X_n</span></dt><dd>같은 조건에서 독립으로 측정한 값 (iid sample). 평균 μ, standard deviation σ.</dd>
+    <dt><span class="m" data-tex="\bar X_n">\bar X_n</span> (sample mean)</dt><dd><span class="m" data-tex="\frac{1}{n}\sum X_i">\frac{1}{n}\sum X_i</span>. 측정 묶음마다 달라지는 random variable입니다.</dd>
+    <dt>estimator, unbiased</dt><dd>data로 모르는 값 (parameter)을 맞히는 규칙. 그 expected value가 참값과 같으면 unbiased.</dd>
+    <dt><span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span> (standard error)</dt><dd><span class="m" data-tex="\bar X_n">\bar X_n</span>의 standard deviation. 측정값 하나의 흔들림 σ보다 √n배 작습니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 n개씩 측정한 묶음 (batch)을 계속 만듭니다. 왼쪽은 마지막 묶음의 측정값 (주황 점)과 그 평균 <span class="m" data-tex="\bar X_n">\bar X_n</span> (보라 선), 오른쪽은 지금까지의 <span class="m" data-tex="\bar X_n">\bar X_n</span>을 쌓은 histogram입니다.</li>
+      <li>n을 1 → 4 → 16으로 바꿔 보세요. histogram의 폭이 반, 다시 반으로 줄어듭니다 (σ/√n = 0.5, 0.25, 0.125 mV). 파란 곡선은 이론 <span class="m" data-tex="\mathcal N(\mu, \sigma^2/n)">\mathcal N(\mu, \sigma^2/n)</span>입니다.</li>
+      <li>histogram의 가운데는 n과 상관없이 μ = 2 mV (파란 점선)에 머뭅니다: <span class="m" data-tex="\bar X_n">\bar X_n</span>은 unbiased입니다. 회색 점선은 측정값 하나의 distribution입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i1n" min="1" max="64" step="1" value="16"><output id="o1n"></output></label>
+      <button type="button" id="b1p">▶ 재생</button><button type="button" id="b1o">한 번 (묶음 1개)</button><button type="button" id="b1r">처음으로</button>
+    </div>
+    <canvas id="cv1" aria-label="마지막 측정 묶음의 점과 평균, 그리고 sample mean의 histogram과 이론 곡선"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[\Cv{\bar X_n}] = \frac{1}{n}\sum_{i=1}^{n} E[X_i] = \Cb{\mu}, \qquad \mathrm{Var}(\Cv{\bar X_n}) = \frac{1}{n^2}\sum_{i=1}^{n}\mathrm{Var}(X_i) = \frac{\sigma^2}{n}, \qquad \mathrm{SE} = \frac{\sigma}{\sqrt n}"></div>
+  <p class="say">쉽게 말하면: 평균을 내면 noise가 서로 상쇄됩니다. 측정 n개의 합은 variance가 n배 (독립이라 더해짐)이지만, 평균은 n으로 나누므로 variance가 <span class="m" data-tex="n^2">n^2</span>으로 나뉘어 결국 σ²/n이 됩니다. 그래서 흔들림 (standard deviation)은 1/√n으로 줄어듭니다: 오차를 반으로 줄이려면 측정을 4배, 1/10로 줄이려면 100배 해야 합니다. 그리고 평균의 중심은 언제나 μ라서, 많이 측정하면 참값으로 모입니다 (13장의 law of large numbers). data가 Gaussian이면 <span class="m" data-tex="\bar X_n">\bar X_n</span>도 정확히 Gaussian이고, 아니어도 n이 크면 거의 Gaussian입니다 (central limit theorem).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 0.5 mV: n = 1, 4, 16, 64, 100이면 standard error는 0.5, 0.25, 0.125, 0.0625, 0.05 mV.</li>
+      <li><span class="m" data-tex="\bar X_n">\bar X_n</span>이 μ에서 0.2 mV 안에 들 확률: n = 1이면 <span class="m" data-tex="2\Phi(0.4) - 1 = 0.3108">2\Phi(0.4) - 1 = 0.3108</span>, n = 16이면 <span class="m" data-tex="2\Phi(1.6) - 1 = 0.8904">2\Phi(1.6) - 1 = 0.8904</span>, n = 64이면 <span class="m" data-tex="2\Phi(3.2) - 1 = 0.9986">2\Phi(3.2) - 1 = 0.9986</span>.</li>
+      <li>측정 100개를 평균하면 noise variance가 1/100이 되어 SNR이 <span class="m" data-tex="10\log_{10}100 = 20">10\log_{10}100 = 20</span> dB 좋아집니다 (noise standard deviation 0.5 → 0.05 mV).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.3</b> (sample moment), <b>B&amp;H 10.2–10.3</b> (law of large numbers, central limit theorem), <b>MIT 6.041SC L19</b> (Weak law of large numbers). ENEE 324 주제: Sample mean.</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="\bar X_n">\bar X_n</span>의 중심은 μ (unbiased), 흔들림은 σ/√n: 측정 4배 → 오차 반.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Sample variance"><span class="no">2</span>Sample variance: 왜 n − 1로 나누나</h2>
+  <div class="ask"><p class="tag">질문</p><p>σ를 모르면 data에서 추정해야 합니다. 평균에서 떨어진 거리의 제곱을 평균내면 될 것 같은데, 왜 교과서와 numpy의 ddof=1은 n이 아니라 n − 1로 나눌까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="S^2">S^2</span> (sample variance)</dt><dd><span class="m" data-tex="\frac{1}{n-1}\sum (X_i - \bar X_n)^2">\frac{1}{n-1}\sum (X_i - \bar X_n)^2</span>. <span class="m" data-tex="E[S^2] = \sigma^2">E[S^2] = \sigma^2</span> (unbiased).</dd>
+    <dt><span class="m" data-tex="S_n^2">S_n^2</span></dt><dd>같은 합을 n으로 나눈 것. 평균적으로 <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span>으로 작게 나옵니다 (bias).</dd>
+    <dt>degrees of freedom</dt><dd>편차 <span class="m" data-tex="X_i - \bar X_n">X_i - \bar X_n</span> n개는 합이 0이라, 자유롭게 움직이는 것은 n − 1개뿐입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 크기 n인 sample을 계속 뽑아 (μ = 2 mV, σ = 0.5 mV) 두 variance 추정값의 누적 평균을 그립니다: 주황 = <span class="m" data-tex="S^2">S^2</span> (n − 1로 나눔), 빨강 = <span class="m" data-tex="S_n^2">S_n^2</span> (n으로 나눔).</li>
+      <li>주황 선은 σ² = 0.25 (파란 점선)로, 빨간 선은 <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span> (빨간 점선)으로 모입니다. n = 2이면 n으로 나눈 값은 평균적으로 반 (0.125)밖에 안 됩니다.</li>
+      <li>오른쪽 histogram은 <span class="m" data-tex="S^2">S^2</span> 값들의 distribution입니다. 파란 곡선은 이론 (<span class="m" data-tex="(n-1)S^2/\sigma^2">(n-1)S^2/\sigma^2</span>은 chi-square, df = n − 1). n이 크면 σ² 근처로 좁아집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i2n" min="2" max="10" step="1" value="4"><output id="o2n"></output></label>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2o">한 번 (sample 100개)</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="n − 1과 n으로 나눈 variance 추정값의 누적 평균, 그리고 S² histogram"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="n − 1 유도 띠: 편차 나누기, 제곱합 나누기, expected value">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="μ에서의 편차를 x̄까지와 x̄에서로 나눈 그림"></canvas>
+      <p class="dt">편차를 둘로 나눕니다: μ에서의 거리 = <span class="m" data-tex="\bar X">\bar X</span>에서의 거리 + (<span class="m" data-tex="\bar X">\bar X</span>와 μ의 차). 예: 측정 2.4, 2.1, 2.9, 2.3, 1.8 (평균 2.3), μ = 2.</p>
+      <div class="dm" data-tex="X_i - \Cb{\mu} = (X_i - \Cv{\bar X}) + \Cr{(\bar X - \mu)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="제곱합 1.11이 0.66과 0.45로 나뉘는 막대"></canvas>
+      <p class="dt">제곱해 더하면 cross term은 사라집니다 (<span class="m" data-tex="\sum (X_i - \bar X) = 0">\sum (X_i - \bar X) = 0</span>이라서). 예에서 1.11 = 0.66 + 0.45.</p>
+      <div class="dm" data-tex="\sum (X_i - \Cb{\mu})^2 = \sum (X_i - \Cv{\bar X})^2 + \Cr{n(\bar X - \mu)^2}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="nσ² 중 σ² 하나가 빠져 (n − 1)σ²이 남는 그림"></canvas>
+      <p class="dt">expected value를 취하면 왼쪽은 <span class="m" data-tex="n\sigma^2">n\sigma^2</span>, 빨간 항은 <span class="m" data-tex="n \cdot \sigma^2/n = \sigma^2">n \cdot \sigma^2/n = \sigma^2</span>. 남는 것은 <span class="m" data-tex="(n-1)\sigma^2">(n-1)\sigma^2</span>.</p>
+      <div class="dm" data-tex="E\Big[\sum (X_i - \Cv{\bar X})^2\Big] = n\sigma^2 - \Cr{\sigma^2} = (n-1)\,\sigma^2"></div></div>
+  </div>
+  <p class="derive-cap">그래서 <span class="m" data-tex="S^2 = \frac{1}{n-1}\sum (X_i - \bar X)^2">S^2 = \frac{1}{n-1}\sum (X_i - \bar X)^2</span>이면 <span class="m" data-tex="E[S^2] = \sigma^2">E[S^2] = \sigma^2</span>입니다. <span class="m" data-tex="\bar X">\bar X</span>는 data에 맞춰 고른 값이라 참 평균 μ보다 data에 더 가깝고, 그만큼 편차 제곱합이 작게 나옵니다. 그 부족분이 평균적으로 정확히 σ² 하나 (n몫 중 한 몫)입니다.</p>
+  <div class="eq" data-tex="S^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar X_n)^2, \qquad E[S^2] = \sigma^2, \qquad E\Big[\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar X_n)^2\Big] = \frac{n-1}{n}\,\sigma^2"></div>
+  <p class="say">쉽게 말하면: μ를 모르니 <span class="m" data-tex="\bar X">\bar X</span>에서의 거리로 대신 재는데, <span class="m" data-tex="\bar X">\bar X</span>는 바로 그 data로 만든 값이라 data의 한가운데에 놓입니다. 그래서 '<span class="m" data-tex="\bar X">\bar X</span>에서의 흩어짐'은 '참 μ에서의 흩어짐'보다 늘 조금 작습니다. n 대신 n − 1로 나누면 이 부족분이 정확히 메워집니다. n이 크면 차이는 무시할 만하지만 (n = 100이면 1%), 측정이 2–5개뿐인 실험에서는 큰 차이입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>n으로 나눈 값의 평균 = <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span>: n = 2, 5, 10, 100이면 σ²의 0.5, 0.8, 0.9, 0.99배.</li>
+      <li>ADC 측정 10개 (mV): 2.3, 1.8, 2.6, 2.1, 1.5, 2.4, 2.0, 2.9, 1.7, 2.2. 합 21.5 → <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span>. 편차 제곱합 1.625 → <span class="m" data-tex="s^2 = 1.625/9 = 0.18056">s^2 = 1.625/9 = 0.18056</span> mV², <span class="m" data-tex="s = 0.42492">s = 0.42492</span> mV (n으로 나누면 0.1625).</li>
+      <li><span class="m" data-tex="S^2">S^2</span>은 unbiased이지만 그 제곱근 S는 아닙니다: Gaussian data에서 <span class="m" data-tex="E[S] = c_4 \sigma">E[S] = c_4 \sigma</span>, <span class="m" data-tex="c_4">c_4</span> = 0.7979 (n = 2), 0.9727 (n = 10), 0.9914 (n = 30).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.3</b> (sample moment, sample variance), <b>B&amp;H 10.4</b> (Chi-Square and Student-t).</p>
+  <p class="key"><b>기억할 한 줄.</b> n − 1로 나눠야 <span class="m" data-tex="S^2">S^2</span>이 평균적으로 σ²을 맞힌다; n으로 나누면 <span class="m" data-tex="\frac{n-1}{n}">\frac{n-1}{n}</span>배로 작다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="CI: σ를 알 때"><span class="no">3</span>σ를 알 때의 confidence interval (z)</h2>
+  <div class="ask"><p class="tag">질문</p><p>ADC 측정 10개의 평균이 2.15 mV이고, datasheet에는 noise σ = 0.5 mV라고 적혀 있습니다. 참 offset μ는 어디쯤이라고 말할 수 있을까요? '2.15 mV' 한 숫자 대신 '이 구간 안'이라고 말하려면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>confidence level <span class="m" data-tex="1-\alpha">1-\alpha</span></dt><dd>구간을 만드는 방법이 참값을 덮을 확률 (95%면 α = 0.05).</dd>
+    <dt><span class="m" data-tex="z_{\alpha/2}">z_{\alpha/2}</span></dt><dd>standard normal에서 오른쪽 꼬리 넓이가 α/2인 점. <span class="m" data-tex="z_{0.025} = 1.96">z_{0.025} = 1.96</span>.</dd>
+    <dt>margin of error</dt><dd>구간 폭의 반 <span class="m" data-tex="z_{\alpha/2}\,\sigma/\sqrt n">z_{\alpha/2}\,\sigma/\sqrt n</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="z 구간 유도 띠: 표준화, 가운데 0.95, μ에 대해 풀기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="x̄의 bell을 σ/√n 단위의 Z로 옮기는 그림"></canvas>
+      <p class="dt"><span class="m" data-tex="\bar X">\bar X</span>는 <span class="m" data-tex="\mathcal N(\mu, \sigma^2/n)">\mathcal N(\mu, \sigma^2/n)</span>을 따릅니다. σ/√n을 한 칸으로 재고 μ를 0에 놓으면 standard normal Z가 됩니다.</p>
+      <div class="dm" data-tex="Z = \frac{\Cv{\bar X} - \mu}{\sigma/\sqrt n} \sim \mathcal N(0, 1)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="standard normal의 가운데 0.95와 양쪽 꼬리 0.025"></canvas>
+      <p class="dt">Z가 −1.96과 1.96 사이에 들 확률은 0.95 (초록). 양쪽 꼬리는 0.025씩 (빨강).</p>
+      <div class="dm" data-tex="P(\Cr{-1.96} \le Z \le \Cr{1.96}) = \Cg{0.95}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="x̄ 둘레의 구간이 μ를 덮는 그림"></canvas>
+      <p class="dt">부등식을 μ에 대해 풀면 구간의 양 끝이 random이 되고 μ가 가운데 놓입니다: 이것이 95% confidence interval.</p>
+      <div class="dm" data-tex="P\Big(\Cv{\bar X} - 1.96\tfrac{\sigma}{\sqrt n} \le \mu \le \Cv{\bar X} + 1.96\tfrac{\sigma}{\sqrt n}\Big) = \Cg{0.95}"></div></div>
+  </div>
+  <p class="derive-cap">같은 방법으로 어떤 confidence level이든: <span class="m" data-tex="\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n">\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n</span>. 확률 0.95는 '구간이 μ를 덮는다'는 event에 붙어 있고, 움직이는 것은 μ가 아니라 구간입니다 (5절).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>confidence level button을 누르면, 위 그림의 초록 가운데 넓이가 그 확률이 되도록 ±z가 움직입니다 (90% → 1.6449, 95% → 1.9600, 99% → 2.5758).</li>
+      <li>아래 그림은 측정 평균 <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span> mV를 가운데 둔 구간입니다. confidence를 높이면 구간이 넓어집니다.</li>
+      <li>n을 바꿔 보세요: 구간 폭은 1/√n으로 줄어듭니다 (95%에서 n = 4 → ±0.49, n = 16 → ±0.245, n = 40 → ±0.155 mV).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3c"><span>confidence level</span>
+        <button type="button" data-v="0.8" aria-pressed="false">80%</button>
+        <button type="button" data-v="0.9" aria-pressed="false">90%</button>
+        <button type="button" data-v="0.95" aria-pressed="true">95%</button>
+        <button type="button" data-v="0.99" aria-pressed="false">99%</button>
+        <button type="button" data-v="0.999" aria-pressed="false">99.9%</button>
+      </div>
+      <label>n <input type="range" id="i3n" min="2" max="64" step="1" value="10"><output id="o3n"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="standard normal의 가운데 넓이와 ±z, 그리고 mV 축 위의 confidence interval"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\bar X_n} \pm z_{\alpha/2}\,\frac{\sigma}{\sqrt n}, \qquad z_{0.05} = 1.6449\ (90\%), \quad z_{0.025} = 1.9600\ (95\%), \quad z_{0.005} = 2.5758\ (99\%)"></div>
+  <p class="say">쉽게 말하면: '<span class="m" data-tex="\bar X">\bar X</span>는 μ에서 1.96 SE보다 멀리 떨어지는 일이 드물다 (5%)'를 뒤집으면 'μ는 <span class="m" data-tex="\bar X">\bar X</span>에서 1.96 SE 안에 있을 것이다'가 됩니다. 거리는 대칭이라 누가 누구 근처에 있는지만 바꿔 말한 것입니다. 이렇게 만든 구간은 숫자 하나보다 정직합니다: 측정이 적거나 noise가 크면 구간이 넓어져 '아직 잘 모른다'를 그대로 보여 줍니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>측정 10개, <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span> mV, σ = 0.5 mV: SE = <span class="m" data-tex="0.5/\sqrt{10} = 0.1581">0.5/\sqrt{10} = 0.1581</span> mV, 95% 구간 <span class="m" data-tex="2.15 \pm 1.96 \times 0.1581 = 2.15 \pm 0.3099">2.15 \pm 1.96 \times 0.1581 = 2.15 \pm 0.3099</span> → [1.840, 2.460] mV.</li>
+      <li>같은 data로 90%: ±0.2601 → [1.890, 2.410]; 99%: ±0.4073 → [1.743, 2.557].</li>
+      <li>구간 폭을 반으로 줄이려면 n을 4배: n = 40이면 95% margin은 0.1550 mV (n = 10일 때 0.3099의 반).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III), <b>B&amp;H 5.4</b> (Normal). ENEE 324 주제: Introduction to parameter estimation via sample mean, confidence intervals.</p>
+  <p class="key"><b>기억할 한 줄.</b> σ를 알면 95% 구간 = <span class="m" data-tex="\bar X \pm 1.96\,\sigma/\sqrt n">\bar X \pm 1.96\,\sigma/\sqrt n</span>.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="σ를 모를 때: t"><span class="no">4</span>σ를 모를 때: Student t</h2>
+  <div class="ask"><p class="tag">질문</p><p>datasheet가 없어 σ도 data에서 추정해야 한다면 (<span class="m" data-tex="s = 0.42492">s = 0.42492</span> mV), 1.96을 그대로 써도 될까요? 측정이 5개뿐이라면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="T = \frac{\bar X - \mu}{S/\sqrt n}">T = \frac{\bar X - \mu}{S/\sqrt n}</span></dt><dd>σ 자리에 S를 넣은 표준화. data가 Gaussian이면 t distribution (df = n − 1)을 따릅니다.</dd>
+    <dt><span class="m" data-tex="t_{\alpha/2,\,n-1}">t_{\alpha/2,\,n-1}</span></dt><dd>t distribution에서 오른쪽 꼬리 넓이가 α/2인 점. n이 작을수록 1.96보다 큽니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 n을 고르면 df = n − 1인 t distribution (파랑)과 standard normal (회색 점선)이 겹쳐 그려집니다. t는 꼬리가 두껍습니다: S가 σ보다 작게 나오는 경우가 있어서입니다.</li>
+      <li>빨간 선 ±<span class="m" data-tex="t_{0.025,n-1}">t_{0.025,n-1}</span> 바깥 넓이가 5%입니다. n = 5이면 2.7764, n = 10이면 2.2622로 1.96 (파란 점선)보다 바깥에 있습니다.</li>
+      <li>오른쪽 그림은 n에 따른 <span class="m" data-tex="t_{0.025,n-1}">t_{0.025,n-1}</span>입니다. n = 30이면 2.0452로 1.96에 가까워집니다. n = 2이면 12.7062로 그림 밖입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i4n" min="2" max="40" step="1" value="5"><output id="o4n"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="t distribution과 standard normal, 그리고 n에 따른 t의 critical value"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="T = \frac{\Cv{\bar X_n} - \mu}{S/\sqrt n} \sim t_{n-1}, \qquad \Cv{\bar X_n} \pm \Cr{t_{\alpha/2,\,n-1}}\,\frac{S}{\sqrt n}"></div>
+  <p class="say">쉽게 말하면: σ 대신 S를 쓰면 불확실한 것이 하나 더 생깁니다. S가 우연히 작게 나오면 구간이 너무 좁아지므로, 그 위험만큼 critical value를 키워 둔 것이 t입니다. 측정이 많으면 S가 σ에 거의 붙어 t ≈ z가 되지만, 측정이 몇 개뿐이면 차이가 큽니다 (n = 2이면 12.7062).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>ADC 측정 10개: <span class="m" data-tex="\bar x = 2.15">\bar x = 2.15</span>, <span class="m" data-tex="s = 0.42492">s = 0.42492</span>, <span class="m" data-tex="s/\sqrt{10} = 0.13437">s/\sqrt{10} = 0.13437</span>. <span class="m" data-tex="t_{0.025,9} = 2.2622">t_{0.025,9} = 2.2622</span> → margin 0.3040 → 95% 구간 [1.846, 2.454] mV.</li>
+      <li>여기서 1.96을 쓰면 margin 0.2634 → [1.887, 2.413]으로 좁아지지만, 이런 구간이 μ를 덮을 확률은 <span class="m" data-tex="P(|T_9| \le 1.96) = 0.9184">P(|T_9| \le 1.96) = 0.9184</span>뿐입니다.</li>
+      <li><span class="m" data-tex="t_{0.025,\,df}">t_{0.025,\,df}</span>: df = 1 → 12.7062, 2 → 4.3027, 4 → 2.7764, 9 → 2.2622, 15 → 2.1314, 29 → 2.0452, 39 → 2.0227, ∞ → 1.9600.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.4</b> (Chi-Square and Student-t), <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>기억할 한 줄.</b> σ를 모르면 <span class="m" data-tex="\bar X \pm t_{\alpha/2,n-1} S/\sqrt n">\bar X \pm t_{\alpha/2,n-1} S/\sqrt n</span>; n이 작을수록 t가 z보다 크다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="95%의 뜻"><span class="no">5</span>'95%'가 뜻하는 것: 구간 100개</h2>
+  <div class="ask"><p class="tag">질문</p><p>구간 [1.846, 2.454] mV를 얻었다면 'μ가 이 안에 있을 확률이 95%'일까요? μ는 정해진 값인데, 95%라는 확률은 무엇에 붙어 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>coverage</dt><dd>같은 방법으로 구간을 아주 많이 만들 때 μ를 덮는 비율. 방법이 맞으면 95%.</dd>
+    <dt>놓침</dt><dd>μ가 구간 밖에 있는 경우 (빨강). 100개 중 평균 5개.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>처음 그림은 실험 100번의 구간입니다. '▶ 재생'을 누르면 실험 (측정 n개)을 되풀이하며 새 구간을 하나씩 위에서부터 쌓습니다. 파란 세로선이 참 μ = 2 mV, 빨간 구간은 μ를 놓친 것입니다.</li>
+      <li>100개가 차면 놓친 개수를 세고 새 100개를 시작합니다. 놓친 수는 대개 2–8개이고 (이론 Bin(100, 0.05)에서 이 범위의 확률 0.8998), 지금까지의 비율은 95%에 다가갑니다.</li>
+      <li>방법을 '1.96 × s (잘못)'으로 바꾸고 n = 5로 두세요: 덮는 비율이 약 88% (이론 0.8784)로 떨어집니다. 't'로 바꾸면 n이 작아도 95%가 돌아옵니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>방법</span>
+        <button type="button" data-v="z" aria-pressed="false">z (σ를 앎)</button>
+        <button type="button" data-v="t" aria-pressed="true">t (σ를 모름)</button>
+        <button type="button" data-v="w" aria-pressed="false">1.96 × s (잘못)</button>
+      </div>
+      <label>n <input type="range" id="i5n" min="2" max="30" step="1" value="5"><output id="o5n"></output></label>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (구간 10개)</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="실험마다 만든 confidence interval 100개와 참 평균 선; 놓친 구간은 빨강"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\text{interval covers } \mu) = P\Big(|\Cv{\bar X_n} - \mu| \le z_{0.025}\tfrac{\sigma}{\sqrt n}\Big) = 0.95 \quad (\text{before the data are seen})"></div>
+  <p class="say">쉽게 말하면: 95%는 구간을 만드는 '방법'의 성적입니다. 측정하기 전에는 구간의 끝이 random이라 '덮을 확률 95%'가 맞는 말입니다. 측정을 마쳐 숫자가 정해진 구간 [1.846, 2.454]는 μ를 덮었거나 못 덮었거나 둘 중 하나입니다. 다만 우리는 어느 쪽인지 모르고, 이 방법이 100번 중 약 95번 맞는다는 것을 압니다. 그래서 '95% confidence'라고 부르고 '95% 확률'이라고는 하지 않습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>구간 100개 중 놓친 수는 Bin(100, 0.05): 평균 5, standard deviation 2.179, 정확히 5개일 확률 0.1800, 10개 이상일 확률 0.0282.</li>
+      <li>'1.96 × s'의 실제 coverage <span class="m" data-tex="P(|T_{n-1}| \le 1.96)">P(|T_{n-1}| \le 1.96)</span>: n = 2 → 0.6997, 3 → 0.8109, 5 → 0.8784, 10 → 0.9184, 30 → 0.9403.</li>
+      <li>100개 중 하나도 놓치지 않을 확률은 <span class="m" data-tex="0.95^{100} = 0.0059">0.95^{100} = 0.0059</span>: 모두 덮었다면 오히려 구간이 너무 넓은지 의심해 볼 만합니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III). ENEE 324 주제: confidence intervals.</p>
+  <p class="key"><b>기억할 한 줄.</b> 95%는 방법의 성적: 같은 방법으로 만든 구간 100개 중 약 95개가 μ를 덮는다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="측정 횟수, BER"><span class="no">6</span>측정 횟수 정하기와 BER 추정</h2>
+  <div class="ask"><p class="tag">질문</p><p>DC offset을 ±0.1 mV 안으로 (95%) 알고 싶다면 몇 번 측정해야 할까요? bit 오류를 세어 BER을 추정할 때는 몇 bit를 보내야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>E</dt><dd>원하는 margin of error (구간 폭의 반).</dd>
+    <dt><span class="m" data-tex="\hat p = k/N">\hat p = k/N</span></dt><dd>N bit 중 오류 k개일 때 BER의 추정값. <span class="m" data-tex="\mathrm{SE} \approx \sqrt{\hat p(1-\hat p)/N}">\mathrm{SE} \approx \sqrt{\hat p(1-\hat p)/N}</span>.</dd>
+    <dt>rule of three</dt><dd>오류가 0개면 BER의 95% 위쪽 한계 ≈ 3/N.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 noise σ와 원하는 margin E를 고르세요. 파란 선은 n에 따른 margin <span class="m" data-tex="z\sigma/\sqrt n">z\sigma/\sqrt n</span> (두 축 모두 log), 빨간 선은 목표 E입니다.</li>
+      <li>두 선이 만나는 곳 (초록 점)이 필요한 측정 횟수입니다. σ = 0.5 mV, E = 0.1 mV, 95%이면 96.04 → 97번.</li>
+      <li>E를 반으로 (0.05 mV) 줄이면 n은 4배 (385). log–log 그림에서 margin은 기울기 −1/2인 직선이라 이것이 바로 보입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ (mV) <input type="range" id="i6s" min="0.1" max="2" step="0.05" value="0.5"><output id="o6s"></output></label>
+      <label>E (mV) <input type="range" id="i6e" min="0.02" max="0.5" step="0.01" value="0.1"><output id="o6e"></output></label>
+      <div class="seg" id="i6c"><span>confidence</span>
+        <button type="button" data-v="0.9" aria-pressed="false">90%</button>
+        <button type="button" data-v="0.95" aria-pressed="true">95%</button>
+        <button type="button" data-v="0.99" aria-pressed="false">99%</button>
+      </div>
+    </div>
+    <canvas id="cv6" aria-label="측정 횟수에 따른 margin of error와 목표선 (log–log)"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>BER 시험기: '▶ 재생'을 누르면 bit를 계속 보내며 (가로축은 보낸 bit 수, log) 오류를 셉니다. 주황 선은 추정값 <span class="m" data-tex="\hat p = k/N">\hat p = k/N</span>, 주황 띠는 95% 구간, 파란 선은 참 BER입니다.</li>
+      <li>오류가 아직 0개일 때는 빨간 점선 3/N (rule of three)만 내려옵니다: 'BER은 이보다 작다'까지만 말할 수 있습니다.</li>
+      <li>오류가 약 100개 쌓이면 (초록 점) 띠 폭의 반이 약 ±20%가 됩니다 (<span class="m" data-tex="(1.96/0.2)^2 = 96.04">(1.96/0.2)^2 = 96.04</span>). 참 BER을 바꿔 보세요: BER이 작을수록 같은 precision에 더 많은 bit가 필요합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6p"><span>참 BER</span>
+        <button type="button" data-v="0.001" aria-pressed="false">10⁻³</button>
+        <button type="button" data-v="0.0001" aria-pressed="true">10⁻⁴</button>
+        <button type="button" data-v="0.00001" aria-pressed="false">10⁻⁵</button>
+      </div>
+      <button type="button" id="b6p">▶ 재생</button><button type="button" id="b6r">처음으로</button>
+    </div>
+    <canvas id="cv6b" aria-label="bit를 보낼수록 좁아지는 BER 추정값과 그 95% 구간, rule of three 선"></canvas>
+    <div class="read" id="r6b" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="n = \Big\lceil \Big(\frac{z_{\alpha/2}\,\sigma}{E}\Big)^2 \Big\rceil, \qquad \Cv{\hat p} \pm 1.96\sqrt{\frac{\hat p(1-\hat p)}{N}}, \qquad k = 0:\ \ p < \frac{-\ln 0.05}{N} \approx \Cr{\frac{3}{N}}"></div>
+  <p class="say">쉽게 말하면: margin은 <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span>으로 줄어서 precision은 비쌉니다. 한 자리 더 정확히 (1/10) 알려면 측정이 100배 필요합니다. BER도 같은 원리인데, 중요한 것은 보낸 bit 수가 아니라 센 오류 수입니다: 상대 오차가 대략 <span class="m" data-tex="1.96/\sqrt k">1.96/\sqrt k</span>라서 오류를 100개쯤 세야 ±20%입니다. 오류가 하나도 없으면 'BER = 0'이라고 하지 않고 '95%로 3/N보다 작다'고 말합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 0.5 mV, 95%: E = 0.1 → <span class="m" data-tex="(1.96 \times 0.5/0.1)^2 = 96.04">(1.96 \times 0.5/0.1)^2 = 96.04</span> → 97번; E = 0.05 → 384.15 → 385번; E = 0.1이라도 99%면 165.87 → 166번.</li>
+      <li><span class="m" data-tex="10^6">10^6</span> bit에 오류 37개: <span class="m" data-tex="\hat p = 3.7 \times 10^{-5}">\hat p = 3.7 \times 10^{-5}</span>, SE = <span class="m" data-tex="6.08 \times 10^{-6}">6.08 \times 10^{-6}</span>, 95% 구간 [2.51, 4.89] × <span class="m" data-tex="10^{-5}">10^{-5}</span> (폭의 반 ±32%, <span class="m" data-tex="1.96/\sqrt{37} = 0.3222">1.96/\sqrt{37} = 0.3222</span>).</li>
+      <li>오류 0개로 'BER &lt; <span class="m" data-tex="10^{-12}">10^{-12}</span>' (95%)를 보이려면 <span class="m" data-tex="2.996 \times 10^{12}">2.996 \times 10^{12}</span> bit: 10 Gb/s link로 299.6초 (약 5분). <span class="m" data-tex="10^{-9}">10^{-9}</span>이면 0.2996초.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 10.3</b> (central limit theorem: 구간에 normal을 쓰는 근거), <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="n = (z\sigma/E)^2">n = (z\sigma/E)^2</span>: precision 2배에 측정 4배. BER은 오류를 약 100개 세면 ±20%; 오류 0개면 '3/N보다 작다'.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="0/1 판정"><span class="no">7</span>0/1 판정 = hypothesis test: ML과 MAP</h2>
+  <div class="ask"><p class="tag">질문</p><p>on-off keying receiver는 '0'이면 0 mV, '1'이면 A = 3 mV를 받는데, 여기에 noise σ = 1 mV가 더해집니다. 받은 값 y가 얼마 이상이면 '1'이라고 해야 할까요? '1'이 10번에 1번만 온다면 기준을 바꿔야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="H_0">H₀</span>, <span class="m" data-tex="H_1">H₁</span></dt><dd>두 hypothesis: <span class="m" data-tex="H_0">H₀</span> = '0을 보냈다' (<span class="m" data-tex="Y \sim \mathcal N(0, \sigma^2)">Y \sim \mathcal N(0, \sigma^2)</span>), <span class="m" data-tex="H_1">H₁</span> = '1을 보냈다' (<span class="m" data-tex="Y \sim \mathcal N(A, \sigma^2)">Y \sim \mathcal N(A, \sigma^2)</span>). prior는 <span class="m" data-tex="\pi_0">π₀</span>, <span class="m" data-tex="\pi_1">π₁</span>.</dd>
+    <dt>γ (threshold)</dt><dd><span class="m" data-tex="y &gt; \gamma">y &gt; \gamma</span>이면 '1'로 판정.</dd>
+    <dt>α, β</dt><dd>type I error (false alarm) <span class="m" data-tex="\alpha = P(Y &gt; \gamma \mid H_0)">\alpha = P(Y &gt; \gamma \mid H_0)</span>, type II error (miss) <span class="m" data-tex="\beta = P(Y \le \gamma \mid H_1)">\beta = P(Y \le \gamma \mid H_1)</span>.</dd>
+    <dt>ML, MAP</dt><dd>ML은 likelihood <span class="m" data-tex="f(y \mid H_i)">f(y \mid H_i)</span>가 큰 쪽, MAP은 posterior (prior × likelihood)가 큰 쪽을 고릅니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 그림은 prior를 곱한 두 bell <span class="m" data-tex="\pi_0 f_0">\pi_0 f_0</span>, <span class="m" data-tex="\pi_1 f_1">\pi_1 f_1</span>과 threshold γ (빨간 세로선)입니다. 빨간 넓이 = type I (0인데 1로), 주황 넓이 = type II (1인데 0으로). slider나 빨간 선을 끌어 γ를 움직이면 한 넓이가 줄 때 다른 넓이가 늡니다.</li>
+      <li>아래 곡선은 전체 error 확률 <span class="m" data-tex="P_e = \pi_0\alpha + \pi_1\beta">P_e = \pi_0\alpha + \pi_1\beta</span>입니다. <span class="m" data-tex="\pi_0">π₀</span> = 0.5이면 최소는 가운데 γ = 1.5 mV (ML = MAP), <span class="m" data-tex="P_e = Q(1.5) = 0.0668">P_e = Q(1.5) = 0.0668</span>.</li>
+      <li><span class="m" data-tex="\pi_0">π₀</span> = 0.9를 누르고 'MAP threshold'를 누르세요: γ가 2.2324 mV로 옮겨 가고 <span class="m" data-tex="P_e">P_e</span>는 0.0337로 반이 됩니다. 'ML threshold' (1.5 mV)는 prior를 무시해서 0.0668에 머뭅니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7p"><span><span class="m" data-tex="\pi_0">π₀</span></span>
+        <button type="button" data-v="0.5" aria-pressed="true">0.5</button>
+        <button type="button" data-v="0.8" aria-pressed="false">0.8</button>
+        <button type="button" data-v="0.9" aria-pressed="false">0.9</button>
+        <button type="button" data-v="0.99" aria-pressed="false">0.99</button>
+      </div>
+      <label>γ (mV) <input type="range" id="i7g" min="-1" max="5" step="0.01" value="1.5"><output id="o7g"></output></label>
+      <button type="button" id="b7ml">ML threshold</button><button type="button" id="b7map">MAP threshold</button>
+    </div>
+    <canvas id="cv7" aria-label="prior를 곱한 두 Gaussian bell, threshold, 두 오류의 넓이와 전체 error 확률 곡선"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="MAP threshold 유도 띠: posterior 비교, likelihood ratio, log를 취해 풀기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="prior를 곱한 두 bell과 '1'로 판정하는 영역"></canvas>
+      <p class="dt">y를 받았을 때 각 posterior는 prior × likelihood에 비례합니다 (Bayes). 더 큰 쪽을 고르면 틀릴 확률이 가장 작습니다: 초록 = '1'로 판정하는 곳 (<span class="m" data-tex="\pi_0">π₀</span> = 0.9).</p>
+      <div class="dm" data-tex="\text{decide 1 if}\ \ \Cg{\pi_1 f_1(y)} > \pi_0 f_0(y)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="log 눈금의 likelihood ratio 직선과 수평선 9"></canvas>
+      <p class="dt">두 Gaussian의 비 (likelihood ratio)는 y의 exponential 함수라 log 눈금에서 직선입니다. 수평선 <span class="m" data-tex="\pi_0">π₀</span>/<span class="m" data-tex="\pi_1">π₁</span> = 9를 넘는 곳부터 '1'.</p>
+      <div class="dm" data-tex="\Lambda(y) = \frac{f_1(y)}{f_0(y)} = e^{(Ay - A^2/2)/\sigma^2} > \frac{\pi_0}{\pi_1}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="가운데 A/2에서 0.7324만큼 밀린 MAP threshold"></canvas>
+      <p class="dt">log를 취해 y에 대해 풀면 threshold가 나옵니다: 가운데 A/2에서 (σ²/A) ln(<span class="m" data-tex="\pi_0">π₀</span>/<span class="m" data-tex="\pi_1">π₁</span>) = 0.7324만큼 드문 쪽으로 밀립니다.</p>
+      <div class="dm" data-tex="\Cr{\gamma_{\mathrm{MAP}}} = \frac{A}{2} + \frac{\sigma^2}{A}\ln\frac{\pi_0}{\pi_1} = 1.5 + \frac{\ln 9}{3} = 2.2324"></div></div>
+  </div>
+  <p class="derive-cap"><span class="m" data-tex="\pi_0">π₀</span> = <span class="m" data-tex="\pi_1">π₁</span>이면 ln 1 = 0이라 MAP = ML = A/2입니다. ML은 prior를 모를 때 (또는 같을 때)의 판정이고, MAP은 prior를 알 때 전체 error 확률을 가장 작게 합니다. α를 먼저 정해 두는 방식 (α = 0.01 → γ = 2.3263 mV)이 classical hypothesis test입니다.</p>
+  <div class="eq" data-tex="\Cr{\alpha(\gamma)} = Q\Big(\frac{\gamma}{\sigma}\Big), \qquad \Co{\beta(\gamma)} = \Phi\Big(\frac{\gamma - A}{\sigma}\Big), \qquad \Cb{P_e(\gamma)} = \pi_0\,\Cr{\alpha(\gamma)} + \pi_1\,\Co{\beta(\gamma)}"></div>
+  <p class="say">쉽게 말하면: threshold를 올리면 false alarm (α)은 줄고 miss (β)는 늘어, 둘을 한꺼번에 줄일 수는 없습니다. 어디서 멈출지는 무엇이 더 자주 오는지 (prior)와 어느 실수가 더 비싼지에 달렸습니다. '1'이 드물면 '1'이라고 말하기 전에 더 확실한 증거를 요구하는 것이 맞습니다: 그래서 MAP threshold가 A 쪽으로 밀립니다. 통계의 hypothesis test도 같은 그림입니다: <span class="m" data-tex="H_0">H₀</span> = 기본 가정, α = significance level (<span class="m" data-tex="H_0">H₀</span>가 참인데 버릴 확률), 1 − β = power.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>A = 3 mV, σ = 1 mV, <span class="m" data-tex="\pi_0">π₀</span> = <span class="m" data-tex="\pi_1">π₁</span>: γ = 1.5 mV, α = β = Q(1.5) = 0.0668, <span class="m" data-tex="P_e = 0.0668">P_e = 0.0668</span>.</li>
+      <li><span class="m" data-tex="\pi_0">π₀</span> = 0.9: <span class="m" data-tex="\gamma_{\mathrm{MAP}} = 1.5 + \ln 9/3 = 2.2324">\gamma_{\mathrm{MAP}} = 1.5 + \ln 9/3 = 2.2324</span> mV, α = 0.0128, β = 0.2214, <span class="m" data-tex="P_e = 0.9 \times 0.0128 + 0.1 \times 0.2214 = 0.0337">P_e = 0.9 \times 0.0128 + 0.1 \times 0.2214 = 0.0337</span> (ML threshold로는 0.0668). <span class="m" data-tex="\pi_0">π₀</span> = 0.8이면 γ = 1.9621, <span class="m" data-tex="P_e">P_e</span> = 0.0498.</li>
+      <li>false alarm을 α = 0.01로 묶으면 γ = σ Q⁻¹(0.01) = 2.3263 mV, β = Φ(−0.6737) = 0.2503. α = 0.05면 γ = 1.6449, β = 0.0877.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (Bayes' rule), <b>B&amp;H 5.4</b> (Normal), <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II), <b>L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>기억할 한 줄.</b> threshold를 올리면 α는 줄고 β는 는다. MAP: <span class="m" data-tex="\gamma = A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)">\gamma = A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)</span>, prior가 같으면 ML = A/2.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="p-value"><span class="no">8</span>p-value 맛보기</h2>
+  <div class="ask"><p class="tag">질문</p><p>calibration 뒤 ADC offset은 0 mV여야 합니다 (<span class="m" data-tex="H_0">H₀</span>: μ = 0). 측정 25개 (σ = 0.5 mV)의 평균이 0.21 mV라면 offset이 남아 있다고 말할 수 있을까요? 우연히 이 정도 값이 나올 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>test statistic z</dt><dd><span class="m" data-tex="z = (\bar x - \mu_0)/(\sigma/\sqrt n)">z = (\bar x - \mu_0)/(\sigma/\sqrt n)</span>: <span class="m" data-tex="H_0">H₀</span>의 값에서 SE 몇 개만큼 떨어졌나.</dd>
+    <dt>p-value</dt><dd><span class="m" data-tex="H_0">H₀</span>가 참이라면 지금 것만큼 (또는 더) 극단적인 결과가 나올 확률. 양쪽이면 <span class="m" data-tex="2Q(|z|)">2Q(|z|)</span>.</dd>
+    <dt>significance level α</dt><dd>p < α이면 H₀를 버립니다 (reject). 흔히 0.05.</dd>
+    <dt>power</dt><dd><span class="m" data-tex="H_1">H₁</span>이 참일 때 <span class="m" data-tex="H_0">H₀</span>를 버릴 확률 = 1 − β.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 측정 평균 <span class="m" data-tex="\bar x">\bar x</span>를 고르면 왼쪽 그림에 z (보라)와 양쪽 꼬리 (빨강)가 나옵니다. 빨간 넓이가 p-value입니다. <span class="m" data-tex="\bar x = 0.21">\bar x = 0.21</span> mV이면 z = 2.10, p = 0.0357.</li>
+      <li>'▶ 재생'은 실험 (측정 25개)을 계속 되풀이해 p-value의 histogram을 쌓습니다. 참 offset이 0 (<span class="m" data-tex="H_0">H₀</span>가 참)이면 histogram이 평평합니다 (uniform): p < 0.05가 정확히 5%입니다.</li>
+      <li>참 offset을 0.1 mV, 0.2 mV로 바꾸면 p-value가 0 쪽으로 몰립니다. p < 0.05인 비율 (power)은 이론으로 0.1701, 0.5160입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\bar x">\bar x</span> (mV) <input type="range" id="i8x" min="-0.4" max="0.4" step="0.01" value="0.21"><output id="o8x"></output></label>
+      <div class="seg" id="i8h"><span>참 offset</span>
+        <button type="button" data-v="0" aria-pressed="true">0 (<span class="m" data-tex="H_0">H₀</span> 참)</button>
+        <button type="button" data-v="0.1" aria-pressed="false">0.1 mV</button>
+        <button type="button" data-v="0.2" aria-pressed="false">0.2 mV</button>
+      </div>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="관측한 z와 양쪽 꼬리 넓이 (p-value), 그리고 되풀이한 실험의 p-value histogram"></canvas>
+    <div class="read tex" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="z = \frac{\Cv{\bar x} - \mu_0}{\sigma/\sqrt n} = \frac{0.21 - 0}{0.5/\sqrt{25}} = 2.10, \qquad \Cr{p} = 2Q(|z|) = 0.0357 < 0.05"></div>
+  <p class="say">쉽게 말하면: p-value는 '<span class="m" data-tex="H_0">H₀</span>가 맞다면, 이만큼 놀라운 data가 나올 확률'입니다. 작으면 <span class="m" data-tex="H_0">H₀</span>와 data가 잘 안 맞는다는 뜻이라 <span class="m" data-tex="H_0">H₀</span>를 버립니다. 하지만 p-value는 '<span class="m" data-tex="H_0">H₀</span>가 참일 확률'이 아닙니다: <span class="m" data-tex="H_0">H₀</span>가 참이어도 p는 0과 1 사이에 고르게 흩어지므로 20번에 1번은 0.05 아래로 나옵니다. 그리고 p &gt; 0.05는 'offset이 0이다'의 증거가 아니라 '이 data로는 가를 수 없다'는 뜻입니다. 95% confidence interval과의 관계: p < 0.05 ⇔ μ₀가 95% 구간 밖.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="\bar x = 0.21">\bar x = 0.21</span> mV, SE = 0.5/5 = 0.1: z = 2.10, p = 0.0357 → 5% 수준에서 <span class="m" data-tex="H_0">H₀</span>를 버립니다. 95% 구간 [0.014, 0.406]도 0을 포함하지 않습니다.</li>
+      <li><span class="m" data-tex="\bar x = 0.15">\bar x = 0.15</span>: z = 1.50, p = 0.1336 → 버리지 못함 (구간 [−0.046, 0.346]이 0을 포함). <span class="m" data-tex="\bar x = 0.30">\bar x = 0.30</span>: z = 3.00, p = 0.0027.</li>
+      <li>power (α = 0.05, n = 25): 참 offset 0.1 mV → <span class="m" data-tex="Q(0.96) + Q(2.96) = 0.1701">Q(0.96) + Q(2.96) = 0.1701</span>, 0.2 mV → 0.5160, 0.3 mV → 0.8508. 작은 offset을 잡으려면 측정을 늘려야 합니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>MIT 6.041SC L23–25</b> (Classical Inference I–III).</p>
+  <p class="key"><b>기억할 한 줄.</b> p-value = <span class="m" data-tex="H_0">H₀</span> 아래서 이만큼 극단적일 확률; p < α면 H₀를 버림 ⇔ μ₀가 구간 밖. 'H₀가 참일 확률'이 아니다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 온도 sensor의 noise가 σ = 2 mV이고 25번 측정해 평균을 냅니다. standard error는? <span class="m" data-tex="\bar X">\bar X</span>가 참값에서 1 mV보다 멀리 떨어질 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="2/\sqrt{25} = 0.40">2/\sqrt{25} = 0.40</span> mV.</li>
+      <li>1 mV = 2.5 SE이므로 <span class="m" data-tex="P(|\bar X - \mu| &gt; 1) = 2Q(2.5) = 0.0124">P(|\bar X - \mu| &gt; 1) = 2Q(2.5) = 0.0124</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> 측정 다섯 개 4.1, 3.8, 4.4, 4.0, 3.7에서 <span class="m" data-tex="\bar x">\bar x</span>, <span class="m" data-tex="s^2">s^2</span>, <span class="m" data-tex="s">s</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\bar x = 20.0/5 = 4.00">\bar x = 20.0/5 = 4.00</span>. 편차 0.1, −0.2, 0.4, 0, −0.3, 제곱합 0.30.</li>
+      <li><span class="m" data-tex="s^2 = 0.30/4 = 0.0750">s^2 = 0.30/4 = 0.0750</span>, <span class="m" data-tex="s = 0.27386">s = 0.27386</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 5로 나눠 0.06을 얻는 것: 그것은 <span class="m" data-tex="S_n^2">S_n^2</span>이고 평균적으로 σ²보다 작게 나옵니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> σ = 3을 아는 측정을 36번 해서 평균 50.2를 얻었습니다. 95% confidence interval은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="3/\sqrt{36} = 0.50">3/\sqrt{36} = 0.50</span>, margin = 1.96 × 0.50 = 0.98.</li>
+      <li>[49.22, 51.18].</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> P2의 data로 (σ를 모름) 평균의 95% confidence interval을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>df = 4, <span class="m" data-tex="t_{0.025,4} = 2.7764">t_{0.025,4} = 2.7764</span>.</li>
+      <li>margin = <span class="m" data-tex="2.7764 \times 0.27386/\sqrt 5 = 0.3400">2.7764 \times 0.27386/\sqrt 5 = 0.3400</span> → [3.660, 4.340].</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 측정 5개인데 1.96을 쓰는 것: 그런 구간은 μ를 0.8784의 확률로만 덮습니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> noise σ = 4 °C인 sensor로 평균을 ±0.5 °C 안으로 (99%) 알려면 몇 번 측정해야 할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="n = (2.5758 \times 4/0.5)^2 = 424.63">n = (2.5758 \times 4/0.5)^2 = 424.63</span>.</li>
+      <li>올림해서 425번.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 424로 내림하는 것: 그러면 margin이 0.5보다 조금 큽니다. 측정 횟수는 늘 올림합니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> <span class="m" data-tex="10^8">10^8</span> bit를 보내 오류 12개를 셌습니다. BER의 추정값과 95% 구간은? 구간이 넓은 이유는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\hat p = 1.2 \times 10^{-7}">\hat p = 1.2 \times 10^{-7}</span>, SE = <span class="m" data-tex="\sqrt{\hat p(1-\hat p)/N} = 3.46 \times 10^{-8}">\sqrt{\hat p(1-\hat p)/N} = 3.46 \times 10^{-8}</span>, margin = <span class="m" data-tex="6.79 \times 10^{-8}">6.79 \times 10^{-8}</span>.</li>
+      <li>구간 [0.521, 1.879] × <span class="m" data-tex="10^{-7}">10^{-7}</span>. 센 오류가 12개뿐이라 상대 오차가 <span class="m" data-tex="1.96/\sqrt{12} = 0.566">1.96/\sqrt{12} = 0.566</span> (±57%)입니다. precision을 높이려면 오류를 더 세야 합니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> on-off keying: A = 2 V, σ = 0.5 V. (a) 0과 1이 같은 확률일 때 threshold와 <span class="m" data-tex="P_e">P_e</span>는? (b) <span class="m" data-tex="\pi_1">π₁</span> = 0.25일 때 MAP threshold와 <span class="m" data-tex="P_e">P_e</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) γ = A/2 = 1 V, <span class="m" data-tex="P_e = Q(1/0.5) = Q(2) = 0.02275">P_e = Q(1/0.5) = Q(2) = 0.02275</span>.</li>
+      <li>(b) γ = <span class="m" data-tex="1 + (0.25/2)\ln 3 = 1.1373">1 + (0.25/2)\ln 3 = 1.1373</span> V. α = Q(2.2747) = 0.01146, β = Φ(−1.7253) = 0.04223.</li>
+      <li><span class="m" data-tex="P_e = 0.75 \times 0.01146 + 0.25 \times 0.04223 = 0.01916">P_e = 0.75 \times 0.01146 + 0.25 \times 0.04223 = 0.01916</span> (γ = 1 V로는 0.02275).</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: estimator 비교</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> <span class="m" data-tex="X_1, X_2, X_3">X_1, X_2, X_3</span>가 평균 μ, variance σ²인 iid일 때 estimator (a) <span class="m" data-tex="X_1">X_1</span>, (b) <span class="m" data-tex="(X_1 + X_2)/2">(X_1 + X_2)/2</span>, (c) <span class="m" data-tex="(X_1 + 2X_2)/3">(X_1 + 2X_2)/3</span>, (d) <span class="m" data-tex="(X_1 + X_2 + X_3)/2">(X_1 + X_2 + X_3)/2</span> 가운데 unbiased인 것은? 그중 variance가 가장 작은 것은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>expected value: (a) μ, (b) μ, (c) (μ + 2μ)/3 = μ, (d) 3μ/2. (d)만 biased.</li>
+      <li>variance: (a) σ², (b) σ²/2, (c) (1 + 4)σ²/9 = 5σ²/9 = 0.5556σ². 가장 작은 것은 (b).</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 무게를 다르게 주면 더 좋아 보이지만, 같은 정보를 가진 측정에는 같은 무게 (평균)가 variance를 가장 작게 합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: z 구간과 판단</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> 1 kΩ 저항 한 batch에서 20개를 재니 평균 1003.4 Ω였습니다. 저항 사이의 차이와 측정 noise를 합친 σ = 5 Ω을 안다고 할 때 95%와 99% confidence interval을 구하고, batch의 평균이 1000 Ω이라고 할 수 있는지 말하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>SE = <span class="m" data-tex="5/\sqrt{20} = 1.1180">5/\sqrt{20} = 1.1180</span> Ω.</li>
+      <li>95%: ±2.1913 → [1001.21, 1005.59]. 99%: ±2.8799 → [1000.52, 1006.28].</li>
+      <li>1000 Ω은 두 구간 모두 밖: batch 평균은 nominal value보다 높다고 판단합니다.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: t 구간</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> network packet 지연을 8번 쟀더니 평균 12.6 ms, s = 1.8 ms였습니다. 평균 지연의 95% 구간은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>df = 7, <span class="m" data-tex="t_{0.025,7} = 2.3646">t_{0.025,7} = 2.3646</span>, SE = <span class="m" data-tex="1.8/\sqrt 8 = 0.6364">1.8/\sqrt 8 = 0.6364</span> ms.</li>
+      <li>margin = 1.5048 → [11.095, 14.105] ms.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> s를 σ처럼 보고 1.96을 쓰는 것. 측정 8개에서는 구간이 너무 좁아집니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 비율의 측정 횟수</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E4.</b> packet loss 비율을 ±1% 안으로 (95%) 추정하려면 packet을 몇 개 봐야 할까요? (a) 비율을 전혀 모를 때 (b) 약 2%라고 알 때.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="n = z^2 p(1-p)/E^2">n = z^2 p(1-p)/E^2</span>. (a) p(1 − p)는 p = 0.5에서 가장 크므로 <span class="m" data-tex="n = 1.96^2 \times 0.25/0.01^2 = 9604">n = 1.96^2 \times 0.25/0.01^2 = 9604</span>.</li>
+      <li>(b) <span class="m" data-tex="1.96^2 \times 0.02 \times 0.98/0.01^2 = 752.95">1.96^2 \times 0.02 \times 0.98/0.01^2 = 752.95</span> → 753.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MAP threshold</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> A = 1 V, σ = 0.4 V인 on-off keying에서 <span class="m" data-tex="\pi_1">π₁</span> = 0.2입니다. (a) ML threshold와 그때의 <span class="m" data-tex="P_e">P_e</span> (b) MAP threshold와 α, β, <span class="m" data-tex="P_e">P_e</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) γ = 0.5 V, α = β = Q(0.5/0.4) = Q(1.25) = 0.10565, <span class="m" data-tex="P_e">P_e</span> = 0.10565.</li>
+      <li>(b) γ = <span class="m" data-tex="0.5 + (0.16/1)\ln 4 = 0.5 + 0.22181 = 0.72181">0.5 + (0.16/1)\ln 4 = 0.5 + 0.22181 = 0.72181</span> V.</li>
+      <li>α = Q(1.8045) = 0.03558, β = Φ(−0.6955) = 0.24338, <span class="m" data-tex="P_e = 0.8 \times 0.03558 + 0.2 \times 0.24338 = 0.07714">P_e = 0.8 \times 0.03558 + 0.2 \times 0.24338 = 0.07714</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> threshold를 드문 쪽 반대로 (0 쪽으로) 옮기는 것. '1'이 드물면 '1'이라고 말하기 어렵게, 즉 A 쪽으로 옮겨야 합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: p-value와 구간</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E6.</b> thermocouple amplifier의 offset이 0인지 시험합니다. σ = 0.8 μV, 측정 16개의 평균 0.45 μV. z와 p-value를 구하고, 5%와 1% 수준의 결론을 95%와 99% 구간과 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>SE = 0.8/4 = 0.2 μV, z = 0.45/0.2 = 2.25, p = 2Q(2.25) = 0.02445.</li>
+      <li>5% 수준: p < 0.05 → H₀를 버림. 95% 구간 [0.058, 0.842]도 0을 뺍니다.</li>
+      <li>1% 수준: p > 0.01 → 버리지 못함. 99% 구간 [−0.065, 0.965]는 0을 포함: 결론이 같습니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 'p = 0.024이니 offset이 0일 확률은 2.4%'라고 읽는 것. p-value는 <span class="m" data-tex="H_0">H₀</span>가 참일 때 data에 대한 확률이지, <span class="m" data-tex="H_0">H₀</span>에 대한 확률이 아닙니다.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch14_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">data에서 confidence interval</b> ADC 측정 10개로 <span class="m" data-tex="\bar x">\bar x</span>, s, t 구간과 z 구간을 구합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import stats
+x = np.array([2.3, 1.8, 2.6, 2.1, 1.5, 2.4, 2.0, 2.9, 1.7, 2.2])   # mV
+n, xbar, s = len(x), x.mean(), x.std(ddof=1)
+print(n, round(xbar, 4), round(s, 5), round(x.std(ddof=0), 5))
+t = stats.t.ppf(0.975, n - 1)
+m = t * s / np.sqrt(n)
+print(round(t, 4), round(m, 4), round(xbar - m, 3), round(xbar + m, 3))
+z = stats.norm.ppf(0.975)
+print(round(z, 4), round(z * 0.5 / np.sqrt(n), 4))   # σ = 0.5 mV를 알 때</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">10 2.15 0.42492 0.40311
+2.2622 0.304 1.846 2.454
+1.96 0.3099</p><p>첫 줄의 0.40311은 n으로 나눈 standard deviation (ddof=0)입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">coverage simulation</b> 측정 5개짜리 실험 100,000번으로 세 방법의 coverage를 잽니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import stats
+rng = np.random.default_rng(14)
+mu, sigma, n, R = 2.0, 0.5, 5, 100_000
+x = rng.normal(mu, sigma, size=(R, n))
+xbar, s = x.mean(axis=1), x.std(axis=1, ddof=1)
+t = stats.t.ppf(0.975, n - 1)
+cover = lambda half: np.mean(np.abs(xbar - mu) <= half)
+print(cover(1.96 * sigma / np.sqrt(n)))   # z, σ를 앎
+print(cover(t * s / np.sqrt(n)))          # t
+print(cover(1.96 * s / np.sqrt(n)))       # 1.96 × s (잘못)
+print(round(np.mean(s**2), 4), round(np.mean(x.var(axis=1)), 4))   # n − 1 대 n</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.95081
+0.9482
+0.878
+0.2499 0.1999</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 14로 얻은 값입니다. 이론: 0.95, 0.95, 0.8784, 그리고 σ² = 0.25와 <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">threshold 찾기</b> threshold를 0에서 4 mV까지 훑어 <span class="m" data-tex="P_e">P_e</span>가 가장 작은 곳을 찾고 MAP 식과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+A, sigma, p0 = 3.0, 1.0, 0.9
+g = np.linspace(0, 4, 4001)                      # threshold 후보 (mV)
+alpha = norm.sf(g / sigma)                       # P(1 판정 | 0 보냄)
+beta = norm.cdf((g - A) / sigma)                 # P(0 판정 | 1 보냄)
+Pe = p0 * alpha + (1 - p0) * beta
+i = Pe.argmin()
+print(round(g[i], 3), round(alpha[i], 4), round(beta[i], 4), round(Pe[i], 4))
+print(round(A / 2 + sigma**2 / A * np.log(p0 / (1 - p0)), 4))
+print(round(p0 * norm.sf(1.5) + (1 - p0) * norm.cdf(1.5 - A), 4))   # ML threshold 1.5</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">2.232 0.0128 0.2212 0.0337
+2.2324
+0.0668</p><p>첫 줄의 threshold는 0.001 mV 간격의 격자에서 찾은 값이라 식 (2.2324)과 조금 다르고, 그래서 β도 0.2212입니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="E[\bar X_n] = \mu">E[\bar X_n] = \mu</span>, <span class="m" data-tex="\mathrm{SE} = \sigma/\sqrt n">\mathrm{SE} = \sigma/\sqrt n</span>: 측정 4배 → 오차 반.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="S^2">S^2</span>은 n − 1로 나눠야 unbiased; n으로 나누면 <span class="m" data-tex="\frac{n-1}{n}\sigma^2">\frac{n-1}{n}\sigma^2</span>.</td></tr>
+      <tr><td class="num">3</td><td>σ를 알면 <span class="m" data-tex="\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n">\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n</span> (95%: 1.96).</td></tr>
+      <tr><td class="num">4</td><td>σ를 모르면 <span class="m" data-tex="\bar X \pm t_{\alpha/2,n-1} S/\sqrt n">\bar X \pm t_{\alpha/2,n-1} S/\sqrt n</span>; 작은 n에서 t ≫ z.</td></tr>
+      <tr><td class="num">5</td><td>95% = 방법의 성적: 구간 100개 중 약 95개가 μ를 덮는다.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="n = (z\sigma/E)^2">n = (z\sigma/E)^2</span>; BER은 오류 약 100개로 ±20%, 오류 0개면 < 3/N.</td></tr>
+      <tr><td class="num">7</td><td>α와 β는 서로 바뀐다; MAP threshold <span class="m" data-tex="A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)">A/2 + (\sigma^2/A)\ln(\pi_0/\pi_1)</span>.</td></tr>
+      <tr><td class="num">8</td><td>p = <span class="m" data-tex="H_0">H₀</span> 아래서 이만큼 극단적일 확률; p < 0.05 ⇔ μ₀가 95% 구간 밖.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean</td><td>측정 n개의 평균</td></tr>
+      <tr><td><span class="m" data-tex="S^2">S^2</span>, S</td><td>sample variance, sample standard deviation</td><td>n − 1로 나눈 흩어짐과 그 제곱근</td></tr>
+      <tr><td>σ/√n</td><td>standard error (SE)</td><td>sample mean의 standard deviation</td></tr>
+      <tr><td>unbiased</td><td>unbiased estimator</td><td>expected value가 참값과 같은 estimator</td></tr>
+      <tr><td>CI</td><td>confidence interval</td><td>참값을 덮도록 만든 random 구간</td></tr>
+      <tr><td>1 − α</td><td>confidence level</td><td>그런 구간이 참값을 덮는 비율</td></tr>
+      <tr><td><span class="m" data-tex="z_{\alpha/2}">z_{\alpha/2}</span>, <span class="m" data-tex="t_{\alpha/2,n-1}">t_{\alpha/2,n-1}</span></td><td>critical value (quantile)</td><td>오른쪽 꼬리 넓이가 α/2인 점</td></tr>
+      <tr><td>df</td><td>degrees of freedom</td><td>t distribution의 모양을 정하는 수 (n − 1)</td></tr>
+      <tr><td><span class="m" data-tex="H_0">H₀</span>, <span class="m" data-tex="H_1">H₁</span></td><td>null hypothesis, alternative hypothesis</td><td>기본 가정과 그 반대</td></tr>
+      <tr><td>α, β</td><td>type I error, type II error</td><td>false alarm과 miss의 확률</td></tr>
+      <tr><td>γ</td><td>decision threshold</td><td>이보다 크면 '1'로 판정</td></tr>
+      <tr><td>ML, MAP</td><td>maximum likelihood, maximum a posteriori</td><td>likelihood가 큰 쪽, posterior가 큰 쪽</td></tr>
+      <tr><td>p</td><td>p-value</td><td><span class="m" data-tex="H_0">H₀</span> 아래서 이만큼 극단적인 결과의 확률</td></tr>
+      <tr><td>1 − β</td><td>power</td><td><span class="m" data-tex="H_1">H₁</span>이 참일 때 <span class="m" data-tex="H_0">H₀</span>를 버릴 확률</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 15장 random process 입문. 지금까지 측정값들은 서로 독립이었지만, 시간에 따라 이어지는 noise 신호는 가까운 시각끼리 correlation이 있습니다. 그 correlation과 spectrum, 그리고 filter가 noise를 어떻게 바꾸는지를 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch14.js"></script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 4 · Discrete Random Variables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="4" data-base="ch04-discrete-rv">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 4 · PART II · WEEK 4</p>
+  <h1>Discrete Random Variables</h1>
+  <p class="topic">A random variable is a number attached to each outcome; PMF and CDF; Bernoulli; the binomial (bit errors in a packet) and the Galton board; the geometric (transmissions until success); the hypergeometric (sampling inspection for defects); the discrete uniform; how binomial and hypergeometric connect</p>
+  <p class="lead">Chapters 1–3 found probabilities of events. From this chapter on we attach a number to each outcome: the number of errors in a received word, the number of transmissions until success, the number of defectives in a sample. Such a number is a random variable, and we draw which values it takes with what probability (its distribution) as bars (the PMF) and as a staircase (the CDF). Then we derive the five discrete distributions engineers use most (Bernoulli, binomial, geometric, hypergeometric, discrete uniform), each straight from its story. The examples are bit errors in packets, retransmission (ARQ), sampling inspection of a lot of parts, and slot choice in random access.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 4 map" style="font-family: var(--sans);">
+      <defs><marker id="m4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Attach a number, draw it</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">X: Ω → ℝ</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Random variable</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">bars ↔ staircase</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② PMF · CDF</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">bit errors in a packet</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Bernoulli · binomial</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">sum of n Bernoulli steps</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Galton board</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">One distribution per story</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">tries until success?</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Geometric</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">inspect, no replacement</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Hypergeometric</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">m values, each 1/m</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Discrete uniform</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">agree for a large lot</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Binomial ≈ HGeom</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m4a)"/><path d="M376 81H394" marker-end="url(#m4a)"/><path d="M566 81H592" marker-end="url(#m4a)"/><path d="M186 173H204" marker-end="url(#m4a)"/><path d="M376 173H394" marker-end="url(#m4a)"/><path d="M566 173H592" marker-end="url(#m4a)"/><path d="M500 110V124H700V142" stroke-dasharray="3 3" marker-end="url(#m4a)"/></g>
+      <text x="508" y="137" font-size="10.5" fill="var(--muted)">compare with binomial</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Random variable"><span class="no">1</span>A random variable: a number attached to each outcome</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>When a 3-bit word arrives, the outcome is its error pattern (000, 001, …, 111). What we usually want, though, is a number such as 'how many errors'. How does that number relate to the outcome, and what is 'X = 2'?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>random variable <span class="m" data-tex="X">X</span></dt><dd>A function <span class="m" data-tex="X: \Omega \to \mathbb{R}">X: \Omega \to \mathbb{R}</span> that attaches one number <span class="m" data-tex="X(\omega)">X(\omega)</span> to each outcome <span class="m" data-tex="\omega">\omega</span>. Capital X is the random variable, small x a value.</dd>
+    <dt><span class="m" data-tex="\{X = x\}">\{X = x\}</span></dt><dd>The event made of the outcomes with <span class="m" data-tex="X(\omega) = x">X(\omega) = x</span>: the points whose arrows land on x.</dd>
+    <dt>discrete, support</dt><dd>A random variable is discrete if its values lie in a countable list such as 0, 1, 2, …; the set of values it can actually take is its support.</dd>
+    <dt><span class="m" data-tex="g(X)">g(X)</span></dt><dd>A function of a random variable is again a random variable (for example, whether the number of errors is odd).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The 8 points on the left are Ω (3-bit error patterns, a red 1 = a wrong bit). An arrow takes each point to one number on the vertical line at the right: this assignment is the random variable.</li>
+      <li>Click a number on the right (or a point on the left): the points that go there, the event {X = x}, turn green. The bar length is the sum of their probabilities, P(X = x).</li>
+      <li>Switch the random variable. On the same Ω, X (number of errors), D (1 if odd: caught by a parity check) and L (position of the first error) attach different numbers. The slider p is the bit-error probability.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1x"><span>Random variable</span>
+        <button type="button" data-v="X" aria-pressed="true">X = number of errors</button>
+        <button type="button" data-v="D" aria-pressed="false">D = 1 if odd</button>
+        <button type="button" data-v="L" aria-pressed="false">L = first error position</button>
+      </div>
+      <label>p <input type="range" id="i1p" min="0.05" max="0.5" step="0.05" value="0.1"><output id="o1p"></output></label>
+    </div>
+    <canvas id="cv1" aria-label="Arrows from the 8 three-bit error patterns to numbers on a line, with PMF bars"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X: \Omega \to \mathbb{R}, \qquad \Cg{\{X = x\}} = \{\omega \in \Omega : X(\omega) = x\}, \qquad p_X(x) = P(X = x) = \sum_{\omega:\, X(\omega) = x} P(\omega)"></div>
+  <p class="say">In words: despite its name, a random variable is neither random nor a variable; it is a rule (a function) that attaches a number to each outcome. What is random is which outcome occurs; apply the rule to it and you get a number. Several outcomes can go to the same number, so 'X = 2' is the event collecting the outcomes sent to 2, and its probability is the sum of their probabilities. A function of a random variable, such as D = (the remainder of X divided by 2), is again a random variable.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>X = number of errors, each bit wrong independently with p = 0.1: one pattern with k errors has probability <span class="m" data-tex="0.1^k\,0.9^{3-k}">0.1^k\,0.9^{3-k}</span> (0.729, 0.081, 0.009, 0.001 for k = 0, 1, 2, 3). So P(X = 0) = 0.729, P(X = 1) = 3 × 0.081 = 0.243, P(X = 2) = 3 × 0.009 = 0.027, P(X = 3) = 0.001, adding up to 1.</li>
+      <li>D (1 if the number of errors is odd): {D = 1} = {001, 010, 100, 111}, P(D = 1) = 0.243 + 0.001 = 0.244. A single parity bit misses an even number of errors, so errors slip through undetected with probability P(X = 2) = 0.027.</li>
+      <li>L (position of the first error from the left, 0 if none): P(L = 1) = 0.1, P(L = 2) = 0.9 × 0.1 = 0.09, P(L = 3) = 0.81 × 0.1 = 0.081, P(L = 0) = 0.729. {L = 1} = {100, 101, 110, 111} has 4 outcomes but probability 0.1.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.1</b> (Random variables), <b>B&amp;H 3.7</b> (Functions of random variables), <b>MIT 6.041SC L5</b> (Discrete random variables; PMFs).</p>
+  <p class="key"><b>One line to remember.</b> A random variable = a function attaching a number to each outcome; {X = x} is an event and P(X = x) is the sum of its outcomes' probabilities.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="PMF and CDF"><span class="no">2</span>PMF and CDF: bars and a staircase</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Take again the sum S of two dice from chapter 1. How do we read P(4 ≤ S ≤ 9) from the PMF bars, and how from the CDF staircase? Which is easier?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>PMF <span class="m" data-tex="p_X(k)">p_X(k)</span></dt><dd>Probability mass function: the probability P(X = k) of each value k. Drawn as bars; together they add up to 1.</dd>
+    <dt>CDF <span class="m" data-tex="F_X(x)">F_X(x)</span></dt><dd>Cumulative distribution function: <span class="m" data-tex="P(X \le x)">P(X \le x)</span>, the probability piled up to x. For a discrete random variable it is a staircase.</dd>
+    <dt>jump</dt><dd>The height of the step at x = k equals <span class="m" data-tex="p_X(k)">p_X(k)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The view buttons pick the PMF (bars), the CDF (staircase) or both: the same distribution drawn two ways.</li>
+      <li>Sliders a and b set the interval a ≤ S ≤ b. On the PMF you add all the green bars; on the CDF you read one difference of two heights, F(b) and F(a − 1).</li>
+      <li>Check that each jump of the staircase equals the PMF bar at that point. Set a = b: one bar = one jump.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2v"><span>View</span>
+        <button type="button" data-v="both" aria-pressed="true">both</button>
+        <button type="button" data-v="pmf" aria-pressed="false">PMF (bars)</button>
+        <button type="button" data-v="cdf" aria-pressed="false">CDF (staircase)</button>
+      </div>
+      <label>a <input type="range" id="i2a" min="2" max="12" step="1" value="4"><output id="o2a"></output></label>
+      <label>b <input type="range" id="i2b" min="2" max="12" step="1" value="9"><output id="o2b"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="Sum of two dice: PMF bars and CDF staircase with an interval probability"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Derivation strip from PMF to CDF: bars, stacking, staircase">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="PMF bars of the dice sum"></canvas>
+      <p class="dt">The PMF: one probability bar per value. For two dice the bars form a triangle peaking at 7.</p>
+      <div class="dm" data-tex="p_S(k) = \frac{6 - |k - 7|}{36}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="The bars stacked one after another from the left"></canvas>
+      <p class="dt">Stack the bars one after another from the left (dark piece = the bar just added). The height piled up to x is the CDF.</p>
+      <div class="dm" data-tex="F_S(x) = \sum_{k \le x} p_S(k)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="The CDF staircase and an interval probability"></canvas>
+      <p class="dt">So the CDF is a staircase whose jump at k is <span class="m" data-tex="p_S(k)">p_S(k)</span>, and an interval probability is a difference of two heights.</p>
+      <div class="dm" data-tex="\Cg{P(4 \le S \le 9)} = F_S(9) - F_S(3)"></div></div>
+  </div>
+  <p class="derive-cap">Backwards, for integer values <span class="m" data-tex="p_X(k) = F_X(k) - F_X(k - 1)">p_X(k) = F_X(k) - F_X(k - 1)</span> recovers the PMF from the CDF. A CDF only climbs, from 0 to 1, and its value sits at the upper end of each jump (●): it is right-continuous.</p>
+  <div class="eq" data-tex="F_X(x) = P(X \le x) = \sum_{k \le x} p_X(k), \qquad P(\Cg{a < X \le b}) = F_X(b) - F_X(a), \qquad F_X(-\infty) = 0,\ F_X(\infty) = 1"></div>
+  <p class="say">In words: the PMF says 'how much at each value', the CDF 'how much up to here'. They hold the same information, so each can be built from the other: stacking the bars gives the staircase, and the jumps of the staircase are the bars. An interval probability needs many bars added on the PMF but only two readings and one subtraction on the CDF. That is why tables and software (scipy's cdf) give the CDF.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="F_S(7) = (1 + 2 + 3 + 4 + 5 + 6)/36 = 21/36 \approx 0.5833">F_S(7) = (1 + 2 + 3 + 4 + 5 + 6)/36 = 21/36 \approx 0.5833</span>, <span class="m" data-tex="F_S(3) = 3/36">F_S(3) = 3/36</span>.</li>
+      <li><span class="m" data-tex="P(4 \le S \le 9) = F_S(9) - F_S(3) = 30/36 - 3/36 = 27/36 = 0.75">P(4 \le S \le 9) = F_S(9) - F_S(3) = 30/36 - 3/36 = 27/36 = 0.75</span>. Adding PMF bars gives the same 3 + 4 + 5 + 6 + 5 + 4 = 27 cells.</li>
+      <li><span class="m" data-tex="P(S &gt; 10) = 1 - F_S(10) = 1 - 33/36 = 3/36 \approx 0.0833">P(S &gt; 10) = 1 - F_S(10) = 1 - 33/36 = 3/36 \approx 0.0833</span> (sums 11 and 12).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.2</b> (Distributions and PMFs), <b>B&amp;H 3.6</b> (CDFs), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>One line to remember.</b> PMF = a bar per value, CDF = the staircase of piled-up height. Each jump = a bar; an interval probability = a difference of two heights.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Bernoulli, binomial"><span class="no">3</span>Bernoulli and binomial: bit errors in a packet</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If each bit of an n-bit packet is wrong with probability p, independently of the others, what is the probability that the number of errors X equals k? With a code that corrects up to t errors, what is the probability that the packet fails?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Bern}(p)">\mathrm{Bern}(p)</span></dt><dd>Bernoulli: a random variable taking only 0 or 1, with P(1) = p and P(0) = 1 − p. One success or failure, one wrong-or-right bit (one trial).</dd>
+    <dt><span class="m" data-tex="\mathrm{Bin}(n, p)">\mathrm{Bin}(n, p)</span></dt><dd>Binomial: the number of 1s in n independent Bernoulli(p) trials; values 0, 1, …, n.</dd>
+    <dt>t</dt><dd>The number of errors the code can correct. More than t errors means the packet fails; that probability, P(X > t), is the packet error rate.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Binomial PMF derivation strip: the probability of one pattern, the number of patterns, the product">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="One 8-bit pattern with errors in positions 2 and 5"></canvas>
+      <p class="dt">One 8-bit pattern with only positions 2 and 5 wrong. The bits are independent, so its probability is a product: p twice and q = 1 − p six times.</p>
+      <div class="dm" data-tex="P(\text{01001000}) = \Cr{p^2}\,(1-p)^6"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="The 28 eight-bit patterns with 2 errors"></canvas>
+      <p class="dt">Every pattern with 2 errors has that same probability wherever the errors are, and there are <span class="m" data-tex="\binom{8}{2} = 28">\binom{8}{2} = 28</span> of them (chapter 1, section 6).</p>
+      <div class="dm" data-tex="\Co{\tbinom{8}{2}} = 28"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="The PMF of Bin(8, 0.1) with the k = 2 bar"></canvas>
+      <p class="dt">Adding the probabilities of the 28 disjoint patterns gives the binomial PMF. With p = 0.1, 28 × 0.005314 = 0.1488.</p>
+      <div class="dm" data-tex="p_X(k) = \Co{\tbinom{n}{k}}\,\Cr{p^k}(1-p)^{n-k}"></div></div>
+  </div>
+  <p class="derive-cap">Summing over all k gives <span class="m" data-tex="\sum_k \binom{n}{k} p^k (1-p)^{n-k} = (p + 1 - p)^n = 1">\sum_k \binom{n}{k} p^k (1-p)^{n-k} = (p + 1 - p)^n = 1</span> (the binomial theorem), so the PMF correctly adds up to 1. Bernoulli(p) is the binomial with n = 1.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Change n (packet length) and p (bit-error probability) and the PMF bars of the error count X change. One bar = <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span>.</li>
+      <li>t is the number of errors the code can correct. The red bars (X > t) add up to the packet failure probability. Watch how much it drops each time t goes up by 1.</li>
+      <li>'Send one packet' draws a random packet (red cells = wrong bits) and marks its error count under the PMF with an orange triangle.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i3n" min="1" max="60" step="1" value="20"><output id="o3n"></output></label>
+      <label>p <input type="range" id="i3p" min="0.01" max="0.5" step="0.01" value="0.1"><output id="o3p"></output></label>
+      <label>t <input type="range" id="i3t" min="0" max="10" step="1" value="2"><output id="o3t"></output></label>
+      <button type="button" id="b3s">Send one packet</button>
+    </div>
+    <canvas id="cv3" aria-label="One packet's bit errors and the binomial PMF of the error count, with the uncorrectable tail"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X \sim \mathrm{Bin}(n, p): \quad p_X(k) = \binom{n}{k}\, p^k (1-p)^{n-k}, \quad k = 0, 1, \ldots, n; \qquad \mathrm{Bern}(p) = \mathrm{Bin}(1, p)"></div>
+  <p class="say">In words: a Bernoulli is one yes/no; a binomial is the number of yeses among n independent yes/no trials. One particular pattern has probability p for each wrong bit times 1 − p for each right bit, and <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span> patterns share the same count, so multiply by that. Remember the two conditions: the same p for every trial, and independent trials. When errors come in bursts, the error count is not binomial.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>n = 8, p = 0.1: P(X = 0) = <span class="m" data-tex="0.9^8">0.9^8</span> = 0.4305, P(X = 1) = 8 × 0.1 × <span class="m" data-tex="0.9^7">0.9^7</span> = 0.3826, P(X = 2) = 0.1488. At least one error has probability 1 − 0.4305 = 0.5695.</li>
+      <li>A 100-bit packet with p = 0.01: P(X = 0) = 0.3660, P(X = 1) = 0.3697, P(X = 2) = 0.1849. A code correcting 1 error (t = 1) fails with probability 1 − 0.7358 = 0.2642; with t = 2, 1 − 0.9206 = 0.0794.</li>
+      <li>The Hamming (7, 4) code (chapter 1, section 6) corrects 1 error in 7 bits. With p = 0.01 it fails with probability 1 − P(X ≤ 1) = 1 − 0.99797 = 0.00203. Sending the same 4 bits uncoded fails with 1 − <span class="m" data-tex="0.99^4">0.99^4</span> = 0.0394, about 19.4 times more often.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.3</b> (Bernoulli and Binomial), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>One line to remember.</b> Bin(n, p) = the number of 1s among n independent Bernoulli(p) trials: <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span>.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Galton board"><span class="no">4</span>The Galton board: building the binomial from Bernoulli steps</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A ball falls through n rows of pegs and at each peg bounces right with probability p and left with 1 − p. How do the balls pile up in the bins at the bottom, and why is the shape binomial?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="I_j">I_j</span></dt><dd>A Bernoulli(p) that is 1 if the ball goes right at row j and 0 if it goes left.</dd>
+    <dt><span class="m" data-tex="X = I_1 + \cdots + I_n">X = I_1 + \cdots + I_n</span></dt><dd>The number of right bounces = the bin the ball lands in (counting from 0).</dd>
+    <dt>independent random variables</dt><dd>The bounce at one row does not change the probabilities at another. Then X ~ Bin(n, p).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and balls fall one by one. Orange bars at the bottom = balls piled in each bin; blue dots = the counts expected from Bin(n, p) (number of balls × PMF).</li>
+      <li>After a few hundred balls the orange bars sit on the blue dots. 'Once (200 balls)' drops 200 at a time.</li>
+      <li>Move p away from 0.5 and the pile leans to one side. Changing n changes the number of bins (n + 1) and the width of the pile.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>rows n <input type="range" id="i4n" min="4" max="12" step="1" value="10"><output id="o4n"></output></label>
+      <label>p <input type="range" id="i4p" min="0.1" max="0.9" step="0.05" value="0.5"><output id="o4p"></output></label>
+      <button type="button" id="b4p">▶ Play</button><button type="button" id="b4o">Once (200 balls)</button><button type="button" id="b4r">Reset</button>
+    </div>
+    <canvas id="cv4" aria-label="Galton board: balls falling through pegs, the balls piled in each bin and the binomial expected counts"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X = I_1 + I_2 + \cdots + I_n,\quad I_j \sim \mathrm{Bern}(p) \text{ independent} \;\Rightarrow\; X \sim \mathrm{Bin}(n, p), \qquad \#\{\text{paths to bin } k\} = \binom{n}{k}"></div>
+  <p class="say">In words: each peg is one Bernoulli trial, and the bin number is the number of right bounces. The paths to bin k are the choices of which k of the n rows went right, <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span> of them, and one path has probability <span class="m" data-tex="p^k (1-p)^{n-k}">p^k (1-p)^{n-k}</span>. So the same binomial as in section 3 appears. The middle bins are tall because most paths lead there. It has the same structure as a packet's error count: row = bit, right = error.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>n = 6, p = 1/2: there are <span class="m" data-tex="2^6 = 64">2^6 = 64</span> paths, and <span class="m" data-tex="\binom{6}{3} = 20">\binom{6}{3} = 20</span> of them reach bin 3 → 20/64 = 0.3125. Bin 0 gets 1/64 = 0.015625.</li>
+      <li>n = 10, p = 1/2: P(X = 5) = 252/1024 = 0.2461. The middle three bins have P(4 ≤ X ≤ 6) = (210 + 252 + 210)/1024 = 672/1024 = 0.65625.</li>
+      <li>n = 6, p = 0.7 (a tilted board): P(X = 4) = 0.3241, P(X = 5) = 0.3025, P(X = 6) = 0.1176. The tallest bin is 4 = ⌊(n + 1)p⌋ = ⌊4.9⌋.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.3</b> (the binomial story), <b>B&amp;H 3.8</b> (Independence of rvs), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>One line to remember.</b> A binomial = the sum of n independent Bernoulli steps: <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span> paths to bin k, each with probability <span class="m" data-tex="p^k(1-p)^{n-k}">p^k(1-p)^{n-k}</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Geometric"><span class="no">5</span>Geometric: transmissions until the first success</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Each transmission of a packet succeeds with probability p, independently, and a failed packet is sent again (ARQ). What is the distribution of X, the number of transmissions until success? If 3 attempts have already failed, does the distribution of the remaining count change?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="X \sim \mathrm{Geom}(p)">X \sim \mathrm{Geom}(p)</span></dt><dd>In this course, the number of trials up to and including the first success; values 1, 2, 3, ….</dd>
+    <dt>B&amp;H's Geom</dt><dd>The B&H textbook's Geom(p) counts the failures before the first success, X − 1 (values 0, 1, 2, …). scipy.stats.geom uses our X.</dd>
+    <dt>memoryless</dt><dd>Having already failed m times, the future looks like the start: <span class="m" data-tex="P(X &gt; m + k \mid X &gt; m) = P(X &gt; k)">P(X &gt; m + k \mid X &gt; m) = P(X &gt; k)</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Geometric derivation strip: one sequence, a product, the tail and memorylessness">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="A transmission sequence of three failures, then a success"></canvas>
+      <p class="dt">X = 4 happens in exactly one way: fail, fail, fail, succeed.</p>
+      <div class="dm" data-tex="\{X = 4\} = \{\Cr{F}\,\Cr{F}\,\Cr{F}\,\Cg{S}\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="Geometric PMF bars shrinking by a fixed ratio"></canvas>
+      <p class="dt">The attempts are independent, so multiply: <span class="m" data-tex="(1-p)^3 p">(1-p)^3 p</span>. With p = 0.3, <span class="m" data-tex="0.7^3 \times 0.3 = 0.1029">0.7^3 \times 0.3 = 0.1029</span>. Each bar is (1 − p) times the one before.</p>
+      <div class="dm" data-tex="p_X(k) = \Cr{(1-p)^{k-1}}\,\Cg{p}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="The tail after 3 failures has the same shape as the PMF from the start"></canvas>
+      <p class="dt">'Takes more than k' = the first k all fail: <span class="m" data-tex="(1-p)^k">(1-p)^k</span>. So the tail after 3 failures (red), moved 3 steps left and rescaled (orange o), matches the PMF from the start (blue).</p>
+      <div class="dm" data-tex="P(X > m + k \mid X > m) = (1-p)^k"></div></div>
+  </div>
+  <p class="derive-cap">Step 3 follows from <span class="m" data-tex="\frac{(1-p)^{m+k}}{(1-p)^m} = (1-p)^k">\frac{(1-p)^{m+k}}{(1-p)^m} = (1-p)^k</span>. The CDF is <span class="m" data-tex="F_X(k) = 1 - (1-p)^k">F_X(k) = 1 - (1-p)^k</span>. Counting failures Y = X − 1 as B&amp;H does gives <span class="m" data-tex="P(Y = j) = (1-p)^j p">P(Y = j) = (1-p)^j p</span> (j = 0, 1, …): the bars just shift one step to the left.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>'▶ Play' retransmits each packet until it succeeds (red ✗ = failure, green ✓ = success). The X of each finished packet piles up in the orange histogram on the right.</li>
+      <li>Blue dots are the PMF <span class="m" data-tex="(1-p)^{k-1} p">(1-p)^{k-1} p</span>. Lower p and the tail grows longer (changing p starts over).</li>
+      <li>Switch 'count' to 'failures (B&H)' and the same data shift one step to the left (starting at 0).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p <input type="range" id="i5p" min="0.1" max="0.9" step="0.05" value="0.3"><output id="o5p"></output></label>
+      <div class="seg" id="i5c"><span>Count</span>
+        <button type="button" data-v="X" aria-pressed="true">transmissions X</button>
+        <button type="button" data-v="Y" aria-pressed="false">failures X − 1 (B&amp;H)</button>
+      </div>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5o">Once (100 packets)</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="Transmissions of each packet until success, the histogram of their number and the geometric PMF"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = (1-p)^{k-1} p,\quad k = 1, 2, \ldots; \qquad F_X(k) = 1 - (1-p)^k; \qquad P(\Cr{X > k}) = (1-p)^k"></div>
+  <p class="say">In words: the geometric is the count of the wait for the first success. Each bar is (1 − p) times the one before, so the bars shrink at a fixed ratio. Memoryless means the channel does not remember the past: a run of failures does not make success 'due'. When matching numbers with the B&H textbook, always check whether failures (X − 1) are being counted.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>p = 0.8: P(X = 1) = 0.8, P(X = 2) = 0.16, P(X = 3) = 0.032. More than three transmissions: P(X &gt; 3) = <span class="m" data-tex="0.2^3">0.2^3</span> = 0.008.</li>
+      <li>p = 0.3: P(X ≤ 3) = 1 − <span class="m" data-tex="0.7^3">0.7^3</span> = 0.657 and P(X &gt; 5) = <span class="m" data-tex="0.7^5">0.7^5</span> = 0.16807. After 2 failures, still P(X &gt; 5 | X &gt; 2) = <span class="m" data-tex="0.7^3">0.7^3</span> = 0.343 = P(X &gt; 3).</li>
+      <li>An ARQ link that allows at most 4 transmissions, p = 0.6: the packet is lost with probability P(X &gt; 4) = <span class="m" data-tex="0.4^4">0.4^4</span> = 0.0256. If the first 2 failed, the remaining 2 also fail with probability <span class="m" data-tex="0.4^2">0.4^2</span> = 0.16.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 4.3</b> (Geometric and Negative Binomial; defined by failures), <b>MIT 6.041SC L6</b> (Discrete random variable examples).</p>
+  <p class="key"><b>One line to remember.</b> Geometric = trials until the first success: <span class="m" data-tex="(1-p)^{k-1}p">(1-p)^{k-1}p</span>, tail <span class="m" data-tex="(1-p)^k">(1-p)^k</span>, memoryless. B&amp;H's Geom counts failures, X − 1.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Hypergeometric"><span class="no">6</span>Hypergeometric: sampling inspection without replacement</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A lot of N = 50 parts contains K = 5 defectives. Inspection draws n = 10 parts without replacement. What is the distribution of the number of defectives X in the sample? Under the rule 'accept the lot if the sample has no defective', what is the chance this lot is accepted?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>N, K, n</dt><dd>Lot size, defectives in the lot, sample size.</dd>
+    <dt><span class="m" data-tex="\mathrm{HGeom}(N, K, n)">\mathrm{HGeom}(N, K, n)</span></dt><dd>The distribution of the number of defectives in a sample drawn without replacement. B&H writes HGeom(w, b, n) with w = K (defective) and b = N − K (good).</dd>
+    <dt>c</dt><dd>Acceptance number: accept the lot if X ≤ c, reject it otherwise.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The N dots on the left are the lot (red = defective). 'Draw a sample' picks n of them without replacement, rings them in orange, and marks the number of defectives under the PMF at the right.</li>
+      <li>The bars on the right are the hypergeometric PMF; the green bars are the accepting side (X ≤ c). c = 0 is the strictest rule.</li>
+      <li>Raise K and watch how fast the acceptance probability falls as the lot gets worse.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i6N" min="10" max="100" step="5" value="50"><output id="o6N"></output></label>
+      <label>K <input type="range" id="i6K" min="0" max="50" step="1" value="5"><output id="o6K"></output></label>
+      <label>n <input type="range" id="i6n" min="1" max="50" step="1" value="10"><output id="o6n"></output></label>
+      <label>c <input type="range" id="i6c" min="0" max="10" step="1" value="0"><output id="o6c"></output></label>
+      <button type="button" id="b6s">Draw a sample</button>
+    </div>
+    <canvas id="cv6" aria-label="A lot with defectives and a drawn sample, the hypergeometric PMF of the defective count and the accepting side"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X = k) = \frac{\Cr{\binom{K}{k}}\,\binom{N-K}{n-k}}{\binom{N}{n}}, \qquad \max(0,\ n - (N - K)) \le k \le \min(n,\ K), \qquad P(\Cg{\text{accept}}) = P(X \le c)"></div>
+  <p class="say">In words: all <span class="m" data-tex="\binom{50}{10}">\binom{50}{10}</span> ways of choosing 10 parts are equally likely (chapter 1 counting), and the number of ways with 'k defective + n − k good' is the product of choosing k from the defectives and n − k from the good parts. The difference from the binomial is that nothing is put back: drawing a defective lowers the defective fraction of what remains, so the draws are not independent.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>N = 50, K = 5, n = 10: P(X = 0) = <span class="m" data-tex="\binom{45}{10}/\binom{50}{10}">\binom{45}{10}/\binom{50}{10}</span> = 3,190,187,286 / 10,272,278,170 = 0.3106, P(X = 1) = 0.4313, P(X ≥ 2) = 0.2581.</li>
+      <li>The rule 'accept if 0 defectives' (c = 0) accepts this 10%-defective lot with probability 0.3106; relaxing it to c = 1 gives 0.7419. A lot with only K = 1 defective is accepted with probability <span class="m" data-tex="\binom{49}{10}/\binom{50}{10}">\binom{49}{10}/\binom{50}{10}</span> = 40/50 = 0.8 even at c = 0.</li>
+      <li>Five cards from 52 (chapter 1, E5): the number of aces X is hypergeometric with N = 52, K = 4, n = 5. P(X = 2) = <span class="m" data-tex="\binom{4}{2}\binom{48}{3}/\binom{52}{5}">\binom{4}{2}\binom{48}{3}/\binom{52}{5}</span> = 103,776 / 2,598,960 = 0.0399.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.4</b> (Hypergeometric).</p>
+  <p class="key"><b>One line to remember.</b> Hypergeometric = defectives in a sample drawn without replacement: <span class="m" data-tex="\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}">\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}</span>.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Discrete uniform"><span class="no">7</span>Discrete uniform: every value equally likely</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>In random access, a device picks one of m slots with equal probability. What are the PMF and CDF of the chosen slot X? When two devices choose separately, what is the probability that they pick the same slot (a collision)?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathrm{DUnif}(1, m)">\mathrm{DUnif}(1, m)</span></dt><dd>Each of 1, 2, …, m has probability 1/m; picking from a finite set C, each value has 1/|C|.</dd>
+    <dt>two devices (X, Y)</dt><dd>If X and Y are independent, each of the m² cells (x, y) has probability 1/m², the same picture as the two dice of chapter 1.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Top left is the PMF (every bar 1/m), below it the CDF (a staircase rising by 1/m at each step). The slider m sets the number of slots.</li>
+      <li>The m × m grid on the right shows the choices (X, Y) of two devices. Press an event button; its cells turn green and its probability = cells / m².</li>
+      <li>'X = Y (collision)' is the diagonal, m cells, so 1/m. 'max(X, Y) ≤ j' is a j × j square, so <span class="m" data-tex="(j/m)^2">(j/m)^2</span>.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>m <input type="range" id="i7m" min="2" max="12" step="1" value="8"><output id="o7m"></output></label>
+      <div class="seg" id="i7e"><span>Event</span>
+        <button type="button" data-v="eq" aria-pressed="true">X = Y (collision)</button>
+        <button type="button" data-v="near" aria-pressed="false">|X − Y| ≤ 1 (neighbouring slots)</button>
+        <button type="button" data-v="xle" aria-pressed="false">X ≤ j</button>
+        <button type="button" data-v="max" aria-pressed="false">max(X, Y) ≤ j</button>
+      </div>
+      <label>j <input type="range" id="i7j" min="1" max="8" step="1" value="4"><output id="o7j"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="PMF and CDF of the discrete uniform, and the m × m grid of two devices' slots with an event"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = \frac{1}{m},\ k = 1, \ldots, m; \qquad F_X(x) = \frac{\lfloor x \rfloor}{m}\ \ (1 \le x \le m); \qquad P(\Cr{X = Y}) = \sum_{k=1}^{m} \frac{1}{m}\cdot\frac{1}{m} = \frac{1}{m}"></div>
+  <p class="say">In words: the discrete uniform carries chapter 1's 'equally likely' over to random variables. Probability becomes counting again: P(X ∈ A) = |A| / m. When two devices choose separately, (X, Y) is spread evenly over the m × m cells, so count the event's cells. More slots shrink a two-device collision to 1/m, but with more devices collisions grow quickly, as in chapter 1's birthday problem.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>A die X ~ DUnif(1, 6): P(X ≥ 5) = 2/6 = 1/3. Slots, m = 8: P(X ≤ 3) = 3/8 = 0.375.</li>
+      <li>m = 8, two devices: P(X = Y) = 8/64 = 1/8 = 0.125, P(|X − Y| ≤ 1) = (8 + 2 × 7)/64 = 22/64 = 0.34375, P(max(X, Y) ≤ 4) = 16/64 = 1/4. Three devices all land in different slots with probability 8 · 7 · 6/512 = 336/512 = 0.65625.</li>
+      <li>If an 8-bit ADC code is uniform on 0–255, P(code ≥ 200) = 56/256 = 0.21875.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.5</b> (Discrete Uniform), <b>B&amp;H 3.8</b> (Independence of rvs).</p>
+  <p class="key"><b>One line to remember.</b> DUnif: m values, each 1/m; the CDF climbs by 1/m per step. Probability = counting.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Binomial ≈ hypergeometric"><span class="no">8</span>Binomial and hypergeometric: they agree when the lot is large</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If the lot is huge, is drawing without replacement almost the same as drawing with replacement (binomial)? How large must the lot be before the binomial can stand in for the hypergeometric?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="p = K/N">p = K/N</span></dt><dd>The defective fraction of the lot.</dd>
+    <dt>with / without replacement</dt><dd>With replacement, every draw is defective with the same p, independently → Bin(n, p); without, HGeom(N, K, n).</dd>
+    <dt><span class="m" data-tex="\frac{N-n}{N-1}">\frac{N-n}{N-1}</span></dt><dd>The finite population correction: the ratio of the two variances (variance comes in chapter 5). Close to 1 when n/N is small.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Blue bars = hypergeometric (n drawn from a lot of N without replacement); violet dots = binomial Bin(n, K/N) (with replacement). Grow the lot with the slider N.</li>
+      <li>The right graph plots the largest gap between the two PMFs against N (log horizontal axis). When N grows tenfold, the gap shrinks roughly tenfold.</li>
+      <li>Increasing n (drawing more of the lot) widens the gap. What matters is the ratio n/N more than N itself.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i8N" min="0" max="7" step="1" value="1"><output id="o8N"></output></label>
+      <div class="seg" id="i8p"><span>K/N</span>
+        <button type="button" data-v="0.1" aria-pressed="true">0.1</button>
+        <button type="button" data-v="0.2" aria-pressed="false">0.2</button>
+        <button type="button" data-v="0.3" aria-pressed="false">0.3</button>
+        <button type="button" data-v="0.5" aria-pressed="false">0.5</button>
+      </div>
+      <label>n <input type="range" id="i8n" min="1" max="20" step="1" value="10"><output id="o8n"></output></label>
+    </div>
+    <canvas id="cv8" aria-label="Hypergeometric bars against binomial dots, and the largest gap against the lot size"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}} = \binom{n}{k}\, \underbrace{\frac{K}{N}\cdots\frac{K-k+1}{N-k+1}}_{\to\, p^k}\; \underbrace{\frac{N-K}{N-k}\cdots\frac{N-K-n+k+1}{N-n+1}}_{\to\, (1-p)^{n-k}} \;\xrightarrow[\;K/N = p\;]{\;N \to \infty\;}\; \binom{n}{k} p^k (1-p)^{n-k}"></div>
+  <p class="say">In words: the formula is the probability of one order, 'k defectives first, then n − k good', times the number of orders <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>. Each fraction is a ratio taken as the lot loses one item, and when the lot is much larger than the sample they are all close to p (or 1 − p). So when n/N is small, the easier Bin(n, K/N) stands in. The biggest difference is in the spread: the hypergeometric wobbles less the more of the lot you draw (draw the whole lot and X = K for sure). Conversely, given the sum of two independent binomials, one of them is hypergeometric (B&amp;H 3.9).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>n = 10 with defective fraction 0.1: P(X = 0) is 0.3106 for N = 50 (K = 5), 0.3452 for N = 500 and 0.3483 for N = 5000. The binomial gives <span class="m" data-tex="0.9^{10}">0.9^{10}</span> = 0.3487.</li>
+      <li>Largest gap between the two PMFs: 0.0439 at N = 50 (n/N = 20%), 0.0100 at N = 200 (5%), 0.0039 at N = 500 (2%).</li>
+      <li>The variance ratio (N − n)/(N − 1): 40/49 = 0.8163 for N = 50, 490/499 = 0.9820 for N = 500 (chapter 5 defines the variance).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 3.9</b> (Connections between Binomial and Hypergeometric).</p>
+  <p class="key"><b>One line to remember.</b> When the lot is much larger than the sample (small n/N), HGeom(N, K, n) ≈ Bin(n, K/N); the gap is set by n/N.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> Each bit of a 4-bit word is wrong with probability p = 0.2, independently. Find the PMF of the number of errors X and P(X ≥ 2).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>X ~ Bin(4, 0.2): P(X = k) = <span class="m" data-tex="\binom{4}{k}\, 0.2^k\, 0.8^{4-k}">\binom{4}{k}\, 0.2^k\, 0.8^{4-k}</span> → 0.4096, 0.4096, 0.1536, 0.0256, 0.0016 for k = 0, …, 4.</li>
+      <li>P(X ≥ 2) = 1 − 0.4096 − 0.4096 = 0.1808.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> A random variable X with values 0, 1, 2, 3 has CDF F(0) = 0.2, F(1) = 0.5, F(2) = 0.9, F(3) = 1. Find the PMF, P(1 ≤ X ≤ 2) and P(X > 1).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The jumps: p(0) = 0.2, p(1) = 0.3, p(2) = 0.4, p(3) = 0.1.</li>
+      <li>P(1 ≤ X ≤ 2) = F(2) − F(0) = 0.7, P(X > 1) = 1 − F(1) = 0.5.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> A 20-bit packet has bit-error probability p = 0.1 (independent). Find P(X ≤ 2).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>P(X = 0) = <span class="m" data-tex="0.9^{20}">0.9^{20}</span> = 0.1216, P(X = 1) = 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 0.2702, P(X = 2) = 190 × 0.01 × <span class="m" data-tex="0.9^{18}">0.9^{18}</span> = 0.2852 (<span class="m" data-tex="\binom{20}{2} = 190">\binom{20}{2} = 190</span>).</li>
+      <li>Total: P(X ≤ 2) = 0.6769.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Dropping <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span> and writing only <span class="m" data-tex="p^k (1-p)^{n-k}">p^k (1-p)^{n-k}</span>: that is the probability of one pattern.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> A sensor's wake-up attempt succeeds with p = 0.25 each time, independently. Find the probability that it takes more than 4 attempts and that it succeeds exactly on the 3rd.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>P(X &gt; 4) = the first 4 all fail = <span class="m" data-tex="0.75^4">0.75^4</span> = 0.3164.</li>
+      <li>P(X = 3) = <span class="m" data-tex="0.75^2 \times 0.25">0.75^2 \times 0.25</span> = 0.140625.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> Four of 20 resistors are out of spec. Draw 3 without replacement. Find the probabilities of 0 and of exactly 1 out-of-spec resistor.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\binom{20}{3}">\binom{20}{3}</span> = 1140. P(X = 0) = <span class="m" data-tex="\binom{16}{3}">\binom{16}{3}</span>/1140 = 560/1140 = 0.4912.</li>
+      <li>P(X = 1) = 4 × <span class="m" data-tex="\binom{16}{2}">\binom{16}{2}</span>/1140 = 4 × 120/1140 = 480/1140 = 0.4211.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> A 6-bit ID is uniform on 0–63. Find P(ID ≥ 48) and P(ID is a multiple of 8).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>48–63 are 16 values: 16/64 = 1/4.</li>
+      <li>The multiples of 8, 0, 8, …, 56, are 8 values: 8/64 = 1/8.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> Each transmission succeeds with p = 0.2, and five in a row have already failed. What is the probability of success within the next 2?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Memoryless: it equals the probability of success within 2 from the start.</li>
+      <li>1 − <span class="m" data-tex="0.8^2">0.8^2</span> = 0.36.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Thinking 'after so many failures, success is due' (the gambler's fallacy). Independent trials have no memory.</p></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: properties of a PMF</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> The PMF of X is p(k) = ck for k = 1, 2, 3, 4. Find c, P(X ≥ 3) and F(2).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The PMF adds up to 1: c(1 + 2 + 3 + 4) = 10c = 1 → c = 1/10.</li>
+      <li>P(X ≥ 3) = (3 + 4)/10 = 7/10, F(2) = (1 + 2)/10 = 3/10.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: binomial and majority decisions</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E2.</b> A bit is sent 5 times and decided by majority (a repetition code). Each copy is wrong with p = 0.1, independently. What is the probability of a wrong decision? With 3 copies?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>A wrong decision = 3 or more errors, X ~ Bin(5, 0.1).</li>
+      <li>P(X ≥ 3) = 10 × 0.001 × 0.81 + 5 × 0.0001 × 0.9 + 0.00001 = 0.0081 + 0.00045 + 0.00001 = 0.00856.</li>
+      <li>With 3 copies: P(X ≥ 2) = 3 × 0.01 × 0.9 + 0.001 = 0.028.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Computing '3 or more' as P(X = 3) alone. X = 4 and 5 also overturn the majority.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the geometric tail</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> On an ARQ link each transmission succeeds with p = 0.8. How many transmissions must be allowed for the packet-loss probability to be at most <span class="m" data-tex="10^{-4}">10^{-4}</span>?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Allowing L transmissions, the loss probability is P(X &gt; L) = <span class="m" data-tex="0.2^L">0.2^L</span>.</li>
+      <li><span class="m" data-tex="0.2^5">0.2^5</span> = 0.00032 &gt; <span class="m" data-tex="10^{-4}">10^{-4}</span>, <span class="m" data-tex="0.2^6">0.2^6</span> = 0.000064 ≤ <span class="m" data-tex="10^{-4}">10^{-4}</span> → L = 6 (with logs: L ≥ log(10⁻⁴)/log(0.2) = 5.723).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a hypergeometric acceptance rule</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E4.</b> A lot of 100 parts has 8 defectives. Inspect 5 without replacement and accept if none is defective. What is the acceptance probability? If up to 1 defective is allowed?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>P(X = 0) = <span class="m" data-tex="\binom{92}{5}/\binom{100}{5}">\binom{92}{5}/\binom{100}{5}</span> = 49,177,128 / 75,287,520 = 0.6532.</li>
+      <li>P(X = 1) = 0.2969, so P(X ≤ 1) = 0.9501.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using the binomial <span class="m" data-tex="0.92^5">0.92^5</span> = 0.6591 directly. With n/N = 5% the gap is small, but the exact value is hypergeometric.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the distribution of a maximum via the CDF</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E5.</b> Two devices independently pick a slot uniformly from 1–8. Find the PMF of M = max(X, Y) and P(M = 8).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The CDF is easy: P(M ≤ k) = P(X ≤ k, Y ≤ k) = (k/8)² (independence).</li>
+      <li>The jumps: P(M = k) = (k² − (k − 1)²)/64 = (2k − 1)/64.</li>
+      <li>P(M = 8) = 15/64 = 0.234375. Check: 1 + 3 + ⋯ + 15 = 64.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Counting the PMF of the max directly and counting (k, k) twice. Going through the CDF avoids the overlap.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the error of the binomial stand-in</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> A lot of 1000 parts has 20 defectives (2%). Draw 50 without replacement. Find the exact probability of no defectives and compare it with the binomial stand-in.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Exact: <span class="m" data-tex="\binom{980}{50}/\binom{1000}{50}">\binom{980}{50}/\binom{1000}{50}</span> = 0.3549.</li>
+      <li>Binomial: <span class="m" data-tex="0.98^{50}">0.98^{50}</span> = 0.3642, a gap of 0.0093 (n/N = 5%).</li>
+      <li>Why the binomial is a little larger: without replacement, each good part drawn raises the defective fraction of what remains, so drawing only good parts is slightly harder.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch04_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">scipy.stats.binom: PMF, CDF, tail</b> The error count of a 100-bit packet (section 3, example 2).</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import binom
+n, p = 100, 0.01                                   # 100-bit packet, bit error rate 0.01
+print(np.round(binom.pmf(np.arange(4), n, p), 4))  # P(X = 0), …, P(X = 3)
+print(round(binom.cdf(1, n, p), 4), round(binom.sf(1, n, p), 4))   # P(X <= 1), P(X > 1)
+print(round(binom.sf(2, n, p), 4))                 # packet error rate when 2 errors can be corrected</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[0.366  0.3697 0.1849 0.061 ]
+0.7358 0.2642
+0.0794</p><p>sf(k) is the survival function, P(X > k) = 1 − cdf(k).</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Simulated packet error counts against the PMF</b> Build 100,000 packets of 8 bits bit by bit and count the errors.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import binom
+rng = np.random.default_rng(4)
+bits = rng.random((100_000, 8)) &lt; 0.1              # True = wrong bit; 100,000 packets of 8 bits
+x = bits.sum(axis=1)                               # errors per packet
+freq = np.bincount(x, minlength=9) / x.size
+print(np.round(freq[:4], 4))
+print(np.round(binom.pmf(np.arange(4), 8, 0.1), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[0.4313 0.3804 0.1502 0.0335]
+[0.4305 0.3826 0.1488 0.0331]</p><p>The first line is a simulation and moves a little in the third decimal with the seed; on this Mac (numpy 2.4) seed 4 gives the values above.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">scipy.stats.geom and hypergeom</b> Section 5 example 2 and section 6 examples 1 and 2. Mind scipy's parameter names.</p>
+    <div class="codebox"><pre>from scipy.stats import geom, hypergeom
+print(round(geom.pmf(3, 0.3), 4), round(geom.sf(5, 0.3), 5))   # X = transmissions: P(X = 3), P(X > 5)
+print(round(hypergeom.pmf(0, 50, 5, 10), 4))       # lot 50, defectives 5, sample 10: P(X = 0)
+print(round(hypergeom.cdf(1, 50, 5, 10), 4))       # P(X <= 1)</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.147 0.16807
+0.3106
+0.7419</p><p class="pitfall"><b>Common mistake</b> In scipy.stats.hypergeom(M, n, N), M = lot size, n = defectives in the lot and N = sample size; the letters are shuffled relative to this chapter's N, K, n. scipy.stats.geom counts transmissions (from 1), as this chapter does.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>A random variable = a function from outcomes to numbers; {X = x} is an event and P(X = x) the sum of its outcomes' probabilities.</td></tr>
+      <tr><td class="num">2</td><td>PMF = bars, CDF = staircase; jump = bar, <span class="m" data-tex="P(a \lt X \le b) = F(b) - F(a)">P(a \lt X \le b) = F(b) - F(a)</span>.</td></tr>
+      <tr><td class="num">3</td><td>Bin(n, p): <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span> = one pattern's probability × number of patterns; packet failure = P(X &gt; t).</td></tr>
+      <tr><td class="num">4</td><td>A binomial = a sum of independent Bernoulli steps (the Galton board).</td></tr>
+      <tr><td class="num">5</td><td>Geom (transmissions): <span class="m" data-tex="(1-p)^{k-1} p">(1-p)^{k-1} p</span>, <span class="m" data-tex="P(X &gt; k) = (1-p)^k">P(X &gt; k) = (1-p)^k</span>, memoryless; B&amp;H counts failures, X − 1.</td></tr>
+      <tr><td class="num">6</td><td>HGeom: <span class="m" data-tex="\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}">\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}</span>; the acceptance probability of an inspection = P(X ≤ c).</td></tr>
+      <tr><td class="num">7</td><td>DUnif(1, m): each 1/m; a two-device collision = 1/m.</td></tr>
+      <tr><td class="num">8</td><td>For small n/N, HGeom(N, K, n) ≈ Bin(n, K/N).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>X, x</td><td>random variable, value</td><td>the number attached to an outcome, and its value</td></tr>
+      <tr><td><span class="m" data-tex="p_X(k)">p_X(k)</span></td><td>probability mass function (PMF)</td><td>the probability of each value, P(X = k)</td></tr>
+      <tr><td><span class="m" data-tex="F_X(x)">F_X(x)</span></td><td>cumulative distribution function (CDF)</td><td><span class="m" data-tex="P(X \le x)">P(X \le x)</span>, the staircase of piled-up probability</td></tr>
+      <tr><td>support</td><td>support</td><td>the set of values that can occur</td></tr>
+      <tr><td>Bern(p)</td><td>Bernoulli distribution</td><td>1 (probability p) or 0</td></tr>
+      <tr><td>Bin(n, p)</td><td>binomial distribution</td><td>successes in n independent trials</td></tr>
+      <tr><td>Geom(p)</td><td>geometric distribution</td><td>trials until the first success (B&H: failures)</td></tr>
+      <tr><td>HGeom(N, K, n)</td><td>hypergeometric distribution</td><td>defectives in a sample drawn without replacement</td></tr>
+      <tr><td>DUnif(1, m)</td><td>discrete uniform distribution</td><td>m values, each 1/m</td></tr>
+      <tr><td>memoryless</td><td>memoryless property</td><td>past failures do not change the future</td></tr>
+      <tr><td>ARQ</td><td>automatic repeat request</td><td>resending failed packets</td></tr>
+      <tr><td>PER</td><td>packet error rate</td><td>the probability that a packet fails, P(X > t)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 5, expected value and variance. We boil a PMF down to two numbers (its balance point and its spread) and get the mean number of errors in a packet, np, in one line without the binomial PMF.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch04.js"></script>
+</body>
+</html>

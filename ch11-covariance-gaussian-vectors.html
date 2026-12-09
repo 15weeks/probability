@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 11 · Covariance, Correlation and Gaussian Vectors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="11" data-base="ch11-covariance-gaussian-vectors">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 11 · PART III · WEEK 11</p>
+  <h1>Covariance, Correlation and Gaussian Vectors</h1>
+  <p class="topic">Covariance and the correlation coefficient, uncorrelated versus independent, the mean vector and covariance matrix of a random vector, the covariance of a linear transformation AX, the elliptical contours of the bivariate Gaussian, correlated noise and whitening</p>
+  <p class="lead">The joint distribution of chapter 10 holds everything, but it is a lot of numbers. This chapter compresses how two random variables move together into one number (the covariance, the correlation coefficient), and bundles many variables into one matrix (the covariance matrix). In pictures these are the tilt of a cloud of points and an ellipse. For a Gaussian vector this matrix fixes the whole distribution, so the contour ellipses, linear transformations, making correlated noise (Cholesky) and removing it (whitening) all become matrix calculations. At the end we compute how much correlation eats into the gain of averaging the noise of two receivers.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 11 map" style="font-family: var(--sans);">
+      <defs><marker id="m11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Two variables, one number</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">E[(X − μ)(Y − μ)]</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Covariance</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">−1 ≤ ρ ≤ 1, no units</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Correlation ρ</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">X and X²</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ ρ = 0 yet dependent</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Σ = every pairwise Cov</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Covariance matrix</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--ok)">Gaussian vectors, by matrix</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">Cov(AX) = AΣAᵀ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Linear transformation</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">contours = ellipses</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Bivariate Gaussian</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">X = LZ, W = L⁻¹X</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Cholesky, whitening</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">averaging gain 2/(1 + ρ)</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Two receivers</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m11a)"/><path d="M376 81H394" marker-end="url(#m11a)"/><path d="M566 81H592" marker-end="url(#m11a)"/><path d="M186 173H204" marker-end="url(#m11a)"/><path d="M376 173H394" marker-end="url(#m11a)"/><path d="M566 173H592" marker-end="url(#m11a)"/><path d="M679 110V122H291V142" stroke-dasharray="3 3" marker-end="url(#m11a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">for a Gaussian, μ and Σ fix the whole distribution</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Covariance"><span class="no">1</span>Covariance: how two variables move together</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Two sensors measure the temperature of the same room. If one tends to read above its mean when the other does, how do we measure this moving together with one number?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Cov}(X, Y)">\mathrm{Cov}(X, Y)</span></dt><dd><span class="m" data-tex="E[(X - \mu_X)(Y - \mu_Y)]">E[(X - \mu_X)(Y - \mu_Y)]</span>: the average product of the deviations from the means; + when they go up and down together, − when they move oppositely.</dd>
+    <dt>signed rectangle</dt><dd>The rectangle with the point (x, y) and the mean point <span class="m" data-tex="(\mu_X, \mu_Y)">(\mu_X, \mu_Y)</span> as opposite corners; its signed area <span class="m" data-tex="(x - \mu_X)(y - \mu_Y)">(x - \mu_X)(y - \mu_Y)</span> is that point's contribution.</dd>
+    <dt>sample covariance</dt><dd>The average signed area of the data (dividing by n − 1); it approaches Cov as the points accumulate.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': points (orange) are dropped one by one, and the rectangle between the newest point and the mean point (violet cross) is shaded: green (+) up-right or down-left, red (−) elsewhere.</li>
+      <li>The right plot is the average signed area so far, the sample covariance. As points accumulate it settles on the blue dashed line <span class="m" data-tex="\rho\,\sigma_X\sigma_Y">\rho\,\sigma_X\sigma_Y</span>.</li>
+      <li>Make ρ negative: the cloud tilts the other way and the covariance turns negative. Increase <span class="m" data-tex="\sigma_Y">σ_Y</span>: the tilt keeps its sign but the covariance grows, because its value follows the units.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i1r" min="-0.95" max="0.95" step="0.05" value="0.6"><output id="o1r"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i1s" min="0.5" max="2" step="0.1" value="1"><output id="o1s"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b1p">▶ Play</button><button type="button" id="b1o">Once (50)</button><button type="button" id="b1r">Reset</button></div>
+    <canvas id="cv1" aria-label="The signed rectangle each point makes with the mean point, and the sample covariance settling down"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Cov}(X, Y) = E\big[(\Co{X - \mu_X})(\Cg{Y - \mu_Y})\big] = E[XY] - \mu_X\,\mu_Y, \qquad \mathrm{Cov}(X, X) = \mathrm{Var}(X)"></div>
+  <div class="eq" data-tex="\mathrm{Var}(X \pm Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) \pm 2\,\mathrm{Cov}(X, Y), \qquad \mathrm{Cov}(aX + b,\ cY + d) = ac\,\mathrm{Cov}(X, Y)"></div>
+  <p class="say">In words: for each point, multiply how far and in which direction it lies from the mean along the two axes. Deviations to the same side give +, to opposite sides −, and the average is the covariance. With independence the + and − cancel to 0. It matters in engineering because the variance of a sum contains 2 Cov: adding two noises increases or decreases the variance depending on their correlation (section 8).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Two sensor noises with <span class="m" data-tex="\sigma_1 = 2">\sigma_1 = 2</span> mV, <span class="m" data-tex="\sigma_2 = 3">\sigma_2 = 3</span> mV and Cov = 3 mV²: the sum has variance 4 + 9 + 6 = 19 mV², the difference 4 + 9 − 6 = 7 mV².</li>
+      <li>The dice min and max of chapter 10: <span class="m" data-tex="\mathrm{Cov} = E[XY] - E[X]E[Y] = 49/4 - 14651/1296 = 1225/1296 \approx 0.9452">\mathrm{Cov} = E[XY] - E[X]E[Y] = 49/4 - 14651/1296 = 1225/1296 \approx 0.9452</span>. Both variances are <span class="m" data-tex="2555/1296 \approx 1.9715">2555/1296 \approx 1.9715</span>.</li>
+      <li>Two arrival times (the triangle of chapter 10): <span class="m" data-tex="\mathrm{Cov} = 1/4 - (1/3)(2/3) = 1/36 \approx 0.0278">\mathrm{Cov} = 1/4 - (1/3)(2/3) = 1/36 \approx 0.0278</span>. A late first packet means a late second one.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> Cov = the average product of deviations = E[XY] − <span class="m" data-tex="\mu_X\mu_Y">μ_Xμ_Y</span>. Var(X + Y) contains 2 Cov.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Correlation ρ"><span class="no">2</span>The correlation coefficient ρ: unit-free, between −1 and 1</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>The covariance becomes 1000 times larger when the units change from V to mV. Which number says how close the points are to a straight line regardless of units, and why is it always between −1 and 1?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\rho = \mathrm{Cov}(X, Y)/(\sigma_X\sigma_Y)">\rho = \mathrm{Cov}(X, Y)/(\sigma_X\sigma_Y)</span></dt><dd>The correlation coefficient: the covariance of the two standardized variables, so it has no units.</dd>
+    <dt><span class="m" data-tex="X^* = (X - \mu_X)/\sigma_X">X^* = (X - \mu_X)/\sigma_X</span></dt><dd>Standardizing: the variable shifted and scaled to mean 0 and standard deviation 1.</dd>
+    <dt>best line</dt><dd>The line <span class="m" data-tex="a + bX">a + bX</span> that predicts Y with the smallest mean square error; its slope is <span class="m" data-tex="b = \mathrm{Cov}/\sigma_X^2 = \rho\,\sigma_Y/\sigma_X">b = \mathrm{Cov}/\sigma_X^2 = \rho\,\sigma_Y/\sigma_X</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip for −1 ≤ ρ ≤ 1: the standardized sum, the difference, the two extremes">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="The standardized cloud and its spread along the X* + Y* direction"></canvas>
+      <p class="dt">Add the two standardized variables. A variance cannot be negative, so <span class="m" data-tex="\mathrm{Var}(X^* + Y^*) = 1 + 1 + 2\rho \ge 0">\mathrm{Var}(X^* + Y^*) = 1 + 1 + 2\rho \ge 0</span>.</p>
+      <div class="dm" data-tex="\mathrm{Var}(\Co{X^* + Y^*}) = 2 + 2\rho \ge 0 \Rightarrow \rho \ge -1"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="The same cloud's spread along the X* − Y* direction"></canvas>
+      <p class="dt">Subtracting works the same way: <span class="m" data-tex="\mathrm{Var}(X^* - Y^*) = 2 - 2\rho \ge 0">\mathrm{Var}(X^* - Y^*) = 2 - 2\rho \ge 0</span>.</p>
+      <div class="dm" data-tex="\mathrm{Var}(\Cg{X^* - Y^*}) = 2 - 2\rho \ge 0 \Rightarrow \rho \le 1"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="ρ = 1 and ρ = −1: all points on one line"></canvas>
+      <p class="dt">Hence <span class="m" data-tex="-1 \le \rho \le 1">-1 \le \rho \le 1</span>. The ends ±1 occur only when one of these variances is 0, that is <span class="m" data-tex="Y^* = \pm X^*">Y^* = \pm X^*</span> (all points on one line).</p>
+      <div class="dm" data-tex="-1 \le \Cb{\rho} \le 1, \qquad |\rho| = 1 \iff Y = a + bX"></div></div>
+  </div>
+  <p class="derive-cap">This is the Cauchy–Schwarz inequality <span class="m" data-tex="|\mathrm{Cov}(X, Y)| \le \sigma_X\sigma_Y">|\mathrm{Cov}(X, Y)| \le \sigma_X\sigma_Y</span> seen in a picture. A standardized cloud has width 1 along both axes whatever ρ is; only its tilt changes with ρ.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Move ρ: the cloud (orange) and the best line (blue) tilt together. The red vertical segments are the errors left after the line's prediction.</li>
+      <li>The bar on the right splits Var(Y) into the share the line explains, ρ² (blue), and the remaining error, 1 − ρ² (red): 0.64 and 0.36 at ρ = 0.8.</li>
+      <li>Switch the units of Y from V to mV: the axis numbers and the covariance grow 1000 times, but the picture and ρ stay the same.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i2r" min="-0.99" max="0.99" step="0.01" value="0.8"><output id="o2r"></output></label>
+      <div class="seg" id="i2u"><span>Units of Y</span>
+        <button type="button" data-v="V" aria-pressed="true">V</button>
+        <button type="button" data-v="mV" aria-pressed="false">mV</button>
+      </div>
+    </div>
+    <canvas id="cv2" aria-label="A cloud of points, the best line with its errors, and a bar splitting Var(Y) into ρ² and 1 − ρ²"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\rho = \frac{\mathrm{Cov}(X, Y)}{\sigma_X\,\sigma_Y} = \mathrm{Cov}(X^*, Y^*), \qquad \Cv{\hat Y} = \mu_Y + \rho\,\frac{\sigma_Y}{\sigma_X}\,(X - \mu_X), \qquad E\big[(Y - \Cv{\hat Y})^2\big] = \sigma_Y^2\,(1 - \rho^2)"></div>
+  <p class="say">In words: ρ is the covariance made unit-free by standardizing, and it says how tightly the points hug one straight line. ρ² is the share of Y's variance explained by a straight line in X, and the rest, 1 − ρ², is the error of the straight-line prediction (linear estimation, chapter 12). Even ρ = 0.5 removes only 25% of the error variance, a weaker relation than it sounds.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Temperature X (°C) and a sensor voltage Y (mV): with <span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_Y = 10">\sigma_Y = 10</span> and Cov = 12 °C·mV, <span class="m" data-tex="\rho = 12/(2 \times 10) = 0.6">\rho = 12/(2 \times 10) = 0.6</span>. In volts Cov = 0.012 °C·V, but ρ stays 0.6.</li>
+      <li>The best line has slope Cov/<span class="m" data-tex="\sigma_X^2">σ_X²</span> = 12/4 = 3 mV/°C. The remaining error has standard deviation <span class="m" data-tex="10\sqrt{1 - 0.36} = 8">10\sqrt{1 - 0.36} = 8</span> mV: only down from 10 to 8.</li>
+      <li>Dice min and max: <span class="m" data-tex="\rho = (1225/1296)/(2555/1296) = 35/73 \approx 0.4795">\rho = (1225/1296)/(2555/1296) = 35/73 \approx 0.4795</span>. Two arrival times: <span class="m" data-tex="\rho = (1/36)/(1/18) = 1/2">\rho = (1/36)/(1/18) = 1/2</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> ρ = the unit-free covariance, −1 ≤ ρ ≤ 1; ρ² is the share a straight line explains, 1 − ρ² the error left over.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="ρ = 0 yet dependent"><span class="no">3</span>Uncorrelated but dependent</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A square-law detector outputs the square of its input voltage, <span class="m" data-tex="Y = X^2">Y = X^2</span>. Y is completely determined by X, yet if X is symmetric zero-mean noise, what is their covariance?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>uncorrelated</dt><dd>Cov(X, Y) = 0 (ρ = 0); it only means there is no straight-line relation.</dd>
+    <dt>independent ⇒ uncorrelated</dt><dd>Independence gives E[XY] = E[X]E[Y], so Cov = 0; the converse fails.</dd>
+    <dt>offset a</dt><dd><span class="m" data-tex="Y = (X - a)^2">Y = (X - a)^2</span>: a detector whose input carries a DC offset a.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>At a = 0 the points (orange) lie on a parabola and the best line (blue) is flat: Cov = 0, yet Y is exactly determined by X.</li>
+      <li>Give an offset a with the slider: the parabola shifts sideways and the line tilts: Cov = −2a, and ρ = −0.8165 at a = 1.</li>
+      <li>The table on the right is the discrete case: X is −1, 0 or 1 and Y = X². Cov = 0, but the cell (0, 0) has joint 1/3 against the product of margins 1/9, so they are dependent.</li>
+    </ol></div>
+    <div class="ctl"><label>offset a <input type="range" id="i3a" min="-1.5" max="1.5" step="0.05" value="0"><output id="o3a"></output></label></div>
+    <canvas id="cv3" aria-label="The cloud of Y = (X − a)² with its best line, and the joint table of X and X²"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X, Y \text{ independent} \Rightarrow \mathrm{Cov}(X, Y) = 0, \qquad \mathrm{Cov}(X, X^2) = E[X^3] - E[X]\,E[X^2] = 0 \ \ (X \text{ symmetric about } 0)"></div>
+  <div class="eq" data-tex="\mathrm{Cov}\big(X, (X - a)^2\big) = -2a, \qquad \rho = \frac{-2a}{\sqrt{2 + 4a^2}} \qquad (X \sim \mathcal N(0, 1))"></div>
+  <p class="say">In words: the covariance only sees a straight-line tilt. In a symmetric relation such as a parabola, the + slope on the right and the − slope on the left cancel to 0. So ρ = 0 means 'no straight-line relation', not 'independent'. Independence always implies uncorrelated, but not the other way round. The exception is the jointly Gaussian case, where uncorrelated does imply independent (section 6).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>X is −1, 0 or 1 (1/3 each) and Y = X²: <span class="m" data-tex="E[X] = 0">E[X] = 0</span> and <span class="m" data-tex="E[XY] = E[X^3] = 0">E[XY] = E[X^3] = 0</span>, so Cov = 0. But <span class="m" data-tex="P(X = 0, Y = 0) = 1/3">P(X = 0, Y = 0) = 1/3</span> while <span class="m" data-tex="P(X = 0)\,P(Y = 0) = 1/9">P(X = 0)\,P(Y = 0) = 1/9</span>: dependent.</li>
+      <li>For <span class="m" data-tex="X \sim \mathcal N(0, 1)">X \sim \mathcal N(0, 1)</span>, Cov(X, X²) = 0. With an offset, <span class="m" data-tex="\mathrm{Cov}(X, (X - a)^2) = -2a">\mathrm{Cov}(X, (X - a)^2) = -2a</span> and <span class="m" data-tex="\mathrm{Var}((X - a)^2) = 2 + 4a^2">\mathrm{Var}((X - a)^2) = 2 + 4a^2</span>, so ρ = −0.5774 at a = 0.5 and −0.8165 at a = 1.</li>
+      <li>A signal with phase Θ uniform on [0, 2π) has I = cos Θ and Q = sin Θ: Cov = 0, but <span class="m" data-tex="I^2 + Q^2 = 1">I^2 + Q^2 = 1</span>, so one fixes the size of the other.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>One line to remember.</b> Independent ⇒ uncorrelated, not conversely (X and X²). ρ = 0 only means 'no straight-line relation'.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Covariance matrix"><span class="no">4</span>Random vectors: the mean vector and the covariance matrix</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>With several random variables, such as the noise at three antennas, how do we write all the means and covariances at once? What is the variance of a mix <span class="m" data-tex="a^{\mathsf T}\mathbf X">a^{\mathsf T}\mathbf X</span> with any weights a?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathbf X = (X_1, \ldots, X_n)^{\mathsf T}">\mathbf X = (X_1, \ldots, X_n)^{\mathsf T}</span>, <span class="m" data-tex="\boldsymbol\mu = E[\mathbf X]">\boldsymbol\mu = E[\mathbf X]</span></dt><dd>A random vector and its mean vector.</dd>
+    <dt><span class="m" data-tex="\Sigma">\Sigma</span> (covariance matrix)</dt><dd><span class="m" data-tex="\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)">\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)</span>; the diagonal holds the variances. It is symmetric and positive semidefinite.</dd>
+    <dt><span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></dt><dd>The variance seen in direction a (for |a| = 1, the variance of the points projected on that line).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Turn the direction a = (cos θ, sin θ) with the slider θ. The projections of the cloud's points (orange) appear as small ticks on that line.</li>
+      <li>The curve on the right is the variance in each direction, <span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span> (orange dot = the sample variance of the projected points). Its largest and smallest values are the eigenvalues of Σ, at the eigenvector directions (the long and short axes of the ellipse).</li>
+      <li>Change Σ. With zero correlation the maximum and minimum lie along the axes; for the identity matrix every direction gives 1.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4m"><span>Σ</span>
+        <button type="button" data-v="a" aria-pressed="true">tilted</button>
+        <button type="button" data-v="b" aria-pressed="false">axis-aligned</button>
+        <button type="button" data-v="c" aria-pressed="false">round (I)</button>
+        <button type="button" data-v="d" aria-pressed="false">negative correlation</button>
+      </div>
+    </div>
+    <div class="ctl"><label>θ <input type="range" id="i4t" min="0" max="180" step="1" value="30"><output id="o4t"></output></label></div>
+    <canvas id="cv4" aria-label="A cloud of points with a direction a, and the variance as a function of direction"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\boldsymbol\mu = E[\mathbf X], \qquad \Sigma = E\big[(\mathbf X - \boldsymbol\mu)(\mathbf X - \boldsymbol\mu)^{\mathsf T}\big], \quad \Sigma_{ij} = \mathrm{Cov}(X_i, X_j), \qquad \mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma\,a \ge 0"></div>
+  <p class="say">In words: the covariance matrix is the table of every pairwise covariance. Its real use is giving the variance of any linear combination in one line: multiply by the weight vector a on both sides. Since no variance is negative, <span class="m" data-tex="a^{\mathsf T}\Sigma a \ge 0">a^{\mathsf T}\Sigma a \ge 0</span> for every a (positive semidefinite), and the directions of largest and smallest variance are the eigenvectors.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="\Sigma = \begin{bmatrix} 2.25 &amp; 0.9 \\ 0.9 &amp; 1 \end{bmatrix}">\Sigma = \begin{bmatrix} 2.25 &amp; 0.9 \\ 0.9 &amp; 1 \end{bmatrix}</span> (<span class="m" data-tex="\sigma_X">σ_X</span> = 1.5, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6): 2.25 at 0°, 2.525 at 45°, 1 at 90°. The largest value is 2.7207 (at 27.61°), the smallest 0.5293.</li>
+      <li>Three antennas with variance 1, correlation 0.5 between neighbours and 0.2 between the two ends: <span class="m" data-tex="\mathbf 1^{\mathsf T}\Sigma\mathbf 1 = 3 + 2(0.5 + 0.2 + 0.5) = 5.4">\mathbf 1^{\mathsf T}\Sigma\mathbf 1 = 3 + 2(0.5 + 0.2 + 0.5) = 5.4</span>, so the mean of the three noises has variance 5.4/9 = 0.6 (it would be 1/3 if independent).</li>
+      <li>With the same Σ, <span class="m" data-tex="a = (1, -2, 1)">a = (1, -2, 1)</span> (a second difference) has variance 2.4. The eigenvalues of Σ, 0.3859, 0.8 and 1.8141, are all positive: positive definite.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>One line to remember.</b> Σ = every pairwise covariance; any linear combination has <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Linear transformations"><span class="no">5</span><span class="ht">Linear transformations: <span class="m" data-tex="\mathrm{Cov}(A\mathbf X) = A\Sigma A^{\mathsf T}">\mathrm{Cov}(A\mathbf X) = A\Sigma A^{\mathsf T}</span></span></h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If we add and subtract the signals of two receivers (sum and difference), or rotate the coordinates, how does the noise covariance matrix change?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathbf Y = A\mathbf X + b">\mathbf Y = A\mathbf X + b</span></dt><dd>A new random vector: mixed by the matrix A and shifted by b.</dd>
+    <dt><span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span></dt><dd>The covariance matrix of Y; the shift b does not affect it.</dd>
+    <dt>1σ ellipse</dt><dd>The ellipse of points with <span class="m" data-tex="D^2 = 1">D^2 = 1</span> (section 6); it shows the spread and tilt of a cloud at a glance.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip for AΣAᵀ: the deviation transformed, the ellipse of X, the ellipse of Y">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="A deviation vector d and its image Ad"></canvas>
+      <p class="dt">The deviation from the mean is transformed by the same matrix: <span class="m" data-tex="\mathbf Y - \boldsymbol\mu_Y = A(\mathbf X - \boldsymbol\mu_X)">\mathbf Y - \boldsymbol\mu_Y = A(\mathbf X - \boldsymbol\mu_X)</span> (b drops out).</p>
+      <div class="dm" data-tex="\Co{\mathbf Y - \boldsymbol\mu_Y} = A\,(\mathbf X - \boldsymbol\mu_X)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="The X cloud and its 1σ ellipse"></canvas>
+      <p class="dt">Forming the outer product puts A on the left and <span class="m" data-tex="A^{\mathsf T}">A^{\mathsf T}</span> on the right.</p>
+      <div class="dm" data-tex="(\mathbf Y - \boldsymbol\mu_Y)(\mathbf Y - \boldsymbol\mu_Y)^{\mathsf T} = A\,(\mathbf X - \boldsymbol\mu_X)(\mathbf X - \boldsymbol\mu_X)^{\mathsf T} A^{\mathsf T}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="The Y cloud after sum and difference and its 1σ ellipse"></canvas>
+      <p class="dt">Expectation is linear, so A and <span class="m" data-tex="A^{\mathsf T}">A^{\mathsf T}</span> come outside. The picture is the ellipse lined up with the axes by sum and difference.</p>
+      <div class="dm" data-tex="\Cb{\Sigma_Y} = A\,\Sigma_X\,A^{\mathsf T}"></div></div>
+  </div>
+  <p class="derive-cap">When A is a single row <span class="m" data-tex="a^{\mathsf T}">a^{\mathsf T}</span>, this is exactly section 4's <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a</span>. The pictured example: <span class="m" data-tex="A = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}">A = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}</span> and <span class="m" data-tex="\Sigma_X = \begin{bmatrix}1 &amp; 0.6\\ 0.6 &amp; 1\end{bmatrix}">\Sigma_X = \begin{bmatrix}1 &amp; 0.6\\ 0.6 &amp; 1\end{bmatrix}</span> give <span class="m" data-tex="A\Sigma_X A^{\mathsf T} = \begin{bmatrix}3.2 &amp; 0\\ 0 &amp; 0.8\end{bmatrix}">A\Sigma_X A^{\mathsf T} = \begin{bmatrix}3.2 &amp; 0\\ 0 &amp; 0.8\end{bmatrix}</span>: the sum and difference of two noises with equal variance are uncorrelated.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a matrix A and press '▶ Play': each point x of the cloud slides to Ax, and the 1σ ellipse (blue) morphs along.</li>
+      <li>'Sum and difference' turns the tilted cloud into an ellipse lined up with the axes: the off-diagonal of <span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span> is 0, uncorrelated.</li>
+      <li>'Rotate −45°' turns the eigenvectors of Σ onto the axes, leaving the eigenvalues 1.6 and 0.4 on the diagonal. 'Shear' subtracts <span class="m" data-tex="0.6X_1">0.6X_1</span> from <span class="m" data-tex="X_2">X_2</span> and removes the correlation.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5a"><span>A</span>
+        <button type="button" data-v="sd" aria-pressed="true">sum and difference</button>
+        <button type="button" data-v="rot" aria-pressed="false">rotate −45°</button>
+        <button type="button" data-v="sc" aria-pressed="false">scale</button>
+        <button type="button" data-v="sh" aria-pressed="false">shear</button>
+      </div>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="A cloud whose points slide from x to Ax, with its morphing 1σ ellipse"></canvas>
+    <div class="read tex" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathbf Y = A\mathbf X + b \ \Rightarrow\ \boldsymbol\mu_Y = A\boldsymbol\mu_X + b, \qquad \Sigma_Y = A\,\Sigma_X\,A^{\mathsf T}"></div>
+  <p class="say">In words: mixing signals with a matrix mixes the noise covariance with the same matrix on both sides. As long as the circuit or algorithm is linear, the mean and covariance of the noise can be tracked by matrix products alone. A well-chosen A (rotating onto the eigenvectors, subtracting the share predicted by an earlier variable) can even remove the correlation: that is exactly the whitening of section 7.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Sum and difference: <span class="m" data-tex="\mathrm{Var}(X_1 + X_2) = 1 + 1 + 2(0.6) = 3.2">\mathrm{Var}(X_1 + X_2) = 1 + 1 + 2(0.6) = 3.2</span>, <span class="m" data-tex="\mathrm{Var}(X_1 - X_2) = 0.8">\mathrm{Var}(X_1 - X_2) = 0.8</span> and <span class="m" data-tex="\mathrm{Cov}(X_1 + X_2, X_1 - X_2) = \mathrm{Var}(X_1) - \mathrm{Var}(X_2) = 0">\mathrm{Cov}(X_1 + X_2, X_1 - X_2) = \mathrm{Var}(X_1) - \mathrm{Var}(X_2) = 0</span>.</li>
+      <li>Scaling A = diag(2, 0.5): <span class="m" data-tex="A\Sigma A^{\mathsf T} = \begin{bmatrix}4 &amp; 0.6\\ 0.6 &amp; 0.25\end{bmatrix}">A\Sigma A^{\mathsf T} = \begin{bmatrix}4 &amp; 0.6\\ 0.6 &amp; 0.25\end{bmatrix}</span>. Variances scale by the squares (×4, ×1/4), the covariance by the product 2 × 0.5 = 1.</li>
+      <li>Shear <span class="m" data-tex="Y_2 = X_2 - 0.6X_1">Y_2 = X_2 - 0.6X_1</span>: <span class="m" data-tex="\mathrm{Cov}(X_1, Y_2) = 0.6 - 0.6 = 0">\mathrm{Cov}(X_1, Y_2) = 0.6 - 0.6 = 0</span> and <span class="m" data-tex="\mathrm{Var}(Y_2) = 1 - 0.36 = 0.64">\mathrm{Var}(Y_2) = 1 - 0.36 = 0.64</span>. Removing the share predictable from <span class="m" data-tex="X_1">X_1</span> leaves something uncorrelated with <span class="m" data-tex="X_1">X_1</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> If <span class="m" data-tex="\mathbf Y = A\mathbf X + b">\mathbf Y = A\mathbf X + b</span>, then <span class="m" data-tex="\Sigma_Y = A\Sigma_X A^{\mathsf T}">\Sigma_Y = A\Sigma_X A^{\mathsf T}</span>; a well-chosen A removes correlation.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Gaussian ellipses"><span class="no">6</span>The bivariate Gaussian and its contour ellipses</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If the noises at two receivers are jointly Gaussian, the whole distribution is fixed by the means and Σ. What does the density look like? Why are its contours ellipses, and how much probability lies inside each?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>jointly Gaussian</dt><dd>A random vector whose every linear combination <span class="m" data-tex="a^{\mathsf T}\mathbf X">a^{\mathsf T}\mathbf X</span> is Gaussian; its density is fixed by <span class="m" data-tex="\boldsymbol\mu">\boldsymbol\mu</span> and Σ alone.</dd>
+    <dt><span class="m" data-tex="D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu)">D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu)</span></dt><dd>The squared distance measured with Σ (the Mahalanobis distance). The density is proportional to <span class="m" data-tex="e^{-D^2/2}">e^{-D^2/2}</span>, so points with equal <span class="m" data-tex="D^2">D^2</span> have equal density, and the contour <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span> is an ellipse.</dd>
+    <dt>regression line</dt><dd><span class="m" data-tex="E[Y \mid X = x] = \mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x - \mu_X)">E[Y \mid X = x] = \mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x - \mu_X)</span>: the mean of Y once X is known (violet). It is not the long axis of the ellipse.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Change <span class="m" data-tex="\sigma_X">σ_X</span>, <span class="m" data-tex="\sigma_Y">σ_Y</span> and ρ: the contour ellipses (k = 1, 2, 3; blue) and the cloud (orange) change together. On the right is the same density as a surface (drag to rotate).</li>
+      <li>The readout gives the fraction of points inside each ellipse. The theory, <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>, is 0.3935, 0.8647, 0.9889, smaller than the one-dimensional 68–95–99.7.</li>
+      <li>Compare the violet line (the regression line, slope ρ<span class="m" data-tex="\sigma_Y">σ_Y</span>/<span class="m" data-tex="\sigma_X">σ_X</span>) with the dashed line (the long axis). With <span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span> and ρ = 0.6 their slopes are 0.6 and 1. At ρ = 0 the ellipses line up with the axes and the density splits into a product: independent.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\sigma_X">σ_X</span> <input type="range" id="i6x" min="0.5" max="2" step="0.05" value="1"><output id="o6x"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i6y" min="0.5" max="2" step="0.05" value="1"><output id="o6y"></output></label>
+      <label>ρ <input type="range" id="i6r" min="-0.95" max="0.95" step="0.05" value="0.6"><output id="o6r"></output></label>
+    </div>
+    <div class="row2">
+      <canvas id="cv6" aria-label="Contour ellipses of a bivariate Gaussian with a cloud of points, the regression line and the long axis"></canvas>
+      <canvas id="cv6s" aria-label="3D surface of the same bivariate Gaussian density"></canvas>
+    </div>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{\mathbf X}(\mathbf x) = \frac{1}{2\pi\sqrt{\det\Sigma}}\exp\Big(-\tfrac12 D^2\Big), \qquad D^2 = (\mathbf x - \boldsymbol\mu)^{\mathsf T}\Sigma^{-1}(\mathbf x - \boldsymbol\mu), \qquad P(D^2 \le k^2) = 1 - e^{-k^2/2}"></div>
+  <div class="eq" data-tex="Y \mid X = x \ \sim\ \mathcal N\Big(\Cv{\mu_Y + \rho\,\tfrac{\sigma_Y}{\sigma_X}(x - \mu_X)},\ \sigma_Y^2(1 - \rho^2)\Big), \qquad \rho = 0 \Rightarrow f_{X,Y} = f_X\,f_Y"></div>
+  <p class="say">In words: the bivariate Gaussian is a tilted bell. Joining points of equal height gives ellipses, stretched along the eigenvectors of Σ. In two dimensions the probability within 'k σ' is smaller than in one (0.8647 against 0.9545 at k = 2). And for the Gaussian alone, ρ = 0 splits the density into a product: independence. The 'signal + noise' of chapter 10, section 6 was exactly this case, with ρ = 0.7071.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Probability inside the ellipses: 0.3935, 0.8647, 0.9889 for k = 1, 2, 3. The ellipse holding 95% has <span class="m" data-tex="k = \sqrt{-2\ln 0.05} = 2.4477">k = \sqrt{-2\ln 0.05} = 2.4477</span>.</li>
+      <li><span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6: the peak height is <span class="m" data-tex="1/(2\pi\sqrt{1 - 0.36}) = 0.1989">1/(2\pi\sqrt{1 - 0.36}) = 0.1989</span> (0.1592 at ρ = 0). Knowing X = 1, Y is Gaussian with mean 0.6 and standard deviation 0.8.</li>
+      <li>With <span class="m" data-tex="\sigma_X">σ_X</span> = 2, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 3, ρ = 0.5 and X = 2 known: <span class="m" data-tex="E[Y \mid X = 2] = 0.5 \cdot (3/2) \cdot 2 = 1.5">E[Y \mid X = 2] = 0.5 \cdot (3/2) \cdot 2 = 1.5</span> and <span class="m" data-tex="\mathrm{Var}(Y \mid X) = 9(1 - 0.25) = 6.75">\mathrm{Var}(Y \mid X) = 9(1 - 0.25) = 6.75</span>, so <span class="m" data-tex="P(Y \gt 3 \mid X = 2) = Q(0.5774) = 0.2819">P(Y \gt 3 \mid X = 2) = Q(0.5774) = 0.2819</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> The bivariate Gaussian = a tilted bell; its contours <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span> are ellipses holding <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>; for Gaussians, ρ = 0 ⇔ independent.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Cholesky, whitening"><span class="no">7</span>Making correlation with Cholesky, removing it by whitening</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>In a simulation, how do you make two Gaussian noises with covariance Σ? Conversely, given correlated noise, how do you turn it back into independent noise?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathbf Z \sim \mathcal N(\mathbf 0, I)">\mathbf Z \sim \mathcal N(\mathbf 0, I)</span></dt><dd>Two independent standard Gaussians: a round cloud.</dd>
+    <dt>Cholesky</dt><dd><span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span> with L a lower triangular matrix; for 2×2, <span class="m" data-tex="L = \begin{bmatrix}\sigma_X &amp; 0\\ \rho\sigma_Y &amp; \sigma_Y\sqrt{1 - \rho^2}\end{bmatrix}">L = \begin{bmatrix}\sigma_X &amp; 0\\ \rho\sigma_Y &amp; \sigma_Y\sqrt{1 - \rho^2}\end{bmatrix}</span>.</dd>
+    <dt>whitening</dt><dd><span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>: bringing the covariance back to I, making the noise 'white' (uncorrelated, variance 1).</dd>
+  </dl></div>
+  <div class="derive" aria-label="Cholesky and whitening strip: round cloud, stretch by L, undo by L⁻¹">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="The round cloud Z and the unit circle"></canvas>
+      <p class="dt">Z has covariance I: a round cloud with the same spread in every direction.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\mathbf Z) = I"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="The cloud stretched and tilted by L, with its ellipse"></canvas>
+      <p class="dt">Multiplying by L makes the covariance, by the rule of section 5, <span class="m" data-tex="LIL^{\mathsf T} = LL^{\mathsf T} = \Sigma">LIL^{\mathsf T} = LL^{\mathsf T} = \Sigma</span>.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\Co{L\mathbf Z}) = L\,I\,L^{\mathsf T} = \Sigma"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="The cloud made round again by L⁻¹"></canvas>
+      <p class="dt">Multiplying back by <span class="m" data-tex="L^{-1}">L^{-1}</span> returns the covariance to I: whitening.</p>
+      <div class="dm" data-tex="\mathrm{Cov}(\Cb{L^{-1}\mathbf X}) = L^{-1}\,\Sigma\,L^{-\mathsf T} = I"></div></div>
+  </div>
+  <p class="derive-cap">L is not unique: the symmetric square root <span class="m" data-tex="\Sigma^{1/2}">\Sigma^{1/2}</span>, or a rotation onto the eigenvectors followed by scaling, also satisfies <span class="m" data-tex="AA^{\mathsf T} = \Sigma">AA^{\mathsf T} = \Sigma</span>. Cholesky is triangular and the cheapest, and matches the recipe 'fix <span class="m" data-tex="X_1">X_1</span> first, then add <span class="m" data-tex="X_1">X_1</span>'s share to <span class="m" data-tex="X_2">X_2</span>'.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': the round cloud Z (orange) is stretched and tilted by L into the correlated cloud X, then returns to round under <span class="m" data-tex="L^{-1}">L^{-1}</span> (whitening).</li>
+      <li>Change ρ and <span class="m" data-tex="\sigma_Y">σ_Y</span> and L changes. The readout compares the sample covariance of the current cloud with the target Σ.</li>
+      <li>Follow the one red point. <span class="m" data-tex="X_1 = Z_1">X_1 = Z_1</span> stays put and only <span class="m" data-tex="X_2 = \rho\sigma_Y Z_1 + \sigma_Y\sqrt{1 - \rho^2}\,Z_2">X_2 = \rho\sigma_Y Z_1 + \sigma_Y\sqrt{1 - \rho^2}\,Z_2</span> changes: L is triangular, so the first coordinate does not move (<span class="m" data-tex="\sigma_X">σ_X</span> = 1).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i7r" min="-0.9" max="0.9" step="0.05" value="0.6"><output id="o7r"></output></label>
+      <label><span class="m" data-tex="\sigma_Y">σ_Y</span> <input type="range" id="i7s" min="0.5" max="2" step="0.1" value="1.5"><output id="o7s"></output></label>
+      <button type="button" id="b7p">▶ Play</button><button type="button" id="b7r">Reset</button>
+    </div>
+    <canvas id="cv7" aria-label="Animated figure: a round cloud becomes correlated under L and round again under L⁻¹"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Sigma = L L^{\mathsf T}, \qquad \Co{\mathbf X} = \boldsymbol\mu + L\,\mathbf Z \sim \mathcal N(\boldsymbol\mu, \Sigma), \qquad \Cb{\mathbf W} = L^{-1}(\mathbf X - \boldsymbol\mu) \sim \mathcal N(\mathbf 0, I)"></div>
+  <p class="say">In words: correlated noise is 'independent noise times a matrix', and whitening is 'undoing that matrix'. In a simulation, draw Z and multiply by L (numpy's cholesky); in a receiver facing correlated noise, first multiply by <span class="m" data-tex="L^{-1}">L^{-1}</span> to get white noise, then use the decision rules made for independent noise unchanged.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="\sigma_X">σ_X</span> = <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1, ρ = 0.6: <span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 0.6 &amp; 0.8\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 0.6 &amp; 0.8\end{bmatrix}</span> and <span class="m" data-tex="L^{-1} = \begin{bmatrix}1 &amp; 0\\ -0.75 &amp; 1.25\end{bmatrix}">L^{-1} = \begin{bmatrix}1 &amp; 0\\ -0.75 &amp; 1.25\end{bmatrix}</span>.</li>
+      <li>The figure's starting values <span class="m" data-tex="\sigma_Y">σ_Y</span> = 1.5, ρ = 0.6: <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 0.9\\ 0.9 &amp; 2.25\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 0.9\\ 0.9 &amp; 2.25\end{bmatrix}</span> and <span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 0.9 &amp; 1.2\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 0.9 &amp; 1.2\end{bmatrix}</span>.</li>
+      <li><span class="m" data-tex="\Sigma = \begin{bmatrix}4 &amp; 2\\ 2 &amp; 5\end{bmatrix}">\Sigma = \begin{bmatrix}4 &amp; 2\\ 2 &amp; 5\end{bmatrix}</span>: <span class="m" data-tex="L = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 2\end{bmatrix}">L = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 2\end{bmatrix}</span>. Whitening the received noise x = (2, 3) gives <span class="m" data-tex="w = L^{-1}x = (1, 1)">w = L^{-1}x = (1, 1)</span> and <span class="m" data-tex="D^2 = |w|^2 = 2">D^2 = |w|^2 = 2</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L11</b> (Covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> Making: <span class="m" data-tex="\mathbf X = \boldsymbol\mu + L\mathbf Z">\mathbf X = \boldsymbol\mu + L\mathbf Z</span> (<span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>); undoing: <span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>. Correlated noise = independent noise × a matrix.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Application: averaging receivers"><span class="no">8</span>Application: correlated noise at two receivers, and averaging</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Receiving the same signal on two receivers (two antennas) and averaging is said to halve the noise variance and gain 3 dB in SNR. What is the gain if the two noises are correlated (closely spaced antennas, a shared interference source)?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="Y_i = s + N_i">Y_i = s + N_i</span></dt><dd>What receiver i gets: the same signal s plus noise <span class="m" data-tex="N_i">N_i</span>, with <span class="m" data-tex="\mathrm{Var}(N_i) = \sigma^2">\mathrm{Var}(N_i) = \sigma^2</span> and correlation coefficient ρ between any two noises.</dd>
+    <dt>SNR gain</dt><dd>The SNR after averaging ÷ the SNR of one receiver = σ² ÷ (the variance of the averaged noise); in dB, 10 lo<span class="m" data-tex="g_{10}">g₁₀</span>.</dd>
+    <dt>common-mode</dt><dd>The part shared by both noises; it cancels in the difference <span class="m" data-tex="Y_1 - Y_2">Y_1 - Y_2</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': the noises of receivers 1 and 2 (orange solid and dashed) and their average (violet) scroll by. Raise ρ to 0.9 and the two lines move together, so the average barely shrinks.</li>
+      <li>The bottom panel shows the variance after averaging M receivers: the blue curve <span class="m" data-tex="(1 + (M - 1)\rho)/M">(1 + (M - 1)\rho)/M</span>, the orange dots from the simulation. With ρ &gt; 0, adding receivers never takes it below ρ (red dashed line).</li>
+      <li>Lower ρ below 0: the two noises cancel each other and averaging gains more than 3 dB (6.02 dB at ρ = −0.5). Such ρ is only possible for small M: ρ ≥ −1/(M − 1).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>ρ <input type="range" id="i8r" min="-0.9" max="0.95" step="0.05" value="0.5"><output id="o8r"></output></label>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8o">Once (200)</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="Time traces of two receiver noises and their average, and the variance of the average against the number of receivers"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Var}\Big(\frac{N_1 + N_2}{2}\Big) = \frac{\sigma^2}{4}\,(1 + 1 + 2\rho) = \sigma^2\,\frac{1 + \rho}{2}, \qquad \text{gain} = \frac{2}{1 + \rho}"></div>
+  <div class="eq" data-tex="\mathrm{Var}\Big(\frac1M\sum_{i=1}^{M} N_i\Big) = \frac{\mathbf 1^{\mathsf T}\Sigma\,\mathbf 1}{M^2} = \sigma^2\,\frac{1 + (M - 1)\rho}{M} \ \xrightarrow{M \to \infty}\ \Cr{\rho\,\sigma^2}, \qquad \mathrm{Var}(N_1 - N_2) = 2\sigma^2(1 - \rho)"></div>
+  <p class="say">In words: averaging only reduces the independent part. With ρ = 0, two receivers give 3 dB and four give 6 dB, but if the noises share a cause with ρ = 0.5, two receivers give only 1.25 dB. However many receivers you add, the common part ρσ² remains. Conversely, to remove only the common part, take the difference: a differential measurement reduces noise with ρ = 0.9 to variance 0.2σ². Spacing antennas apart in a diversity design aims exactly at lowering ρ.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>M = 2: gain 2 (3.01 dB) at ρ = 0, 1.5385 (1.87 dB) at ρ = 0.3, 1.3333 (1.25 dB) at ρ = 0.5, and 1.0526 (0.22 dB) at ρ = 0.9.</li>
+      <li>At ρ = 0.3, M = 4 gives variance 0.475σ² (3.23 dB, against 6.02 dB if independent) and M = 8 gives 0.3875σ² (4.12 dB). The limit M → ∞ is a gain of 1/0.3 = 3.3333 (5.23 dB).</li>
+      <li>Two receivers with ρ = −0.5: the average has variance 0.25σ² (6.02 dB). The difference cancels the common mode: at ρ = 0.9, <span class="m" data-tex="\mathrm{Var}(N_1 - N_2) = 0.2\sigma^2">\mathrm{Var}(N_1 - N_2) = 0.2\sigma^2</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (Covariance and correlation), <b>MIT 6.041SC L11</b> (Covariance and correlation); ENEE 324 topic: Covariance, correlation matrices.</p>
+  <p class="key"><b>One line to remember.</b> The averaged noise variance = σ²(1 + (M − 1)ρ)/M; correlation eats the gain and stops it at ρσ².</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> With Var(X) = 4, Var(Y) = 9 and ρ = −0.5, find Var(X + Y) and Var(X − Y).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{Cov} = \rho\,\sigma_X\sigma_Y = -0.5 \times 2 \times 3 = -3">\mathrm{Cov} = \rho\,\sigma_X\sigma_Y = -0.5 \times 2 \times 3 = -3</span>.</li>
+      <li>Var(X + Y) = 4 + 9 − 6 = 7 and Var(X − Y) = 4 + 9 + 6 = 19.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> On a binary symmetric channel (P(X = 1) = 0.3, flip probability 0.1), find the covariance and ρ of the sent bit X and the received bit Y.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[XY] = P(X = 1, Y = 1) = 0.27">E[XY] = P(X = 1, Y = 1) = 0.27</span>, <span class="m" data-tex="E[X] = 0.3">E[X] = 0.3</span> and <span class="m" data-tex="E[Y] = 0.34">E[Y] = 0.34</span>, so Cov = 0.27 − 0.102 = 0.168.</li>
+      <li>Var X = 0.3 × 0.7 = 0.21 and Var Y = 0.34 × 0.66 = 0.2244, so <span class="m" data-tex="\rho = 0.168/\sqrt{0.21 \times 0.2244} = 0.7739">\rho = 0.168/\sqrt{0.21 \times 0.2244} = 0.7739</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> Show that Y = a + bX (b ≠ 0) gives ρ = ±1. What decides the sign?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{Cov}(X, a + bX) = b\,\mathrm{Var}(X)">\mathrm{Cov}(X, a + bX) = b\,\mathrm{Var}(X)</span> and <span class="m" data-tex="\sigma_Y = |b|\,\sigma_X">\sigma_Y = |b|\,\sigma_X</span>.</li>
+      <li><span class="m" data-tex="\rho = b\sigma_X^2/(\sigma_X \cdot |b|\sigma_X) = b/|b| = \pm 1">\rho = b\sigma_X^2/(\sigma_X \cdot |b|\sigma_X) = b/|b| = \pm 1</span>: the sign of the slope b.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> X is −2, −1, 1 or 2 (1/4 each) and Y = X². Find Cov(X, Y) and check independence.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>E[X] = 0 and E[XY] = E[X³] = 0, so Cov = 0: uncorrelated.</li>
+      <li>But <span class="m" data-tex="P(X = 1, Y = 4) = 0">P(X = 1, Y = 4) = 0</span> while <span class="m" data-tex="P(X = 1)\,P(Y = 4) = (1/4)(1/2) = 1/8">P(X = 1)\,P(Y = 4) = (1/4)(1/2) = 1/8</span>: dependent.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Concluding independence from Cov = 0: it only rules out a straight-line relation.</p></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> A signal X (variance 1) receives independent noise N (variance 0.25): Y = X + N. Find Σ and ρ of (X, Y).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Cov(X, X + N) = Var X = 1 and Var Y = 1 + 0.25 = 1.25: <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1.25\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1.25\end{bmatrix}</span>.</li>
+      <li><span class="m" data-tex="\rho = 1/\sqrt{1 \times 1.25} = 0.8944">\rho = 1/\sqrt{1 \times 1.25} = 0.8944</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> For the three antennas of section 4 (variance 1, correlation 0.5 between neighbours, 0.2 between the ends), what are the variances of the sum and of the mean of the three noises?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Sum: <span class="m" data-tex="\mathbf 1^{\mathsf T}\Sigma\mathbf 1">\mathbf 1^{\mathsf T}\Sigma\mathbf 1</span> = diagonal 3 + off-diagonal 2(0.5 + 0.2 + 0.5) = 5.4.</li>
+      <li>Mean: 5.4/3² = 0.6.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> Find the Cholesky factor L of <span class="m" data-tex="\Sigma = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}">\Sigma = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="L_{11} = \sqrt{1} = 1">L_{11} = \sqrt{1} = 1</span>, <span class="m" data-tex="L_{21} = 2/1 = 2">L_{21} = 2/1 = 2</span> and <span class="m" data-tex="L_{22} = \sqrt{13 - 2^2} = 3">L_{22} = \sqrt{13 - 2^2} = 3</span>.</li>
+      <li><span class="m" data-tex="L = \begin{bmatrix}1 &amp; 0\\ 2 &amp; 3\end{bmatrix}">L = \begin{bmatrix}1 &amp; 0\\ 2 &amp; 3\end{bmatrix}</span>; check: <span class="m" data-tex="LL^{\mathsf T} = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}">LL^{\mathsf T} = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 13\end{bmatrix}</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: Cov, ρ and a linear combination</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> E[X] = 2, E[Y] = 3, E[XY] = 7, Var X = 4 and Var Y = 1. Find Cov(X, Y), ρ and Var(2X − 3Y).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Cov = 7 − 2 × 3 = 1 and ρ = 1/(2 × 1) = 0.5.</li>
+      <li>Var(2X − 3Y) = 4 × 4 + 9 × 1 − 2 × 2 × 3 × 1 = 13.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Forgetting to square the coefficients (Var(2X) = 4 Var X) or the sign of the cross term.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a Gaussian conditional</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E2.</b> (X, Y) is jointly Gaussian with zero means, <span class="m" data-tex="\sigma_X">σ_X</span> = 1, <span class="m" data-tex="\sigma_Y">σ_Y</span> = 2 and ρ = −0.5. Given X = 1, find the conditional mean and standard deviation of Y, and <span class="m" data-tex="P(Y \lt 0 \mid X = 1)">P(Y \lt 0 \mid X = 1)</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[Y \mid X = 1] = \rho\,(\sigma_Y/\sigma_X)\cdot 1 = -0.5 \times 2 = -1">E[Y \mid X = 1] = \rho\,(\sigma_Y/\sigma_X)\cdot 1 = -0.5 \times 2 = -1</span>.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(Y \mid X) = 4(1 - 0.25) = 3">\mathrm{Var}(Y \mid X) = 4(1 - 0.25) = 3</span>, standard deviation 1.7321.</li>
+      <li><span class="m" data-tex="P(Y \lt 0 \mid X = 1) = \Phi\big((0 - (-1))/1.7321\big) = \Phi(0.5774) = 0.7181">P(Y \lt 0 \mid X = 1) = \Phi\big((0 - (-1))/1.7321\big) = \Phi(0.5774) = 0.7181</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: <span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> With the three-antenna Σ of section 4, find the variance of <span class="m" data-tex="X_1 - 2X_2 + X_3">X_1 - 2X_2 + X_3</span> (a second difference).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Diagonal: 1 + 4 + 1 = 6. Off-diagonal: <span class="m" data-tex="2[(1)(-2)(0.5) + (1)(1)(0.2) + (-2)(1)(0.5)] = 2(-1 + 0.2 - 1) = -3.6">2[(1)(-2)(0.5) + (1)(1)(0.2) + (-2)(1)(0.5)] = 2(-1 + 0.2 - 1) = -3.6</span>.</li>
+      <li><span class="m" data-tex="a^{\mathsf T}\Sigma a = 6 - 3.6 = 2.4">a^{\mathsf T}\Sigma a = 6 - 3.6 = 2.4</span> (it would be 6 if independent).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: probability inside an ellipse</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E4.</b> Compare the probability that 2-D Gaussian noise falls inside the 2σ ellipse (<span class="m" data-tex="D^2 \le 4">D^2 \le 4</span>) with the 1-D ±2σ, and find the k of the ellipse holding 95%.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(D^2 \le 4) = 1 - e^{-2} = 0.8647">P(D^2 \le 4) = 1 - e^{-2} = 0.8647</span>, against 0.9545 in 1-D: in 2-D the noise can stray in either direction, so it is smaller.</li>
+      <li>From <span class="m" data-tex="1 - e^{-k^2/2} = 0.95">1 - e^{-k^2/2} = 0.95</span>, <span class="m" data-tex="k = \sqrt{-2\ln 0.05} = 2.4477">k = \sqrt{-2\ln 0.05} = 2.4477</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the best weights</span><span class="chip lvl">★★★</span><span class="chip">about 10 min</span></p>
+    <p class="q"><b>E5.</b> Two receivers have noise standard deviations <span class="m" data-tex="\sigma_1">σ₁</span> = 1 and <span class="m" data-tex="\sigma_2">σ₂</span> = 2 with ρ = 0.25. Which w minimizes the noise variance of <span class="m" data-tex="wY_1 + (1 - w)Y_2">wY_1 + (1 - w)Y_2</span>, and what is that variance? Compare with equal weights (w = 1/2).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>c = ρ<span class="m" data-tex="\sigma_1\sigma_2">σ₁σ₂</span> = 0.5. Setting the derivative of <span class="m" data-tex="V(w) = w^2 \cdot 1 + (1 - w)^2 \cdot 4 + 2w(1 - w)(0.5)">V(w) = w^2 \cdot 1 + (1 - w)^2 \cdot 4 + 2w(1 - w)(0.5)</span> to zero gives <span class="m" data-tex="w^* = (\sigma_2^2 - c)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.5/4 = 0.875">w^* = (\sigma_2^2 - c)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.5/4 = 0.875</span>.</li>
+      <li><span class="m" data-tex="V(w^*) = (\sigma_1^2\sigma_2^2 - c^2)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.75/4 = 0.9375">V(w^*) = (\sigma_1^2\sigma_2^2 - c^2)/(\sigma_1^2 + \sigma_2^2 - 2c) = 3.75/4 = 0.9375</span>. Equal weights give 0.25(1 + 4 + 1) = 1.5, worse even than receiver 1 alone (1).</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Giving the noisier receiver the same weight: plain averaging is best only when the variances are equal.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: whitening and <span class="m" data-tex="D^2">D^2</span></span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> The noise covariance is <span class="m" data-tex="\Sigma = \begin{bmatrix}9 &amp; 3\\ 3 &amp; 5\end{bmatrix}">\Sigma = \begin{bmatrix}9 &amp; 3\\ 3 &amp; 5\end{bmatrix}</span> (zero mean, Gaussian). Whiten the measured noise x = (3, 3), find <span class="m" data-tex="D^2">D^2</span>, then the probability <span class="m" data-tex="P(D^2 \gt 2)">P(D^2 \gt 2)</span> of a noise that is 'rarer' than this.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Cholesky: <span class="m" data-tex="L = \begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}">L = \begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}</span> (check: <span class="m" data-tex="LL^{\mathsf T} = \Sigma">LL^{\mathsf T} = \Sigma</span>).</li>
+      <li><span class="m" data-tex="w = L^{-1}x">w = L^{-1}x</span>: <span class="m" data-tex="w_1 = 3/3 = 1">w_1 = 3/3 = 1</span> and <span class="m" data-tex="w_2 = (3 - 1 \cdot 1)/2 = 1">w_2 = (3 - 1 \cdot 1)/2 = 1</span>, so <span class="m" data-tex="D^2 = 1^2 + 1^2 = 2">D^2 = 1^2 + 1^2 = 2</span>.</li>
+      <li><span class="m" data-tex="P(D^2 \gt 2) = e^{-2/2} = e^{-1} = 0.3679">P(D^2 \gt 2) = e^{-2/2} = e^{-1} = 0.3679</span>: not a rare noise at all.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch11_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.cov and corrcoef</b> Make the two sensor noises of section 1 (σ = 2 and 3 mV, Cov = 3) and measure the covariance, ρ and the variances of the sum and the difference.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(11)
+x = rng.normal(0, 2, 50_000)                         # sensor 1 noise, sigma 2 mV
+y = 0.75 * x + rng.normal(0, np.sqrt(6.75), 50_000)  # sensor 2: sigma 3 mV, Cov 3
+print(np.round(np.cov(x, y), 2))
+print(np.round(np.corrcoef(x, y), 3))
+print(round(np.var(x + y, ddof=1), 2), round(np.var(x - y, ddof=1), 2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[[4.   2.99]
+ [2.99 9.01]]
+[[1.    0.498]
+ [0.498 1.   ]]
+18.99 7.02</p><p>The theory is Σ = [[4, 3], [3, 9]], ρ = 0.5, 19 and 7. These are simulations and change slightly with the seed; this is seed 11 on this Mac (numpy 2.4).</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Make with Cholesky, undo by whitening</b> Get L with np.linalg.cholesky, make a correlated cloud from a round one, then undo it.</p>
+    <div class="codebox"><pre>import numpy as np
+S = np.array([[4.0, 2.0], [2.0, 5.0]])
+L = np.linalg.cholesky(S)
+print(L)
+rng = np.random.default_rng(7)
+Z = rng.standard_normal((2, 100_000))     # round cloud
+X = L @ Z                                 # correlated cloud
+W = np.linalg.solve(L, X)                 # whitening
+print(np.round(np.cov(X), 2))
+print(np.round(np.cov(W), 2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[[2. 0.]
+ [1. 2.]]
+[[3.99 2.01]
+ [2.01 5.01]]
+[[1. 0.]
+ [0. 1.]]</p><p>The last matrix is the identity: the whitened noise is uncorrelated with variance 1 (seed 7, numpy 2.4).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Averaging M receivers</b> Average the noise of 4 receivers with equal correlation ρ = 0.3 and measure the variance and the SNR gain.</p>
+    <div class="codebox"><pre>import numpy as np
+M, rho, n = 4, 0.3, 200_000
+S = np.full((M, M), rho) + (1 - rho) * np.eye(M)     # equal correlation rho
+rng = np.random.default_rng(3)
+N = np.linalg.cholesky(S) @ rng.standard_normal((M, n))
+avg = N.mean(axis=0)
+print(round(avg.var(), 4), (1 + (M - 1) * rho) / M)
+print(round(10 * np.log10(1 / avg.var()), 2), "dB")</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.4745 0.475
+3.24 dB</p><p>The theory is 0.475 (3.23 dB); independent noise would give 0.25 (6.02 dB). Simulations change slightly with the seed (seed 3, numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Cov = E[(X − <span class="m" data-tex="\mu_X">μ_X</span>)(Y − <span class="m" data-tex="\mu_Y">μ_Y</span>)] = E[XY] − <span class="m" data-tex="\mu_X\mu_Y">μ_Xμ_Y</span>; Var(X ± Y) = Var X + Var Y ± 2 Cov.</td></tr>
+      <tr><td class="num">2</td><td>ρ = Cov/(<span class="m" data-tex="\sigma_X\sigma_Y">σ_Xσ_Y</span>), −1 ≤ ρ ≤ 1, unit-free; the straight-line prediction error is <span class="m" data-tex="\sigma_Y^2">σ_Y²</span>(1 − ρ²).</td></tr>
+      <tr><td class="num">3</td><td>Independent ⇒ uncorrelated, not conversely (X and X²).</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)">\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)</span>, <span class="m" data-tex="\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a \ge 0">\mathrm{Var}(a^{\mathsf T}\mathbf X) = a^{\mathsf T}\Sigma a \ge 0</span>; the extreme directions are the eigenvectors.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="\Sigma_{A\mathbf X + b} = A\Sigma A^{\mathsf T}">\Sigma_{A\mathbf X + b} = A\Sigma A^{\mathsf T}</span>; sum and difference, rotations and shears can remove correlation.</td></tr>
+      <tr><td class="num">6</td><td>Gaussian contours <span class="m" data-tex="D^2 = k^2">D^2 = k^2</span> are ellipses holding <span class="m" data-tex="1 - e^{-k^2/2}">1 - e^{-k^2/2}</span>; the mean of Y | X is the regression line.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span>; make <span class="m" data-tex="\mathbf X = \boldsymbol\mu + L\mathbf Z">\mathbf X = \boldsymbol\mu + L\mathbf Z</span>, undo <span class="m" data-tex="\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)">\mathbf W = L^{-1}(\mathbf X - \boldsymbol\mu)</span>.</td></tr>
+      <tr><td class="num">8</td><td>Averaged noise variance σ²(1 + (M − 1)ρ)/M; the gain stops at ρ.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Cov(X, Y)</td><td>covariance</td><td>average product of the deviations</td></tr>
+      <tr><td>ρ</td><td>correlation coefficient</td><td>unit-free covariance, −1 … 1</td></tr>
+      <tr><td>uncorrelated</td><td>uncorrelated</td><td>ρ = 0, no straight-line relation</td></tr>
+      <tr><td><span class="m" data-tex="\boldsymbol\mu">\boldsymbol\mu</span>, Σ</td><td>mean vector, covariance matrix</td><td>the means, every pairwise covariance</td></tr>
+      <tr><td><span class="m" data-tex="a^{\mathsf T}\Sigma a">a^{\mathsf T}\Sigma a</span></td><td>quadratic form</td><td>the variance in direction a</td></tr>
+      <tr><td>PSD</td><td>positive semidefinite</td><td><span class="m" data-tex="a^{\mathsf T}\Sigma a \ge 0">a^{\mathsf T}\Sigma a \ge 0</span> for every a</td></tr>
+      <tr><td><span class="m" data-tex="A\Sigma A^{\mathsf T}">A\Sigma A^{\mathsf T}</span></td><td>covariance of a linear transformation</td><td>the covariance after mixing</td></tr>
+      <tr><td><span class="m" data-tex="D^2">D^2</span></td><td>squared Mahalanobis distance</td><td>squared distance measured with Σ</td></tr>
+      <tr><td>L</td><td>Cholesky factor</td><td>the lower triangular matrix with <span class="m" data-tex="\Sigma = LL^{\mathsf T}">\Sigma = LL^{\mathsf T}</span></td></tr>
+      <tr><td>whitening</td><td>whitening transformation</td><td>bringing the covariance back to I</td></tr>
+      <tr><td>regression line</td><td>regression line</td><td>the line of the mean of Y given X</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 12, conditional expectation and estimation. The best line of section 2 and the regression line of section 6 are the starting point of 'the best guess of a signal from an observation' (MMSE, LMMSE).</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/pr3d.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch11.js"></script>
+</body>
+</html>

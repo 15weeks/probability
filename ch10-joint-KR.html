@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 10장 · Joint, marginal, conditional distribution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="10" data-base="ch10-joint">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 10장 · PART III · WEEK 10</p>
+  <h1>Joint, marginal, conditional distribution</h1>
+  <p class="topic">두 RV를 함께: joint PMF·PDF, 가장자리로 더해 marginal, 한 줄을 잘라 conditional, RV의 independence (joint = 곱), 2D LOTUS, 보낸 bit와 받은 신호의 joint distribution</p>
+  <p class="lead">지금까지는 RV를 하나씩 보았습니다. 실제 system에서는 둘 이상이 함께 움직입니다: 보낸 bit와 받은 신호, 두 sensor의 측정값, 두 부품의 수명. 이 장은 두 RV의 확률 전체를 표 한 장 (이산) 또는 surface 하나 (연속)로 그리고, 거기서 필요한 것을 꺼내는 두 동작을 익힙니다. 가장자리로 더하면 marginal, 한 줄을 잘라 합이 다시 1이 되게 나누면 conditional입니다. 그다음 independence를 '표 = 가장자리의 곱'으로 확인하고, 2D LOTUS로 E[g(X, Y)]를 구하며, 끝에서 noise가 낀 받은 신호로 보낸 bit를 판정하는 문제에 모두 씁니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="10장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">10장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">이산: 표 한 장</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">p(x, y) = 표의 칸</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Joint PMF</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">가장자리로 더하기</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Marginal</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">한 줄 ÷ 그 합</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Conditional</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">joint = 가장자리의 곱?</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Independence</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--ok)">연속: density와 응용</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">부피 = 확률</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Joint PDF</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">∫ f dy, f ÷ 넓이</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ PDF 자르기</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">Σ g·p, ∬ g·f</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 2D LOTUS</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">posterior와 threshold</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 응용: bit와 신호</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m10a)"/><path d="M376 81H394" marker-end="url(#m10a)"/><path d="M566 81H592" marker-end="url(#m10a)"/><path d="M186 173H204" marker-end="url(#m10a)"/><path d="M376 173H394" marker-end="url(#m10a)"/><path d="M566 173H592" marker-end="url(#m10a)"/><path d="M291 110V142" stroke-dasharray="3 3" marker-end="url(#m10a)"/></g>
+      <text x="302" y="131" font-size="10.5" fill="var(--muted)">합 Σ가 integral ∬로 바뀔 뿐, 동작은 같다</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Joint PMF"><span class="no">1</span>Joint PMF: 두 RV를 한 표에</h2>
+  <div class="ask"><p class="tag">질문</p><p>bit 하나를 보내면 받는 쪽은 noise가 섞인 값을 2 bit quantizer로 level 0–3 중 하나로 바꿉니다. 보낸 bit X와 받은 level Y가 '함께' 어떤 값을 가질지를 어떻게 적을까요? '판정이 틀림' 같은 event의 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="p_{X,Y}(x, y)">p_{X,Y}(x, y)</span> (joint PMF)</dt><dd><span class="m" data-tex="P(X = x, Y = y)">P(X = x, Y = y)</span>: X가 x이고 동시에 Y가 y일 확률. 표의 칸 하나.</dd>
+    <dt>quantizer</dt><dd>연속 값을 몇 개의 level로 바꾸는 장치. 여기서는 threshold −1, 0, 1로 받은 값 r을 level 0, 1, 2, 3으로 나눕니다.</dd>
+    <dt>(X, Y)의 event</dt><dd>값의 쌍 (x, y)의 집합 = 표에서 고른 칸들. 그 확률 = 고른 칸의 합.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 channel입니다: bit 0은 −1, bit 1은 +1로 보내고 Gaussian noise가 더해집니다. 두 곡선 (각 bit의 확률을 곱한 PDF)을 threshold −1, 0, 1로 자른 조각의 넓이가 오른쪽 표의 칸입니다.</li>
+      <li>event button을 누르거나 표의 칸을 직접 눌러 event를 만드세요. 고른 칸 (초록)의 합이 그 event의 확률이고, 왼쪽에서는 같은 조각이 초록으로 칠해집니다.</li>
+      <li>σ (noise의 standard deviation)를 줄이면 확률이 구석 칸 (X = 0, Y = 0)과 (X = 1, Y = 3)으로 몰립니다. P(X = 1)을 바꾸면 한 가로줄 전체가 함께 커지거나 작아집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i1s" min="0.3" max="2" step="0.05" value="1"><output id="o1s"></output></label>
+      <label>P(X = 1) <input type="range" id="i1p" min="0.05" max="0.95" step="0.05" value="0.5"><output id="o1p"></output></label>
+    </div>
+    <div class="ctl"><div class="seg" id="i1v"><span>Event</span>
+      <button type="button" data-v="x1" aria-pressed="false">X = 1 (1을 보냄)</button>
+      <button type="button" data-v="y3" aria-pressed="false">Y = 3</button>
+      <button type="button" data-v="dec1" aria-pressed="false">Y ≥ 2 (1로 판정)</button>
+      <button type="button" data-v="wrong" aria-pressed="true">판정이 틀림</button>
+      <button type="button" data-v="cw" aria-pressed="false">자신 있게 틀림</button>
+    </div></div>
+    <canvas id="cv1" aria-label="channel의 두 곡선을 threshold로 자른 조각과 보낸 bit와 level의 joint PMF 표"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_{X,Y}(x, y) = P(X = x,\ Y = y) \ge 0, \qquad \sum_{x}\sum_{y} p_{X,Y}(x, y) = 1, \qquad P\big((X, Y) \in \Cg{A}\big) = \sum_{(x, y) \in \Cg{A}} p_{X,Y}(x, y)"></div>
+  <div class="eq" data-tex="p_{X,Y}(x, y) = P(X = x)\,P(Y = y \mid X = x), \qquad P(Y = 3 \mid X = 1) = P(R \ge 1 \mid X = 1) = \tfrac12"></div>
+  <p class="say">쉽게 말하면: 두 RV를 따로따로 알아서는 부족합니다. '보낸 bit가 1이고 받은 level이 3'처럼 둘이 함께 어떤 값을 갖는지까지 알아야 판정과 오류를 계산할 수 있습니다. joint PMF는 그 정보를 모두 담은 표이고, 칸의 합은 1입니다. 표는 보낸 bit의 확률에 channel의 conditional probability를 곱해 만들고 (2장의 곱셈 법칙), (X, Y)에 대한 어떤 질문이든 '해당 칸을 골라 더하기'가 됩니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 1, P(X = 1) = 1/2: X = 1 가로줄은 <span class="m" data-tex="\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)">\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)</span>이고, X = 0 가로줄은 그것을 좌우로 뒤집은 (0.25, 0.1707, 0.0680, 0.0114)입니다. 8칸의 합 = 1.</li>
+      <li>'level로 판정한 bit가 틀림' (Y ≥ 2인데 X = 0, 또는 Y ≤ 1인데 X = 1)은 네 칸: 0.0680 + 0.0114 + 0.0114 + 0.0680 = 0.1587 = <span class="m" data-tex="Q(1)">Q(1)</span>. BPSK의 <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>에서 <span class="m" data-tex="E_b/N_0 = 1/2">E_b/N_0 = 1/2</span>인 경우입니다.</li>
+      <li>자신 있는 level (0 또는 3)이 나올 확률은 2 × (0.25 + 0.0114) = 0.5228이고, 그중 틀린 경우 (X = 0, Y = 3과 X = 1, Y = 0)는 0.0228뿐입니다. 자신 있는 level은 거의 틀리지 않습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (Joint, marginal, and conditional), <b>MIT 6.041SC L6–L7</b> (Joint PMFs, Multiple discrete random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> joint PMF = 칸의 합이 1인 표; (X, Y)에 관한 확률 = 해당 칸의 합.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Marginal"><span class="no">2</span>Marginal PMF: 가장자리로 더하기</h2>
+  <div class="ask"><p class="tag">질문</p><p>joint 표만 있을 때, '주사위 두 개 중 큰 눈이 4일 확률'이나 '받은 level이 3일 확률'처럼 RV 하나에 대한 확률은 어떻게 구할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="p_X(x)">p_X(x)</span>, <span class="m" data-tex="p_Y(y)">p_Y(y)</span> (marginal PMF)</dt><dd>joint에서 다른 RV를 '잊은' X 하나 (또는 Y 하나)의 PMF. 이름은 표의 가장자리 (margin)에 합을 적던 데서 왔습니다.</dd>
+    <dt>min, max</dt><dd>주사위 두 개 중 작은 눈 X와 큰 눈 Y. (X, Y) 표는 대각선과 그 위쪽에만 확률이 있습니다 (X ≤ Y).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 각 가로줄의 칸이 오른쪽 가장자리로 미끄러져 모여 <span class="m" data-tex="p_X(x)">p_X(x)</span>가 되고, 이어서 세로줄이 아래로 모여 <span class="m" data-tex="p_Y(y)">p_Y(y)</span>가 됩니다.</li>
+      <li>min과 max 표에서 대각선 칸은 1/36, 그 위 칸은 2/36입니다 ((1, 4)와 (4, 1)처럼 outcome이 둘). 가장자리 합은 min이 11, 9, 7, 5, 3, 1, max가 1, 3, 5, 7, 9, 11 (모두 /36).</li>
+      <li>'bit와 level' 표로 바꾸면 세로줄의 합이 각 level의 확률입니다: law of total probability를 표로 쓴 것.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2t"><span>표</span>
+        <button type="button" data-v="mm" aria-pressed="true">min과 max (주사위 두 개)</button>
+        <button type="button" data-v="ch" aria-pressed="false">bit와 level (channel)</button>
+      </div>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2o">한 줄씩</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="joint 표의 칸이 가장자리로 미끄러져 marginal PMF가 되는 움직이는 그림"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="marginal 유도 띠: 세로줄 고르기, 아래로 쌓기, 아래 가장자리 전체">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="max = 4인 세로줄을 칠한 min과 max 표"></canvas>
+      <p class="dt">max = 4인 세로줄을 고릅니다: min = 1, 2, 3, 4인 칸 (2/36, 2/36, 2/36, 1/36).</p>
+      <div class="dm" data-tex="\Cg{p_{X,Y}(x, 4)},\quad x = 1, \ldots, 4"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="세로줄의 칸을 아래로 쌓은 막대"></canvas>
+      <p class="dt">그 칸들은 서로 겹치지 않는 event라 (min이 다름) 확률이 더해집니다: 아래로 쌓으면 7/36.</p>
+      <div class="dm" data-tex="p_Y(4) = \tfrac{2}{36} + \tfrac{2}{36} + \tfrac{2}{36} + \tfrac{1}{36} = \tfrac{7}{36}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="아래 가장자리에 모인 max의 PMF 전체"></canvas>
+      <p class="dt">모든 세로줄에 같은 일을 하면 아래 가장자리에 Y의 PMF 전체가 생깁니다. 합은 1.</p>
+      <div class="dm" data-tex="\Cb{p_Y(y)} = \sum_x p_{X,Y}(x, y) = \frac{2y - 1}{36}"></div></div>
+  </div>
+  <p class="derive-cap">가로줄로 같은 일을 하면 <span class="m" data-tex="p_X(x) = \sum_y p_{X,Y}(x, y) = (13 - 2x)/36">p_X(x) = \sum_y p_{X,Y}(x, y) = (13 - 2x)/36</span>. channel 표에서는 이것이 law of total probability입니다: <span class="m" data-tex="P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)">P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)</span>.</p>
+  <div class="eq" data-tex="\Cb{p_X(x)} = \sum_{y} p_{X,Y}(x, y), \qquad \Cb{p_Y(y)} = \sum_{x} p_{X,Y}(x, y)"></div>
+  <p class="say">쉽게 말하면: 다른 RV가 무엇이었든 상관없다면, 그 RV의 모든 경우를 더해 버리면 됩니다. 표에서는 가로줄을 오른쪽으로, 세로줄을 아래로 모으는 일입니다. 거꾸로는 안 됩니다: 가장자리 두 개만으로는 표 안을 알 수 없습니다 (같은 가장자리를 가진 표가 아주 많습니다, 4절).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>max: <span class="m" data-tex="P(Y = 4) = 7/36 \approx 0.1944">P(Y = 4) = 7/36 \approx 0.1944</span>; min: <span class="m" data-tex="P(X = 4) = 5/36">P(X = 4) = 5/36</span>. 평균은 가장자리 PMF로 구합니다: <span class="m" data-tex="E[X] = 91/36 \approx 2.5278">E[X] = 91/36 \approx 2.5278</span>, <span class="m" data-tex="E[Y] = 161/36 \approx 4.4722">E[Y] = 161/36 \approx 4.4722</span> (둘의 합 7 = 두 눈의 합의 평균).</li>
+      <li>channel (σ = 1, P(X = 1) = 1/2): <span class="m" data-tex="P(Y = 3) = 0.25 + 0.0114 = 0.2614">P(Y = 3) = 0.25 + 0.0114 = 0.2614</span>. level 0–3의 확률은 0.2614, 0.2386, 0.2386, 0.2614.</li>
+      <li>1이 드문 bit (P(X = 1) = 0.2)라면 <span class="m" data-tex="P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 = 0.0182 + 0.1 = 0.1182">P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 = 0.0182 + 0.1 = 0.1182</span>이고, level 0–3은 0.4046, 0.3003, 0.1770, 0.1182가 됩니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (marginal distribution), <b>MIT 6.041SC L6</b> (Joint PMFs).</p>
+  <p class="key"><b>기억할 한 줄.</b> marginal = 다른 RV에 대해 더하기 (가장자리로 모으기). 가장자리만으로 표 안은 알 수 없다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Conditional"><span class="no">3</span>Conditional PMF: 한 줄을 잘라 다시 1로</h2>
+  <div class="ask"><p class="tag">질문</p><p>받은 level이 2라는 것을 알았습니다. 이제 보낸 bit가 1일 확률은 얼마일까요? joint 표에서 무엇을 하면 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="p_{X|Y}(x \mid y)">p_{X|Y}(x \mid y)</span></dt><dd>Y = y를 알 때 X의 PMF. 표에서 Y = y인 세로줄만 남기고, 그 합 <span class="m" data-tex="p_Y(y)">p_Y(y)</span>로 나눠 다시 합이 1이 되게 한 것.</dd>
+    <dt>prior, posterior</dt><dd>받기 전의 확률 <span class="m" data-tex="P(X = x)">P(X = x)</span>와 받은 것을 본 뒤의 확률 <span class="m" data-tex="P(X = x \mid Y = y)">P(X = x \mid Y = y)</span>.</dd>
+    <dt>MAP</dt><dd>posterior가 가장 큰 x를 고르는 판정 (maximum a posteriori).</dd>
+  </dl></div>
+  <div class="derive" aria-label="conditional 유도 띠: 세로줄만 남기기, 합 구하기, 합으로 나누기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="Y = 2인 세로줄만 남긴 channel 표"></canvas>
+      <p class="dt">Y = 2를 알았으니 Y ≠ 2인 칸은 이제 불가능합니다. 세로줄 Y = 2만 남깁니다: 0.0680 (X = 0), 0.1707 (X = 1).</p>
+      <div class="dm" data-tex="\Cg{p_{X,Y}(x, 2)} = (0.0680,\ 0.1707)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="남은 두 칸의 막대와 그 합"></canvas>
+      <p class="dt">남은 칸의 합은 1이 아니라 <span class="m" data-tex="p_Y(2) = 0.2386">p_Y(2) = 0.2386</span>입니다. 줄어든 새 sample space 전체의 확률입니다.</p>
+      <div class="dm" data-tex="p_Y(2) = 0.0680 + 0.1707 = 0.2386"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="합으로 나눠 합이 1이 된 posterior 막대"></canvas>
+      <p class="dt">합으로 나누면 다시 합이 1인 PMF: posterior (0.2848, 0.7152). 두 칸 사이의 비율은 그대로입니다.</p>
+      <div class="dm" data-tex="\Cb{p_{X|Y}(x \mid 2)} = \frac{\Cg{p_{X,Y}(x, 2)}}{p_Y(2)} = (0.2848,\ 0.7152)"></div></div>
+  </div>
+  <p class="derive-cap">이것이 표로 쓴 Bayes rule입니다 (2장): <span class="m" data-tex="P(X = 1 \mid Y = 2) = \frac{P(X = 1)\,P(Y = 2 \mid X = 1)}{\sum_x P(X = x)\,P(Y = 2 \mid X = x)}">P(X = 1 \mid Y = 2) = \frac{P(X = 1)\,P(Y = 2 \mid X = 1)}{\sum_x P(X = x)\,P(Y = 2 \mid X = x)}</span>. 분자는 칸 하나, 분모는 세로줄의 합 (marginal)입니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>button으로 세로줄 (Y = 0, 1, 2, 3)이나 가로줄 (X = 0, 1)을 고르세요. 표에서 그 줄이 초록으로 표시되고, 오른쪽에 그 칸들 (초록 막대)과 합으로 나눈 conditional PMF (파란 막대)가 나옵니다.</li>
+      <li>가로줄 X = 1을 고르면 conditional PMF는 channel 그 자체 <span class="m" data-tex="P(Y = y \mid X = 1)">P(Y = y \mid X = 1)</span>입니다: σ = 1에서 0.0228, 0.1359, 0.3413, 0.5.</li>
+      <li>P(X = 1)을 0.2로 내리고 Y = 2를 보세요. posterior <span class="m" data-tex="P(X = 1 \mid Y = 2)">P(X = 1 \mid Y = 2)</span>가 0.5 아래 (0.3857)로 떨어져, level 2를 받고도 0으로 판정하는 것이 맞게 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3c"><span>조건</span>
+        <button type="button" data-v="y0" aria-pressed="false">Y = 0</button>
+        <button type="button" data-v="y1" aria-pressed="false">Y = 1</button>
+        <button type="button" data-v="y2" aria-pressed="true">Y = 2</button>
+        <button type="button" data-v="y3" aria-pressed="false">Y = 3</button>
+        <button type="button" data-v="x0" aria-pressed="false">X = 0</button>
+        <button type="button" data-v="x1" aria-pressed="false">X = 1</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i3s" min="0.3" max="2" step="0.05" value="1"><output id="o3s"></output></label>
+      <label>P(X = 1) <input type="range" id="i3p" min="0.05" max="0.95" step="0.05" value="0.5"><output id="o3p"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="joint 표의 한 줄과 그 줄을 합으로 나눈 conditional PMF"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cb{p_{X|Y}(x \mid y)} = \frac{p_{X,Y}(x, y)}{p_Y(y)}, \qquad p_{X,Y}(x, y) = p_Y(y)\,p_{X|Y}(x \mid y) = p_X(x)\,p_{Y|X}(y \mid x)"></div>
+  <p class="say">쉽게 말하면: 조건을 안다는 것은 표의 한 줄만 남기는 것입니다. 남은 칸의 비율은 그대로 두고 합만 1로 다시 맞춥니다 (2장의 '조건이 sample space를 줄인다'를 RV로 쓴 것). 같은 표를 가로로 자르면 channel (<span class="m" data-tex="P(Y \mid X)">P(Y \mid X)</span>, 원인 → 결과), 세로로 자르면 posterior (<span class="m" data-tex="P(X \mid Y)">P(X \mid Y)</span>, 결과 → 원인)가 나옵니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 1, P(X = 1) = 1/2: <span class="m" data-tex="P(X = 1 \mid Y = y)">P(X = 1 \mid Y = y)</span> = 0.0435, 0.2848, 0.7152, 0.9565 (y = 0, 1, 2, 3). level 3은 '거의 확실한 1', level 2는 '아마 1'입니다.</li>
+      <li>P(X = 1) = 0.2: posterior는 0.0112, 0.0905, 0.3857, 0.8460. MAP 판정은 level 3에서만 1입니다. Y = 2에서 분자 0.2 × 0.3413 = 0.0683이 0.8 × 0.1359 = 0.1087보다 작기 때문입니다.</li>
+      <li>주사위 min과 max: min = 2인 가로줄은 (1/36, 2/36, 2/36, 2/36, 2/36), 합 9/36. 나누면 <span class="m" data-tex="P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9">P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9</span> (y = 2, …, 6)이고 <span class="m" data-tex="E[Y \mid X = 2] = 38/9 \approx 4.2222">E[Y \mid X = 2] = 38/9 \approx 4.2222</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (conditional distribution), <b>B&amp;H 2.3</b> (Bayes' rule), <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> conditional = 한 줄을 잘라 그 합으로 나누기. 가로로 자르면 channel, 세로로 자르면 posterior.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Independence"><span class="no">4</span>RV의 independence: joint = 가장자리의 곱</h2>
+  <div class="ask"><p class="tag">질문</p><p>언제 'X를 알아도 Y에 대해 새로 알게 되는 것이 없다'고 할 수 있을까요? 표를 보고 바로 알아볼 수 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>independent인 RV</dt><dd>모든 x, y에서 <span class="m" data-tex="p_{X,Y}(x, y) = p_X(x)\,p_Y(y)">p_{X,Y}(x, y) = p_X(x)\,p_Y(y)</span>. 즉 모든 값의 event {X = x}와 {Y = y}가 independent.</dd>
+    <dt>곱의 표</dt><dd>가장자리 두 개만으로 만든 표 <span class="m" data-tex="p_X(x)\,p_Y(y)">p_X(x)\,p_Y(y)</span>. X와 Y가 independent라면 joint 표가 바로 이것입니다.</dd>
+    <dt>홀짝</dt><dd>합이 짝수 (0)인지 홀수 (1)인지. bit 두 개의 XOR와 같은 것.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>네 가지 쌍을 차례로 고르세요. 왼쪽은 joint 표, 가운데는 가장자리로만 만든 곱의 표, 오른쪽은 두 표의 차이 (빨강 = joint가 더 큼, 파랑 = 더 작음)입니다.</li>
+      <li>두 주사위 (첫째, 둘째)는 차이가 모두 0: independent. min과 max는 (6, 1)처럼 joint는 0인데 곱은 0이 아닌 칸이 있어 바로 dependent입니다.</li>
+      <li>'첫째 눈과 합의 홀짝'은 합이 첫째 눈을 포함하는데도 차이가 0입니다. 첫째 눈이 무엇이든 합이 짝수일 확률은 1/2이기 때문입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4t"><span>쌍</span>
+        <button type="button" data-v="dice" aria-pressed="true">두 주사위</button>
+        <button type="button" data-v="par" aria-pressed="false">첫째 눈과 합의 홀짝</button>
+        <button type="button" data-v="mm" aria-pressed="false">min과 max</button>
+        <button type="button" data-v="ch" aria-pressed="false">bit와 level</button>
+      </div>
+    </div>
+    <canvas id="cv4" aria-label="joint 표, 가장자리의 곱으로 만든 표, 두 표의 차이"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X, Y \text{ independent} \iff p_{X,Y}(x, y) = p_X(x)\,p_Y(y) \ \text{for all } x, y \iff p_{Y|X}(y \mid x) = p_Y(y) \ \text{whenever } p_X(x) \gt 0"></div>
+  <p class="say">쉽게 말하면: independent이면 표의 모든 가로줄이 같은 모양 (서로 비례)이고, 그래서 가장자리 두 개만으로 표 전체가 다시 만들어집니다. 빠른 검사: 가장자리는 둘 다 0이 아닌데 칸이 0인 곳이 하나라도 있으면 (support가 직사각형이 아니면) dependent입니다. 거꾸로, 식으로 얽혀 있다고 (합이 첫째 눈을 포함) 꼭 dependent인 것은 아닙니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>두 주사위: 모든 칸이 1/36 = (1/6)(1/6)이라 independent. min과 max: <span class="m" data-tex="p(1, 1) = 1/36">p(1, 1) = 1/36</span>인데 <span class="m" data-tex="p_X(1)\,p_Y(1) = (11/36)(1/36) = 11/1296">p_X(1)\,p_Y(1) = (11/36)(1/36) = 11/1296</span>이라 dependent.</li>
+      <li>첫째 눈과 합의 홀짝: 12칸 모두 1/12 = (1/6)(1/2)이라 independent. 같은 이유로 message bit M과 무작위 key bit K의 XOR <span class="m" data-tex="M \oplus K">M \oplus K</span>는 M과 independent입니다 (one-time pad).</li>
+      <li>두 link가 각각 0.1, 0.2의 확률로 끊길 때, independent면 둘 다 끊길 확률은 0.02. 같은 날씨처럼 공통 원인이 있어 그 칸이 0.08이면 표는 (0.78, 0.12; 0.02, 0.08), A가 끊겼을 때 B도 끊길 확률은 0.08/0.1 = 0.8이고, 적어도 하나가 살아 있을 확률은 0.98에서 0.92로 떨어집니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.8</b> (Independence of rvs), <b>B&amp;H 7.1</b>, <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> independence = 표가 가장자리의 곱 = 모든 가로줄이 같은 모양. 0인 칸이 직사각형을 깨면 dependent.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Joint PDF"><span class="no">5</span>Joint PDF: 넓이 대신 부피</h2>
+  <div class="ask"><p class="tag">질문</p><p>두 packet이 길이 1인 slot 안의 무작위 시각에 도착합니다. 먼저 온 시각 X와 나중 시각 Y는 연속 값이라 '칸'이 없습니다. (X, Y)의 확률은 무엇으로 그릴까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="f_{X,Y}(x, y)">f_{X,Y}(x, y)</span> (joint PDF)</dt><dd>평면 위의 density. 영역 A 위의 부피 <span class="m" data-tex="\iint_A f_{X,Y}\,dx\,dy">\iint_A f_{X,Y}\,dx\,dy</span>가 확률이고, 전체 부피는 1.</dd>
+    <dt><span class="m" data-tex="F_{X,Y}(a, b)">F_{X,Y}(a, b)</span> (joint CDF)</dt><dd><span class="m" data-tex="P(X \le a, Y \le b)">P(X \le a, Y \le b)</span>: 점 (a, b)의 왼쪽 아래 영역 위의 부피.</dd>
+    <dt>세 가지 예</dt><dd>삼각형 (두 도착 시각의 min X와 max Y: <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>에서 <span class="m" data-tex="f = 2">f = 2</span>), Gaussian 신호와 noise (<span class="m" data-tex="X \sim \mathcal N(0, 1)">X \sim \mathcal N(0, 1)</span>, Y = X + noise, noise <span class="m" data-tex="\sim \mathcal N(0, 1)">\sim \mathcal N(0, 1)</span>), 두 부품의 exponential 수명 (<span class="m" data-tex="X \sim \mathrm{Exp}(1)">X \sim \mathrm{Exp}(1)</span>, <span class="m" data-tex="Y \sim \mathrm{Exp}(1/2)">Y \sim \mathrm{Exp}(1/2)</span>, independent).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>density를 고르세요. 왼쪽은 위에서 본 heatmap (진할수록 density가 큼), 오른쪽은 같은 density를 surface로 그린 것입니다 (끌어서 돌리기).</li>
+      <li>slider a, b로 영역 {X ≤ a, Y ≤ b}를 정하면 그 위의 부피 (초록)가 확률 <span class="m" data-tex="F_{X,Y}(a, b)">F_{X,Y}(a, b)</span>입니다.</li>
+      <li>'▶ 재생'은 (X, Y) 쌍을 simulation으로 뽑아 주황 점으로 찍습니다. 점은 density가 큰 곳에 몰리고, 영역 안 점의 비율이 부피에 다가갑니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5d"><span>density</span>
+        <button type="button" data-v="tri" aria-pressed="true">삼각형 (두 도착 시각)</button>
+        <button type="button" data-v="gau" aria-pressed="false">Gaussian 신호 + noise</button>
+        <button type="button" data-v="exp" aria-pressed="false">exponential 수명 두 개</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>a <input type="range" id="i5a" min="0" max="1" step="0.01" value="0.3"><output id="o5a"></output></label>
+      <label>b <input type="range" id="i5b" min="0" max="1" step="0.01" value="0.6"><output id="o5b"></output></label>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (200쌍)</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <div class="row2">
+      <canvas id="cv5" aria-label="joint PDF의 heatmap, 영역 {X ≤ a, Y ≤ b}와 simulation 점"></canvas>
+      <canvas id="cv5s" aria-label="같은 joint PDF의 3D surface; 영역 위의 부분은 초록"></canvas>
+    </div>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P\big((X, Y) \in \Cg{A}\big) = \iint_{\Cg{A}} \Cb{f_{X,Y}(x, y)}\,dx\,dy, \qquad \iint_{\mathbb{R}^2} f_{X,Y}\,dx\,dy = 1, \qquad F_{X,Y}(a, b) = \int_{-\infty}^{a}\!\int_{-\infty}^{b} f_{X,Y}(x, y)\,dy\,dx"></div>
+  <p class="say">쉽게 말하면: RV 하나일 때 확률이 PDF 아래의 넓이였다면, 둘일 때는 joint PDF surface 아래의 부피입니다. 표의 칸 대신 아주 작은 사각형 <span class="m" data-tex="dx\,dy">dx\,dy</span>가 확률 <span class="m" data-tex="f\,dx\,dy">f\,dx\,dy</span>를 갖고, 합 Σ가 integral ∬로 바뀝니다. density 값 자체는 확률이 아니라서 1보다 클 수 있습니다 (삼각형은 높이 2).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>삼각형: 높이 2 × 넓이 1/2 = 부피 1. 둘 다 slot의 앞쪽 절반에 올 확률 <span class="m" data-tex="P(Y \le 0.5) = 0.25">P(Y \le 0.5) = 0.25</span> (= (1/2)²), 그리고 <span class="m" data-tex="F(0.3, 0.6) = 2(0.3)(0.6) - 0.3^2 = 0.27">F(0.3, 0.6) = 2(0.3)(0.6) - 0.3^2 = 0.27</span>.</li>
+      <li>두 도착 사이 간격이 slot의 반보다 클 확률 <span class="m" data-tex="P(Y - X &gt; 1/2)">P(Y - X &gt; 1/2)</span>: 삼각형 구석의 작은 삼각형 (넓이 1/8) × 높이 2 = 0.25.</li>
+      <li>exponential 수명: density가 곱 <span class="m" data-tex="e^{-x} \cdot \tfrac12 e^{-y/2}">e^{-x} \cdot \tfrac12 e^{-y/2}</span>이라 <span class="m" data-tex="F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) = 0.6321 \times 0.3935 = 0.2487">F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) = 0.6321 \times 0.3935 = 0.2487</span>. Gaussian 신호와 noise: 둘 다 음수일 확률 <span class="m" data-tex="F(0, 0) = 3/8 = 0.375">F(0, 0) = 3/8 = 0.375</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (continuous joint distribution), <b>MIT 6.041SC L9</b> (Multiple continuous random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> joint PDF: 확률 = surface 아래 부피, Σ → ∬. density 값은 1보다 클 수 있다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="PDF 자르기"><span class="no">6</span>Joint PDF에서 marginal과 conditional</h2>
+  <div class="ask"><p class="tag">질문</p><p>먼저 온 packet이 x = 0.4에 왔다는 것을 알면, 나중 packet의 시각 Y는 어떤 distribution일까요? X 하나만의 PDF는 joint PDF에서 어떻게 얻을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="f_X(x) = \int f_{X,Y}(x, y)\,dy">f_X(x) = \int f_{X,Y}(x, y)\,dy</span></dt><dd>x에서 자른 slice의 넓이. 표의 가로줄 합이 integral로 바뀐 것.</dd>
+    <dt><span class="m" data-tex="f_{Y|X}(y \mid x)">f_{Y|X}(y \mid x)</span></dt><dd>slice를 그 넓이로 나눈 것: 넓이가 1인 곡선. X = x를 알 때 Y의 PDF.</dd>
+    <dt><span class="m" data-tex="E[Y \mid X = x]">E[Y \mid X = x]</span></dt><dd>conditional PDF의 평균 (보라 선). 12장에서 추정 (estimation)의 중심이 됩니다.</dd>
+  </dl></div>
+  <div class="derive" aria-label="marginal과 conditional density 유도 띠: 자르기, 넓이, 넓이로 나누기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="삼각형 joint PDF를 x = 0.4에서 자른 선"></canvas>
+      <p class="dt">joint PDF를 x = 0.4에서 세로로 자릅니다. 삼각형에서는 y가 0.4부터 1까지 높이 2인 직사각형 slice입니다.</p>
+      <div class="dm" data-tex="\Cg{f_{X,Y}(0.4, y)} = 2, \quad 0.4 \le y \le 1"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="slice의 넓이 1.2와 marginal 곡선 2(1 − x)"></canvas>
+      <p class="dt">slice의 넓이가 marginal density입니다: 2 × 0.6 = 1.2. 모든 x에서 하면 <span class="m" data-tex="f_X(x) = 2(1 - x)">f_X(x) = 2(1 - x)</span>.</p>
+      <div class="dm" data-tex="f_X(0.4) = \int_{0.4}^{1} 2\,dy = 1.2"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="넓이로 나눈 conditional PDF: [0.4, 1]에서 uniform"></canvas>
+      <p class="dt">slice를 그 넓이로 나누면 conditional PDF: 높이 1/0.6 ≈ 1.6667인 uniform, 평균 0.7.</p>
+      <div class="dm" data-tex="\Cb{f_{Y|X}(y \mid 0.4)} = \frac{\Cg{2}}{1.2} = \frac{1}{0.6}, \quad \Cv{E[Y \mid X = 0.4]} = 0.7"></div></div>
+  </div>
+  <p class="derive-cap">표에서와 같은 두 동작입니다: 더하기 (∫ dy)로 marginal, 자르고 나누기로 conditional. '나중 packet은 남은 시간 [x, 1]에 uniform'이라는 당연한 답이 식에서 그대로 나옵니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 자르는 곳을 옮기세요. 왼쪽 heatmap의 초록 선이 자르는 선, 오른쪽의 초록 넓이가 slice이고 그 넓이가 marginal density 값입니다. 파란 곡선은 넓이로 나눈 conditional PDF.</li>
+      <li>Gaussian 신호 + noise에서 'Y로 자르기'를 고르면 받은 값 y를 알 때 신호 X의 PDF: 평균 y/2, standard deviation 0.7071. 보라 선 (평균)이 y를 따라 움직입니다.</li>
+      <li>exponential 수명에서는 어디를 잘라도 파란 conditional이 회색 점선 marginal과 겹칩니다. independent이면 조건이 아무것도 바꾸지 않습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6d"><span>density</span>
+        <button type="button" data-v="tri" aria-pressed="true">삼각형</button>
+        <button type="button" data-v="gau" aria-pressed="false">Gaussian 신호 + noise</button>
+        <button type="button" data-v="exp" aria-pressed="false">exponential 수명</button>
+      </div>
+      <div class="seg" id="i6w"><span>자르기</span>
+        <button type="button" data-v="x" aria-pressed="true">X로 자르기</button>
+        <button type="button" data-v="y" aria-pressed="false">Y로 자르기</button>
+      </div>
+    </div>
+    <div class="ctl"><label>자르는 곳 <input type="range" id="i6v" min="0" max="1" step="0.01" value="0.4"><output id="o6v"></output></label></div>
+    <canvas id="cv6" aria-label="joint PDF를 자른 선과, 그 slice와 conditional PDF"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cb{f_X(x)} = \int_{-\infty}^{\infty} f_{X,Y}(x, y)\,dy, \qquad \Cb{f_{Y|X}(y \mid x)} = \frac{f_{X,Y}(x, y)}{f_X(x)}, \qquad f_{X,Y}(x, y) = f_X(x)\,f_{Y|X}(y \mid x)"></div>
+  <p class="say">쉽게 말하면: marginal은 '다른 축 방향으로 모두 더하기', conditional은 '한 선을 따라 자른 단면을 넓이 1로 맞추기'입니다. 단면의 모양이 조건에 따라 바뀌면 dependent, 늘 같은 모양이면 independent입니다. Gaussian 신호 + noise에서 Y = y로 자른 단면은 다시 Gaussian이고 그 중심이 y/2라는 사실이 noise 속 신호 추정 (12장)의 출발점입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>삼각형: <span class="m" data-tex="f_X(x) = 2(1 - x)">f_X(x) = 2(1 - x)</span>, <span class="m" data-tex="f_Y(y) = 2y">f_Y(y) = 2y</span>. Y = 0.8로 자르면 X는 [0, 0.8]에서 uniform (높이 1.25)이라 <span class="m" data-tex="P(X \lt 0.2 \mid Y = 0.8) = 0.25">P(X \lt 0.2 \mid Y = 0.8) = 0.25</span>, <span class="m" data-tex="E[X \mid Y = 0.8] = 0.4">E[X \mid Y = 0.8] = 0.4</span>.</li>
+      <li>신호 + noise: Y = 1.2를 받으면 <span class="m" data-tex="X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)">X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)</span>이고 <span class="m" data-tex="P(X &gt; 0 \mid Y = 1.2) = 0.8019">P(X &gt; 0 \mid Y = 1.2) = 0.8019</span>. marginal은 <span class="m" data-tex="Y \sim \mathcal N(0, 2)">Y \sim \mathcal N(0, 2)</span>, <span class="m" data-tex="f_Y(1.2) = 0.1968">f_Y(1.2) = 0.1968</span>.</li>
+      <li>exponential 수명: 어느 x에서나 <span class="m" data-tex="f_{Y|X}(y \mid x) = \tfrac12 e^{-y/2} = f_Y(y)">f_{Y|X}(y \mid x) = \tfrac12 e^{-y/2} = f_Y(y)</span>. 첫째 부품이 언제 고장 났든 둘째의 평균 수명은 2입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (marginal과 conditional PDF), <b>MIT 6.041SC L9</b> (Multiple continuous random variables), <b>L10</b> (Continuous Bayes' rule).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span> (더하기), <span class="m" data-tex="f_{Y|X} = f / f_X">f_{Y|X} = f / f_X</span> (자르고 나누기). 단면 모양이 늘 같으면 independent.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="2D LOTUS"><span class="no">7</span>2D LOTUS: E[g(X, Y)]</h2>
+  <div class="ask"><p class="tag">질문</p><p>두 주사위의 min X와 max Y에 대해 E[XY]나 E[Y − X]를 구하려면, XY나 Y − X의 distribution부터 구해야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>2D LOTUS</dt><dd><span class="m" data-tex="E[g(X, Y)] = \sum_x \sum_y g(x, y)\,p_{X,Y}(x, y)">E[g(X, Y)] = \sum_x \sum_y g(x, y)\,p_{X,Y}(x, y)</span>: 칸마다 g 값에 그 칸의 확률을 곱해 더합니다. g(X, Y)의 distribution은 필요 없습니다.</dd>
+    <dt><span class="m" data-tex="\mathbf 1\{\cdot\}">\mathbf 1\{\cdot\}</span> (indicator)</dt><dd>조건이 맞으면 1, 아니면 0. 그 expected value는 확률입니다 (5장).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>함수 g를 고르면 왼쪽 표의 칸에 g(x, y) 값이 적히고, 칸의 진하기는 그 칸의 확률 (1/36 또는 2/36)입니다. E[g]는 '값 × 확률'의 합.</li>
+      <li>'▶ 재생'은 주사위 두 개를 계속 던져 g의 평균 (주황)을 그립니다. 파란 점선 E[g]로 다가갑니다.</li>
+      <li>X + Y와 Y − X에서는 E[g] = g(E[X], E[Y])이지만, XY와 (Y − X)²에서는 아닙니다 (보라 점선이 g(E[X], E[Y])).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7g"><span>g(X, Y)</span>
+        <button type="button" data-v="xy" aria-pressed="true">XY</button>
+        <button type="button" data-v="gap" aria-pressed="false">Y − X</button>
+        <button type="button" data-v="sum" aria-pressed="false">X + Y</button>
+        <button type="button" data-v="gap2" aria-pressed="false">(Y − X)²</button>
+        <button type="button" data-v="ind" aria-pressed="false">1{Y − X ≥ 3}</button>
+      </div>
+    </div>
+    <div class="ctl"><button type="button" id="b7p">▶ 재생</button><button type="button" id="b7o">한 번 (100번)</button><button type="button" id="b7r">처음으로</button></div>
+    <canvas id="cv7" aria-label="칸마다 g 값이 적힌 min과 max 표와 g의 simulation 평균"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[g(X, Y)] = \sum_{x}\sum_{y} g(x, y)\,p_{X,Y}(x, y), \qquad E[g(X, Y)] = \iint g(x, y)\,f_{X,Y}(x, y)\,dx\,dy, \qquad E[aX + bY] = a\,E[X] + b\,E[Y]"></div>
+  <p class="say">쉽게 말하면: 평균을 내고 싶은 양 g(X, Y)를 표의 칸마다 계산해 적고, 칸의 확률을 weight로 삼아 평균합니다. 5장의 LOTUS를 표 전체로 넓힌 것입니다. g가 linear이면 E[X]와 E[Y]만으로 충분하지만 (linearity: independence가 필요 없음), XY나 제곱처럼 nonlinear이면 joint distribution이 꼭 필요합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="E[XY] = 49/4 = 12.25">E[XY] = 49/4 = 12.25</span>이지만 <span class="m" data-tex="E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048">E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048</span>. 차이 <span class="m" data-tex="1225/1296 \approx 0.9452">1225/1296 \approx 0.9452</span>가 11장의 covariance입니다. (min × max = 두 눈의 곱이라 E[XY]는 3.5²와 같습니다.)</li>
+      <li><span class="m" data-tex="E[Y - X] = 35/18 \approx 1.9444 = E[Y] - E[X]">E[Y - X] = 35/18 \approx 1.9444 = E[Y] - E[X]</span> (linearity). 그러나 <span class="m" data-tex="E[(Y - X)^2] = 35/6 \approx 5.8333 \ne (35/18)^2 \approx 3.7809">E[(Y - X)^2] = 35/6 \approx 5.8333 \ne (35/18)^2 \approx 3.7809</span>.</li>
+      <li>indicator: <span class="m" data-tex="E[\mathbf 1\{Y - X \ge 3\}] = P(Y - X \ge 3) = 12/36 = 1/3">E[\mathbf 1\{Y - X \ge 3\}] = P(Y - X \ge 3) = 12/36 = 1/3</span>. 연속에서는 삼각형의 두 도착 시각: <span class="m" data-tex="E[XY] = \iint 2xy\,dx\,dy = 1/4">E[XY] = \iint 2xy\,dx\,dy = 1/4</span>, 평균 간격 <span class="m" data-tex="E[Y - X] = 1/3">E[Y - X] = 1/3</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.2</b> (2D LOTUS), <b>B&amp;H 4.5</b> (LOTUS), <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[g(X, Y)]">E[g(X, Y)]</span> = 칸마다 (g 값 × 확률)의 합. linear인 g만 E[X], E[Y]로 충분하다.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="응용: bit와 신호"><span class="no">8</span>응용: 보낸 bit와 받은 신호</h2>
+  <div class="ask"><p class="tag">질문</p><p>1절의 quantizer에 들어가기 전, 받은 값 R은 연속입니다. 보낸 bit X (이산)와 R (연속)의 joint distribution은 어떻게 쓰고, R = r을 받았을 때 X = 1일 확률과 가장 좋은 threshold는 무엇일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>R = 2X − 1 + N</dt><dd>bit 0은 −1, bit 1은 +1로 보내고 Gaussian noise <span class="m" data-tex="N \sim \mathcal N(0, \sigma^2)">N \sim \mathcal N(0, \sigma^2)</span>가 더해진 받은 값. p = P(X = 1).</dd>
+    <dt>이산과 연속의 joint</dt><dd><span class="m" data-tex="P(X = x, R \in dr) = p_X(x)\,f_{R|X}(r \mid x)\,dr">P(X = x, R \in dr) = p_X(x)\,f_{R|X}(r \mid x)\,dr</span>: X 쪽은 확률, R 쪽은 density.</dd>
+    <dt><span class="m" data-tex="r^*">r^*</span> (threshold)</dt><dd>posterior가 1/2이 되는 r. MAP 판정은 r > r*이면 1, 아니면 0.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 panel의 두 파란 곡선은 <span class="m" data-tex="(1-p)\,f_{R|X}(r \mid 0)">(1-p)\,f_{R|X}(r \mid 0)</span>과 <span class="m" data-tex="p\,f_{R|X}(r \mid 1)">p\,f_{R|X}(r \mid 1)</span>, 즉 joint의 두 가로줄입니다. 둘의 합 (굵은 선)이 marginal <span class="m" data-tex="f_R">f_R</span>. '▶ 재생'으로 받은 값의 histogram (주황)이 쌓입니다.</li>
+      <li>아래 panel의 파란 곡선은 posterior <span class="m" data-tex="P(X = 1 \mid R = r)">P(X = 1 \mid R = r)</span>이고, 주황 점은 simulation에서 r 근처 값을 받은 것 중 실제로 1이었던 비율입니다. 빨간 선 (threshold)은 곡선이 1/2을 지나는 곳.</li>
+      <li>P(X = 1)을 0.2로 내리면 threshold가 0.6931로 오른쪽에 가고, error 확률이 0.1587에서 0.1121로 줄어듭니다. σ를 줄이면 posterior가 계단처럼 가팔라집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i8s" min="0.3" max="2" step="0.05" value="1"><output id="o8s"></output></label>
+      <label>P(X = 1) <input type="range" id="i8p" min="0.05" max="0.95" step="0.05" value="0.5"><output id="o8p"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b8p">▶ 재생</button><button type="button" id="b8o">한 번 (500개)</button><button type="button" id="b8r">처음으로</button></div>
+    <canvas id="cv8" aria-label="보낸 bit별 받은 값의 density와 histogram, 그리고 posterior 곡선과 threshold"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X = 1 \mid R = r) = \frac{p\,f_{R|X}(r \mid 1)}{(1-p)\,f_{R|X}(r \mid 0) + p\,f_{R|X}(r \mid 1)} = \frac{1}{1 + \frac{1-p}{p}\,e^{-2r/\sigma^2}}"></div>
+  <div class="eq" data-tex="\Cr{r^*} = \frac{\sigma^2}{2}\ln\frac{1-p}{p}, \qquad \Cr{P_e} = (1-p)\,Q\Big(\frac{1 + r^*}{\sigma}\Big) + p\,Q\Big(\frac{1 - r^*}{\sigma}\Big)"></div>
+  <p class="say">쉽게 말하면: 이산 X와 연속 R의 joint는 '가로줄이 두 개뿐인 표인데, 각 가로줄이 곡선'인 것입니다. 받은 값 r에서 세로로 자르면 두 높이가 나오고, 그 비율이 posterior입니다 (3절과 같은 동작). 두 곡선의 높이가 같아지는 r이 MAP threshold이고, prior가 한쪽으로 기울면 threshold는 드문 bit 쪽으로 밀려납니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>σ = 1, p = 1/2: <span class="m" data-tex="P(X = 1 \mid R = r) = 1/(1 + e^{-2r})">P(X = 1 \mid R = r) = 1/(1 + e^{-2r})</span>. r = 0.5 → 0.7311, r = 1 → 0.8808, r = 2 → 0.9820.</li>
+      <li>p = 1/2이면 <span class="m" data-tex="r^* = 0">r^* = 0</span>이고 <span class="m" data-tex="P_e = Q(1) = 0.1587">P_e = Q(1) = 0.1587</span>: 1절에서 level로 판정한 error와 같습니다. σ = 0.5면 <span class="m" data-tex="Q(2) = 0.0228">Q(2) = 0.0228</span>.</li>
+      <li>p = 0.2, σ = 1: <span class="m" data-tex="r^* = \tfrac12 \ln 4 = 0.6931">r^* = \tfrac12 \ln 4 = 0.6931</span>, <span class="m" data-tex="P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.0362 + 0.0759 = 0.1121">P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.0362 + 0.0759 = 0.1121</span>. threshold를 0에 그대로 두면 0.1587.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 7.1</b> (Joint, marginal, and conditional), <b>MIT 6.041SC L10</b> (Continuous Bayes' rule).</p>
+  <p class="key"><b>기억할 한 줄.</b> 이산 X와 연속 R: 가로줄마다 곡선 <span class="m" data-tex="p_X(x)\,f_{R|X}(r \mid x)">p_X(x)\,f_{R|X}(r \mid x)</span>. r에서 자른 두 높이의 비율 = posterior, 높이가 같은 곳 = threshold.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> binary erasure channel: P(X = 1) = 0.6이고, bit는 확률 0.1로 지워지며 (받은 기호 e) 아니면 그대로 옵니다. joint 표를 쓰고 P(Y = e)와 <span class="m" data-tex="P(X = 1 \mid Y = e)">P(X = 1 \mid Y = e)</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>표: (X, Y) = (0, 0): 0.36, (0, e): 0.04, (1, e): 0.06, (1, 1): 0.54, 나머지 칸 0.</li>
+      <li>P(Y = e) = 0.04 + 0.06 = 0.1, <span class="m" data-tex="P(X = 1 \mid Y = e) = 0.06/0.1 = 0.6">P(X = 1 \mid Y = e) = 0.06/0.1 = 0.6</span> = prior. erasure는 X에 대해 아무것도 알려 주지 않습니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> x, y ∈ {1, 2, 3}에서 <span class="m" data-tex="p_{X,Y}(x, y) = c\,(x + y)">p_{X,Y}(x, y) = c\,(x + y)</span>입니다. c와 <span class="m" data-tex="p_X">p_X</span>, P(X &gt; Y)를 구하고, X와 Y가 independent인지 확인하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>9칸의 x + y 합은 36이라 c = 1/36. <span class="m" data-tex="p_X(x) = (3x + 6)/36">p_X(x) = (3x + 6)/36</span>: 1/4, 1/3, 5/12.</li>
+      <li>P(X &gt; Y) = (3 + 4 + 5)/36 = 1/3. <span class="m" data-tex="p(1, 1) = 1/18 \approx 0.0556">p(1, 1) = 1/18 \approx 0.0556</span>인데 <span class="m" data-tex="p_X(1)\,p_Y(1) = 1/16 = 0.0625">p_X(1)\,p_Y(1) = 1/16 = 0.0625</span>라 dependent입니다.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> 주사위 두 개 중 큰 눈이 4라는 것을 알 때, 작은 눈이 2일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>세로줄 max = 4: (2, 2, 2, 1)/36, 합 7/36.</li>
+      <li><span class="m" data-tex="P(X = 2 \mid Y = 4) = (2/36)/(7/36) = 2/7">P(X = 2 \mid Y = 4) = (2/36)/(7/36) = 2/7</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 2/36으로 답하는 것. 조건을 알면 세로줄의 합 7/36으로 나눠야 합니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> <span class="m" data-tex="X_1">X_1</span>, <span class="m" data-tex="X_2">X_2</span>는 independent이고 각각 0과 1이 반반인 bit, <span class="m" data-tex="Y = X_1 \oplus X_2">Y = X_1 \oplus X_2</span> (XOR)입니다. Y와 <span class="m" data-tex="X_1">X_1</span>은 independent일까요? 세 RV가 모두 함께 independent일까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="(X_1, Y)">(X_1, Y)</span>의 네 칸이 모두 1/4 = (1/2)(1/2)이라 Y와 <span class="m" data-tex="X_1">X_1</span>은 independent입니다 (Y와 <span class="m" data-tex="X_2">X_2</span>도 마찬가지).</li>
+      <li>그러나 <span class="m" data-tex="P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8">P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8</span>: 둘을 알면 셋째가 정해지므로 셋이 함께 independent는 아닙니다 (둘씩만 independent).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>에서 <span class="m" data-tex="f_{X,Y}(x, y) = 6x">f_{X,Y}(x, y) = 6x</span>입니다. <span class="m" data-tex="f_X">f_X</span>, <span class="m" data-tex="f_Y">f_Y</span>, <span class="m" data-tex="f_{X|Y}">f_{X|Y}</span>와 <span class="m" data-tex="E[X \mid Y = 0.9]">E[X \mid Y = 0.9]</span>를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="f_Y(y) = \int_0^y 6x\,dx = 3y^2">f_Y(y) = \int_0^y 6x\,dx = 3y^2</span>, <span class="m" data-tex="f_X(x) = \int_x^1 6x\,dy = 6x(1 - x)">f_X(x) = \int_x^1 6x\,dy = 6x(1 - x)</span>.</li>
+      <li><span class="m" data-tex="f_{X|Y}(x \mid y) = 6x/(3y^2) = 2x/y^2">f_{X|Y}(x \mid y) = 6x/(3y^2) = 2x/y^2</span> ([0, y]에서), <span class="m" data-tex="E[X \mid Y = y] = \int_0^y x \cdot 2x/y^2\,dx = 2y/3">E[X \mid Y = y] = \int_0^y x \cdot 2x/y^2\,dx = 2y/3</span>, 그래서 y = 0.9에서 0.6.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> 부품 두 개의 수명이 <span class="m" data-tex="X \sim \mathrm{Exp}(1)">X \sim \mathrm{Exp}(1)</span>, <span class="m" data-tex="Y \sim \mathrm{Exp}(1/2)">Y \sim \mathrm{Exp}(1/2)</span> (단위: 년, independent)입니다. 첫째가 먼저 고장 날 확률과, 1년 뒤에 둘 다 살아 있을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(X \lt Y) = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3">P(X \lt Y) = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3</span>.</li>
+      <li>independent라 <span class="m" data-tex="P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} = 0.2231">P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} = 0.2231</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> 삼각형 (두 도착 시각의 min X, max Y, f = 2)에서 E[XY]와 E[Y − X]를 2D LOTUS로 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[XY] = \int_0^1\!\int_x^1 2xy\,dy\,dx = \int_0^1 x(1 - x^2)\,dx = 1/4">E[XY] = \int_0^1\!\int_x^1 2xy\,dy\,dx = \int_0^1 x(1 - x^2)\,dx = 1/4</span>.</li>
+      <li><span class="m" data-tex="E[Y - X] = E[Y] - E[X] = 2/3 - 1/3 = 1/3">E[Y - X] = E[Y] - E[X] = 2/3 - 1/3 = 1/3</span> (marginal <span class="m" data-tex="2y">2y</span>와 <span class="m" data-tex="2(1 - x)">2(1 - x)</span>에서).</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 표에서 conditional</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> binary symmetric channel의 bit 뒤집힘 확률은 0.1이고 P(X = 1) = 0.3입니다. P(Y = 1), <span class="m" data-tex="P(X = 1 \mid Y = 1)">P(X = 1 \mid Y = 1)</span>, <span class="m" data-tex="P(X = 1 \mid Y = 0)">P(X = 1 \mid Y = 0)</span>을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>칸: (1, 1) = 0.3 × 0.9 = 0.27, (0, 1) = 0.7 × 0.1 = 0.07, (1, 0) = 0.03, (0, 0) = 0.63. P(Y = 1) = 0.27 + 0.07 = 0.34.</li>
+      <li><span class="m" data-tex="P(X = 1 \mid Y = 1) = 0.27/0.34 = 0.7941">P(X = 1 \mid Y = 1) = 0.27/0.34 = 0.7941</span>, <span class="m" data-tex="P(X = 1 \mid Y = 0) = 0.03/0.66 = 0.0455">P(X = 1 \mid Y = 0) = 0.03/0.66 = 0.0455</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="P(X = 1 \mid Y = 1)">P(X = 1 \mid Y = 1)</span>을 channel의 0.9로 답하는 것: 그것은 <span class="m" data-tex="P(Y = 1 \mid X = 1)">P(Y = 1 \mid X = 1)</span>, 가로로 자른 것입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: joint PDF 다루기</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> (X, Y)가 삼각형 {x ≥ 0, y ≥ 0, x + y ≤ 2}에서 uniform입니다. density 값 c, <span class="m" data-tex="f_X(x)">f_X(x)</span>, P(X &gt; 1), E[X]를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>삼각형의 넓이가 2라 c = 1/2. <span class="m" data-tex="f_X(x) = \int_0^{2 - x} \tfrac12\,dy = (2 - x)/2">f_X(x) = \int_0^{2 - x} \tfrac12\,dy = (2 - x)/2</span> ([0, 2]에서).</li>
+      <li><span class="m" data-tex="P(X &gt; 1) = \int_1^2 (2 - x)/2\,dx = 1/4">P(X &gt; 1) = \int_1^2 (2 - x)/2\,dx = 1/4</span>, <span class="m" data-tex="E[X] = \int_0^2 x\,(2 - x)/2\,dx = 2/3">E[X] = \int_0^2 x\,(2 - x)/2\,dx = 2/3</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: independence로 표 채우기</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> X, Y ∈ {0, 1}이고 <span class="m" data-tex="p(0, 0) = 0.12">p(0, 0) = 0.12</span>, <span class="m" data-tex="p(0, 1) = 0.28">p(0, 1) = 0.28</span>입니다. X와 Y가 independent가 되려면 <span class="m" data-tex="p(1, 0)">p(1, 0)</span>, <span class="m" data-tex="p(1, 1)">p(1, 1)</span>은 얼마여야 할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="p_X(0) = 0.4">p_X(0) = 0.4</span>, <span class="m" data-tex="p_X(1) = 0.6">p_X(1) = 0.6</span>. independent면 X = 0 가로줄이 <span class="m" data-tex="p_Y">p_Y</span>에 비례하므로 <span class="m" data-tex="p_Y(0) = 0.12/0.4 = 0.3">p_Y(0) = 0.12/0.4 = 0.3</span>.</li>
+      <li><span class="m" data-tex="p(1, 0) = 0.6 \times 0.3 = 0.18">p(1, 0) = 0.6 \times 0.3 = 0.18</span>, <span class="m" data-tex="p(1, 1) = 0.6 \times 0.7 = 0.42">p(1, 1) = 0.6 \times 0.7 = 0.42</span>. 확인: 0.12 + 0.28 + 0.18 + 0.42 = 1.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: conditional PDF</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> 두 packet이 [0, 1]에서 independent인 uniform 시각에 도착합니다. 나중 도착이 Y = 0.8일 때, 먼저 도착이 0.2보다 이를 확률과 그 conditional 평균은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(X, Y) = (min, max)는 <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>에서 f = 2. Y = 0.8로 자르면 slice는 x ∈ [0, 0.8]에서 높이 2, 넓이 1.6 = <span class="m" data-tex="f_Y(0.8)">f_Y(0.8)</span>.</li>
+      <li>conditional은 [0, 0.8]에서 uniform: <span class="m" data-tex="P(X \lt 0.2 \mid Y = 0.8) = 0.2/0.8 = 0.25">P(X \lt 0.2 \mid Y = 0.8) = 0.2/0.8 = 0.25</span>, <span class="m" data-tex="E[X \mid Y = 0.8] = 0.4">E[X \mid Y = 0.8] = 0.4</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MAP threshold와 error</span><span class="chip lvl">★★★</span><span class="chip">약 10분</span></p>
+    <p class="q"><b>E5.</b> bit 1이 드물어 P(X = 1) = 0.2입니다. ±1로 보내고 <span class="m" data-tex="\mathcal N(0, 1)">\mathcal N(0, 1)</span> noise가 더해집니다. MAP threshold와 그때의 error 확률을 구하고, threshold 0과 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>두 높이가 같은 곳: <span class="m" data-tex="0.8\,\varphi(r + 1) = 0.2\,\varphi(r - 1)">0.8\,\varphi(r + 1) = 0.2\,\varphi(r - 1)</span> → <span class="m" data-tex="e^{2r} = 4">e^{2r} = 4</span> → <span class="m" data-tex="r^* = \tfrac12 \ln 4 = 0.6931">r^* = \tfrac12 \ln 4 = 0.6931</span>.</li>
+      <li><span class="m" data-tex="P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.8 \times 0.0452 + 0.2 \times 0.3795 = 0.1121">P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.8 \times 0.0452 + 0.2 \times 0.3795 = 0.1121</span>.</li>
+      <li>threshold 0이면 두 bit 모두 error가 Q(1)이라 <span class="m" data-tex="P_e = Q(1) = 0.1587">P_e = Q(1) = 0.1587</span>. MAP가 더 낫습니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> threshold를 드문 bit 쪽이 아니라 흔한 bit 쪽 (음수)으로 옮기는 것. 흔한 0에 더 넓은 구역을 주어야 합니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 2D LOTUS</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> 길이 1 m인 cable 위의 두 점을 independent uniform으로 고릅니다. 두 점 사이 거리의 평균과, 거리 제곱의 평균은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E|U_1 - U_2| = \int_0^1\!\int_0^1 |u - v|\,du\,dv = 2\int_0^1\!\int_0^u (u - v)\,dv\,du = 2\int_0^1 u^2/2\,du = 1/3">E|U_1 - U_2| = \int_0^1\!\int_0^1 |u - v|\,du\,dv = 2\int_0^1\!\int_0^u (u - v)\,dv\,du = 2\int_0^1 u^2/2\,du = 1/3</span> m.</li>
+      <li><span class="m" data-tex="E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6">E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6</span> m².</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="|E[U_1] - E[U_2]| = 0">|E[U_1] - E[U_2]| = 0</span>으로 답하는 것. 절댓값은 nonlinear 함수라서 E를 안으로 넣을 수 없습니다.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch10_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">joint 표, marginal, conditional</b> 주사위 두 개의 min과 max 표를 numpy로 만들고 가장자리로 더해 봅니다.</p>
+    <div class="codebox"><pre>import numpy as np
+P = np.zeros((6, 6))                      # 가로줄: min 1..6, 세로줄: max 1..6
+for a in range(1, 7):
+    for b in range(1, 7):
+        P[min(a, b) - 1, max(a, b) - 1] += 1 / 36
+pX, pY = P.sum(axis=1), P.sum(axis=0)     # 가장자리로 더하기
+print(np.round(pX * 36), np.round(pY * 36))
+cond = P[:, 3] / pY[3]                    # P(min = x | max = 4)
+print(np.round(cond * 7, 3))
+print(np.allclose(P, np.outer(pX, pY)))   # independent인가?</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[11.  9.  7.  5.  3.  1.] [ 1.  3.  5.  7.  9. 11.]
+[2. 2. 2. 1. 0. 0.]
+False</p><p>둘째 줄 × 1/7 = conditional PMF (2/7, 2/7, 2/7, 1/7, 0, 0).</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">channel 표와 posterior</b> scipy.stats.norm으로 1절의 표를 만들고 Bayes를 표로 계산합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+sigma, p = 1.0, 0.5
+edges = np.array([-np.inf, -1, 0, 1, np.inf])    # quantizer thresholds
+J = np.array([prior * np.diff(norm.cdf(edges, loc=2 * x - 1, scale=sigma))
+              for x, prior in [(0, 1 - p), (1, p)]])
+print(np.round(J, 4))
+pY = J.sum(axis=0)
+print(np.round(pY, 4))
+print(np.round(J[1] / pY, 4))             # P(X = 1 | Y = y)</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[[0.25   0.1707 0.068  0.0114]
+ [0.0114 0.068  0.1707 0.25  ]]
+[0.2614 0.2386 0.2386 0.2614]
+[0.0435 0.2848 0.7152 0.9565]</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">2차원 histogram과 joint PDF</b> 두 도착 시각을 100,000번 simulation하고 np.histogram2d로 density를 봅니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(10)
+u = rng.random((100_000, 2))              # slot마다 도착 시각 두 개
+X, Y = u.min(axis=1), u.max(axis=1)
+H, xe, ye = np.histogram2d(X, Y, bins=4, range=[[0, 1], [0, 1]], density=True)
+print(np.round(H, 2))
+print(round(X.mean(), 3), round(Y.mean(), 3))
+near = np.abs(X - 0.4) < 0.01
+print(round(Y[near].mean(), 3))           # E[Y | X = 0.4] = 0.7</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[[1.01 2.04 1.99 1.97]
+ [0.   0.99 1.98 2.01]
+ [0.   0.   0.99 2.02]
+ [0.   0.   0.   1.  ]]
+0.333 0.665
+0.702</p><p>대각선 위 칸은 density 2, 대각선 칸은 절반만 삼각형 안이라 1, 아래는 0입니다. simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 10의 결과입니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>joint PMF = 합이 1인 표; (X, Y)에 관한 확률 = 해당 칸의 합; 표 = prior × channel.</td></tr>
+      <tr><td class="num">2</td><td>marginal = 다른 RV에 대해 더하기: <span class="m" data-tex="p_X(x) = \sum_y p_{X,Y}(x, y)">p_X(x) = \sum_y p_{X,Y}(x, y)</span>.</td></tr>
+      <tr><td class="num">3</td><td>conditional = 한 줄 ÷ 그 합: <span class="m" data-tex="p_{X|Y}(x \mid y) = p_{X,Y}(x, y)/p_Y(y)">p_{X|Y}(x \mid y) = p_{X,Y}(x, y)/p_Y(y)</span> (표로 쓴 Bayes).</td></tr>
+      <tr><td class="num">4</td><td>independence = joint가 가장자리의 곱 = 모든 가로줄이 같은 모양.</td></tr>
+      <tr><td class="num">5</td><td>joint PDF: 확률 = surface 아래 부피; <span class="m" data-tex="F_{X,Y}(a, b) = P(X \le a, Y \le b)">F_{X,Y}(a, b) = P(X \le a, Y \le b)</span>.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span>, <span class="m" data-tex="f_{Y|X} = f/f_X">f_{Y|X} = f/f_X</span>; 단면 모양이 같으면 independent.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="E[g(X, Y)] = \sum\sum g\,p">E[g(X, Y)] = \sum\sum g\,p</span> 또는 <span class="m" data-tex="\iint g\,f">\iint g\,f</span>; linear인 g만 E[X], E[Y]로 충분.</td></tr>
+      <tr><td class="num">8</td><td>posterior = r에서 자른 두 곡선의 비율; MAP threshold <span class="m" data-tex="r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}">r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="p_{X,Y}(x, y)">p_{X,Y}(x, y)</span></td><td>joint PMF</td><td>X = x이고 Y = y일 확률</td></tr>
+      <tr><td><span class="m" data-tex="p_X(x)">p_X(x)</span>, <span class="m" data-tex="p_Y(y)">p_Y(y)</span></td><td>marginal PMF</td><td>다른 RV에 대해 더한 PMF</td></tr>
+      <tr><td><span class="m" data-tex="p_{X|Y}(x \mid y)">p_{X|Y}(x \mid y)</span></td><td>conditional PMF</td><td>한 줄을 잘라 합으로 나눈 것</td></tr>
+      <tr><td><span class="m" data-tex="f_{X,Y}(x, y)">f_{X,Y}(x, y)</span></td><td>joint PDF</td><td>평면 위 density; 부피 = 확률</td></tr>
+      <tr><td><span class="m" data-tex="F_{X,Y}(a, b)">F_{X,Y}(a, b)</span></td><td>joint CDF</td><td>X ≤ a이고 Y ≤ b일 확률</td></tr>
+      <tr><td><span class="m" data-tex="f_{Y|X}(y \mid x)">f_{Y|X}(y \mid x)</span></td><td>conditional PDF</td><td>slice ÷ 그 넓이</td></tr>
+      <tr><td>independent인 RV</td><td>independence of random variables</td><td>joint = 가장자리의 곱</td></tr>
+      <tr><td>2D LOTUS</td><td>law of the unconscious statistician (two variables)</td><td>E[g(X, Y)]를 joint로 바로 구하기</td></tr>
+      <tr><td>prior, posterior</td><td>prior / posterior probability</td><td>받기 전 / 받은 뒤의 확률</td></tr>
+      <tr><td>MAP</td><td>maximum a posteriori decision</td><td>posterior가 가장 큰 쪽으로 판정</td></tr>
+      <tr><td>support</td><td>support</td><td>확률 (또는 density)이 0이 아닌 곳</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 11장 covariance, correlation과 Gaussian vector. 7절에서 본 E[XY] − E[X]E[Y]가 covariance이고, 두 RV가 함께 움직이는 정도를 숫자 하나와 타원으로 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/pr3d.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch10.js"></script>
+</body>
+</html>

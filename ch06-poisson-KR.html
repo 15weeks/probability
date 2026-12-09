@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 6장 · Poisson distribution과 Poisson process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="6" data-base="ch06-poisson">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 6장 · PART II · WEEK 6</p>
+  <h1>Poisson distribution과 Poisson process</h1>
+  <p class="topic">드문 event의 개수 = Poisson, binomial에서 Poisson으로 (n 큼, p 작음), Poisson process: 시간 축 위의 무작위 도착, 도착 사이 간격 = exponential, 합치기 (superposition)와 걸러내기 (thinning), shot noise와 photon counting, router의 packet 도착과 용량, k번째 도착 시각 (Erlang)</p>
+  <p class="lead">기회는 아주 많은데 하나하나는 드문 일, 예를 들어 긴 packet 속 bit 오류, router에 들어오는 packet, detector에 닿는 photon의 개수는 모두 같은 모양의 distribution을 따릅니다. 이 장은 그 Poisson distribution을 binomial의 limit으로 끌어내고, 시간 축 위에 무작위로 찍히는 도착 (Poisson process)을 두 눈으로 봅니다: 구간마다의 '개수' (Poisson)와 도착 사이의 '기다리는 시간' (exponential). 그다음 stream을 합치고 걸러내는 법, photon과 전자의 알갱이 noise (shot noise), router 용량 정하기, k번째 도착 시각 (Erlang)으로 넓혀 갑니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="6장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">6장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">개수와 기다림</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">평균 λ 하나로 정해짐</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Poisson PMF</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">n → ∞, np = λ</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Binomial → Poisson</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">길이 τ의 개수 ~ Pois(λτ)</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Poisson process</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">P(T &gt; t) = e<tspan dy="-5" font-size="8.5">−λt</tspan></text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 간격: exponential</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">stream 다루기와 응용</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">λ<tspan dy="3.3" font-size="7.92">1</tspan><tspan dy="-3.3"> + </tspan>λ<tspan dy="3.3" font-size="7.92">2</tspan><tspan dy="-3.3">, pλ</tspan></text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ 합치기·걸러내기</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">σ/μ = 1/√λ</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Shot noise</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">P(N &gt; c) ≤ 10⁻³</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 응용: router 용량</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">T</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">k</tspan><tspan dy="-3.3"> ≤ t ⇔ N(t) ≥ k</tspan></text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ k번째 도착: Erlang</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m6a)"/><path d="M376 81H394" marker-end="url(#m6a)"/><path d="M566 81H592" marker-end="url(#m6a)"/><path d="M186 173H204" marker-end="url(#m6a)"/><path d="M376 173H394" marker-end="url(#m6a)"/><path d="M566 173H592" marker-end="url(#m6a)"/><path d="M679 110V142" stroke-dasharray="3 3" marker-end="url(#m6a)"/></g>
+      <text x="672" y="131" font-size="10.5" text-anchor="end" fill="var(--muted)">간격 k개를 더하면</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Poisson PMF"><span class="no">1</span>드문 event의 개수: Poisson PMF</h2>
+  <div class="ask"><p class="tag">질문</p><p>1 Gb/s link의 bit error rate가 <span class="m" data-tex="10^{-9}">10^{-9}</span>이면 1초 동안 오류가 몇 개 날까요? 1 ms 동안 router에 들어오는 packet 수, 1 μs 동안 detector에 닿는 photon 수처럼 '기회는 아주 많은데 하나하나는 드문 일'의 개수는 어떤 distribution을 따를까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="X \sim \mathrm{Pois}(\lambda)">X \sim \mathrm{Pois}(\lambda)</span></dt><dd>0, 1, 2, …의 값을 갖는 개수. λ (lambda)가 평균 개수입니다.</dd>
+    <dt><span class="m" data-tex="p_X(k)">p_X(k)</span></dt><dd>PMF: 개수가 정확히 k일 확률 (4장).</dd>
+    <dt><span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span></dt><dd>개수가 0일 확률. e = 2.71828… (natural log의 밑).</dd>
+    <dt>mode</dt><dd>PMF가 가장 큰 k. Poisson이면 ⌊λ⌋ (λ보다 크지 않은 가장 큰 정수).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>λ를 움직이면 막대 모양이 바뀝니다. λ가 작으면 0 쪽에 몰리고, 크면 λ 근처를 가운데로 넓게 퍼집니다. 보라 선은 평균 λ, 보라 띠는 평균 ± standard deviation <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span>입니다 (6절).</li>
+      <li>event button으로 <span class="m" data-tex="P(X = k)">P(X = k)</span>, <span class="m" data-tex="P(X \le k)">P(X \le k)</span>, <span class="m" data-tex="P(X &gt; k)">P(X &gt; k)</span>를 고르고 k를 움직이세요. 칠한 막대 (초록, 꼬리는 빨강) 높이의 합이 아래 readout의 확률입니다.</li>
+      <li>λ = 3처럼 정수로 두면 가장 높은 막대가 k = 2와 k = 3 두 개 (둘 다 0.2240)입니다. 이웃 막대의 비 <span class="m" data-tex="p_X(k)/p_X(k-1) = \lambda/k">p_X(k)/p_X(k-1) = \lambda/k</span>가 k = λ에서 1이기 때문입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ <input type="range" id="i1l" min="0.2" max="20" step="0.1" value="2"><output id="o1l"></output></label>
+      <label>k <input type="range" id="i1k" min="0" max="40" step="1" value="3"><output id="o1k"></output></label>
+      <div class="seg" id="i1m"><span>Event</span>
+        <button type="button" data-v="eq" aria-pressed="false">P(X = k)</button>
+        <button type="button" data-v="le" aria-pressed="true">P(X ≤ k)</button>
+        <button type="button" data-v="gt" aria-pressed="false">P(X &gt; k)</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="Poisson PMF 막대와 고른 event, 평균과 ±standard deviation 띠"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = P(X = k) = e^{-\lambda}\,\frac{\lambda^k}{k!}, \quad k = 0, 1, 2, \ldots \qquad \sum_{k=0}^{\infty} e^{-\lambda}\frac{\lambda^k}{k!} = e^{-\lambda}\,e^{\lambda} = 1"></div>
+  <div class="eq" data-tex="\frac{p_X(k)}{p_X(k-1)} = \frac{\lambda}{k} \quad\Rightarrow\quad \text{bars rise while } k < \lambda \text{ and fall after: } \text{mode} = \lfloor \lambda \rfloor"></div>
+  <p class="say">쉽게 말하면: Poisson PMF는 숫자 하나 λ (평균 개수)로 정해집니다. 개수가 0일 확률은 <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>이고, 그다음 막대는 앞 막대에 λ/k를 곱해 가며 얻습니다: k가 λ보다 작은 동안 커지고 그 뒤로는 작아집니다. 모두 더하면 급수 <span class="m" data-tex="\sum \lambda^k/k! = e^{\lambda}">\sum \lambda^k/k! = e^{\lambda}</span>가 <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>와 만나 정확히 1입니다. 왜 하필 이 모양인지는 다음 절 (binomial의 limit)에서 나옵니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>λ = 2: <span class="m" data-tex="p_X(0) = e^{-2} = 0.1353">p_X(0) = e^{-2} = 0.1353</span>, <span class="m" data-tex="p_X(1) = p_X(2) = 2e^{-2} = 0.2707">p_X(1) = p_X(2) = 2e^{-2} = 0.2707</span>, <span class="m" data-tex="P(X \le 2) = 5e^{-2} = 0.6767">P(X \le 2) = 5e^{-2} = 0.6767</span>, <span class="m" data-tex="P(X \ge 3) = 0.3233">P(X \ge 3) = 0.3233</span>.</li>
+      <li>1 Gb/s link, BER <span class="m" data-tex="10^{-9}">10^{-9}</span>: 1초에 <span class="m" data-tex="10^9">10^9</span> bit이므로 오류 수의 평균 λ = 1. 오류가 없을 확률 <span class="m" data-tex="P(X = 0) = e^{-1} = 0.3679">P(X = 0) = e^{-1} = 0.3679</span>, 두 개 이상일 확률 <span class="m" data-tex="P(X \ge 2) = 1 - 2e^{-1} = 0.2642">P(X \ge 2) = 1 - 2e^{-1} = 0.2642</span>.</li>
+      <li>λ = 3.5: mode = 3, <span class="m" data-tex="p_X(3) = 0.2158">p_X(3) = 0.2158</span>, <span class="m" data-tex="p_X(4) = p_X(3) \cdot 3.5/4 = 0.1888">p_X(4) = p_X(3) \cdot 3.5/4 = 0.1888</span> (비 0.875).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.7</b> (Poisson), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="p_X(k) = e^{-\lambda}\lambda^k/k!">p_X(k) = e^{-\lambda}\lambda^k/k!</span>: λ 하나로 정해지고, 이웃 막대의 비는 λ/k.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Binomial → Poisson"><span class="no">2</span>Binomial에서 Poisson으로: n 큼, p 작음</h2>
+  <div class="ask"><p class="tag">질문</p><p>1000 bit packet을 BER <span class="m" data-tex="10^{-3}">10^{-3}</span>인 channel로 보내면 오류 수는 <span class="m" data-tex="\mathrm{Bin}(1000, 0.001)">\mathrm{Bin}(1000, 0.001)</span>입니다 (4장). n이 크고 p가 작을 때 이것이 왜 Poisson이 되고, 얼마나 잘 맞을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>n, p, λ = np</dt><dd>기회의 수 (bit, 시간 칸), 기회마다의 확률, 평균 개수. λ를 고정한 채 n을 키웁니다.</dd>
+    <dt><span class="m" data-tex="(1 - \lambda/n)^n \to e^{-\lambda}">(1 - \lambda/n)^n \to e^{-\lambda}</span></dt><dd>n이 크면 <span class="m" data-tex="(1 - \lambda/n)^n">(1 - \lambda/n)^n</span>이 <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>에 다가갑니다 (복리 이자에서 나오는 것과 같은 limit).</dd>
+    <dt>Poisson approximation</dt><dd>n이 크고 p가 작을 때 <span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="binomial에서 Poisson으로 가는 유도 띠: n칸으로 자르기, 식을 네 조각으로 나누기, n → ∞">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="시간 [0, 1]을 n칸으로 자르고 일부 칸에 도착이 있는 그림"></canvas>
+      <p class="dt">시간 [0, 1]을 n칸으로 자르고, 칸마다 independent하게 확률 p = λ/n으로 도착이 하나 생긴다고 합시다. 도착 수는 <span class="m" data-tex="\mathrm{Bin}(n, \lambda/n)">\mathrm{Bin}(n, \lambda/n)</span>입니다.</p>
+      <div class="dm" data-tex="P(X = k) = \binom{n}{k}\Big(\frac{\lambda}{n}\Big)^{k}\Big(1 - \frac{\lambda}{n}\Big)^{n-k}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="n이 커질 때 주황 조각은 1로, 초록 조각은 e의 −λ제곱으로 가는 그림"></canvas>
+      <p class="dt">식을 네 조각으로 나눕니다. n이 커지면 주황 조각은 1로, 초록 조각은 <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>로 갑니다 (그림: λ = 2, k = 2).</p>
+      <div class="dm" data-tex="= \Co{\frac{n(n-1)\cdots(n-k+1)}{n^k}}\cdot\frac{\lambda^k}{k!}\cdot\Cg{\Big(1-\frac{\lambda}{n}\Big)^{n}}\cdot\Big(1-\frac{\lambda}{n}\Big)^{-k}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="n = 1000인 binomial과 Poisson PMF가 겹친 그림"></canvas>
+      <p class="dt">n → ∞: 주황 → 1, 초록 → <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>, 마지막 조각 → 1. 남는 것이 Poisson PMF입니다.</p>
+      <div class="dm" data-tex="\longrightarrow\ \frac{\lambda^k}{k!}\,\Cg{e^{-\lambda}} = \Cb{p_X(k)}"></div></div>
+  </div>
+  <p class="derive-cap">초록 조각의 숫자: λ = 2이면 <span class="m" data-tex="(1 - 2/n)^n">(1 - 2/n)^n</span> = 0.1074 (n = 10), 0.1326 (n = 100), 0.1351 (n = 1000) → <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>. 그래서 '많은 기회 × 작은 확률'의 개수는 언제나 같은 모양, Poisson이 됩니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>λ를 고정하고 n을 키우면 (p = λ/n은 작아짐) 회색 binomial 막대가 파란 Poisson 점에 다가갑니다. 빨간 선은 k마다 두 값의 차이입니다.</li>
+      <li>'▶ 재생'은 n을 1000까지 차례로 키웁니다. λ = 2이면 가장 큰 차이가 0.0313 (n = 10), 0.0027 (n = 100), 0.0003 (n = 1000): n이 10배면 차이는 약 1/10.</li>
+      <li>n이 작으면 (λ = 2, n = 4) binomial은 k ≤ 4에만 값이 있고, Poisson은 k ≥ 5에도 모두 합쳐 0.0527만큼 있습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ <input type="range" id="i2l" min="0.5" max="8" step="0.5" value="2"><output id="o2l"></output></label>
+      <label>n <input type="range" id="i2n" min="0" max="21" step="1" value="6"><output id="o2n"></output></label>
+      <button type="button" id="b2p">▶ 재생</button><button type="button" id="b2r">처음으로</button>
+    </div>
+    <canvas id="cv2" aria-label="Binomial(n, λ/n) 막대, Poisson(λ) 점, 둘의 차이"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\mathrm{Bin}\Big(n, \frac{\lambda}{n}\Big) \;\longrightarrow\; \mathrm{Pois}(\lambda) \qquad (n \to \infty,\ np = \lambda \text{ fixed})"></div>
+  <p class="say">쉽게 말하면: 기회가 아주 많고 (n) 기회마다의 확률이 아주 작으면 (p), 개수의 distribution은 n과 p를 따로 알 필요 없이 곱 λ = np 하나로 정해집니다. 1000 bit에 BER <span class="m" data-tex="10^{-3}">10^{-3}</span>이든 <span class="m" data-tex="10^6">10^6</span> bit에 BER <span class="m" data-tex="10^{-6}">10^{-6}</span>이든 오류 수는 거의 같은 <span class="m" data-tex="\mathrm{Pois}(1)">\mathrm{Pois}(1)</span>입니다 (<span class="m" data-tex="P(X = 0)">P(X = 0)</span>이 0.3677과 0.3679). 계산도 쉬워집니다: <span class="m" data-tex="\binom{1000}{k}">\binom{1000}{k}</span>와 <span class="m" data-tex="0.999^{1000}">0.999^{1000}</span> 대신 <span class="m" data-tex="e^{-\lambda}\lambda^k/k!">e^{-\lambda}\lambda^k/k!</span>.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>1000 bit, BER <span class="m" data-tex="10^{-3}">10^{-3}</span> (λ = 1): <span class="m" data-tex="P(X = 0)">P(X = 0)</span>은 binomial <span class="m" data-tex="0.999^{1000} = 0.3677">0.999^{1000} = 0.3677</span>, Poisson <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span>. <span class="m" data-tex="P(X \le 2)">P(X \le 2)</span>는 binomial 0.9198, Poisson 0.9197.</li>
+      <li>λ = 2에서 가장 큰 차이 <span class="m" data-tex="\max_k |p_{\text{bin}}(k) - p_X(k)|">\max_k |p_{\text{bin}}(k) - p_X(k)|</span>: n = 10 → 0.0313, n = 20 → 0.0145, n = 100 → 0.0027, n = 1000 → 0.0003 (모두 k = 2에서).</li>
+      <li>n = 20, p = 0.05 (λ = 1)처럼 크지 않은 n에서도 가장 큰 차이는 0.0095입니다. 대략 n ≥ 20, p ≤ 0.05이면 Poisson으로 계산해도 됩니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.8</b> (Poisson과 binomial의 관계), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>기억할 한 줄.</b> n 큼, p 작음, np = λ → <span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(\lambda)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(\lambda)</span>. 차이는 대략 1/n로 줄어든다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Poisson process"><span class="no">3</span>Poisson process: 시간 축 위의 무작위 도착</h2>
+  <div class="ask"><p class="tag">질문</p><p>router에 packet이 평균 1 ms에 4개씩 무작위로 들어옵니다. 어떤 1 ms 동안 들어오는 수의 distribution은? 서로 다른 ms의 개수는 서로 영향을 줄까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>λ (rate)</dt><dd>단위 시간당 평균 도착 수 (예: 4 packet/ms).</dd>
+    <dt><span class="m" data-tex="N(t)">N(t)</span></dt><dd>시각 0부터 t까지의 도착 수. 길이 τ인 구간의 도착 수는 <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>.</dd>
+    <dt>independent increments</dt><dd>겹치지 않는 구간의 개수들은 서로 independent.</dd>
+    <dt>δ</dt><dd>아주 짧은 시간. 그 안에 도착이 하나일 확률 ≈ λδ, 둘 이상일 확률은 무시할 만큼 작습니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 시간 축 위에 도착 (주황 눈금)이 생기고, 점선으로 나눈 칸 (길이 τ)마다 개수를 셉니다. 칸 위의 숫자가 그 칸의 개수입니다. 시간이 지날수록 빨리 감습니다.</li>
+      <li>아래 주황 histogram (칸 개수의 상대 빈도)이 파란 점 <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>에 붙습니다. τ를 바꾸면 평균 λτ도 바뀝니다.</li>
+      <li>도착은 고르게 퍼지지 않습니다. 뭉친 곳과 빈 곳이 늘 있습니다: 무작위 도착의 원래 모습입니다. simulation은 시간을 δ = 0.001 ms 칸으로 잘라 칸마다 확률 λδ로 도착을 넣습니다 (2절의 binomial model).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (1 ms당) <input type="range" id="i3l" min="0.5" max="8" step="0.5" value="4"><output id="o3l"></output></label>
+      <div class="seg" id="i3t"><span>τ (ms)</span>
+        <button type="button" data-v="0.5" aria-pressed="false">0.5</button>
+        <button type="button" data-v="1" aria-pressed="true">1</button>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+      </div>
+      <button type="button" id="b3p">▶ 재생</button><button type="button" id="b3o">한 번 (100칸)</button><button type="button" id="b3r">처음으로</button>
+    </div>
+    <canvas id="cv3" aria-label="시간 축 위의 무작위 도착과 칸마다 개수의 histogram, Poisson PMF"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P\big(N(s, s+\tau] = k\big) = e^{-\lambda\tau}\frac{(\lambda\tau)^k}{k!}, \qquad N(t_0, t_1],\ N(t_1, t_2],\ \ldots \ \text{independent for } t_0 < t_1 < t_2 < \cdots"></div>
+  <p class="say">쉽게 말하면: Poisson process는 '시간을 아주 잘게 잘라 칸마다 아주 작은 확률로 동전을 던지는' model의 limit입니다. 길이 τ인 구간에는 칸이 τ/δ개, 칸마다 확률 λδ이므로 개수는 2절에 따라 <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>이고, 겹치지 않는 구간은 서로 다른 동전을 쓰므로 independent입니다. 필요한 숫자는 rate λ 하나와 구간 길이뿐입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>λ = 4 packet/ms, τ = 1 ms: <span class="m" data-tex="P(N = 0) = e^{-4} = 0.0183">P(N = 0) = e^{-4} = 0.0183</span>, <span class="m" data-tex="P(N = 4) = 0.1954">P(N = 4) = 0.1954</span>, <span class="m" data-tex="P(N \ge 8) = 0.0511">P(N \ge 8) = 0.0511</span>.</li>
+      <li>τ = 0.5 ms이면 <span class="m" data-tex="\mathrm{Pois}(2)">\mathrm{Pois}(2)</span>: 빈 칸일 확률 <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>. 이어진 0.5 ms 두 칸이 모두 빌 확률은 independence로 <span class="m" data-tex="0.1353^2 = 0.0183 = e^{-4}">0.1353^2 = 0.0183 = e^{-4}</span>: 1 ms 한 칸이 빌 확률과 같습니다 (앞뒤가 맞음).</li>
+      <li>10 ms 동안: 평균 40, standard deviation <span class="m" data-tex="\sqrt{40} = 6.32">\sqrt{40} = 6.32</span> (6절). <span class="m" data-tex="P(N \le 30) = 0.0617">P(N \le 30) = 0.0617</span>, <span class="m" data-tex="P(N \ge 50) = 0.0703">P(N \ge 50) = 0.0703</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 5.6</b> (Poisson processes), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>기억할 한 줄.</b> Poisson process = rate λ. 길이 τ인 구간의 개수 ~ <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>, 겹치지 않는 구간끼리 independent.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="도착 사이 간격"><span class="no">4</span>도착 사이 간격: exponential</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet 하나가 방금 들어왔습니다. 다음 packet까지 얼마나 기다릴까요? 평균 1 ms에 4개면 평균 간격은 0.25 ms일 텐데, 간격은 어떤 distribution을 따를까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>T (간격)</dt><dd>한 도착과 다음 도착 사이의 시간.</dd>
+    <dt><span class="m" data-tex="P(T &gt; t)">P(T &gt; t)</span></dt><dd>t보다 오래 기다릴 확률 (survival function).</dd>
+    <dt><span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span></dt><dd><span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span>인 연속 distribution. 평균 1/λ.</dd>
+    <dt>density <span class="m" data-tex="f_T(t)">f_T(t)</span></dt><dd>'t 근처 좁은 칸에 들 확률 ÷ 칸 폭'. 7장에서 PDF로 자세히 다룹니다.</dd>
+  </dl></div>
+  <div class="derive" aria-label="도착 사이 간격의 유도 띠: 빈 구간, CDF, density">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="도착 직후부터 시각 t까지 도착이 없는 구간을 칠한 시간 축"></canvas>
+      <p class="dt">'다음 도착까지 t보다 오래 기다림'은 '구간 (0, t]에 도착이 0개'와 같은 event입니다.</p>
+      <div class="dm" data-tex="P(T > t) = P\big(\Cg{N(0, t] = 0}\big) = e^{-\lambda t}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="survival 곡선 e의 −λt제곱과 CDF 1 − e의 −λt제곱"></canvas>
+      <p class="dt">그러니 CDF는 1에서 그것을 뺀 것입니다. t = 0에서 0으로 시작해 1로 오릅니다.</p>
+      <div class="dm" data-tex="F_T(t) = P(T \le t) = 1 - e^{-\lambda t}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="density 곡선과 t 근처의 좁은 칸"></canvas>
+      <p class="dt">좁은 칸 (t, t + dt]에 들 확률은 그 칸에서 CDF가 오른 만큼입니다. 칸 폭으로 나누면 density.</p>
+      <div class="dm" data-tex="\Cb{f_T(t)} = \frac{d}{dt}F_T(t) = \lambda e^{-\lambda t}, \quad t \ge 0"></div></div>
+  </div>
+  <p class="derive-cap">평균 간격은 <span class="m" data-tex="E[T] = 1/\lambda">E[T] = 1/\lambda</span> (7장에서 integral로 확인): λ = 4/ms면 0.25 ms. 그리고 '이미 s만큼 기다렸다'는 조건 아래에서도 남은 시간은 다시 <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span>입니다: 칸마다 동전이 independent이니 지나간 빈 칸은 앞으로를 바꾸지 않습니다 (memoryless, 7장).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생': 도착 사이 간격마다 길이를 재어 주황 histogram에 쌓습니다. 높이는 density 눈금 (칸의 비율 ÷ 칸 폭)이라 파란 곡선 <span class="m" data-tex="\lambda e^{-\lambda t}">\lambda e^{-\lambda t}</span>와 바로 비교됩니다.</li>
+      <li>slider t를 움직이면 t보다 긴 간격의 비율 (초록 넓이)과 계산값 <span class="m" data-tex="e^{-\lambda t}">e^{-\lambda t}</span>가 함께 나옵니다.</li>
+      <li>가장 흔한 간격은 0 근처입니다. 짧은 간격이 가장 많고 긴 간격은 드뭅니다: 도착이 뭉쳐 보이는 이유. 평균 1/λ보다 긴 간격은 <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span> (약 37%)뿐입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (1 ms당) <input type="range" id="i4l" min="1" max="8" step="0.5" value="4"><output id="o4l"></output></label>
+      <label>t (ms) <input type="range" id="i4t" min="0" max="1.5" step="0.01" value="0.5"><output id="o4t"></output></label>
+      <button type="button" id="b4p">▶ 재생</button><button type="button" id="b4o">한 번 (500개)</button><button type="button" id="b4r">처음으로</button>
+    </div>
+    <canvas id="cv4" aria-label="도착 사이 간격의 histogram과 exponential density, t보다 긴 간격의 넓이"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(T > t) = e^{-\lambda t}, \qquad f_T(t) = \lambda e^{-\lambda t}\ \ (t \ge 0), \qquad E[T] = \frac{1}{\lambda}"></div>
+  <p class="say">쉽게 말하면: 한 process를 개수로 보면 Poisson, 시간으로 보면 exponential입니다. '다음 도착까지 t보다 오래 기다린다' = '길이 t인 구간에 도착 0개'이므로, Poisson의 <span class="m" data-tex="p(0) = e^{-\lambda t}">p(0) = e^{-\lambda t}</span>가 바로 간격의 survival function이 됩니다. 거꾸로, independent한 <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span> 간격을 뽑아 이어 붙이면 Poisson process를 만들 수 있습니다 (Python 실습 M2).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>λ = 4/ms: <span class="m" data-tex="P(T &gt; 0.5\ \text{ms}) = e^{-2} = 0.1353">P(T &gt; 0.5\ \text{ms}) = e^{-2} = 0.1353</span>, <span class="m" data-tex="P(T \le 0.1\ \text{ms}) = 1 - e^{-0.4} = 0.3297">P(T \le 0.1\ \text{ms}) = 1 - e^{-0.4} = 0.3297</span>, 평균 0.25 ms.</li>
+      <li>간격의 median (반이 그보다 짧음)은 <span class="m" data-tex="\ln 2/\lambda = 0.1733">\ln 2/\lambda = 0.1733</span> ms로 평균 0.25 ms보다 짧습니다: 긴 꼬리가 평균을 끌어올립니다.</li>
+      <li>photon이 평균 <span class="m" data-tex="10^6">10^6</span>개/s로 detector에 오면, 한 photon 뒤 50 ns 안에 다음 photon이 올 확률은 <span class="m" data-tex="1 - e^{-10^6 \cdot 50 \times 10^{-9}} = 1 - e^{-0.05} = 0.0488">1 - e^{-10^6 \cdot 50 \times 10^{-9}} = 1 - e^{-0.05} = 0.0488</span> (detector가 쉬는 50 ns dead time 동안 올 확률).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 5.5–5.6</b> (Exponential, Poisson processes), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
+  <p class="key"><b>기억할 한 줄.</b> 간격 T &gt; t ⇔ 길이 t인 구간에 도착 0개 → <span class="m" data-tex="T \sim \mathrm{Expo}(\lambda)">T \sim \mathrm{Expo}(\lambda)</span>, 평균 1/λ.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="합치기·걸러내기"><span class="no">5</span>합치기와 걸러내기: superposition, thinning</h2>
+  <div class="ask"><p class="tag">질문</p><p>두 link (평균 3개/ms, 5개/ms)의 packet이 한 router로 합쳐지면 합친 stream은 어떤 process일까요? 거꾸로 router가 packet마다 independent하게 10%를 버리면 (또는 detector가 photon의 60%만 잡으면) 남은 stream은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>superposition</dt><dd>independent한 Poisson stream들을 합친 것. rate가 더해집니다.</dd>
+    <dt>thinning</dt><dd>도착마다 independent하게 확률 p로 남기고 1 − p로 버리는 것. 남긴 것도 버린 것도 Poisson입니다.</dd>
+    <dt><span class="m" data-tex="\lambda_1">λ₁</span>, <span class="m" data-tex="\lambda_2">λ₂</span>, p</dt><dd>두 stream의 rate와 남길 확률.</dd>
+  </dl></div>
+  <div class="derive" aria-label="thinning 유도 띠: 도착마다 동전, N = n일 때 binomial, n에 대해 더하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="도착마다 남김 (초록) 또는 버림 (빨강 ×)을 표시한 시간 축"></canvas>
+      <p class="dt">구간에 도착이 N개 (<span class="m" data-tex="N \sim \mathrm{Pois}(\lambda)">N \sim \mathrm{Pois}(\lambda)</span>). 도착마다 동전을 던져 확률 p로 남기고 (초록), 나머지는 버립니다 (빨강 ×).</p>
+      <div class="dm" data-tex="N \sim \mathrm{Pois}(\lambda)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="N = 6일 때 남은 수의 binomial PMF"></canvas>
+      <p class="dt">N = n이라는 조건 아래, 남은 수 K는 n번 중 성공 수: binomial입니다.</p>
+      <div class="dm" data-tex="K \mid N = n \;\sim\; \mathrm{Bin}(n, p)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="원래 개수 Pois(λ)와 남은 개수 Pois(pλ)의 PMF"></canvas>
+      <p class="dt">n에 대해 total probability로 더하면 (2장) λ 대신 pλ인 Poisson이 나옵니다.</p>
+      <div class="dm" data-tex="P(K = k) = \Cg{e^{-p\lambda}\frac{(p\lambda)^k}{k!}}"></div></div>
+  </div>
+  <p class="derive-cap">계산: <span class="m" data-tex="P(K = k) = \sum_{n \ge k} P(N = n)\,P(K = k \mid N = n) = e^{-\lambda}\sum_{n \ge k} \frac{\lambda^n}{n!}\binom{n}{k}p^k(1-p)^{n-k}">P(K = k) = \sum_{n \ge k} P(N = n)\,P(K = k \mid N = n) = e^{-\lambda}\sum_{n \ge k} \frac{\lambda^n}{n!}\binom{n}{k}p^k(1-p)^{n-k}</span>. m = n − k로 두면 합은 <span class="m" data-tex="\frac{(p\lambda)^k}{k!}\sum_{m \ge 0}\frac{((1-p)\lambda)^m}{m!} = \frac{(p\lambda)^k}{k!}e^{(1-p)\lambda}">\frac{(p\lambda)^k}{k!}\sum_{m \ge 0}\frac{((1-p)\lambda)^m}{m!} = \frac{(p\lambda)^k}{k!}e^{(1-p)\lambda}</span>이고, <span class="m" data-tex="e^{-\lambda}">e^{-\lambda}</span>를 곱하면 <span class="m" data-tex="e^{-p\lambda}(p\lambda)^k/k!">e^{-p\lambda}(p\lambda)^k/k!</span>입니다. 같은 계산으로 버린 수는 <span class="m" data-tex="\mathrm{Pois}((1-p)\lambda)">\mathrm{Pois}((1-p)\lambda)</span>이고, 남긴 수와 버린 수는 서로 independent입니다 (한 total에서 나눴는데도!).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'합치기': 위 두 줄은 independent한 stream 1 (주황 ▲, rate <span class="m" data-tex="\lambda_1">λ₁</span>)과 stream 2 (초록 ●, <span class="m" data-tex="\lambda_2">λ₂</span>), 셋째 줄은 둘을 합친 것입니다. '▶ 재생'으로 합친 줄의 1 ms 개수가 <span class="m" data-tex="\mathrm{Pois}(\lambda_1 + \lambda_2)">\mathrm{Pois}(\lambda_1 + \lambda_2)</span>를 따르는지 아래 histogram으로 봅니다.</li>
+      <li>'걸러내기': 합친 stream (검정)의 도착마다 확률 p로 남기고 (초록) 나머지는 버립니다 (빨강 ×). 남긴 stream의 개수는 <span class="m" data-tex="\mathrm{Pois}(p(\lambda_1 + \lambda_2))">\mathrm{Pois}(p(\lambda_1 + \lambda_2))</span>입니다.</li>
+      <li>'합치기'의 readout에서 합친 도착 중 stream 1의 비율이 <span class="m" data-tex="\lambda_1/(\lambda_1 + \lambda_2)">\lambda_1/(\lambda_1 + \lambda_2)</span> (처음 값 3/8 = 0.375)에 다가가는지 보세요. 합친 stream의 도착 하나하나가 그 확률로 stream 1에서 왔습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>보기</span>
+        <button type="button" data-v="merge" aria-pressed="true">합치기</button>
+        <button type="button" data-v="thin" aria-pressed="false">걸러내기</button>
+      </div>
+      <label><span class="m" data-tex="\lambda_1">λ₁</span> <input type="range" id="i5a" min="0.5" max="8" step="0.5" value="3"><output id="o5a"></output></label>
+      <label><span class="m" data-tex="\lambda_2">λ₂</span> <input type="range" id="i5b" min="0.5" max="8" step="0.5" value="5"><output id="o5b"></output></label>
+      <label>p (남길 확률) <input type="range" id="i5p" min="0.05" max="1" step="0.05" value="0.9"><output id="o5p"></output></label>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="두 stream을 합치거나 걸러내는 시간 축과 1 ms 개수의 histogram"></canvas>
+    <div class="read tex" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="N_1 \sim \mathrm{Pois}(\lambda_1\tau),\ N_2 \sim \mathrm{Pois}(\lambda_2\tau)\ \text{indep.} \;\Rightarrow\; N_1 + N_2 \sim \mathrm{Pois}\big((\lambda_1+\lambda_2)\tau\big); \qquad \text{thinning: } K \sim \mathrm{Pois}(p\lambda\tau)"></div>
+  <p class="say">쉽게 말하면: Poisson stream은 합쳐도, 무작위로 걸러도 Poisson으로 남습니다. 아주 짧은 칸 δ에서 보면 합친 stream의 도착 확률은 <span class="m" data-tex="\lambda_1\delta + \lambda_2\delta">\lambda_1\delta + \lambda_2\delta</span>, 걸러낸 stream은 <span class="m" data-tex="p\lambda\delta">p\lambda\delta</span>이고, 칸끼리 independent라는 성질도 그대로이기 때문입니다. 그래서 router에 여러 link가 모여도, packet 일부가 버려져도, detector가 photon의 일부만 잡아도 계산은 rate만 바꾸면 됩니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>router: 3/ms + 5/ms = 8/ms. 0.25 ms 동안 packet이 하나도 없을 확률 <span class="m" data-tex="e^{-8 \cdot 0.25} = e^{-2} = 0.1353">e^{-8 \cdot 0.25} = e^{-2} = 0.1353</span>. 어떤 packet이 link 1에서 왔을 확률 3/8 = 0.375.</li>
+      <li>packet마다 10%를 버리면 전달되는 stream은 0.9 × 8 = 7.2/ms. 1 ms에 10개 이상 전달될 확률 <span class="m" data-tex="P(K \ge 10) = 0.1904">P(K \ge 10) = 0.1904</span>.</li>
+      <li>gate마다 photon이 평균 50개 오고 detector가 60%를 잡으면 (quantum efficiency 0.6) 센 수는 <span class="m" data-tex="\mathrm{Pois}(30)">\mathrm{Pois}(30)</span>: standard deviation <span class="m" data-tex="\sqrt{30} = 5.48">\sqrt{30} = 5.48</span>, 평균 대비 18.3%.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 13.2</b> (Conditioning, superposition, thinning), <b>MIT 6.041SC L15</b> (Poisson Process - II).</p>
+  <p class="key"><b>기억할 한 줄.</b> 합치면 rate가 더해지고 (<span class="m" data-tex="\lambda_1 + \lambda_2">\lambda_1 + \lambda_2</span>), 확률 p로 걸러내면 rate가 pλ. 둘 다 Poisson으로 남는다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Shot noise"><span class="no">6</span>Shot noise와 photon counting: variance = 평균</h2>
+  <div class="ask"><p class="tag">질문</p><p>photodiode가 1 μs마다 평균 100개의 photon을 셉니다. 셀 때마다 수가 얼마나 흔들릴까요? 빛을 100배 세게 하면 흔들림은 몇 배가 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Var}(X) = \lambda">\mathrm{Var}(X) = \lambda</span></dt><dd>Poisson의 variance는 평균과 같습니다 (variance는 5장).</dd>
+    <dt><span class="m" data-tex="\sigma/\mu = 1/\sqrt\lambda">\sigma/\mu = 1/\sqrt\lambda</span></dt><dd>상대 흔들림 (standard deviation ÷ 평균).</dd>
+    <dt>SNR</dt><dd><span class="m" data-tex="\mu^2/\sigma^2">\mu^2/\sigma^2</span> (power의 비). Poisson이면 λ, dB로는 <span class="m" data-tex="10\log_{10}\lambda">10\log_{10}\lambda</span>.</dd>
+    <dt>shot noise</dt><dd>전하나 빛이 낱개 (전자, photon)로 independent하게 도착해서 생기는 noise.</dd>
+    <dt>q, I, B</dt><dd>전자의 전하 1.602 × 10⁻¹⁹ C, 평균 전류, 측정 bandwidth.</dd>
+  </dl></div>
+  <div class="eq" data-tex="E[X(X-1)] = \sum_{k \ge 2} k(k-1)\,e^{-\lambda}\frac{\lambda^k}{k!} = \lambda^2\sum_{j \ge 0} e^{-\lambda}\frac{\lambda^j}{j!} = \lambda^2 \;\Rightarrow\; \mathrm{Var}(X) = E[X^2] - (E[X])^2 = (\lambda^2 + \lambda) - \lambda^2 = \Cv{\lambda}"></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>slider로 한 칸의 평균 photon 수 λ를 1에서 10,000까지 바꾸세요. 왼쪽 (좁은 화면에서는 위) 주황 막대 (칸 40개에서 센 수)는 보라 평균선 주위에서 대략 ±<span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span> (파란 띠) 안을 오르내립니다.</li>
+      <li>흔들림의 크기 <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span>는 커지지만 평균 대비 크기 <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>는 작아집니다. 오른쪽 (좁은 화면에서는 아래) log–log 그림에서 기울기 −1/2인 파란 직선입니다.</li>
+      <li>'▶ 재생'으로 계속 새로 세면 주황 점 (simulation의 <span class="m" data-tex="\hat\sigma/\hat\mu">\hat\sigma/\hat\mu</span>)이 파란 선 근처에서 조금씩 움직입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>λ (칸당 평균 photon) <input type="range" id="i6l" min="0" max="4" step="0.05" value="2"><output id="o6l"></output></label>
+      <button type="button" id="b6p">▶ 재생</button><button type="button" id="b6r">처음으로</button>
+    </div>
+    <canvas id="cv6" aria-label="칸마다 센 photon 수와 평균 ± √λ 띠, 상대 흔들림 1/√λ의 log–log 그림"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\sigma_X = \sqrt{\lambda}, \qquad \frac{\sigma_X}{\mu_X} = \frac{1}{\sqrt{\lambda}}, \qquad \mathrm{SNR} = \frac{\mu_X^2}{\sigma_X^2} = \lambda"></div>
+  <div class="eq" data-tex="\hat I = \frac{q\,N}{T},\quad N \sim \mathrm{Pois}\Big(\frac{IT}{q}\Big) \;\Rightarrow\; \mathrm{Var}(\hat I) = \frac{q^2}{T^2}\cdot\frac{IT}{q} = \frac{qI}{T} = \Cr{2qIB} \qquad \Big(B = \frac{1}{2T}\Big)"></div>
+  <p class="say">쉽게 말하면: photon이나 전자가 낱개로 independent하게 도착하면 세는 수는 Poisson이고, 그 흔들림의 variance는 평균과 같습니다. 그래서 신호를 100배로 키우면 noise (standard deviation)는 10배만 커져 상대 흔들림이 1/10로 줄어듭니다. 시간 T 동안 전자를 세어 전류를 재면 같은 계산이 Schottky의 shot noise 식 <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span>가 됩니다 (T초 평균은 bandwidth B = 1/(2T)인 filter와 같은 일을 함). 이 noise는 열이 아니라 전하와 빛이 알갱이라서 생기므로 회로를 차갑게 해도 없어지지 않습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>gate마다 평균 100 photon: σ = 10, σ/μ = 10%, SNR = 100 (20 dB). 평균 10,000 photon이면 σ = 100, 1%, 40 dB.</li>
+      <li>상대 흔들림 1%가 필요하면 <span class="m" data-tex="1/\sqrt\lambda = 0.01">1/\sqrt\lambda = 0.01</span>에서 λ = 10,000 photon. 초당 <span class="m" data-tex="10^6">10^6</span> photon을 센다면 gate 시간은 10 ms.</li>
+      <li>photodiode 전류 I = 1 mA, B = 100 MHz: <span class="m" data-tex="\sigma_I = \sqrt{2qIB} = 1.79 \times 10^{-7}">\sigma_I = \sqrt{2qIB} = 1.79 \times 10^{-7}</span> A = 0.179 μA (평균의 <span class="m" data-tex="1.79 \times 10^{-4}">1.79 \times 10^{-4}</span>). 세기로 보면: T = 1/(2B) = 5 ns 동안 전자 <span class="m" data-tex="3.12 \times 10^7">3.12 \times 10^7</span>개, <span class="m" data-tex="1/\sqrt{3.12 \times 10^7} = 1.79 \times 10^{-4}">1/\sqrt{3.12 \times 10^7} = 1.79 \times 10^{-4}</span>로 같은 값.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.6–4.7</b> (Variance, Poisson), <b>MIT 6.041SC L14</b> (Poisson Process - I), ENEE 324 주제: Some important random variables (noise 응용, shot noise).</p>
+  <p class="key"><b>기억할 한 줄.</b> Poisson: variance = 평균 = λ, 상대 흔들림 <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>, shot noise <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span>.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="응용: router 용량"><span class="no">7</span>응용: router 용량과 Poisson 꼬리</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet이 평균 λ = 5개/ms로 들어오고, router는 1 ms마다 최대 c개까지만 받아 두며 넘치는 packet은 버립니다 (ms마다 새로 비운다고 둡시다). 넘칠 확률 <span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span>를 <span class="m" data-tex="10^{-3}">10^{-3}</span> 아래로 하려면 c는 얼마여야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>c</dt><dd>1 ms에 받을 수 있는 packet 수 (용량).</dd>
+    <dt><span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span></dt><dd>넘칠 확률 = Poisson의 오른쪽 꼬리 = <span class="m" data-tex="1 - F_N(c)">1 - F_N(c)</span> (<span class="m" data-tex="F_N">F_N</span>은 CDF).</dd>
+    <dt>c*</dt><dd><span class="m" data-tex="P(N &gt; c) \le 10^{-3}">P(N &gt; c) \le 10^{-3}</span>을 만족하는 가장 작은 c.</dd>
+    <dt>statistical multiplexing</dt><dd>여러 사용자의 traffic을 한 link에 모으면 평균 대비 여유가 덜 필요해지는 효과.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>c를 움직이면 c보다 큰 막대 (빨강 = 넘침)의 합이 바뀝니다. 오른쪽 (좁은 화면에서는 아래) 그림은 같은 확률 <span class="m" data-tex="P(N &gt; c)">P(N &gt; c)</span>를 c마다 log 눈금으로 그린 것입니다.</li>
+      <li>빨간 점선 <span class="m" data-tex="10^{-3}">10^{-3}</span> 아래로 처음 내려가는 c를 찾아 보세요. λ = 5이면 c = 13 (<span class="m" data-tex="P(N &gt; 13) = 0.000698">P(N &gt; 13) = 0.000698</span>). 평균만큼만 준비하면 (c = 5) 넘칠 확률이 0.3840입니다.</li>
+      <li>λ를 키우면 필요한 c도 커지지만 c/λ (평균 대비 여유)는 줄어듭니다: λ = 5 → 2.60, λ = 50 → 1.46, λ = 500 → 1.14.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7l"><span>λ (1 ms당)</span>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+        <button type="button" data-v="5" aria-pressed="true">5</button>
+        <button type="button" data-v="20" aria-pressed="false">20</button>
+        <button type="button" data-v="50" aria-pressed="false">50</button>
+        <button type="button" data-v="500" aria-pressed="false">500</button>
+      </div>
+      <label>c <input type="range" id="i7c" min="0" max="29" step="1" value="10"><output id="o7c"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="Poisson PMF에서 c보다 큰 꼬리와, c에 따른 넘칠 확률의 log 그림"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cr{N > c}) = 1 - \sum_{k=0}^{c} e^{-\lambda}\frac{\lambda^k}{k!}, \qquad c^{*} = \min\{c : P(N > c) \le 10^{-3}\}"></div>
+  <p class="say">쉽게 말하면: 평균만큼만 준비하면 (c = λ) 넘칠 확률이 크게 남습니다 (λ = 5에서 0.3840). 꼬리를 막으려면 평균보다 standard deviation <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span>의 몇 배를 더 준비해야 하는데, 여기서는 3.2–3.6배였습니다 (λ = 5에서 3.58, λ = 500에서 3.18). <span class="m" data-tex="\sqrt\lambda">\sqrt\lambda</span>는 λ보다 천천히 자라므로 traffic이 많을수록 평균 대비 여유 c/λ가 1에 가까워집니다. 여러 사용자의 packet을 한 link에 모으면 이득인 이유입니다 (statistical multiplexing).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>λ = 5: <span class="m" data-tex="P(N &gt; 5) = 0.3840">P(N &gt; 5) = 0.3840</span>, <span class="m" data-tex="P(N &gt; 12) = 0.00202">P(N &gt; 12) = 0.00202</span>, <span class="m" data-tex="P(N &gt; 13) = 0.000698">P(N &gt; 13) = 0.000698</span> → c* = 13.</li>
+      <li>'평균 + 3σ' rule: 5 + 3√5 = 11.71이라 c = 12로 하면 <span class="m" data-tex="P(N &gt; 12) = 0.0020">P(N &gt; 12) = 0.0020</span>으로 아직 <span class="m" data-tex="10^{-3}">10^{-3}</span>보다 큽니다. Poisson 꼬리는 이 rule이 생각하는 것보다 조금 두껍습니다.</li>
+      <li>λ = 50 → c* = 73 (c/λ = 1.46), λ = 500 → c* = 571 (c/λ = 1.14). 평균이 100배가 되어도 필요한 c는 약 44배.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.7</b> (Poisson), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14–15</b> (Poisson Process - I, II).</p>
+  <p class="key"><b>기억할 한 줄.</b> 넘칠 확률 = Poisson 꼬리 <span class="m" data-tex="1 - F(c)">1 - F(c)</span>. 여유는 √λ에 비례해 필요하므로 traffic이 클수록 평균 대비 여유가 작아도 된다.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="k번째 도착: Erlang"><span class="no">8</span>k번째 도착 시각: Erlang (gamma)</h2>
+  <div class="ask"><p class="tag">질문</p><p>photon-counting receiver가 photon 3개를 받으면 '1'로 판정합니다. photon이 평균 2개/μs로 들어오면 1 μs 안에 판정이 끝날 확률은? 세 번째 photon이 오는 시각 <span class="m" data-tex="T_3">T_3</span>은 어떤 distribution을 따를까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="T_k">T_k</span></dt><dd>k번째 도착 시각 = 처음 k개 간격의 합.</dd>
+    <dt>Erlang(k, λ)</dt><dd><span class="m" data-tex="T_k">T_k</span>의 distribution. k가 정수인 Gamma(k, λ)입니다.</dd>
+    <dt>개수 ↔ 시각</dt><dd>'k번째 도착이 t까지 옴' ⇔ '시각 t까지 k개 이상 도착'.</dd>
+  </dl></div>
+  <div class="eq" data-tex="\{T_k \le t\} = \{N(t) \ge k\} \;\Rightarrow\; F_{T_k}(t) = 1 - \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}"></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생': 한 번마다 exponential 간격 k개를 이어 붙여 k번째 도착 시각을 얻고 (위 시간 축, 보라 ◆), 그 값을 아래 주황 histogram에 쌓습니다. 파란 곡선은 Erlang PDF입니다.</li>
+      <li>t를 움직이면 초록 넓이 <span class="m" data-tex="P(T_k \le t)">P(T_k \le t)</span>와 Poisson 확률 <span class="m" data-tex="P(N(t) \ge k)">P(N(t) \ge k)</span>가 같은 값으로 나옵니다. 처음 값 (k = 3, λ = 2, t = 1.5)에서 둘 다 0.5768.</li>
+      <li>k = 1이면 4절의 exponential입니다. k를 키우면 histogram이 오른쪽으로 가며 종 모양에 가까워집니다 (간격 k개의 합, 13장의 CLT). 평균 k/λ (보라 선)는 k에 비례하고 퍼짐 <span class="m" data-tex="\sqrt{k}/\lambda">\sqrt{k}/\lambda</span>는 √k에 비례합니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>k <input type="range" id="i8k" min="1" max="10" step="1" value="3"><output id="o8k"></output></label>
+      <label>λ (1 μs당) <input type="range" id="i8l" min="1" max="4" step="0.5" value="2"><output id="o8l"></output></label>
+      <label>t (μs) <input type="range" id="i8t" min="0" max="5.7" step="0.05" value="1.5"><output id="o8t"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8o">한 번 (500번)</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="한 번의 도착과 k번째 도착 시각, 여러 번의 k번째 도착 시각 histogram과 Erlang PDF"></canvas>
+    <div class="read tex" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{T_k}(t) = \frac{d}{dt}F_{T_k}(t) = \lambda e^{-\lambda t}\frac{(\lambda t)^{k-1}}{(k-1)!}\ \ (t \ge 0), \qquad E[T_k] = \Cv{\frac{k}{\lambda}}, \qquad \mathrm{Var}(T_k) = \frac{k}{\lambda^2}"></div>
+  <p class="say">쉽게 말하면: 'k번째 도착이 t까지 온다'와 '시각 t까지 k개 이상 왔다'는 같은 말입니다. 그래서 <span class="m" data-tex="T_k">T_k</span>의 CDF는 Poisson의 꼬리로 바로 쓰이고, 미분하면 Erlang PDF가 나옵니다 (합의 항이 차례로 지워지고 마지막 항만 남음). 평균과 variance는 independent한 간격 k개의 합이므로 간격의 평균 1/λ과 variance 1/λ²을 k번 더한 것입니다 (합의 variance는 13장).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>λ = 2/μs, k = 3, t = 1 μs: <span class="m" data-tex="P(T_3 \le 1) = P(N(1) \ge 3) = 1 - e^{-2}(1 + 2 + 2) = 1 - 5e^{-2} = 0.3233">P(T_3 \le 1) = P(N(1) \ge 3) = 1 - e^{-2}(1 + 2 + 2) = 1 - 5e^{-2} = 0.3233</span>. <span class="m" data-tex="E[T_3] = 1.5">E[T_3] = 1.5</span> μs, standard deviation <span class="m" data-tex="\sqrt3/2 = 0.866">\sqrt3/2 = 0.866</span> μs.</li>
+      <li>packet λ = 4/ms, 10번째 packet: 평균 2.5 ms, standard deviation <span class="m" data-tex="\sqrt{10}/4 = 0.7906">\sqrt{10}/4 = 0.7906</span> ms. <span class="m" data-tex="P(T_{10} \le 2\ \text{ms}) = P(N(2) \ge 10)">P(T_{10} \le 2\ \text{ms}) = P(N(2) \ge 10)</span>, <span class="m" data-tex="N(2) \sim \mathrm{Pois}(8)">N(2) \sim \mathrm{Pois}(8)</span>이므로 0.2834.</li>
+      <li>Erlang PDF의 가장 높은 곳 (mode)은 <span class="m" data-tex="t = (k-1)/\lambda">t = (k-1)/\lambda</span>: k = 3, λ = 2이면 1 μs이고 높이 <span class="m" data-tex="f_{T_3}(1) = 0.5413">f_{T_3}(1) = 0.5413</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.4</b> (Gamma), <b>B&amp;H 13.1</b> (Poisson processes in one dimension), <b>MIT 6.041SC L14–15</b> (Poisson Process - I, II).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="\{T_k \le t\} = \{N(t) \ge k\}">\{T_k \le t\} = \{N(t) \ge k\}</span>: k번째 도착 시각은 Erlang, 평균 k/λ, variance k/λ².</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 평균 3인 Poisson X에서 <span class="m" data-tex="P(X = 0)">P(X = 0)</span>과 <span class="m" data-tex="P(X \ge 2)">P(X \ge 2)</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(X = 0) = e^{-3} = 0.0498">P(X = 0) = e^{-3} = 0.0498</span>.</li>
+      <li><span class="m" data-tex="P(X \ge 2) = 1 - p_X(0) - p_X(1) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} = 0.8009">P(X \ge 2) = 1 - p_X(0) - p_X(1) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} = 0.8009</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> web server에 요청이 평균 1분에 120개 옵니다 (Poisson process). 어떤 1초 동안 요청이 하나도 없을 확률과 4개보다 많을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>1초의 평균: λτ = 120/60 = 2.</li>
+      <li><span class="m" data-tex="P(N = 0) = e^{-2} = 0.1353">P(N = 0) = e^{-2} = 0.1353</span>, <span class="m" data-tex="P(N &gt; 4) = 1 - P(N \le 4) = 0.0527">P(N &gt; 4) = 1 - P(N \le 4) = 0.0527</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> 1분의 rate 120을 그대로 쓰는 것. 구간 길이에 맞춰 λτ로 바꿉니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> chip 500개가 각각 independent하게 확률 0.004로 불량입니다. 불량이 1개 이하일 확률을 binomial로 정확히, 그리고 Poisson으로 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>binomial: <span class="m" data-tex="0.996^{500} + 500 \cdot 0.004 \cdot 0.996^{499} = 0.4055">0.996^{500} + 500 \cdot 0.004 \cdot 0.996^{499} = 0.4055</span>.</li>
+      <li>Poisson (λ = 500 × 0.004 = 2): <span class="m" data-tex="e^{-2}(1 + 2) = 3e^{-2} = 0.4060">e^{-2}(1 + 2) = 3e^{-2} = 0.4060</span>. 차이 0.0005.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> alarm이 평균 1시간에 6번 울립니다 (Poisson process). 방금 울렸다면 다음 alarm까지 20분보다 오래 기다릴 확률과 평균 기다림은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>λ = 6/h = 0.1/min. <span class="m" data-tex="P(T &gt; 20) = e^{-0.1 \cdot 20} = e^{-2} = 0.1353">P(T &gt; 20) = e^{-0.1 \cdot 20} = e^{-2} = 0.1353</span>.</li>
+      <li>평균 기다림 1/λ = 10분.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> independent한 두 source가 평균 2/s, 3/s로 도착을 만듭니다. 1초 동안 합쳐서 정확히 5개 도착할 확률은? 합친 stream의 첫 도착이 source 1에서 올 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>합친 rate 5/s: <span class="m" data-tex="e^{-5}5^5/5! = 0.1755">e^{-5}5^5/5! = 0.1755</span>.</li>
+      <li><span class="m" data-tex="\lambda_1/(\lambda_1 + \lambda_2) = 2/5 = 0.4">\lambda_1/(\lambda_1 + \lambda_2) = 2/5 = 0.4</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> gate마다 photon이 평균 20개 오고 detector가 각 photon을 independent하게 확률 0.25로 잡습니다. 센 수의 distribution, 하나도 못 셀 확률, standard deviation은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>thinning: <span class="m" data-tex="K \sim \mathrm{Pois}(20 \times 0.25) = \mathrm{Pois}(5)">K \sim \mathrm{Pois}(20 \times 0.25) = \mathrm{Pois}(5)</span>.</li>
+      <li><span class="m" data-tex="P(K = 0) = e^{-5} = 0.0067">P(K = 0) = e^{-5} = 0.0067</span>, <span class="m" data-tex="\sigma = \sqrt5 = 2.236">\sigma = \sqrt5 = 2.236</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="\sigma = 0.25 \times \sqrt{20} = 1.118">\sigma = 0.25 \times \sqrt{20} = 1.118</span>로 계산하는 것. 걸러낸 뒤의 수도 Poisson이므로 <span class="m" data-tex="\sigma = \sqrt{5}">\sigma = \sqrt{5}</span>입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> 도착이 평균 1분에 1개일 때 두 번째 도착이 3분보다 늦을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\{T_2 &gt; 3\} = \{N(3) \le 1\}">\{T_2 &gt; 3\} = \{N(3) \le 1\}</span>, <span class="m" data-tex="N(3) \sim \mathrm{Pois}(3)">N(3) \sim \mathrm{Pois}(3)</span>.</li>
+      <li><span class="m" data-tex="e^{-3}(1 + 3) = 4e^{-3} = 0.1991">e^{-3}(1 + 3) = 4e^{-3} = 0.1991</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: Poisson approximation</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> 1 Mb (= <span class="m" data-tex="10^6">10^6</span> bit) file을 BER <span class="m" data-tex="2 \times 10^{-6}">2 \times 10^{-6}</span>인 channel로 보냅니다. 오류가 적어도 하나 있을 확률과 두 개 이상일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>오류 수 ≈ <span class="m" data-tex="\mathrm{Pois}(\lambda)">\mathrm{Pois}(\lambda)</span>, λ = <span class="m" data-tex="10^6 \times 2 \times 10^{-6}">10^6 \times 2 \times 10^{-6}</span> = 2.</li>
+      <li><span class="m" data-tex="P(X \ge 1) = 1 - e^{-2} = 0.8647">P(X \ge 1) = 1 - e^{-2} = 0.8647</span>, <span class="m" data-tex="P(X \ge 2) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940">P(X \ge 2) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: binomial과 Poisson 비교</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> n = 200, p = 0.01일 때 <span class="m" data-tex="P(X = 2)">P(X = 2)</span>를 binomial로 정확히, Poisson으로 근사해 구하고 상대 오차를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>binomial: <span class="m" data-tex="\binom{200}{2}(0.01)^2(0.99)^{198} = 0.2720">\binom{200}{2}(0.01)^2(0.99)^{198} = 0.2720</span>.</li>
+      <li>Poisson (λ = 2): <span class="m" data-tex="e^{-2}2^2/2! = 2e^{-2} = 0.2707">e^{-2}2^2/2! = 2e^{-2} = 0.2707</span>.</li>
+      <li>상대 오차 |0.2707 − 0.2720| / 0.2720 = 0.0050 (0.5%).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 구간의 independence와 조건</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E3.</b> packet이 평균 3/ms로 도착합니다. (a) 첫 1 ms에 정확히 2개, 다음 1 ms에 정확히 1개일 확률은? (b) 2 ms 동안 모두 3개가 왔다는 것을 알 때, 3개 모두 첫 1 ms에 왔을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) 두 구간은 independent: <span class="m" data-tex="e^{-3}\frac{3^2}{2!} \cdot e^{-3}\,3 = 13.5\,e^{-6} = 0.0335">e^{-3}\frac{3^2}{2!} \cdot e^{-3}\,3 = 13.5\,e^{-6} = 0.0335</span>.</li>
+      <li>(b) <span class="m" data-tex="\frac{P(N_1 = 3)\,P(N_2 = 0)}{P(N(2) = 3)} = \frac{e^{-3}3^3/3! \cdot e^{-3}}{e^{-6}6^3/3!} = \frac{27}{216} = \frac{1}{8}">\frac{P(N_1 = 3)\,P(N_2 = 0)}{P(N(2) = 3)} = \frac{e^{-3}3^3/3! \cdot e^{-3}}{e^{-6}6^3/3!} = \frac{27}{216} = \frac{1}{8}</span>.</li>
+      <li>즉 조건 아래에서 도착 하나하나가 확률 1/2로 앞쪽 1 ms에 independent하게 놓입니다: <span class="m" data-tex="(1/2)^3">(1/2)^3</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> (b)에서 조건을 잊고 <span class="m" data-tex="P(N_1 = 3)\,P(N_2 = 0)">P(N_1 = 3)\,P(N_2 = 0)</span>만 쓰는 것.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 합치기 + 걸러내기</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E4.</b> 두 link (4/ms, 6/ms)가 합쳐지고 router가 packet마다 independent하게 5%를 버립니다. 0.2 ms 동안 전달되는 packet이 하나도 없을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>전달 rate: (4 + 6) × 0.95 = 9.5/ms, 0.2 ms의 평균 9.5 × 0.2 = 1.9.</li>
+      <li><span class="m" data-tex="P(0) = e^{-1.9} = 0.1496">P(0) = e^{-1.9} = 0.1496</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: shot noise</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> photodiode의 평균 전류 10 μA를 bandwidth 10 MHz로 측정합니다. shot noise 전류의 standard deviation과 SNR = <span class="m" data-tex="I^2/\sigma_I^2">I^2/\sigma_I^2</span> (dB)를 구하세요 (<span class="m" data-tex="q = 1.602 \times 10^{-19}">q = 1.602 \times 10^{-19}</span> C).</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sigma_I = \sqrt{2qIB} = \sqrt{2 \cdot 1.602 \times 10^{-19} \cdot 10^{-5} \cdot 10^{7}} = 5.66 \times 10^{-9}">\sigma_I = \sqrt{2qIB} = \sqrt{2 \cdot 1.602 \times 10^{-19} \cdot 10^{-5} \cdot 10^{7}} = 5.66 \times 10^{-9}</span> A = 5.66 nA.</li>
+      <li>SNR = <span class="m" data-tex="I^2/(2qIB) = I/(2qB) = 3.12 \times 10^6">I^2/(2qIB) = I/(2qB) = 3.12 \times 10^6</span>, 즉 64.9 dB.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> SNR을 <span class="m" data-tex="I/\sigma_I">I/\sigma_I</span> (amplitude의 비)로 두는 것. 여기서 SNR은 power의 비 <span class="m" data-tex="I^2/\sigma_I^2">I^2/\sigma_I^2</span>입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: Erlang과 개수</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> 요청이 평균 2/s로 도착합니다. 네 번째 요청이 3초보다 늦게 올 확률과 그 평균 시각은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\{T_4 &gt; 3\} = \{N(3) \le 3\}">\{T_4 &gt; 3\} = \{N(3) \le 3\}</span>, <span class="m" data-tex="N(3) \sim \mathrm{Pois}(6)">N(3) \sim \mathrm{Pois}(6)</span>.</li>
+      <li><span class="m" data-tex="e^{-6}(1 + 6 + 18 + 36) = 61e^{-6} = 0.1512">e^{-6}(1 + 6 + 18 + 36) = 61e^{-6} = 0.1512</span>.</li>
+      <li><span class="m" data-tex="E[T_4] = 4/2 = 2">E[T_4] = 4/2 = 2</span> s.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="P(N(3) \le 3)">P(N(3) \le 3)</span> 대신 <span class="m" data-tex="P(N(3) \le 4)">P(N(3) \le 4)</span>로 세는 것 (경계 하나 차이).</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch06_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">binomial → Poisson: 가장 큰 차이</b> scipy.stats로 n = 10, 100, 1000일 때 가장 큰 PMF 차이를 구하고 1000 bit packet의 오류 확률을 비교합니다.</p>
+    <div class="codebox"><pre>from scipy.stats import binom, poisson
+lam = 2
+k = range(0, 31)
+for n in [10, 100, 1000]:
+    gap = max(abs(binom.pmf(j, n, lam / n) - poisson.pmf(j, lam)) for j in k)
+    print(n, round(gap, 4))
+print(round(binom.pmf(0, 1000, 0.001), 4), round(poisson.pmf(0, 1), 4))
+print(round(binom.cdf(2, 1000, 0.001), 4), round(poisson.cdf(2, 1), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">10 0.0313
+100 0.0027
+1000 0.0003
+0.3677 0.3679
+0.9198 0.9197</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Poisson process 만들기</b> exponential 간격을 이어 붙여 도착 시각을 만들고 1 ms마다 셉니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(6)
+lam, T = 4.0, 10_000                       # 1 ms에 4개, 10,000 ms
+gaps = rng.exponential(1 / lam, size=50_000)
+t = np.cumsum(gaps)
+t = t[t &lt; T]                               # [0, T) 안의 도착 시각
+counts = np.bincount(t.astype(int), minlength=T)   # 1 ms마다 개수
+print(len(t), counts.mean().round(3), counts.var(ddof=1).round(3))
+print(np.mean(counts == 0).round(4), np.exp(-lam).round(4))
+print(np.diff(t).mean().round(4), np.mean(np.diff(t) &gt; 0.5).round(4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">40014 4.001 3.921
+0.0174 0.0183
+0.2499 0.1331</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 6의 결과입니다: 1 ms 개수의 평균 4.001과 variance 3.921 (이론 둘 다 4), 빈 ms의 비율 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), 평균 간격 0.2499 (1/λ = 0.25), 0.5 ms보다 긴 간격의 비율 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Thinning과 shot noise</b> photon의 25%만 세면 <span class="m" data-tex="\mathrm{Pois}(5)">\mathrm{Pois}(5)</span>인지, 상대 흔들림이 <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>인지 확인합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(7)
+n = rng.poisson(20, size=100_000)          # gate마다 photon 수
+k = rng.binomial(n, 0.25)                  # photon마다 확률 0.25로 셈
+print(k.mean().round(3), k.var(ddof=1).round(3))
+print(np.mean(k == 0).round(4), np.exp(-5).round(4))
+for lam in [1, 100, 10_000]:
+    x = rng.poisson(lam, size=100_000)
+    print(lam, (x.std(ddof=1) / x.mean()).round(4), round(1 / np.sqrt(lam), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">4.988 4.971
+0.0067 0.0067
+1 0.9997 1.0
+100 0.1 0.1
+10000 0.01 0.01</p><p>첫 줄: 센 수의 평균과 variance가 둘 다 5 근처 (Poisson이면 같음). 마지막 세 줄: simulation의 σ/μ가 <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>와 맞습니다 (seed 7, numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="p_X(k) = e^{-\lambda}\lambda^k/k!">p_X(k) = e^{-\lambda}\lambda^k/k!</span>; λ 하나로 정해지고 이웃 막대의 비는 λ/k, mode = ⌊λ⌋.</td></tr>
+      <tr><td class="num">2</td><td>n 큼, p 작음: <span class="m" data-tex="\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)">\mathrm{Bin}(n, p) \approx \mathrm{Pois}(np)</span>, <span class="m" data-tex="(1 - \lambda/n)^n \to e^{-\lambda}">(1 - \lambda/n)^n \to e^{-\lambda}</span>.</td></tr>
+      <tr><td class="num">3</td><td>Poisson process: 길이 τ의 개수 ~ <span class="m" data-tex="\mathrm{Pois}(\lambda\tau)">\mathrm{Pois}(\lambda\tau)</span>, 겹치지 않는 구간은 independent.</td></tr>
+      <tr><td class="num">4</td><td>간격 <span class="m" data-tex="T \sim \mathrm{Expo}(\lambda)">T \sim \mathrm{Expo}(\lambda)</span>: <span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span>, 평균 1/λ.</td></tr>
+      <tr><td class="num">5</td><td>합치면 <span class="m" data-tex="\lambda_1 + \lambda_2">\lambda_1 + \lambda_2</span>, 확률 p로 걸러내면 pλ; 둘 다 Poisson.</td></tr>
+      <tr><td class="num">6</td><td>variance = 평균 = λ, <span class="m" data-tex="\sigma/\mu = 1/\sqrt\lambda">\sigma/\mu = 1/\sqrt\lambda</span>, shot noise <span class="m" data-tex="\sigma_I^2 = 2qIB">\sigma_I^2 = 2qIB</span>.</td></tr>
+      <tr><td class="num">7</td><td>넘칠 확률 = Poisson 꼬리 <span class="m" data-tex="1 - F(c)">1 - F(c)</span>; 여유는 √λ에 비례 (statistical multiplexing).</td></tr>
+      <tr><td class="num">8</td><td><span class="m" data-tex="\{T_k \le t\} = \{N(t) \ge k\}">\{T_k \le t\} = \{N(t) \ge k\}</span>; <span class="m" data-tex="T_k">T_k</span>는 Erlang, 평균 k/λ, variance k/λ².</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="\mathrm{Pois}(\lambda)">\mathrm{Pois}(\lambda)</span></td><td>Poisson distribution</td><td>평균 λ인 드문 event의 개수</td></tr>
+      <tr><td>λ</td><td>rate, mean count</td><td>단위 시간당 평균 도착 수</td></tr>
+      <tr><td><span class="m" data-tex="N(t)">N(t)</span></td><td>counting process</td><td>시각 t까지의 도착 수</td></tr>
+      <tr><td>Poisson approximation</td><td>Poisson approximation to the binomial</td><td>n 큼, p 작음이면 Bin ≈ Pois</td></tr>
+      <tr><td>T</td><td>interarrival time</td><td>도착 사이 간격</td></tr>
+      <tr><td><span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span></td><td>exponential distribution</td><td><span class="m" data-tex="P(T &gt; t) = e^{-\lambda t}">P(T &gt; t) = e^{-\lambda t}</span></td></tr>
+      <tr><td>superposition</td><td>superposition (merging)</td><td>stream 합치기, rate가 더해짐</td></tr>
+      <tr><td>thinning</td><td>thinning (random splitting)</td><td>확률 p로 남기기, rate pλ</td></tr>
+      <tr><td>shot noise</td><td>shot noise</td><td>알갱이 도착의 Poisson 흔들림</td></tr>
+      <tr><td>SNR</td><td>signal-to-noise ratio</td><td><span class="m" data-tex="\mu^2/\sigma^2">\mu^2/\sigma^2</span>; Poisson이면 λ</td></tr>
+      <tr><td><span class="m" data-tex="T_k">T_k</span></td><td>k-th arrival time (Erlang, gamma)</td><td>간격 k개의 합</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 7장 continuous random variable. 이 장에서 '좁은 칸의 확률 ÷ 폭'으로 잠깐 쓴 density (PDF)를 제대로 정의하고, uniform (ADC의 quantization noise)과 exponential (부품 수명, memoryless)을 자세히 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch06.js"></script>
+</body>
+</html>

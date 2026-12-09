@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 4장 · Discrete random variable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="4" data-base="ch04-discrete-rv">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 4장 · PART II · WEEK 4</p>
+  <h1>Discrete random variable</h1>
+  <p class="topic">random variable = outcome에 붙인 숫자, PMF와 CDF, Bernoulli, binomial (packet 안의 bit 오류 수)과 Galton board, geometric (성공할 때까지의 전송 횟수), hypergeometric (불량품 sample 검사), discrete uniform, binomial과 hypergeometric의 관계</p>
+  <p class="lead">1–3장에서는 event의 확률을 구했습니다. 이 장부터는 outcome마다 숫자를 붙입니다: 받은 word의 오류 개수, 성공할 때까지 보낸 횟수, sample 속 불량품 수. 이런 숫자가 random variable이고, 그 숫자가 어떤 값을 얼마의 확률로 갖는지 (distribution)를 막대 (PMF)와 계단 (CDF)으로 그립니다. 그다음 공학에서 가장 자주 쓰는 discrete distribution 다섯 가지 (Bernoulli, binomial, geometric, hypergeometric, discrete uniform)를 각각의 '이야기'에서 바로 유도합니다. 예는 packet의 bit 오류, 다시 보내기 (ARQ), 부품 lot의 sample 검사, random access의 slot 고르기입니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="4장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">4장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">숫자를 붙이고 그리기</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">X: Ω → ℝ</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Random variable</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">막대 ↔ 계단</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② PMF · CDF</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">packet의 bit 오류 수</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Bernoulli · binomial</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Bernoulli 걸음 n개의 합</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Galton board</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">이야기마다 distribution 하나</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">첫 성공까지 몇 번?</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Geometric</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">되돌려 놓지 않는 검사</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Hypergeometric</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">값 m개가 모두 1/m</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Discrete uniform</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">큰 lot이면 같아짐</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Binomial ≈ HGeom</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m4a)"/><path d="M376 81H394" marker-end="url(#m4a)"/><path d="M566 81H592" marker-end="url(#m4a)"/><path d="M186 173H204" marker-end="url(#m4a)"/><path d="M376 173H394" marker-end="url(#m4a)"/><path d="M566 173H592" marker-end="url(#m4a)"/><path d="M500 110V124H700V142" stroke-dasharray="3 3" marker-end="url(#m4a)"/></g>
+      <text x="508" y="137" font-size="10.5" fill="var(--muted)">binomial과 비교</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Random variable"><span class="no">1</span>Random variable: outcome에 붙인 숫자</h2>
+  <div class="ask"><p class="tag">질문</p><p>3 bit word를 받을 때 outcome은 오류 pattern (000, 001, …, 111)입니다. 그런데 우리가 알고 싶은 것은 보통 '오류가 몇 개인가' 같은 숫자입니다. 이 숫자는 outcome과 어떤 관계이고, 'X = 2'는 무엇일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>random variable <span class="m" data-tex="X">X</span></dt><dd>outcome <span class="m" data-tex="\omega">\omega</span>마다 숫자 <span class="m" data-tex="X(\omega)">X(\omega)</span>를 하나씩 붙이는 함수 <span class="m" data-tex="X: \Omega \to \mathbb{R}">X: \Omega \to \mathbb{R}</span>. 대문자 (X)는 random variable, 소문자 (x)는 그 값.</dd>
+    <dt><span class="m" data-tex="\{X = x\}">\{X = x\}</span></dt><dd><span class="m" data-tex="X(\omega) = x">X(\omega) = x</span>인 outcome을 모은 event. 화살표가 x로 들어오는 점들입니다.</dd>
+    <dt>discrete, support</dt><dd>값이 0, 1, 2, … 처럼 셀 수 있는 목록에만 있으면 discrete random variable. 실제로 나올 수 있는 값의 집합이 support.</dd>
+    <dt><span class="m" data-tex="g(X)">g(X)</span></dt><dd>random variable의 함수도 random variable입니다 (예: 오류 개수가 홀수인지).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 점 8개가 Ω (3 bit 오류 pattern, 빨간 1 = 틀린 bit)입니다. 화살표가 점마다 오른쪽 수직선 위의 숫자 하나로 갑니다: 이 대응이 random variable입니다.</li>
+      <li>오른쪽 숫자 (또는 왼쪽 점)를 누르면 그 숫자로 가는 점들, 즉 event {X = x}가 초록이 됩니다. 막대 길이 = 그 점들의 확률 합 = P(X = x).</li>
+      <li>random variable을 바꿔 보세요. 같은 Ω에 X (오류 개수), D (홀수 개면 1: parity 검사에 걸림), L (첫 오류의 자리)이 서로 다른 숫자를 붙입니다. slider p는 bit 오류 확률입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1x"><span>Random variable</span>
+        <button type="button" data-v="X" aria-pressed="true">X = 오류 개수</button>
+        <button type="button" data-v="D" aria-pressed="false">D = 홀수 개면 1</button>
+        <button type="button" data-v="L" aria-pressed="false">L = 첫 오류 자리</button>
+      </div>
+      <label>p <input type="range" id="i1p" min="0.05" max="0.5" step="0.05" value="0.1"><output id="o1p"></output></label>
+    </div>
+    <canvas id="cv1" aria-label="3 bit 오류 pattern 8개에서 수직선의 숫자로 가는 화살표와 PMF 막대"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X: \Omega \to \mathbb{R}, \qquad \Cg{\{X = x\}} = \{\omega \in \Omega : X(\omega) = x\}, \qquad p_X(x) = P(X = x) = \sum_{\omega:\, X(\omega) = x} P(\omega)"></div>
+  <p class="say">쉽게 말하면: random variable은 이름과 달리 '변수'도 '무작위'도 아니고, outcome마다 숫자를 붙이는 규칙 (함수)입니다. 무작위인 것은 어느 outcome이 나오느냐이고, 나온 outcome에 규칙을 적용하면 숫자가 나옵니다. 여러 outcome이 같은 숫자로 갈 수 있어서, 'X = 2'는 2로 가는 outcome을 모은 event이고 그 확률은 그 outcome들의 확률을 더한 것입니다. D = (X를 2로 나눈 나머지)처럼 random variable의 함수도 또 하나의 random variable입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>X = 오류 개수, bit마다 independent하게 p = 0.1로 틀림: 오류 k개인 pattern 하나의 확률은 <span class="m" data-tex="0.1^k\,0.9^{3-k}">0.1^k\,0.9^{3-k}</span> (k = 0, 1, 2, 3이면 0.729, 0.081, 0.009, 0.001). 그래서 P(X = 0) = 0.729, P(X = 1) = 3 × 0.081 = 0.243, P(X = 2) = 3 × 0.009 = 0.027, P(X = 3) = 0.001이고 합은 1.</li>
+      <li>D (오류가 홀수 개면 1): {D = 1} = {001, 010, 100, 111}, P(D = 1) = 0.243 + 0.001 = 0.244. parity bit 하나는 오류가 짝수 개면 놓치므로, 오류가 있는데도 못 잡을 확률은 P(X = 2) = 0.027.</li>
+      <li>L (왼쪽부터 첫 오류의 자리, 없으면 0): P(L = 1) = 0.1, P(L = 2) = 0.9 × 0.1 = 0.09, P(L = 3) = 0.81 × 0.1 = 0.081, P(L = 0) = 0.729. {L = 1} = {100, 101, 110, 111}은 outcome 4개이지만 확률은 0.1입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.1</b> (Random variables), <b>B&amp;H 3.7</b> (Functions of random variables), <b>MIT 6.041SC L5</b> (Discrete random variables; PMFs).</p>
+  <p class="key"><b>기억할 한 줄.</b> random variable = outcome에 숫자를 붙이는 함수. {X = x}는 event, P(X = x)는 그 outcome들의 확률 합.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="PMF와 CDF"><span class="no">2</span>PMF와 CDF: 막대와 계단</h2>
+  <div class="ask"><p class="tag">질문</p><p>1장의 주사위 두 개의 합 S를 다시 봅니다. P(4 ≤ S ≤ 9)를 PMF 막대에서는 어떻게 읽고, CDF 계단에서는 어떻게 읽을까요? 어느 쪽이 편할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>PMF <span class="m" data-tex="p_X(k)">p_X(k)</span></dt><dd>probability mass function. 값 k마다의 확률 P(X = k). 막대로 그리고, 모두 더하면 1.</dd>
+    <dt>CDF <span class="m" data-tex="F_X(x)">F_X(x)</span></dt><dd>cumulative distribution function. <span class="m" data-tex="P(X \le x)">P(X \le x)</span>, 즉 x까지 쌓인 확률. discrete random variable이면 계단입니다.</dd>
+    <dt>계단이 뛰는 높이</dt><dd>x = k에서 계단이 뛰는 높이 = <span class="m" data-tex="p_X(k)">p_X(k)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>보기 button으로 PMF (막대), CDF (계단), 또는 둘 다를 고릅니다. 같은 distribution을 두 가지로 그린 것입니다.</li>
+      <li>slider a, b로 구간 a ≤ S ≤ b를 정합니다. PMF에서는 초록 막대를 모두 더하고, CDF에서는 두 높이 F(b)와 F(a − 1)의 차 하나로 읽습니다.</li>
+      <li>계단이 뛰는 높이가 그 자리 PMF 막대와 같은지 비교해 보세요. a = b로 두면 막대 하나 = 계단 하나입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2v"><span>보기</span>
+        <button type="button" data-v="both" aria-pressed="true">둘 다</button>
+        <button type="button" data-v="pmf" aria-pressed="false">PMF (막대)</button>
+        <button type="button" data-v="cdf" aria-pressed="false">CDF (계단)</button>
+      </div>
+      <label>a <input type="range" id="i2a" min="2" max="12" step="1" value="4"><output id="o2a"></output></label>
+      <label>b <input type="range" id="i2b" min="2" max="12" step="1" value="9"><output id="o2b"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="주사위 두 개의 합: PMF 막대와 CDF 계단, 구간 확률"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="PMF에서 CDF로 가는 유도 띠: 막대, 쌓기, 계단">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="주사위 합의 PMF 막대"></canvas>
+      <p class="dt">PMF: 값마다 확률 막대 하나. 주사위 두 개의 합은 7에서 가장 높은 삼각형 모양입니다.</p>
+      <div class="dm" data-tex="p_S(k) = \frac{6 - |k - 7|}{36}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="막대를 왼쪽부터 차례로 쌓은 그림"></canvas>
+      <p class="dt">왼쪽부터 막대를 차례로 쌓아 올립니다 (진한 칸 = 새로 얹은 막대). x까지 쌓인 높이가 CDF입니다.</p>
+      <div class="dm" data-tex="F_S(x) = \sum_{k \le x} p_S(k)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="CDF 계단과 구간 확률"></canvas>
+      <p class="dt">그래서 CDF는 계단이고 k에서 뛰는 높이가 <span class="m" data-tex="p_S(k)">p_S(k)</span>입니다. 구간 확률은 두 높이의 차.</p>
+      <div class="dm" data-tex="\Cg{P(4 \le S \le 9)} = F_S(9) - F_S(3)"></div></div>
+  </div>
+  <p class="derive-cap">거꾸로 정수 값이면 <span class="m" data-tex="p_X(k) = F_X(k) - F_X(k - 1)">p_X(k) = F_X(k) - F_X(k - 1)</span>로 CDF에서 PMF를 되찾습니다. CDF는 0에서 1까지 올라가기만 하고, 값은 계단의 위쪽 끝 (●)에 있습니다 (오른쪽 연속).</p>
+  <div class="eq" data-tex="F_X(x) = P(X \le x) = \sum_{k \le x} p_X(k), \qquad P(\Cg{a < X \le b}) = F_X(b) - F_X(a), \qquad F_X(-\infty) = 0,\ F_X(\infty) = 1"></div>
+  <p class="say">쉽게 말하면: PMF는 '각 값에 얼마', CDF는 '여기까지 모두 얼마'입니다. 같은 정보라 하나에서 다른 하나를 만들 수 있습니다: 막대를 쌓으면 계단이 되고, 계단이 뛰는 높이가 막대입니다. 구간의 확률은 PMF로는 막대 여러 개를 더해야 하지만 CDF로는 두 번 읽고 한 번 빼면 끝납니다. 표나 software (scipy의 cdf)가 CDF를 주는 이유입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="F_S(7) = (1 + 2 + 3 + 4 + 5 + 6)/36 = 21/36 \approx 0.5833">F_S(7) = (1 + 2 + 3 + 4 + 5 + 6)/36 = 21/36 \approx 0.5833</span>, <span class="m" data-tex="F_S(3) = 3/36">F_S(3) = 3/36</span>.</li>
+      <li><span class="m" data-tex="P(4 \le S \le 9) = F_S(9) - F_S(3) = 30/36 - 3/36 = 27/36 = 0.75">P(4 \le S \le 9) = F_S(9) - F_S(3) = 30/36 - 3/36 = 27/36 = 0.75</span>. PMF로 더해도 3 + 4 + 5 + 6 + 5 + 4 = 27칸으로 같습니다.</li>
+      <li><span class="m" data-tex="P(S &gt; 10) = 1 - F_S(10) = 1 - 33/36 = 3/36 \approx 0.0833">P(S &gt; 10) = 1 - F_S(10) = 1 - 33/36 = 3/36 \approx 0.0833</span> (합 11과 12).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.2</b> (Distributions and PMFs), <b>B&amp;H 3.6</b> (CDFs), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> PMF = 값마다의 막대, CDF = 쌓인 높이의 계단. 계단이 뛰는 높이 = 막대, 구간 확률 = 두 높이의 차.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Bernoulli·binomial"><span class="no">3</span>Bernoulli와 binomial: packet 안의 bit 오류 수</h2>
+  <div class="ask"><p class="tag">질문</p><p>n bit packet의 bit가 서로 independent하게 각각 확률 p로 틀린다면, 오류 개수 X가 k일 확률은? 오류 t개까지 고치는 code를 쓰면 packet이 실패할 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Bern}(p)">\mathrm{Bern}(p)</span></dt><dd>Bernoulli: 0 또는 1만 나오는 random variable, P(1) = p, P(0) = 1 − p. 성공/실패, 틀림/맞음 하나 (trial 하나).</dd>
+    <dt><span class="m" data-tex="\mathrm{Bin}(n, p)">\mathrm{Bin}(n, p)</span></dt><dd>binomial: independent한 Bernoulli(p) trial n번에서 1이 나온 횟수. 값은 0, 1, …, n.</dd>
+    <dt>t</dt><dd>code가 고칠 수 있는 오류 수. 오류가 t개보다 많으면 packet 실패, 그 확률이 packet error rate P(X > t).</dd>
+  </dl></div>
+  <div class="derive" aria-label="binomial PMF 유도 띠: pattern 하나의 확률, pattern의 수, 곱">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="오류가 2번째와 5번째 자리에 있는 8 bit pattern 하나"></canvas>
+      <p class="dt">8 bit 중 2번째와 5번째만 틀린 pattern 하나. bit가 independent이므로 확률은 곱: p를 두 번, q = 1 − p를 여섯 번.</p>
+      <div class="dm" data-tex="P(\text{01001000}) = \Cr{p^2}\,(1-p)^6"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="오류가 2개인 8 bit pattern 28개"></canvas>
+      <p class="dt">오류 2개인 pattern은 자리가 어디든 확률이 같고, 그런 pattern은 <span class="m" data-tex="\binom{8}{2} = 28">\binom{8}{2} = 28</span>개입니다 (1장 6절).</p>
+      <div class="dm" data-tex="\Co{\tbinom{8}{2}} = 28"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="Bin(8, 0.1)의 PMF와 k = 2 막대"></canvas>
+      <p class="dt">겹치지 않는 pattern 28개의 확률을 더하면 binomial PMF. p = 0.1이면 28 × 0.005314 = 0.1488.</p>
+      <div class="dm" data-tex="p_X(k) = \Co{\tbinom{n}{k}}\,\Cr{p^k}(1-p)^{n-k}"></div></div>
+  </div>
+  <p class="derive-cap">모든 k에 대해 더하면 <span class="m" data-tex="\sum_k \binom{n}{k} p^k (1-p)^{n-k} = (p + 1 - p)^n = 1">\sum_k \binom{n}{k} p^k (1-p)^{n-k} = (p + 1 - p)^n = 1</span> (binomial theorem)이라 PMF가 맞게 1이 됩니다. Bernoulli(p)는 n = 1인 binomial입니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>n (packet 길이)과 p (bit 오류 확률)를 바꾸면 오류 개수 X의 PMF 막대가 바뀝니다. 막대 하나 = <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span>.</li>
+      <li>t는 code가 고칠 수 있는 오류 수입니다. 빨간 막대 (X > t)의 합이 packet 실패 확률입니다. t를 1 올릴 때마다 얼마나 줄어드는지 보세요.</li>
+      <li>'packet 하나 보내기'를 누르면 무작위 packet 하나 (빨간 칸 = 틀린 bit)가 나오고, 그 오류 개수가 PMF 아래에 주황 삼각형으로 찍힙니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>n <input type="range" id="i3n" min="1" max="60" step="1" value="20"><output id="o3n"></output></label>
+      <label>p <input type="range" id="i3p" min="0.01" max="0.5" step="0.01" value="0.1"><output id="o3p"></output></label>
+      <label>t <input type="range" id="i3t" min="0" max="10" step="1" value="2"><output id="o3t"></output></label>
+      <button type="button" id="b3s">packet 하나 보내기</button>
+    </div>
+    <canvas id="cv3" aria-label="packet 하나의 bit 오류와 오류 개수의 binomial PMF, 고칠 수 없는 꼬리"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X \sim \mathrm{Bin}(n, p): \quad p_X(k) = \binom{n}{k}\, p^k (1-p)^{n-k}, \quad k = 0, 1, \ldots, n; \qquad \mathrm{Bern}(p) = \mathrm{Bin}(1, p)"></div>
+  <p class="say">쉽게 말하면: Bernoulli는 '예/아니오' 하나, binomial은 independent한 '예/아니오' n개 중 '예'의 개수입니다. 특정 pattern 하나의 확률은 틀린 bit마다 p, 맞은 bit마다 1 − p를 곱한 것이고, 오류 개수가 같은 pattern이 <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>개 있으니 그만큼 곱합니다. 쓰는 조건 두 가지를 잊지 마세요: 모든 trial의 p가 같을 것, trial끼리 independent일 것. burst error처럼 오류가 몰려 오면 오류 개수는 binomial이 아닙니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>n = 8, p = 0.1: P(X = 0) = <span class="m" data-tex="0.9^8">0.9^8</span> = 0.4305, P(X = 1) = 8 × 0.1 × <span class="m" data-tex="0.9^7">0.9^7</span> = 0.3826, P(X = 2) = 0.1488. 오류가 하나라도 있을 확률은 1 − 0.4305 = 0.5695.</li>
+      <li>100 bit packet, p = 0.01: P(X = 0) = 0.3660, P(X = 1) = 0.3697, P(X = 2) = 0.1849. 오류 1개를 고치는 code (t = 1)면 실패 확률 = 1 − 0.7358 = 0.2642, t = 2면 1 − 0.9206 = 0.0794.</li>
+      <li>Hamming (7, 4) code (1장 6절)는 7 bit 중 오류 1개를 고칩니다. p = 0.01이면 실패 확률 = 1 − P(X ≤ 1) = 1 − 0.99797 = 0.00203. 같은 4 bit를 code 없이 보내면 1 − <span class="m" data-tex="0.99^4">0.99^4</span> = 0.0394로, 약 19.4배 큽니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.3</b> (Bernoulli and Binomial), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> Bin(n, p) = independent한 Bernoulli(p) n개 중 1의 개수: <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span>.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Galton board"><span class="no">4</span>Galton board: Bernoulli 걸음을 더해 binomial 만들기</h2>
+  <div class="ask"><p class="tag">질문</p><p>공이 못 n줄을 지나 내려오며 못마다 확률 p로 오른쪽, 1 − p로 왼쪽으로 튄다면, 공은 바닥의 어느 칸에 얼마나 쌓일까요? 쌓인 모양은 왜 binomial일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="I_j">I_j</span></dt><dd>j번째 줄에서 오른쪽으로 가면 1, 왼쪽이면 0인 Bernoulli(p).</dd>
+    <dt><span class="m" data-tex="X = I_1 + \cdots + I_n">X = I_1 + \cdots + I_n</span></dt><dd>오른쪽으로 간 횟수 = 공이 떨어진 칸 번호 (0부터).</dd>
+    <dt>independent random variable</dt><dd>한 줄의 결과가 다른 줄의 확률을 바꾸지 않음. 그러면 X ~ Bin(n, p).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 공이 하나씩 떨어집니다. 바닥의 주황 막대 = 칸마다 쌓인 공, 파란 점 = Bin(n, p)로 계산한 기대 개수 (공 수 × PMF).</li>
+      <li>공이 몇 백 개 쌓이면 주황 막대가 파란 점에 붙습니다. '한 번 (공 200개)'은 200개를 한꺼번에 떨어뜨립니다.</li>
+      <li>p를 0.5에서 움직이면 쌓인 모양이 한쪽으로 기웁니다. n을 바꾸면 칸 수 (n + 1)와 폭이 바뀝니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>줄 수 n <input type="range" id="i4n" min="4" max="12" step="1" value="10"><output id="o4n"></output></label>
+      <label>p <input type="range" id="i4p" min="0.1" max="0.9" step="0.05" value="0.5"><output id="o4p"></output></label>
+      <button type="button" id="b4p">▶ 재생</button><button type="button" id="b4o">한 번 (공 200개)</button><button type="button" id="b4r">처음으로</button>
+    </div>
+    <canvas id="cv4" aria-label="Galton board: 못을 지나 떨어지는 공과 칸마다 쌓인 공, binomial 기대 개수"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X = I_1 + I_2 + \cdots + I_n,\quad I_j \sim \mathrm{Bern}(p) \text{ independent} \;\Rightarrow\; X \sim \mathrm{Bin}(n, p), \qquad \#\{\text{paths to bin } k\} = \binom{n}{k}"></div>
+  <p class="say">쉽게 말하면: 못 하나가 Bernoulli trial 하나이고, 공이 떨어진 칸 번호는 '오른쪽으로 간 횟수'입니다. 칸 k로 가는 길은 n줄 중 어느 k줄에서 오른쪽으로 갔는지 고르는 것이라 <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>개, 길 하나의 확률은 <span class="m" data-tex="p^k (1-p)^{n-k}">p^k (1-p)^{n-k}</span>. 그래서 3절과 똑같은 binomial이 나옵니다. 가운데 칸이 높은 것은 가운데로 가는 길이 가장 많기 때문입니다. packet의 오류 개수와 구조가 같습니다: 줄 = bit, 오른쪽 = 오류.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>n = 6, p = 1/2: 길은 모두 <span class="m" data-tex="2^6 = 64">2^6 = 64</span>개이고 칸 3으로 가는 길은 <span class="m" data-tex="\binom{6}{3} = 20">\binom{6}{3} = 20</span>개 → 20/64 = 0.3125. 칸 0은 1/64 = 0.015625.</li>
+      <li>n = 10, p = 1/2: P(X = 5) = 252/1024 = 0.2461. 가운데 세 칸은 P(4 ≤ X ≤ 6) = (210 + 252 + 210)/1024 = 672/1024 = 0.65625.</li>
+      <li>n = 6, p = 0.7 (기운 판): P(X = 4) = 0.3241, P(X = 5) = 0.3025, P(X = 6) = 0.1176. 가장 높은 칸은 4 = ⌊(n + 1)p⌋ = ⌊4.9⌋입니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.3</b> (binomial의 story), <b>B&amp;H 3.8</b> (Independence of rvs), <b>MIT 6.041SC L5</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> binomial = independent한 Bernoulli 걸음 n개의 합. 칸 k로 가는 길 <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>개, 길마다 <span class="m" data-tex="p^k(1-p)^{n-k}">p^k(1-p)^{n-k}</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Geometric"><span class="no">5</span>Geometric: 첫 성공까지의 전송 횟수</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet을 보낼 때마다 independent하게 확률 p로 성공하고, 실패하면 다시 보냅니다 (ARQ). 성공할 때까지 보낸 횟수 X의 distribution은? 이미 3번 실패했다면 앞으로 남은 횟수의 distribution은 달라질까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="X \sim \mathrm{Geom}(p)">X \sim \mathrm{Geom}(p)</span></dt><dd>이 course에서는 첫 성공까지 (그 성공 포함) 시도한 횟수. 값은 1, 2, 3, ….</dd>
+    <dt>B&amp;H의 Geom</dt><dd>B&H 교과서의 Geom(p)는 첫 성공 전의 실패 횟수 = X − 1 (값 0, 1, 2, …). scipy.stats.geom은 우리와 같은 X입니다.</dd>
+    <dt>memoryless</dt><dd>이미 m번 실패했어도 앞으로의 distribution은 처음과 같다: <span class="m" data-tex="P(X &gt; m + k \mid X &gt; m) = P(X &gt; k)">P(X &gt; m + k \mid X &gt; m) = P(X &gt; k)</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="geometric 유도 띠: 순서 하나, 곱, 꼬리와 memoryless">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="실패 세 번 뒤 성공하는 전송 순서"></canvas>
+      <p class="dt">X = 4가 되는 길은 '실패, 실패, 실패, 성공' 한 가지 순서뿐입니다.</p>
+      <div class="dm" data-tex="\{X = 4\} = \{\Cr{F}\,\Cr{F}\,\Cr{F}\,\Cg{S}\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="geometric PMF 막대가 일정한 비율로 줄어드는 그림"></canvas>
+      <p class="dt">시도가 independent이므로 곱: <span class="m" data-tex="(1-p)^3 p">(1-p)^3 p</span>. p = 0.3이면 <span class="m" data-tex="0.7^3 \times 0.3 = 0.1029">0.7^3 \times 0.3 = 0.1029</span>. 막대는 한 칸마다 (1 − p)배로 줄어듭니다.</p>
+      <div class="dm" data-tex="p_X(k) = \Cr{(1-p)^{k-1}}\,\Cg{p}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="3번 실패한 뒤의 꼬리가 처음 PMF와 같은 모양인 그림"></canvas>
+      <p class="dt">'k번 넘게 걸림' = 처음 k번 모두 실패: <span class="m" data-tex="(1-p)^k">(1-p)^k</span>. 그래서 3번 실패한 뒤의 꼬리 (빨강)를 왼쪽으로 3칸 옮겨 다시 맞추면 (주황 o) 처음 PMF (파랑)와 같습니다.</p>
+      <div class="dm" data-tex="P(X > m + k \mid X > m) = (1-p)^k"></div></div>
+  </div>
+  <p class="derive-cap">3단계 식은 <span class="m" data-tex="\frac{(1-p)^{m+k}}{(1-p)^m} = (1-p)^k">\frac{(1-p)^{m+k}}{(1-p)^m} = (1-p)^k</span>에서 나옵니다. CDF는 <span class="m" data-tex="F_X(k) = 1 - (1-p)^k">F_X(k) = 1 - (1-p)^k</span>. B&amp;H처럼 실패 횟수 Y = X − 1을 세면 <span class="m" data-tex="P(Y = j) = (1-p)^j p">P(Y = j) = (1-p)^j p</span> (j = 0, 1, …)로, 막대 전체가 한 칸 왼쪽으로 옮겨질 뿐입니다.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 packet마다 성공할 때까지 전송을 되풀이합니다 (빨간 ✗ = 실패, 초록 ✓ = 성공). 끝난 packet의 X가 오른쪽 주황 histogram에 쌓입니다.</li>
+      <li>파란 점은 PMF <span class="m" data-tex="(1-p)^{k-1} p">(1-p)^{k-1} p</span>입니다. p를 줄이면 꼬리가 길어집니다 (p를 바꾸면 처음부터 다시).</li>
+      <li>'센 것'을 '실패 횟수 (B&H)'로 바꾸면 같은 data가 한 칸 왼쪽 (0부터)으로 옮겨집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p <input type="range" id="i5p" min="0.1" max="0.9" step="0.05" value="0.3"><output id="o5p"></output></label>
+      <div class="seg" id="i5c"><span>센 것</span>
+        <button type="button" data-v="X" aria-pressed="true">전송 횟수 X</button>
+        <button type="button" data-v="Y" aria-pressed="false">실패 횟수 X − 1 (B&amp;H)</button>
+      </div>
+      <button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (packet 100개)</button><button type="button" id="b5r">처음으로</button>
+    </div>
+    <canvas id="cv5" aria-label="packet마다 성공할 때까지의 전송과 그 횟수의 histogram, geometric PMF"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = (1-p)^{k-1} p,\quad k = 1, 2, \ldots; \qquad F_X(k) = 1 - (1-p)^k; \qquad P(\Cr{X > k}) = (1-p)^k"></div>
+  <p class="say">쉽게 말하면: geometric은 '첫 성공을 기다리는 횟수'입니다. 다음 막대는 바로 앞 막대의 (1 − p)배라 막대가 일정한 비율로 줄어듭니다. memoryless는 channel이 과거를 기억하지 않는다는 뜻입니다: 실패가 이어졌다고 해서 다음 성공이 '올 때가 된' 것이 아닙니다. B&H 교과서와 숫자를 맞출 때는 실패 횟수 (X − 1)를 세는지 꼭 확인하세요.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>p = 0.8: P(X = 1) = 0.8, P(X = 2) = 0.16, P(X = 3) = 0.032. 세 번 넘게 걸릴 확률 P(X &gt; 3) = <span class="m" data-tex="0.2^3">0.2^3</span> = 0.008.</li>
+      <li>p = 0.3: P(X ≤ 3) = 1 − <span class="m" data-tex="0.7^3">0.7^3</span> = 0.657, P(X &gt; 5) = <span class="m" data-tex="0.7^5">0.7^5</span> = 0.16807. 이미 2번 실패했어도 P(X &gt; 5 | X &gt; 2) = <span class="m" data-tex="0.7^3">0.7^3</span> = 0.343 = P(X &gt; 3).</li>
+      <li>전송을 최대 4번까지만 하는 ARQ, p = 0.6: packet을 잃을 확률 = P(X &gt; 4) = <span class="m" data-tex="0.4^4">0.4^4</span> = 0.0256. 처음 2번이 실패했다면 남은 2번도 실패할 확률은 <span class="m" data-tex="0.4^2">0.4^2</span> = 0.16.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 4.3</b> (Geometric and Negative Binomial; 실패 횟수로 정의), <b>MIT 6.041SC L6</b> (Discrete random variable examples).</p>
+  <p class="key"><b>기억할 한 줄.</b> Geometric = 첫 성공까지의 횟수: <span class="m" data-tex="(1-p)^{k-1}p">(1-p)^{k-1}p</span>, 꼬리 <span class="m" data-tex="(1-p)^k">(1-p)^k</span>, memoryless. B&amp;H의 Geom은 실패 횟수 X − 1.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Hypergeometric"><span class="no">6</span>Hypergeometric: 되돌려 놓지 않는 sample 검사</h2>
+  <div class="ask"><p class="tag">질문</p><p>부품 N = 50개짜리 lot에 불량이 K = 5개 섞여 있습니다. 검사로 n = 10개를 되돌려 놓지 않고 뽑을 때 sample 속 불량 수 X의 distribution은? '불량이 하나도 없으면 lot을 받는다'는 규칙이면 이 lot을 받을 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>N, K, n</dt><dd>lot 크기, lot 안의 불량 수, sample 크기.</dd>
+    <dt><span class="m" data-tex="\mathrm{HGeom}(N, K, n)">\mathrm{HGeom}(N, K, n)</span></dt><dd>되돌려 놓지 않고 뽑은 sample 속 불량 수의 distribution. B&H는 HGeom(w, b, n)으로 쓰고 w = K (불량), b = N − K (정상).</dd>
+    <dt>c</dt><dd>acceptance number: X ≤ c면 lot을 받고, 아니면 돌려보냅니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 점 N개가 lot (빨강 = 불량)입니다. 'sample 뽑기'를 누르면 n개를 되돌려 놓지 않고 뽑아 주황 고리로 표시하고, 그 불량 수를 오른쪽 PMF 아래에 찍습니다.</li>
+      <li>오른쪽 막대는 hypergeometric PMF이고, 초록 막대가 받는 쪽 (X ≤ c)입니다. c = 0이 가장 엄한 규칙입니다.</li>
+      <li>K를 올려 불량이 많은 lot일수록 받을 확률이 얼마나 빨리 떨어지는지 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i6N" min="10" max="100" step="5" value="50"><output id="o6N"></output></label>
+      <label>K <input type="range" id="i6K" min="0" max="50" step="1" value="5"><output id="o6K"></output></label>
+      <label>n <input type="range" id="i6n" min="1" max="50" step="1" value="10"><output id="o6n"></output></label>
+      <label>c <input type="range" id="i6c" min="0" max="10" step="1" value="0"><output id="o6c"></output></label>
+      <button type="button" id="b6s">sample 뽑기</button>
+    </div>
+    <canvas id="cv6" aria-label="불량이 섞인 lot과 뽑은 sample, 불량 수의 hypergeometric PMF와 받는 쪽"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X = k) = \frac{\Cr{\binom{K}{k}}\,\binom{N-K}{n-k}}{\binom{N}{n}}, \qquad \max(0,\ n - (N - K)) \le k \le \min(n,\ K), \qquad P(\Cg{\text{accept}}) = P(X \le c)"></div>
+  <p class="say">쉽게 말하면: 10개를 고르는 방법 <span class="m" data-tex="\binom{50}{10}">\binom{50}{10}</span>가지가 모두 같은 가능성이고 (1장의 counting), 그중 '불량 k개 + 정상 n − k개'인 방법의 수는 불량 쪽에서 k개, 정상 쪽에서 n − k개를 따로 고른 수의 곱입니다. binomial과 다른 점은 되돌려 놓지 않는다는 것: 불량을 하나 뽑으면 남은 lot의 불량 비율이 줄어 뽑기끼리 independent하지 않습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>N = 50, K = 5, n = 10: P(X = 0) = <span class="m" data-tex="\binom{45}{10}/\binom{50}{10}">\binom{45}{10}/\binom{50}{10}</span> = 3,190,187,286 / 10,272,278,170 = 0.3106, P(X = 1) = 0.4313, P(X ≥ 2) = 0.2581.</li>
+      <li>'불량 0개면 받는다' (c = 0)는 불량 10%인 이 lot을 0.3106의 확률로 받습니다. c = 1로 풀면 0.7419. 불량이 K = 1개뿐인 lot은 c = 0에서도 <span class="m" data-tex="\binom{49}{10}/\binom{50}{10}">\binom{49}{10}/\binom{50}{10}</span> = 40/50 = 0.8의 확률로 받습니다.</li>
+      <li>카드 52장에서 5장 (1장 E5): ace 수 X는 N = 52, K = 4, n = 5인 hypergeometric. P(X = 2) = <span class="m" data-tex="\binom{4}{2}\binom{48}{3}/\binom{52}{5}">\binom{4}{2}\binom{48}{3}/\binom{52}{5}</span> = 103,776 / 2,598,960 = 0.0399.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.4</b> (Hypergeometric).</p>
+  <p class="key"><b>기억할 한 줄.</b> Hypergeometric = 되돌려 놓지 않고 뽑은 sample 속 불량 수: <span class="m" data-tex="\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}">\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}</span>.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Discrete uniform"><span class="no">7</span>Discrete uniform: 모든 값이 같은 확률</h2>
+  <div class="ask"><p class="tag">질문</p><p>random access에서 기기가 slot m개 중 하나를 같은 확률로 고릅니다. 고른 slot X의 PMF와 CDF는? 두 기기가 따로 고를 때 같은 slot이 될 (충돌) 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="\mathrm{DUnif}(1, m)">\mathrm{DUnif}(1, m)</span></dt><dd>1, 2, …, m이 모두 확률 1/m. 유한 집합 C에서 고르면 각 값이 1/|C|.</dd>
+    <dt>두 기기 (X, Y)</dt><dd>X와 Y가 independent하면 칸 (x, y) m² 개가 모두 확률 1/m². 1장의 주사위 두 개와 같은 그림입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 위는 PMF (막대 높이가 모두 1/m), 아래는 CDF (1/m씩 똑같이 오르는 계단)입니다. slider m으로 slot 수를 바꿉니다.</li>
+      <li>오른쪽 m × m 칸은 두 기기의 선택 (X, Y)입니다. event button을 누르면 그 event의 칸이 초록이 되고, 확률 = 칸 수 / m².</li>
+      <li>'X = Y (충돌)'은 대각선 m칸이라 1/m. 'max(X, Y) ≤ j'는 j × j 정사각형이라 <span class="m" data-tex="(j/m)^2">(j/m)^2</span>입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>m <input type="range" id="i7m" min="2" max="12" step="1" value="8"><output id="o7m"></output></label>
+      <div class="seg" id="i7e"><span>Event</span>
+        <button type="button" data-v="eq" aria-pressed="true">X = Y (충돌)</button>
+        <button type="button" data-v="near" aria-pressed="false">|X − Y| ≤ 1 (이웃 slot)</button>
+        <button type="button" data-v="xle" aria-pressed="false">X ≤ j</button>
+        <button type="button" data-v="max" aria-pressed="false">max(X, Y) ≤ j</button>
+      </div>
+      <label>j <input type="range" id="i7j" min="1" max="8" step="1" value="4"><output id="o7j"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="discrete uniform의 PMF와 CDF, 두 기기가 고른 slot의 m × m 칸과 event"></canvas>
+    <div class="read tex" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="p_X(k) = \frac{1}{m},\ k = 1, \ldots, m; \qquad F_X(x) = \frac{\lfloor x \rfloor}{m}\ \ (1 \le x \le m); \qquad P(\Cr{X = Y}) = \sum_{k=1}^{m} \frac{1}{m}\cdot\frac{1}{m} = \frac{1}{m}"></div>
+  <p class="say">쉽게 말하면: discrete uniform은 1장의 '같은 가능성'을 random variable로 옮긴 것입니다. 확률은 다시 세기 문제가 되어 P(X ∈ A) = |A| / m. 두 기기가 따로 고르면 (X, Y)가 m × m 칸에 고르게 퍼지므로 event의 칸을 세면 됩니다. slot이 많을수록 두 기기의 충돌은 1/m로 줄지만, 기기가 많아지면 1장의 birthday 문제처럼 충돌이 빨리 늘어납니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위 X ~ DUnif(1, 6): P(X ≥ 5) = 2/6 = 1/3. slot m = 8: P(X ≤ 3) = 3/8 = 0.375.</li>
+      <li>m = 8, 두 기기: P(X = Y) = 8/64 = 1/8 = 0.125, P(|X − Y| ≤ 1) = (8 + 2 × 7)/64 = 22/64 = 0.34375, P(max(X, Y) ≤ 4) = 16/64 = 1/4. 세 기기가 모두 다른 slot일 확률은 8 · 7 · 6/512 = 336/512 = 0.65625.</li>
+      <li>8 bit ADC code가 0–255에서 고르게 나온다면 P(code ≥ 200) = 56/256 = 0.21875.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.5</b> (Discrete Uniform), <b>B&amp;H 3.8</b> (Independence of rvs).</p>
+  <p class="key"><b>기억할 한 줄.</b> DUnif: 값 m개가 모두 1/m, CDF는 1/m씩 오르는 계단. 확률 = 세기.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Binomial ≈ hypergeometric"><span class="no">8</span>Binomial과 hypergeometric: lot이 크면 같아진다</h2>
+  <div class="ask"><p class="tag">질문</p><p>lot이 아주 크면, 되돌려 놓지 않고 뽑아도 되돌려 놓고 뽑는 것 (binomial)과 거의 같지 않을까요? 얼마나 커야 hypergeometric 대신 binomial을 써도 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="p = K/N">p = K/N</span></dt><dd>lot의 불량 비율.</dd>
+    <dt>되돌려 놓고 / 놓지 않고</dt><dd>되돌려 놓으면 매번 불량 확률이 p로 같고 independent → Bin(n, p). 놓지 않으면 HGeom(N, K, n).</dd>
+    <dt><span class="m" data-tex="\frac{N-n}{N-1}">\frac{N-n}{N-1}</span></dt><dd>finite population correction: 두 distribution의 variance 비 (variance는 5장). n/N이 작으면 1에 가깝습니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>파란 막대 = hypergeometric (lot N개에서 n개를 되돌려 놓지 않고), 보라 점 = binomial Bin(n, K/N) (되돌려 놓고). slider N으로 lot을 키워 보세요.</li>
+      <li>오른쪽 그래프는 두 PMF의 가장 큰 차이를 N에 따라 그린 것입니다 (가로축 log). N이 10배가 되면 차이도 대략 1/10이 됩니다.</li>
+      <li>n을 키우면 (lot에서 많이 뽑을수록) 차이가 커집니다. 중요한 것은 N 자체보다 비율 n/N입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i8N" min="0" max="7" step="1" value="1"><output id="o8N"></output></label>
+      <div class="seg" id="i8p"><span>K/N</span>
+        <button type="button" data-v="0.1" aria-pressed="true">0.1</button>
+        <button type="button" data-v="0.2" aria-pressed="false">0.2</button>
+        <button type="button" data-v="0.3" aria-pressed="false">0.3</button>
+        <button type="button" data-v="0.5" aria-pressed="false">0.5</button>
+      </div>
+      <label>n <input type="range" id="i8n" min="1" max="20" step="1" value="10"><output id="o8n"></output></label>
+    </div>
+    <canvas id="cv8" aria-label="hypergeometric 막대와 binomial 점, lot 크기에 따른 가장 큰 차이"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}} = \binom{n}{k}\, \underbrace{\frac{K}{N}\cdots\frac{K-k+1}{N-k+1}}_{\to\, p^k}\; \underbrace{\frac{N-K}{N-k}\cdots\frac{N-K-n+k+1}{N-n+1}}_{\to\, (1-p)^{n-k}} \;\xrightarrow[\;K/N = p\;]{\;N \to \infty\;}\; \binom{n}{k} p^k (1-p)^{n-k}"></div>
+  <p class="say">쉽게 말하면: 위 식은 '불량 k개를 먼저, 정상 n − k개를 나중에' 뽑는 한 가지 순서의 확률에 순서의 수 <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>를 곱한 것입니다. 분수마다 lot에서 하나씩 빠질 때의 비율이고, lot이 sample보다 훨씬 크면 모두 p (또는 1 − p)와 거의 같습니다. 그래서 n/N이 작을 때는 계산이 쉬운 Bin(n, K/N)으로 바꿔 씁니다. 차이가 가장 큰 곳은 퍼짐입니다: hypergeometric은 lot을 많이 뽑을수록 덜 흔들립니다 (lot 전체를 뽑으면 X = K로 정해짐). 거꾸로, independent한 binomial 두 개의 합을 알 때 한쪽의 distribution은 hypergeometric입니다 (B&amp;H 3.9).</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>n = 10, 불량 비율 0.1: P(X = 0)은 N = 50 (K = 5)에서 0.3106, N = 500에서 0.3452, N = 5000에서 0.3483. binomial은 <span class="m" data-tex="0.9^{10}">0.9^{10}</span> = 0.3487.</li>
+      <li>두 PMF의 가장 큰 차이: N = 50 (n/N = 20%)에서 0.0439, N = 200 (5%)에서 0.0100, N = 500 (2%)에서 0.0039.</li>
+      <li>variance 비 (N − n)/(N − 1): N = 50이면 40/49 = 0.8163, N = 500이면 490/499 = 0.9820 (5장에서 variance를 정의합니다).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.9</b> (Connections between Binomial and Hypergeometric).</p>
+  <p class="key"><b>기억할 한 줄.</b> lot이 sample보다 훨씬 크면 (n/N 작음) HGeom(N, K, n) ≈ Bin(n, K/N). 차이는 n/N에 달려 있다.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 4 bit word의 bit가 independent하게 각각 p = 0.2로 틀립니다. 오류 개수 X의 PMF와 P(X ≥ 2)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>X ~ Bin(4, 0.2): P(X = k) = <span class="m" data-tex="\binom{4}{k}\, 0.2^k\, 0.8^{4-k}">\binom{4}{k}\, 0.2^k\, 0.8^{4-k}</span> → k = 0, …, 4에서 0.4096, 0.4096, 0.1536, 0.0256, 0.0016.</li>
+      <li>P(X ≥ 2) = 1 − 0.4096 − 0.4096 = 0.1808.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> 값이 0, 1, 2, 3인 random variable X의 CDF가 F(0) = 0.2, F(1) = 0.5, F(2) = 0.9, F(3) = 1입니다. PMF와 P(1 ≤ X ≤ 2), P(X > 1)을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>계단이 뛰는 높이: p(0) = 0.2, p(1) = 0.3, p(2) = 0.4, p(3) = 0.1.</li>
+      <li>P(1 ≤ X ≤ 2) = F(2) − F(0) = 0.7, P(X > 1) = 1 − F(1) = 0.5.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> 20 bit packet, bit 오류 확률 p = 0.1 (independent)일 때 P(X ≤ 2)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(X = 0) = <span class="m" data-tex="0.9^{20}">0.9^{20}</span> = 0.1216, P(X = 1) = 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 0.2702, P(X = 2) = 190 × 0.01 × <span class="m" data-tex="0.9^{18}">0.9^{18}</span> = 0.2852 (<span class="m" data-tex="\binom{20}{2} = 190">\binom{20}{2} = 190</span>).</li>
+      <li>합 P(X ≤ 2) = 0.6769.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span>를 빼먹고 <span class="m" data-tex="p^k (1-p)^{n-k}">p^k (1-p)^{n-k}</span>만 쓰는 것. 그것은 pattern 하나의 확률입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> sensor가 깨어나는 시도가 매번 independent하게 p = 0.25로 성공합니다. 4번 넘게 걸릴 확률과 정확히 3번째에 성공할 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(X &gt; 4) = 처음 4번 모두 실패 = <span class="m" data-tex="0.75^4">0.75^4</span> = 0.3164.</li>
+      <li>P(X = 3) = <span class="m" data-tex="0.75^2 \times 0.25">0.75^2 \times 0.25</span> = 0.140625.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> 저항 20개 중 4개가 규격 밖입니다. 3개를 되돌려 놓지 않고 뽑을 때 규격 밖이 0개일 확률과 1개일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\binom{20}{3}">\binom{20}{3}</span> = 1140. P(X = 0) = <span class="m" data-tex="\binom{16}{3}">\binom{16}{3}</span>/1140 = 560/1140 = 0.4912.</li>
+      <li>P(X = 1) = 4 × <span class="m" data-tex="\binom{16}{2}">\binom{16}{2}</span>/1140 = 4 × 120/1140 = 480/1140 = 0.4211.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> 6 bit ID를 0–63에서 고르게 고릅니다. P(ID ≥ 48)과 P(ID가 8의 배수)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>48–63은 16개: 16/64 = 1/4.</li>
+      <li>8의 배수 0, 8, …, 56은 8개: 8/64 = 1/8.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> 전송 성공 확률은 p = 0.2이고, 이미 5번 연속 실패했습니다. 다음 2번 안에 성공할 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>memoryless: 처음부터 2번 안에 성공할 확률과 같습니다.</li>
+      <li>1 − <span class="m" data-tex="0.8^2">0.8^2</span> = 0.36.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> '이렇게 많이 실패했으니 이제 성공할 차례'라는 생각 (gambler's fallacy). independent trial에는 기억이 없습니다.</p></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: PMF의 성질</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> X의 PMF가 k = 1, 2, 3, 4에서 p(k) = ck입니다. c, P(X ≥ 3), F(2)를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>합이 1: c(1 + 2 + 3 + 4) = 10c = 1 → c = 1/10.</li>
+      <li>P(X ≥ 3) = (3 + 4)/10 = 7/10, F(2) = (1 + 2)/10 = 3/10.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: binomial과 다수결 판정</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> bit 하나를 5번 반복해 보내고 다수결로 판정합니다 (repetition code). 복사본이 independent하게 각각 p = 0.1로 틀릴 때 판정이 틀릴 확률은? 3번 반복이면?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>판정이 틀림 = 오류 3개 이상, X ~ Bin(5, 0.1).</li>
+      <li>P(X ≥ 3) = 10 × 0.001 × 0.81 + 5 × 0.0001 × 0.9 + 0.00001 = 0.0081 + 0.00045 + 0.00001 = 0.00856.</li>
+      <li>3번 반복: P(X ≥ 2) = 3 × 0.01 × 0.9 + 0.001 = 0.028.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> '3개 이상'을 P(X = 3) 하나로만 계산하는 것. X = 4, 5도 다수결을 뒤집습니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: geometric의 꼬리</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> ARQ에서 전송마다 p = 0.8로 성공합니다. packet을 잃을 확률을 <span class="m" data-tex="10^{-4}">10^{-4}</span> 이하로 하려면 전송을 최대 몇 번까지 허용해야 할까요?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>L번까지 허용하면 잃을 확률 = P(X &gt; L) = <span class="m" data-tex="0.2^L">0.2^L</span>.</li>
+      <li><span class="m" data-tex="0.2^5">0.2^5</span> = 0.00032 &gt; <span class="m" data-tex="10^{-4}">10^{-4}</span>, <span class="m" data-tex="0.2^6">0.2^6</span> = 0.000064 ≤ <span class="m" data-tex="10^{-4}">10^{-4}</span> → L = 6 (log로: L ≥ log(10⁻⁴)/log(0.2) = 5.723).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: hypergeometric 판정 규칙</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> 부품 100개 lot에 불량이 8개 있습니다. 5개를 되돌려 놓지 않고 검사해 불량이 0개면 받습니다. 받을 확률은? 불량 1개까지 허용하면?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>P(X = 0) = <span class="m" data-tex="\binom{92}{5}/\binom{100}{5}">\binom{92}{5}/\binom{100}{5}</span> = 49,177,128 / 75,287,520 = 0.6532.</li>
+      <li>P(X = 1) = 0.2969이므로 P(X ≤ 1) = 0.9501.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> binomial <span class="m" data-tex="0.92^5">0.92^5</span> = 0.6591로 바로 계산하는 것. n/N = 5%라 차이는 작지만 정확한 값은 hypergeometric입니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: CDF로 최댓값의 distribution</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> 두 기기가 independent하게 slot 1–8 중 하나를 고르게 고릅니다. M = max(X, Y)의 PMF와 P(M = 8)을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>CDF가 쉽습니다: P(M ≤ k) = P(X ≤ k, Y ≤ k) = (k/8)² (independent).</li>
+      <li>계단이 뛰는 높이: P(M = k) = (k² − (k − 1)²)/64 = (2k − 1)/64.</li>
+      <li>P(M = 8) = 15/64 = 0.234375. 확인: 1 + 3 + ⋯ + 15 = 64.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> max의 PMF를 바로 세다가 (k, k)를 두 번 세는 것. CDF로 가면 겹침 걱정이 없습니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: binomial로 바꿔 쓸 때의 오차</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> 부품 1000개 lot에 불량이 20개 (2%) 있습니다. 50개를 되돌려 놓지 않고 뽑을 때 불량이 0개일 확률을 정확히 구하고, binomial로 바꿔 쓴 값과 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>정확한 값: <span class="m" data-tex="\binom{980}{50}/\binom{1000}{50}">\binom{980}{50}/\binom{1000}{50}</span> = 0.3549.</li>
+      <li>binomial: <span class="m" data-tex="0.98^{50}">0.98^{50}</span> = 0.3642, 차이 0.0093 (n/N = 5%).</li>
+      <li>binomial이 조금 큰 이유: 되돌려 놓지 않으면 정상품을 뽑을수록 남은 lot의 불량 비율이 올라가, 계속 정상품만 뽑기가 조금 더 어렵습니다.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch04_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">scipy.stats.binom: PMF, CDF, 꼬리</b> 100 bit packet의 오류 개수 (3절 예제 2).</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import binom
+n, p = 100, 0.01                                   # 100 bit packet, bit 오류 확률 0.01
+print(np.round(binom.pmf(np.arange(4), n, p), 4))  # P(X = 0), …, P(X = 3)
+print(round(binom.cdf(1, n, p), 4), round(binom.sf(1, n, p), 4))   # P(X <= 1), P(X > 1)
+print(round(binom.sf(2, n, p), 4))                 # 오류 2개까지 고칠 때 packet 실패 확률</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[0.366  0.3697 0.1849 0.061 ]
+0.7358 0.2642
+0.0794</p><p>sf(k)는 survival function, 즉 P(X > k) = 1 − cdf(k)입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">packet 오류 수 simulation과 PMF</b> 8 bit packet 100,000개를 bit마다 만들어 오류를 셉니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import binom
+rng = np.random.default_rng(4)
+bits = rng.random((100_000, 8)) &lt; 0.1              # True = 틀린 bit; 8 bit packet 100,000개
+x = bits.sum(axis=1)                               # packet마다 오류 개수
+freq = np.bincount(x, minlength=9) / x.size
+print(np.round(freq[:4], 4))
+print(np.round(binom.pmf(np.arange(4), 8, 0.1), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[0.4313 0.3804 0.1502 0.0335]
+[0.4305 0.3826 0.1488 0.0331]</p><p>첫 줄은 simulation이라 seed에 따라 셋째 자리쯤에서 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 4로 위 값.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">scipy.stats.geom과 hypergeom</b> 5절 예제 2와 6절 예제 1, 2. scipy의 parameter 이름에 주의하세요.</p>
+    <div class="codebox"><pre>from scipy.stats import geom, hypergeom
+print(round(geom.pmf(3, 0.3), 4), round(geom.sf(5, 0.3), 5))   # X = 전송 횟수: P(X = 3), P(X > 5)
+print(round(hypergeom.pmf(0, 50, 5, 10), 4))       # lot 50, 불량 5, sample 10: P(X = 0)
+print(round(hypergeom.cdf(1, 50, 5, 10), 4))       # P(X <= 1)</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.147 0.16807
+0.3106
+0.7419</p><p class="pitfall"><b>자주 하는 실수</b> scipy.stats.hypergeom(M, n, N)에서 M = lot 크기, n = lot 안의 불량 수, N = sample 크기입니다. 이 장의 N, K, n과 글자가 엇갈립니다. scipy.stats.geom은 이 장처럼 전송 횟수 (1부터)를 셉니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>random variable = outcome → 숫자의 함수; {X = x}는 event, P(X = x) = 그 outcome들의 확률 합.</td></tr>
+      <tr><td class="num">2</td><td>PMF = 막대, CDF = 계단; 계단이 뛰는 높이 = 막대, <span class="m" data-tex="P(a \lt X \le b) = F(b) - F(a)">P(a \lt X \le b) = F(b) - F(a)</span>.</td></tr>
+      <tr><td class="num">3</td><td>Bin(n, p): <span class="m" data-tex="\binom{n}{k} p^k (1-p)^{n-k}">\binom{n}{k} p^k (1-p)^{n-k}</span> = pattern 하나의 확률 × pattern 수; packet 실패 = P(X &gt; t).</td></tr>
+      <tr><td class="num">4</td><td>binomial = independent한 Bernoulli 걸음의 합 (Galton board).</td></tr>
+      <tr><td class="num">5</td><td>Geom (전송 횟수): <span class="m" data-tex="(1-p)^{k-1} p">(1-p)^{k-1} p</span>, <span class="m" data-tex="P(X &gt; k) = (1-p)^k">P(X &gt; k) = (1-p)^k</span>, memoryless; B&amp;H는 실패 횟수 X − 1.</td></tr>
+      <tr><td class="num">6</td><td>HGeom: <span class="m" data-tex="\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}">\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}</span>; sample 검사의 받을 확률 = P(X ≤ c).</td></tr>
+      <tr><td class="num">7</td><td>DUnif(1, m): 모두 1/m; 두 기기의 충돌 = 1/m.</td></tr>
+      <tr><td class="num">8</td><td>n/N이 작으면 HGeom(N, K, n) ≈ Bin(n, K/N).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>X, x</td><td>random variable, value</td><td>outcome에 붙인 숫자와 그 값</td></tr>
+      <tr><td><span class="m" data-tex="p_X(k)">p_X(k)</span></td><td>probability mass function (PMF)</td><td>값마다의 확률 P(X = k)</td></tr>
+      <tr><td><span class="m" data-tex="F_X(x)">F_X(x)</span></td><td>cumulative distribution function (CDF)</td><td><span class="m" data-tex="P(X \le x)">P(X \le x)</span>, 쌓인 확률의 계단</td></tr>
+      <tr><td>support</td><td>support</td><td>나올 수 있는 값의 집합</td></tr>
+      <tr><td>Bern(p)</td><td>Bernoulli distribution</td><td>1 (확률 p) 또는 0</td></tr>
+      <tr><td>Bin(n, p)</td><td>binomial distribution</td><td>independent trial n번 중 성공 수</td></tr>
+      <tr><td>Geom(p)</td><td>geometric distribution</td><td>첫 성공까지의 trial 수 (B&H: 실패 수)</td></tr>
+      <tr><td>HGeom(N, K, n)</td><td>hypergeometric distribution</td><td>되돌려 놓지 않는 sample 속 불량 수</td></tr>
+      <tr><td>DUnif(1, m)</td><td>discrete uniform distribution</td><td>m개 값이 모두 1/m</td></tr>
+      <tr><td>memoryless</td><td>memoryless property</td><td>지난 실패가 앞으로를 바꾸지 않음</td></tr>
+      <tr><td>ARQ</td><td>automatic repeat request</td><td>실패한 packet을 다시 보내는 방식</td></tr>
+      <tr><td>PER</td><td>packet error rate</td><td>packet이 실패할 확률, P(X > t)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 5장 expected value와 variance. PMF를 숫자 두 개 (무게 중심과 퍼짐)로 줄이고, packet의 평균 오류 수 np를 binomial PMF 없이 한 줄로 구합니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch04.js"></script>
+</body>
+</html>

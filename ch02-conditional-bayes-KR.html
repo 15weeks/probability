@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 2장 · Conditional probability와 Bayes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="2" data-base="ch02-conditional-bayes">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 2장 · PART I · WEEK 2</p>
+  <h1>Conditional probability와 Bayes</h1>
+  <p class="topic">조건이 sample space를 줄인다, conditional probability의 정의, 곱셈 법칙, law of total probability, Bayes rule, binary symmetric channel에서 받은 bit로 보낸 bit 추정, MAP 판정, 검사의 false positive와 base rate, 흔한 함정</p>
+  <p class="lead">1장에서는 확률을 sample space 위의 무게로 그렸습니다. 이 장은 '무엇을 알게 되었다'는 정보가 그 그림을 어떻게 바꾸는지 봅니다. 조건 B를 들으면 B 밖의 outcome은 지워지고 B가 새 sample space가 됩니다. 이 생각 하나에서 곱셈 법칙, law of total probability, Bayes rule이 차례로 나옵니다. 그다음 통신의 가장 기본적인 질문 '1을 받았을 때 정말 1을 보냈을까?'를 binary symmetric channel로 풀고, 오류 확률을 가장 작게 하는 MAP 판정을 만듭니다. 마지막으로 base rate가 낮을 때 검사의 alarm이 왜 대부분 false alarm인지, 그리고 <span class="m" data-tex="P(A \mid B)">P(A \mid B)</span>와 <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>를 바꿔 읽는 흔한 실수를 그림으로 봅니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="2장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">2장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">조건을 알면 확률이 바뀐다</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">P(A | B) = P(A ∩ B) / P(B)</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① 조건 = 새 Ω</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">P(A ∩ B) = P(A) P(B | A)</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② 곱셈 법칙</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">원인마다 곱해서 더하기</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Total probability</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">tree를 뒤집는다</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Bayes rule</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">channel과 검사에 쓰기</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">π, ε → P(S = 1 | R = 1)</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ BSC의 posterior</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">posterior가 큰 쪽으로</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ MAP 판정</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">1000개 중 alarm 67개</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ 검사와 base rate</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">P(A | B) ≠ P(B | A)</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 흔한 함정</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m2a)"/><path d="M376 81H394" marker-end="url(#m2a)"/><path d="M566 81H592" marker-end="url(#m2a)"/><path d="M186 173H204" marker-end="url(#m2a)"/><path d="M376 173H394" marker-end="url(#m2a)"/><path d="M566 173H592" marker-end="url(#m2a)"/><path d="M679 110V124H291V142" stroke-dasharray="3 3" marker-end="url(#m2a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">posterior로 판정한다</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="조건 = 새 sample space"><span class="no">1</span>조건이 sample space를 줄인다</h2>
+  <div class="ask"><p class="tag">질문</p><p>주사위 두 개를 던졌는데 '합이 9 이상'이라는 말만 들었습니다. 첫째 주사위가 6일 확률은 이제 얼마일까요? 정보 하나가 확률을 어떻게, 왜 바꿀까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="P(A \mid B)">P(A \mid B)</span> (conditional probability)</dt><dd>B가 일어났다는 것을 알 때 A의 확률. 'B가 주어졌을 때 A' (A given B)라고 읽습니다.</dd>
+    <dt>조건 B</dt><dd>알게 된 사실. B 밖의 outcome은 더 이상 일어날 수 없습니다. <span class="m" data-tex="P(B) \gt 0">P(B) \gt 0</span>이어야 합니다.</dd>
+    <dt>renormalize</dt><dd>B 안의 무게를 모두 <span class="m" data-tex="1/P(B)">1/P(B)</span>배 해서 합이 다시 1이 되게 맞추는 것.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>button으로 event A와 조건 B를 고르세요. 왼쪽 36칸에서 A는 주황 테두리, B는 초록 칸입니다.</li>
+      <li>오른쪽은 B의 칸만 꺼내 크게 그린 '새 sample space'입니다. 그 안에서 주황으로 칠한 칸 (A ∩ B)의 비율이 <span class="m" data-tex="P(A \mid B)">P(A \mid B)</span>입니다.</li>
+      <li>왼쪽 칸을 눌러 B를 직접 만들어 보세요. B = '합 = 7'이면 A = '첫째 = 6'의 확률은 1/6 그대로입니다: 정보가 확률을 바꾸지 않는 경우 (3장의 independence).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1a"><span>Event A</span>
+        <button type="button" data-v="f6" aria-pressed="true">첫째 = 6</button>
+        <button type="button" data-v="dbl" aria-pressed="false">같은 눈</button>
+        <button type="button" data-v="s2" aria-pressed="false">둘째 ≤ 2</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i1b"><span>조건 B</span>
+        <button type="button" data-v="s9" aria-pressed="true">합 ≥ 9</button>
+        <button type="button" data-v="six" aria-pressed="false">적어도 하나 6</button>
+        <button type="button" data-v="s7" aria-pressed="false">합 = 7</button>
+        <button type="button" data-v="dbl" aria-pressed="false">같은 눈</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="주사위 36칸에 조건 B와 event A를 표시하고, B의 칸만 크게 꺼낸 그림"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Co{A} \mid \Cg{B}) = \frac{|A \cap B|}{|B|} = \frac{|A \cap B| / 36}{|B| / 36} = \frac{P(A \cap B)}{P(\Cg{B})}, \qquad P(\Co{\text{first} = 6} \mid \Cg{\text{sum} \ge 9}) = \frac{4}{10}"></div>
+  <div class="derive" aria-label="conditional probability 유도 띠: 36칸, B 밖을 지우기, B 안에서 다시 세기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d1a" aria-label="36칸에서 A를 칠한 그림"></canvas>
+      <p class="dt">처음: 36칸이 모두 1/36. A = '첫째 = 6' (주황)은 6칸이라 P(A) = 6/36.</p>
+      <div class="dm" data-tex="P(\Co{A}) = \frac{6}{36} = \frac{1}{6}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d1b" aria-label="B 밖의 26칸을 지운 그림"></canvas>
+      <p class="dt">'합 ≥ 9'를 들으면 B 밖의 26칸은 지웁니다. 남은 10칸 (초록)이 새 sample space.</p>
+      <div class="dm" data-tex="\Omega \to \Cg{B}, \quad |\Cg{B}| = 10"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="B의 10칸을 크게 그리고 A ∩ B 4칸을 칠한 그림"></canvas>
+      <p class="dt">B 안의 10칸은 여전히 같은 가능성이라 하나에 1/10. 그중 A인 칸은 4개.</p>
+      <div class="dm" data-tex="P(\Co{A} \mid \Cg{B}) = \frac{4}{10} = \frac{P(A \cap B)}{P(B)}"></div></div>
+  </div>
+  <p class="derive-cap">같은 가능성이 아니어도 정의는 같습니다: <span class="m" data-tex="P(A \mid B) = P(A \cap B)/P(B)">P(A \mid B) = P(A \cap B)/P(B)</span> (<span class="m" data-tex="P(B) \gt 0">P(B) \gt 0</span>). B 밖의 무게를 0으로 만들고, B 안의 무게를 <span class="m" data-tex="1/P(B)">1/P(B)</span>배 해서 합을 다시 1로 맞추는 (renormalize) 것입니다. 그래서 conditional probability도 axiom 세 개를 모두 만족하는 probability입니다. 예를 들어 <span class="m" data-tex="P(A^c \mid B) = 1 - P(A \mid B) = 6/10">P(A^c \mid B) = 1 - P(A \mid B) = 6/10</span>.</p>
+  <p class="say">쉽게 말하면: 조건은 '이제 B 밖은 일어날 수 없다'는 정보입니다. 그러니 B를 새 sample space로 삼고, 그 안에서 A가 차지하는 몫을 다시 계산합니다. 몫이 커지면 정보가 A를 더 그럴듯하게 만든 것이고 (1/6 → 0.4), 0이 되면 A를 불가능하게 만든 것이고 (A = '둘째 ≤ 2'), 그대로면 정보가 A에 대해 아무것도 말해 주지 않은 것입니다 (B = '합 = 7').</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>주사위: A = '첫째 = 6', B = '합 ≥ 9'이면 <span class="m" data-tex="P(A) = 6/36 \approx 0.1667">P(A) = 6/36 \approx 0.1667</span>, <span class="m" data-tex="P(A \mid B) = 4/10 = 0.4">P(A \mid B) = 4/10 = 0.4</span>. A ∩ B = {(6,3), (6,4), (6,5), (6,6)}.</li>
+      <li>3 bit word 8개가 같은 가능성일 때 '적어도 한 bit가 1 (오류)'이라는 말을 들으면 남는 word는 7개이고, 그중 첫 bit가 1인 것은 4개: <span class="m" data-tex="4/7 \approx 0.5714">4/7 \approx 0.5714</span> (조건이 없으면 1/2).</li>
+      <li>같은 가능성이 아닌 경우 (1장의 chip): 과열 0.05, ESD 0.03, 둘 다 0.01이면 P(고장) = 0.07. 고장 난 chip이 과열을 겪었을 확률 = 0.05/0.07 ≈ 0.7143, 둘 다 겪었을 확률 = 0.01/0.07 ≈ 0.1429.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.1–2.2</b> (조건으로 생각하기, 정의와 직관), <b>B&amp;H 2.4</b> (conditional probability도 probability), <b>MIT 6.041SC L2</b> (Conditioning and Bayes' rule).</p>
+  <p class="key"><b>기억할 한 줄.</b> 조건 B = 새 sample space. <span class="m" data-tex="P(A \mid B) = P(A \cap B)/P(B)">P(A \mid B) = P(A \cap B)/P(B)</span> = B 안에서 A가 차지하는 몫.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="곱셈 법칙"><span class="no">2</span>곱셈 법칙: conditional probability를 차례로 곱하기</h2>
+  <div class="ask"><p class="tag">질문</p><p>chip 20개짜리 lot에 불량이 3개 섞여 있습니다. 4개를 꺼내 (되돌려 놓지 않고) 시험해서 모두 정상이면 lot을 받아들입니다. 받아들일 확률은? 꺼낼 때마다 남은 chip이 바뀌는데 어떻게 곱할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>곱셈 법칙</dt><dd><span class="m" data-tex="P(A \cap B) = P(A)\,P(B \mid A)">P(A \cap B) = P(A)\,P(B \mid A)</span>: conditional probability의 정의를 거꾸로 쓴 것.</dd>
+    <dt>chain rule</dt><dd><span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)">P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)</span>: 단계마다 '지금까지 일어난 일'을 조건으로.</dd>
+    <dt>lot, without replacement</dt><dd>한 번에 만든 chip의 묶음 (lot). 꺼낸 chip은 되돌려 놓지 않습니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>맨 위 칸은 lot의 chip입니다 (빨강 = 불량). 그 아래 tree에서 오른쪽 가지 = '이번에도 정상', 아래 가지 = '불량 발견 → 거절'이고, 가지의 숫자는 그때 남은 chip으로 구한 conditional probability입니다.</li>
+      <li>맨 아래 막대는 길이 1인 막대를 단계마다 자른 것입니다. 초록 (받아들임)의 길이 = 오른쪽 가지의 곱 = 17/20 · 16/19 · 15/18 · 14/17 = 0.4912.</li>
+      <li>'▶ 재생'을 누르면 lot 시험을 계속 되풀이합니다 (주황 번호 = 이번에 꺼낸 순서). 주황 막대 (simulation)가 계산한 막대에 다가갑니다. N, D, k를 바꿔 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N (lot 크기) <input type="range" id="i2n" min="10" max="40" step="1" value="20"><output id="o2n"></output></label>
+      <label>D (불량) <input type="range" id="i2d" min="0" max="8" step="1" value="3"><output id="o2d"></output></label>
+      <label>k (시험) <input type="range" id="i2k" min="1" max="6" step="1" value="4"><output id="o2k"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b2p">▶ 재생</button><button type="button" id="b2o">한 번 (lot 100개)</button><button type="button" id="b2r">처음으로</button></div>
+    <canvas id="cv2" aria-label="lot의 chip, 단계마다의 conditional probability tree, 단계마다 자른 길이 1의 막대와 simulation 막대"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(A_1 \cap A_2 \cap \cdots \cap A_k) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2) \cdots P(A_k \mid A_1 \cap \cdots \cap A_{k-1})"></div>
+  <div class="eq" data-tex="P(\Cg{\text{accept}}) = \frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912 = \frac{\binom{17}{4}}{\binom{20}{4}}"></div>
+  <p class="say">쉽게 말하면: 여러 단계가 이어지는 실험에서 '모두 일어날 확률'은, 단계마다 '지금까지가 그랬다면 이번에도 그럴 확률'을 곱한 것입니다. 앞 단계가 뒤 단계의 확률을 바꿔도 괜찮습니다 (정상 chip을 하나 꺼내면 남은 lot에서 정상의 비율이 줄어듦). 그 변화가 바로 conditional probability 안에 들어 있기 때문입니다. 답은 1장의 combination으로 센 <span class="m" data-tex="\binom{17}{4}/\binom{20}{4}">\binom{17}{4}/\binom{20}{4}</span>와 같습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>lot 시험: <span class="m" data-tex="\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912">\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912</span>. 세어서 구하면 <span class="m" data-tex="\binom{17}{4} / \binom{20}{4} = 2380/4845">\binom{17}{4} / \binom{20}{4} = 2380/4845</span>, 같은 값입니다. 단계마다 거절될 확률은 0.15, 0.1342, 0.1193, 0.1053.</li>
+      <li>4자리 PIN을 같은 것을 다시 넣지 않고 세 번까지 추측: 세 번 모두 틀릴 확률 <span class="m" data-tex="\frac{9999}{10000} \cdot \frac{9998}{9999} \cdot \frac{9997}{9998} = \frac{9997}{10000}">\frac{9999}{10000} \cdot \frac{9998}{9999} \cdot \frac{9997}{9998} = \frac{9997}{10000}</span>이라 맞힐 확률은 3/10000 = 0.0003.</li>
+      <li>link 셋을 지나는 경로: P(link 1 정상) = 0.99, P(link 2 정상 | link 1 정상) = 0.98, P(link 3 정상 | 앞의 둘 정상) = 0.97이면 P(모두 정상) = 0.99 × 0.98 × 0.97 = 0.941094. link끼리 서로 영향을 주어도 (같은 전원 등) 이 곱은 그대로 맞습니다.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (교집합의 확률과 total probability), <b>MIT 6.041SC L2</b> (Conditioning and Bayes' rule).</p>
+  <p class="key"><b>기억할 한 줄.</b> '모두 일어남' = 단계마다의 conditional probability의 곱: <span class="m" data-tex="P(A \cap B) = P(A)\,P(B \mid A)">P(A \cap B) = P(A)\,P(B \mid A)</span>.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Total probability"><span class="no">3</span>Law of total probability: 원인마다 나눠서 더하기</h2>
+  <div class="ask"><p class="tag">질문</p><p>위성 link에서 packet을 잃을 확률은 날씨에 따라 다릅니다: 맑음 0.02, 비 0.1, 폭우 0.5. 날씨가 맑음 70%, 비 20%, 폭우 10%라면, 아무 packet 하나를 잃을 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>partition</dt><dd><span class="m" data-tex="A_1, \ldots, A_n">A_1, \ldots, A_n</span>이 서로 겹치지 않고, 합치면 Ω: '원인'이나 '상태'의 목록.</dd>
+    <dt><span class="m" data-tex="L">L</span></dt><dd>packet loss event (packet을 잃음).</dd>
+    <dt>law of total probability</dt><dd><span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: 원인마다 곱셈 법칙으로 조각을 구해 더한다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 tree: 첫 가지 = 날씨 (prior), 둘째 가지 = 그 날씨에서 packet을 잃을 확률 (빨강). 잎의 숫자 = 두 가지 확률의 곱.</li>
+      <li>오른쪽 사각형: 세로 줄의 폭 = 날씨의 확률, 빨간 높이 = 그 날씨에서의 loss 확률. 빨간 넓이를 모두 더한 것이 <span class="m" data-tex="P(L)">P(L)</span>입니다.</li>
+      <li>slider로 날씨마다의 loss 확률을, button으로 지역 (날씨의 비율)을 바꿔 보세요. loss 확률이 같아도 비가 잦은 지역에서는 <span class="m" data-tex="P(L)">P(L)</span>이 0.168로 두 배가 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3r"><span>지역</span>
+        <button type="button" data-v="mild" aria-pressed="true">온화 (0.7, 0.2, 0.1)</button>
+        <button type="button" data-v="rainy" aria-pressed="false">비가 잦음 (0.4, 0.35, 0.25)</button>
+        <button type="button" data-v="dry" aria-pressed="false">건조 (0.9, 0.08, 0.02)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>loss | 맑음 <input type="range" id="i3a" min="0" max="0.2" step="0.01" value="0.02"><output id="o3a"></output></label>
+      <label>loss | 비 <input type="range" id="i3b" min="0" max="0.5" step="0.01" value="0.1"><output id="o3b"></output></label>
+      <label>loss | 폭우 <input type="range" id="i3c" min="0" max="1" step="0.01" value="0.5"><output id="o3c"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="날씨 → packet loss tree와 넓이 그림"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="law of total probability 유도 띠: partition, 조각으로 자르기, 조각마다 곱하기">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="세 날씨로 나눈 넓이 1의 사각형"></canvas>
+      <p class="dt">날씨 셋 (맑음, 비, 폭우)은 Ω를 겹치지 않게 나눕니다 (partition). 줄의 폭 = prior.</p>
+      <div class="dm" data-tex="\Omega = A_1 \cup A_2 \cup A_3, \quad \sum_i \Cb{P(A_i)} = 1"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="L을 세 조각으로 자른 그림"></canvas>
+      <p class="dt">L도 세 조각 <span class="m" data-tex="L \cap A_1">L \cap A_1</span>, <span class="m" data-tex="L \cap A_2">L \cap A_2</span>, <span class="m" data-tex="L \cap A_3">L \cap A_3</span>으로 갈라집니다. 조각끼리 겹치지 않으니 더할 수 있습니다 (axiom iii).</p>
+      <div class="dm" data-tex="P(\Cr{L}) = \sum_i P(\Cr{L} \cap A_i)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="조각마다 폭 × 높이를 적은 그림"></canvas>
+      <p class="dt">조각 하나 = 폭 × 높이 = 곱셈 법칙.</p>
+      <div class="dm" data-tex="P(\Cr{L}) = \sum_i \Cb{P(A_i)}\,\Cr{P(L \mid A_i)}"></div></div>
+  </div>
+  <p class="derive-cap">숫자로: <span class="m" data-tex="0.7 \cdot 0.02 + 0.2 \cdot 0.1 + 0.1 \cdot 0.5 = 0.014 + 0.02 + 0.05 = 0.084">0.7 \cdot 0.02 + 0.2 \cdot 0.1 + 0.1 \cdot 0.5 = 0.014 + 0.02 + 0.05 = 0.084</span>. <span class="m" data-tex="P(L)">P(L)</span>은 날씨마다의 loss 확률에 prior로 weight를 준 평균 (weighted average)입니다. 그래서 늘 가장 작은 값 (0.02)과 가장 큰 값 (0.5) 사이에 있습니다.</p>
+  <div class="eq" data-tex="P(\Cr{L}) = \sum_{i=1}^{n} \Cb{P(A_i)}\,\Cr{P(L \mid A_i)}, \qquad A_1, \ldots, A_n \text{ a partition of } \Omega"></div>
+  <p class="say">쉽게 말하면: 결과의 확률을 바로 모를 때는 '원인이 무엇이었나'로 경우를 나눕니다. 원인마다 '그 원인일 확률 × 그때 결과가 날 확률'을 구해 더하면 됩니다. tree에서는 L로 끝나는 잎을 모두 더하는 것이고, 넓이 그림에서는 빨간 조각을 모두 더하는 것입니다. 이 합이 다음 절 Bayes rule의 분모가 됩니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>위성 link: <span class="m" data-tex="P(L) = 0.014 + 0.02 + 0.05 = 0.084">P(L) = 0.014 + 0.02 + 0.05 = 0.084</span>, <span class="m" data-tex="P(L^c) = 0.916">P(L^c) = 0.916</span>.</li>
+      <li>chip 공급처 세 곳 (물량 50%, 30%, 20%, 불량률 1%, 2%, 5%): <span class="m" data-tex="P(D) = 0.005 + 0.006 + 0.01 = 0.021">P(D) = 0.005 + 0.006 + 0.01 = 0.021</span>.</li>
+      <li>binary channel: 1을 보낼 확률 0.2, bit를 뒤집을 확률 0.1이면 <span class="m" data-tex="P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26">P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26</span> (1이 그대로 오거나, 0이 뒤집히거나).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (Bayes' rule and the law of total probability), <b>B&amp;H 2.7</b> (조건으로 문제 풀기), <b>MIT 6.041SC L2</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: 원인으로 나누고, 곱하고, 더한다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Bayes rule"><span class="no">4</span>Bayes rule: tree를 뒤집기</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet 하나를 잃었습니다. 그때 폭우였을 확률은? '원인 → 결과' 방향으로 주어진 확률로 '결과 → 원인' 방향의 확률을 어떻게 구할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>prior, posterior</dt><dd>관측 전의 확률 <span class="m" data-tex="P(A_i)">P(A_i)</span>와 관측 후의 확률 <span class="m" data-tex="P(A_i \mid L)">P(A_i \mid L)</span>.</dd>
+    <dt>likelihood</dt><dd>원인이 <span class="m" data-tex="A_i">A_i</span>일 때 그 관측이 나올 확률 <span class="m" data-tex="P(L \mid A_i)">P(L \mid A_i)</span>. 원인마다 관측을 얼마나 잘 설명하는지.</dd>
+    <dt>odds</dt><dd>두 확률의 비. posterior odds = likelihood ratio × prior odds.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 3절의 tree (날씨 → loss), 오른쪽은 같은 잎을 '결과 → 원인' 순서로 다시 묶은 tree입니다. 잎의 숫자 (교집합의 확률)는 두 tree에서 똑같습니다.</li>
+      <li>뒤집은 tree의 둘째 가지가 posterior입니다: 잎 ÷ 첫 가지. 아래 막대는 관측한 쪽의 넓이만 모아 길이 1로 늘린 것입니다.</li>
+      <li>관측을 'loss 없음'으로 바꿔 보세요. 폭우의 확률이 0.1에서 0.0546으로 내려갑니다. 3절의 slider와 지역 button도 이 그림에 그대로 이어집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4o"><span>관측</span>
+        <button type="button" data-v="L" aria-pressed="true">packet loss (L)</button>
+        <button type="button" data-v="N" aria-pressed="false">loss 없음 (Lᶜ)</button>
+      </div>
+    </div>
+    <canvas id="cv4" aria-label="원인 → 결과 tree와 뒤집은 tree, posterior 막대"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Bayes rule 유도 띠: 같은 칸을 두 순서로, P(L)로 나누기, 분모는 total probability">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="폭우 ∩ loss 칸을 세로 줄과 가로 줄로 보는 그림"></canvas>
+      <p class="dt">같은 칸 '폭우 ∩ loss'의 확률을 두 순서로 씁니다: 날씨 먼저 (폭 × 높이), 또는 loss 먼저 (P(L) × 그 안의 몫).</p>
+      <div class="dm" data-tex="\Cb{P(A_3)}\,\Cr{P(L \mid A_3)} = P(L)\,\Cg{P(A_3 \mid L)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="loss 조각만 모아 한 막대로 만든 그림"></canvas>
+      <p class="dt">L의 조각만 모아 한 막대로 놓으면 길이는 P(L) = 0.084. 폭우 조각의 몫이 posterior입니다.</p>
+      <div class="dm" data-tex="\Cg{P(A_3 \mid L)} = \frac{\Cb{P(A_3)}\,\Cr{P(L \mid A_3)}}{P(L)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="결과 → 원인 순서의 tree"></canvas>
+      <p class="dt">분모 P(L)은 3절의 law of total probability. 이제 모든 것이 '원인 → 결과' 방향의 숫자로 계산됩니다.</p>
+      <div class="dm" data-tex="\Cg{P(A_k \mid L)} = \frac{P(A_k)\,P(L \mid A_k)}{\sum_i P(A_i)\,P(L \mid A_i)}"></div></div>
+  </div>
+  <p class="derive-cap">숫자로: <span class="m" data-tex="A_3">A₃</span> = 폭우이면 <span class="m" data-tex="P(A_3 \mid L) = 0.05/0.084 = 25/42 \approx 0.5952">P(A_3 \mid L) = 0.05/0.084 = 25/42 \approx 0.5952</span>. prior가 0.1뿐인 폭우가 loss의 원인으로는 가장 그럴듯합니다. loss를 설명하는 정도 (likelihood 0.5)가 맑음 (0.02)의 25배이기 때문입니다.</p>
+  <div class="eq" data-tex="\Cg{P(A_k \mid L)} = \frac{\Cr{P(L \mid A_k)}\,\Cb{P(A_k)}}{P(L)}, \qquad \frac{P(A_3 \mid L)}{P(A_1 \mid L)} = \frac{P(L \mid A_3)}{P(L \mid A_1)} \cdot \frac{P(A_3)}{P(A_1)} = 25 \cdot \frac{1}{7}"></div>
+  <p class="say">쉽게 말하면: Bayes rule은 tree를 뒤집는 계산입니다. 잎 (교집합)의 확률은 어느 순서로 가지를 쳐도 같으니, 결과로 먼저 나눈 tree의 가지 = 잎 ÷ 결과의 확률입니다. posterior는 'prior × likelihood'에 비례합니다. 흔한 원인 (prior가 큼)이거나 결과를 잘 설명하는 원인 (likelihood가 큼)일수록 posterior가 커집니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>위성 link (<span class="m" data-tex="A_1">A₁</span> = 맑음, <span class="m" data-tex="A_2">A₂</span> = 비, <span class="m" data-tex="A_3">A₃</span> = 폭우): <span class="m" data-tex="P(A_1 \mid L) = 0.014/0.084 = 1/6 \approx 0.1667">P(A_1 \mid L) = 0.014/0.084 = 1/6 \approx 0.1667</span>, <span class="m" data-tex="P(A_2 \mid L) = 5/21 \approx 0.2381">P(A_2 \mid L) = 5/21 \approx 0.2381</span>, <span class="m" data-tex="P(A_3 \mid L) = 25/42 \approx 0.5952">P(A_3 \mid L) = 25/42 \approx 0.5952</span> (합 1). loss가 없으면 <span class="m" data-tex="P(A_3 \mid L^c) = 0.05/0.916 \approx 0.0546">P(A_3 \mid L^c) = 0.05/0.916 \approx 0.0546</span>.</li>
+      <li>chip 공급처: 불량 chip이 셋째 공급처 (불량률 5%)에서 왔을 확률 = 0.01/0.021 = 10/21 ≈ 0.4762. 첫째 5/21 ≈ 0.2381, 둘째 6/21 ≈ 0.2857.</li>
+      <li>odds 꼴: likelihood ratio <span class="m" data-tex="0.5/0.02 = 25">0.5/0.02 = 25</span>, prior odds <span class="m" data-tex="0.1/0.7 = 1/7">0.1/0.7 = 1/7</span> → posterior odds <span class="m" data-tex="25/7 \approx 3.5714">25/7 \approx 3.5714</span>. loss가 나면 폭우가 맑음보다 약 3.57배 그럴듯합니다 (0.5952/0.1667).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (Bayes rule과 odds 꼴), <b>B&amp;H 2.6</b> (Coherency of Bayes' rule), <b>MIT 6.041SC L2</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> posterior ∝ prior × likelihood, 분모는 total probability. 잎은 그대로 두고 tree만 뒤집는다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="BSC의 posterior"><span class="no">5</span>Binary symmetric channel: 받은 bit로 보낸 bit 추정</h2>
+  <div class="ask"><p class="tag">질문</p><p>보내는 쪽은 1을 확률 π로 보내고, channel은 bit를 확률 ε으로 뒤집습니다. 1을 받았을 때 정말 1을 보냈을 확률은 얼마일까요? π = 0.2, ε = 0.1이면?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="S">S</span>, <span class="m" data-tex="R">R</span></dt><dd>보낸 bit (sent)와 받은 bit (received).</dd>
+    <dt><span class="m" data-tex="\pi = P(S = 1)">\pi = P(S = 1)</span></dt><dd>prior: 1을 보낼 확률. 0과 1이 반반이 아닌 source가 흔합니다 (압축하지 않은 data, 제어 신호).</dd>
+    <dt><span class="m" data-tex="\varepsilon">\varepsilon</span> (crossover probability)</dt><dd>channel이 bit를 뒤집을 확률. 0 → 1과 1 → 0이 같아서 symmetric입니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽은 channel 그림입니다. 선의 굵기 = 그 길로 가는 확률 (prior × channel), 빨간 선 = 뒤집힘.</li>
+      <li>'▶ 재생'을 누르면 bit가 하나씩 channel을 지나 오른쪽 2 × 2 표 (보낸 bit × 받은 bit)에 쌓입니다. 초록 테두리 열 (R = 1) 안에서 S = 1의 비율이 simulation으로 구한 <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>입니다.</li>
+      <li>몇 천 bit가 지나면 주황 (simulation)이 파란 Bayes 값 9/13 ≈ 0.6923에 붙습니다. π를 0.5로 올리면 1 − ε = 0.9가 되고, π를 ε보다 작게 내리면 0.5 아래로 떨어집니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>π = P(S = 1) <input type="range" id="i5p" min="0.01" max="0.99" step="0.01" value="0.2"><output id="o5p"></output></label>
+      <label>ε <input type="range" id="i5e" min="0" max="0.5" step="0.01" value="0.1"><output id="o5e"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b5p">▶ 재생</button><button type="button" id="b5o">한 번 (100 bit)</button><button type="button" id="b5r">처음으로</button></div>
+    <canvas id="cv5" aria-label="binary symmetric channel 그림과 보낸 bit × 받은 bit 개수 표"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(S = 1 \mid R = 1) = \frac{\Cb{\pi}\,(1 - \Cr{\varepsilon})}{\Cb{\pi}\,(1 - \Cr{\varepsilon}) + (1 - \Cb{\pi})\,\Cr{\varepsilon}}, \qquad P(S = 0 \mid R = 0) = \frac{(1 - \pi)(1 - \varepsilon)}{(1 - \pi)(1 - \varepsilon) + \pi\,\varepsilon}"></div>
+  <p class="say">쉽게 말하면: 1을 받는 길은 둘입니다. 1을 보냈고 그대로 왔거나 (<span class="m" data-tex="\pi(1 - \varepsilon)">\pi(1 - \varepsilon)</span>), 0을 보냈는데 뒤집혔거나 (<span class="m" data-tex="(1 - \pi)\varepsilon">(1 - \pi)\varepsilon</span>). posterior는 첫째 길이 전체에서 차지하는 몫입니다. 1을 드물게 보내는 source라면 (π가 작으면) '뒤집힌 0'이 '그대로 온 1'만큼 많아질 수 있어서, 받은 1을 그대로 믿기 어려워집니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>π = 0.5, ε = 0.1: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.45/0.5 = 0.9 = 1 - \varepsilon">P(S = 1 \mid R = 1) = 0.45/0.5 = 0.9 = 1 - \varepsilon</span>. prior가 반반이면 posterior는 channel만으로 정해집니다.</li>
+      <li>π = 0.2, ε = 0.1: <span class="m" data-tex="P(R = 1) = 0.18 + 0.08 = 0.26">P(R = 1) = 0.18 + 0.08 = 0.26</span>, <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.18/0.26 = 9/13 \approx 0.6923">P(S = 1 \mid R = 1) = 0.18/0.26 = 9/13 \approx 0.6923</span>, <span class="m" data-tex="P(S = 0 \mid R = 0) = 0.72/0.74 = 36/37 \approx 0.9730">P(S = 0 \mid R = 0) = 0.72/0.74 = 36/37 \approx 0.9730</span>.</li>
+      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077">P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077</span>. 1을 받았는데도 0을 보냈을 확률이 더 큽니다 (다음 절).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b>, <b>B&amp;H 2.7</b> (조건으로 문제 풀기), <b>MIT 6.041SC L2</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> 받은 bit를 얼마나 믿을 수 있는지는 channel (ε)과 prior (π) 둘 다로 정해진다: <span class="m" data-tex="P(S=1 \mid R=1) = \pi(1-\varepsilon) / [\pi(1-\varepsilon) + (1-\pi)\varepsilon]">P(S=1 \mid R=1) = \pi(1-\varepsilon) / [\pi(1-\varepsilon) + (1-\pi)\varepsilon]</span>.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="MAP 판정"><span class="no">6</span>MAP 판정: prior가 다를 때</h2>
+  <div class="ask"><p class="tag">질문</p><p>1을 받았지만 1을 보냈을 확률이 0.31뿐이라면, 받는 쪽은 무엇으로 판정해야 할까요? 오류 확률을 가장 작게 하는 규칙은 무엇일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>MAP (maximum a posteriori)</dt><dd>받은 값 r에서 posterior <span class="m" data-tex="P(S = s \mid R = r)">P(S = s \mid R = r)</span>가 가장 큰 s로 판정.</dd>
+    <dt>ML (maximum likelihood)</dt><dd>likelihood <span class="m" data-tex="P(R = r \mid S = s)">P(R = r \mid S = s)</span>가 가장 큰 s. prior가 같으면 MAP과 같고, BSC (ε &lt; 0.5)에서는 '받은 bit 그대로'.</dd>
+    <dt><span class="m" data-tex="P_e">P_e</span></dt><dd>판정이 틀릴 확률 (error probability).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>왼쪽 그래프: 가로축은 prior π, 파란 실선은 <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>, 파란 점선은 <span class="m" data-tex="P(S = 1 \mid R = 0)">P(S = 1 \mid R = 0)</span>. 빨간 0.5 선보다 위면 MAP은 1, 아래면 0으로 판정합니다.</li>
+      <li>그래프를 누르거나 slider로 π를 옮기세요. π &lt; ε인 빨간 띠에서는 1을 받아도 0으로 판정합니다 (π &gt; 1 − ε인 오른쪽 띠에서는 0을 받아도 1).</li>
+      <li>오른쪽은 세 규칙의 오류 확률입니다: 받은 bit 그대로 (ε), 늘 0 (π), MAP. MAP (파랑) = min(π, ε, 1 − π)가 어디서나 가장 아래에 있습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>π = P(S = 1) <input type="range" id="i6p" min="0.01" max="0.99" step="0.01" value="0.1"><output id="o6p"></output></label>
+      <label>ε <input type="range" id="i6e" min="0.01" max="0.5" step="0.01" value="0.2"><output id="o6e"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="prior에 따른 posterior와 MAP 판정 영역, 세 판정 규칙의 오류 확률"></canvas>
+    <div class="read tex" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\hat s_{\text{MAP}}}(r) = \arg\max_{s}\, P(S = s \mid R = r) = \arg\max_{s}\, P(R = r \mid S = s)\,P(S = s), \qquad \text{BSC: } r = 1 \Rightarrow \hat s = 1 \iff \pi > \varepsilon"></div>
+  <div class="eq" data-tex="P_e^{\text{MAP}} = \sum_r \min_s P(S = s,\ R = r) = \min(\pi,\ \varepsilon,\ 1 - \pi) \quad (\varepsilon \le 0.5)"></div>
+  <p class="say">쉽게 말하면: 받은 bit를 보고 '어느 쪽을 보냈을 가능성이 더 큰가'를 고르면 틀릴 확률이 가장 작습니다. prior가 반반이면 그것은 받은 bit 그대로이지만, 한쪽이 아주 드물면 (π &lt; ε) 드문 쪽은 '받아도 믿지 않는' 편이 낫습니다. 그러면 1로는 한 번도 판정하지 않으니 보낸 1은 모두 틀리지만 (<span class="m" data-tex="P_e = \pi">P_e = \pi</span>), 받은 bit를 믿을 때의 오류 (ε)보다 적습니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.3077 \lt 0.5">P(S = 1 \mid R = 1) = 0.3077 \lt 0.5</span> → MAP은 늘 0. 오류 확률은 MAP 0.1, 받은 bit 그대로 0.2.</li>
+      <li>π = 0.2, ε = 0.1: π &gt; ε이라 MAP = 받은 bit 그대로, <span class="m" data-tex="P_e = 0.1">P_e = 0.1</span>.</li>
+      <li>likelihood ratio로: ε = 0.1에서 1을 받으면 <span class="m" data-tex="P(R=1 \mid S=1)/P(R=1 \mid S=0) = 0.9/0.1 = 9">P(R=1 \mid S=1)/P(R=1 \mid S=0) = 0.9/0.1 = 9</span>. MAP은 이것이 <span class="m" data-tex="(1 - \pi)/\pi">(1 - \pi)/\pi</span>보다 크면 1로 판정합니다. π = 0.2이면 기준이 4라 1, π = 0.05이면 기준이 19라 0.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b>, <b>MIT 6.041SC L21</b> (Bayesian statistical inference I: MAP 규칙), 14장 (hypothesis test).</p>
+  <p class="key"><b>기억할 한 줄.</b> MAP = posterior가 큰 쪽. prior가 다르면 받은 bit 그대로가 최선이 아닐 수 있다. BSC에서 <span class="m" data-tex="P_e^{\text{MAP}} = \min(\pi, \varepsilon, 1 - \pi)">P_e^{\text{MAP}} = \min(\pi, \varepsilon, 1 - \pi)</span>.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="검사와 base rate"><span class="no">7</span>검사와 base rate: alarm의 대부분이 false alarm인 이유</h2>
+  <div class="ask"><p class="tag">질문</p><p>불량률 2%인 chip을 자동 검사기로 거릅니다. 검사기는 불량 chip의 90%에 alarm을 내고, 정상 chip의 5%에도 잘못 alarm을 냅니다. alarm이 울린 chip이 정말 불량일 확률은?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>base rate</dt><dd>검사 전의 불량 비율 = prior <span class="m" data-tex="P(D)">P(D)</span>.</dd>
+    <dt>sensitivity</dt><dd>불량을 잡아낼 확률 <span class="m" data-tex="P(\text{alarm} \mid D)">P(\text{alarm} \mid D)</span> (detection probability).</dd>
+    <dt>false alarm rate</dt><dd>정상인데 alarm이 울릴 확률 <span class="m" data-tex="P(\text{alarm} \mid D^c)">P(\text{alarm} \mid D^c)</span> = 1 − specificity.</dd>
+    <dt>true positive, false positive</dt><dd>맞은 alarm (불량)과 틀린 alarm (정상). 놓친 불량은 miss (false negative).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>사각형 하나 = chip 하나, 모두 1000개입니다. 초록 = 불량이고 alarm (true positive), 빨강 = 정상인데 alarm (false alarm), 빨간 테두리 = 불량인데 놓침 (miss), 회색 = 정상이고 조용함.</li>
+      <li>처음 그림은 예상 개수입니다: 불량 20개 → alarm 18개, 정상 980개 → false alarm 49개. alarm 67개 중 진짜 불량은 18개뿐이라 18/67 ≈ 0.2687.</li>
+      <li>'▶ 재생'은 chip을 하나씩 무작위로 만들어 검사하며 칸을 채웁니다. base rate를 0.2%로 낮추면 alarm 대부분이 false alarm이고 (0.0348), 20%로 올리면 0.8182가 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>base rate P(D) <input type="range" id="i7b" min="0.001" max="0.2" step="0.001" value="0.02"><output id="o7b"></output></label>
+      <label>sensitivity <input type="range" id="i7s" min="0.5" max="1" step="0.01" value="0.9"><output id="o7s"></output></label>
+      <label>false alarm rate <input type="range" id="i7f" min="0" max="0.2" step="0.005" value="0.05"><output id="o7f"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b7p">▶ 재생</button><button type="button" id="b7o">한 번 (1000개)</button><button type="button" id="b7r">처음으로</button></div>
+    <canvas id="cv7" aria-label="chip 1000개를 사각형으로 그린 icon array와 alarm 중 불량의 비율"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(D \mid \text{alarm}) = \frac{\Cb{P(D)}\,P(\text{alarm} \mid D)}{\Cb{P(D)}\,P(\text{alarm} \mid D) + (1 - \Cb{P(D)})\,\Cr{P(\text{alarm} \mid D^c)}} = \frac{\Cg{18}}{\Cg{18} + \Cr{49}} \approx 0.2687"></div>
+  <p class="say">쉽게 말하면: 검사가 꽤 정확해도 불량 자체가 드물면 (base rate가 낮으면) alarm의 대부분은 수가 훨씬 많은 정상 chip에서 나옵니다. 정상 980개의 5%인 49개가 불량 20개의 90%인 18개보다 많기 때문입니다. 확률 대신 '1000개 중 몇 개' (natural frequency)로 세면 이 계산이 눈에 보입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>1000개 중: true positive 18, miss 2, false alarm 49, 조용한 정상 931. <span class="m" data-tex="P(D \mid \text{alarm}) = 18/67 \approx 0.2687">P(D \mid \text{alarm}) = 18/67 \approx 0.2687</span>. alarm이 없으면 <span class="m" data-tex="P(D^c \mid \text{quiet}) = 931/933 \approx 0.9979">P(D^c \mid \text{quiet}) = 931/933 \approx 0.9979</span>.</li>
+      <li>base rate 0.2%: 1000개 중 true positive 1.8, false alarm 49.9 → <span class="m" data-tex="1.8/51.7 \approx 0.0348">1.8/51.7 \approx 0.0348</span>. base rate 20%: 180과 40 → <span class="m" data-tex="180/220 \approx 0.8182">180/220 \approx 0.8182</span>.</li>
+      <li>alarm이 울린 chip을 같은 검사로 한 번 더 봅니다 (chip의 상태가 정해지면 두 검사가 independent라고 가정, 3장). prior 0.2687에서 시작하면 두 번째 alarm 뒤의 posterior는 0.8686.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.3</b> (검사 예와 Bayes rule), <b>B&amp;H 2.8</b> (Pitfalls and paradoxes), <b>MIT 6.041SC L2</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> alarm 중 진짜의 비율 = TP / (TP + FP). base rate가 낮으면 false positive가 true positive를 덮는다.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="흔한 함정"><span class="no">8</span>흔한 함정: 거꾸로 읽기와 Simpson paradox</h2>
+  <div class="ask"><p class="tag">질문</p><p>'불량 chip의 90%에서 alarm이 울린다'와 'alarm이 울린 chip의 90%가 불량이다'는 같은 말일까요? 두 decoder를 비교할 때 전체 성공률만 보면 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>거꾸로 읽기</dt><dd><span class="m" data-tex="P(A \mid B)">P(A \mid B)</span>를 <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>로 읽는 실수. 둘은 <span class="m" data-tex="P(A)/P(B)">P(A)/P(B)</span>배 다릅니다.</dd>
+    <dt>Simpson's paradox</dt><dd>조건마다 X가 Y보다 나은데, 합치면 Y가 나아 보이는 현상. 조건의 비율 (weight)이 다를 때 생깁니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'거꾸로 읽기' 화면: 위 줄은 불량 chip 20개 (그중 alarm 18개), 아래 줄은 alarm 67개 (그중 불량 18개)입니다. 분자는 같은 18인데 분모가 다릅니다.</li>
+      <li>'Simpson' 화면: decoder X는 좋은 channel (0.95)과 나쁜 channel (0.60) 모두에서 Y (0.90, 0.55)보다 낫지만, 전체로는 0.67 대 0.83으로 집니다. X를 주로 나쁜 channel에서 시험했기 때문입니다.</li>
+      <li>slider로 X를 좋은 channel에서 시험한 비율을 0.2에서 0.8 (Y와 같은 비율)로 올리면 X의 전체 성공률이 0.88이 되어 다시 Y보다 높아집니다. 전체 성공률 = 조건마다의 성공률의 weighted average (3절).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i8v"><span>화면</span>
+        <button type="button" data-v="inv" aria-pressed="true">거꾸로 읽기</button>
+        <button type="button" data-v="simp" aria-pressed="false">Simpson</button>
+      </div>
+      <label>X의 좋은 channel 비율 <input type="range" id="i8w" min="0" max="1" step="0.05" value="0.2"><output id="o8w"></output></label>
+    </div>
+    <canvas id="cv8" aria-label="같은 분자와 다른 분모를 icon으로 보인 그림과 Simpson paradox 막대"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\frac{P(A \mid B)}{P(B \mid A)} = \frac{P(A)}{P(B)}, \qquad P(\text{succ} \mid X) = \sum_{c} P(\text{succ} \mid X, c)\,\Cv{P(c \mid X)}"></div>
+  <p class="say">쉽게 말하면: conditional probability는 '어느 무리 안에서의 비율'이라, 무리 (조건)를 바꾸면 다른 숫자가 됩니다. 불량 무리 안에서 alarm의 비율 (0.9)과 alarm 무리 안에서 불량의 비율 (0.2687)은 서로 다른 질문의 답입니다. 비율을 합칠 때도 같습니다. 전체 비율은 무리마다의 비율에 무리의 크기로 weight를 준 평균이라, 무리 크기가 다르면 순서가 뒤집힐 수 있습니다. 비교는 같은 조건끼리 합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="P(\text{alarm} \mid D) = 0.9">P(\text{alarm} \mid D) = 0.9</span>이지만 <span class="m" data-tex="P(D \mid \text{alarm}) = 0.2687">P(D \mid \text{alarm}) = 0.2687</span>. 확인: <span class="m" data-tex="0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 = 0.9 \times 0.2985 \approx 0.2687">0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 = 0.9 \times 0.2985 \approx 0.2687</span>.</li>
+      <li>Simpson: decoder X는 좋은 channel 19/20 = 0.95, 나쁜 channel 48/80 = 0.60, 전체 67/100 = 0.67. decoder Y는 72/80 = 0.90, 11/20 = 0.55, 전체 83/100 = 0.83.</li>
+      <li>Y와 같은 비율 (좋은 channel 80%)로 다시 시험하면 X의 전체 = <span class="m" data-tex="0.95 \times 0.8 + 0.60 \times 0.2 = 0.88 \gt 0.83">0.95 \times 0.8 + 0.60 \times 0.2 = 0.88 \gt 0.83</span>. 비교는 같은 weight에서.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 2.8</b> (Pitfalls and paradoxes), <b>B&amp;H 2.4</b>.</p>
+  <p class="key"><b>기억할 한 줄.</b> 먼저 조건 (누구 안에서의 비율인지)을 확인한다. <span class="m" data-tex="P(A \mid B) \ne P(B \mid A)">P(A \mid B) \ne P(B \mid A)</span>, 비율 비교는 같은 weight로.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> 주사위 두 개에서 합이 10 이상이라는 것을 알 때 두 눈이 같을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>조건 B = {(4,6), (5,5), (6,4), (5,6), (6,5), (6,6)}, 6칸.</li>
+      <li>그중 같은 눈은 (5,5), (6,6): <span class="m" data-tex="2/6 = 1/3 \approx 0.3333">2/6 = 1/3 \approx 0.3333</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> chip 12개 중 불량이 2개인 lot에서 3개를 되돌려 놓지 않고 꺼낼 때, 불량이 하나도 없을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>곱셈 법칙: <span class="m" data-tex="\frac{10}{12} \cdot \frac{9}{11} \cdot \frac{8}{10} = \frac{6}{11} \approx 0.5455">\frac{10}{12} \cdot \frac{9}{11} \cdot \frac{8}{10} = \frac{6}{11} \approx 0.5455</span>.</li>
+      <li>확인: <span class="m" data-tex="\binom{10}{3}/\binom{12}{3} = 120/220">\binom{10}{3}/\binom{12}{3} = 120/220</span>, 같은 값.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> π = P(S = 1) = 0.4, ε = 0.05인 BSC에서 <span class="m" data-tex="P(R = 1)">P(R = 1)</span>은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>total probability: 1이 그대로 오거나 0이 뒤집히거나.</li>
+      <li><span class="m" data-tex="0.4 \cdot 0.95 + 0.6 \cdot 0.05 = 0.38 + 0.03 = 0.41">0.4 \cdot 0.95 + 0.6 \cdot 0.05 = 0.38 + 0.03 = 0.41</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> P3의 channel에서 <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>과 <span class="m" data-tex="P(S = 0 \mid R = 0)">P(S = 0 \mid R = 0)</span>은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(S = 1 \mid R = 1) = 0.38/0.41 = 38/41 \approx 0.9268">P(S = 1 \mid R = 1) = 0.38/0.41 = 38/41 \approx 0.9268</span>.</li>
+      <li><span class="m" data-tex="P(R = 0) = 0.59">P(R = 0) = 0.59</span>, <span class="m" data-tex="P(S = 0, R = 0) = 0.6 \cdot 0.95 = 0.57">P(S = 0, R = 0) = 0.6 \cdot 0.95 = 0.57</span> → <span class="m" data-tex="57/59 \approx 0.9661">57/59 \approx 0.9661</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> π = 0.03, ε = 0.05일 때 1을 받으면 MAP은 무엇으로 판정할까요? MAP의 오류 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(S = 1, R = 1) = 0.0285">P(S = 1, R = 1) = 0.0285</span>, <span class="m" data-tex="P(S = 0, R = 1) = 0.0485">P(S = 0, R = 1) = 0.0485</span> → <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.0285/0.077 \approx 0.3701 \lt 0.5">P(S = 1 \mid R = 1) = 0.0285/0.077 \approx 0.3701 \lt 0.5</span> → 0으로 판정.</li>
+      <li>π &lt; ε이라 MAP은 늘 0: <span class="m" data-tex="P_e = \pi = 0.03">P_e = \pi = 0.03</span> (받은 bit를 믿으면 0.05).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> network 침입 감시: session의 0.1%가 공격이고, detector는 공격의 99%와 정상 session의 1%에 alarm을 냅니다. alarm이 울린 session이 공격일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(\text{attack}, \text{alarm}) = 0.001 \times 0.99 = 0.00099">P(\text{attack}, \text{alarm}) = 0.001 \times 0.99 = 0.00099</span>, <span class="m" data-tex="P(\text{normal}, \text{alarm}) = 0.999 \times 0.01 = 0.00999">P(\text{normal}, \text{alarm}) = 0.999 \times 0.01 = 0.00999</span>.</li>
+      <li><span class="m" data-tex="0.00099/0.01098 \approx 0.0902">0.00099/0.01098 \approx 0.0902</span>: alarm 11개 중 하나 정도만 진짜 공격입니다.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> '99% 정확하니까 0.99'라고 답하는 것. base rate 0.1%를 빼먹은 답입니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> <span class="m" data-tex="P(A \mid B) = 0.6">P(A \mid B) = 0.6</span>, <span class="m" data-tex="P(B) = 0.5">P(B) = 0.5</span>, <span class="m" data-tex="P(A) = 0.4">P(A) = 0.4</span>일 때 <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>와 <span class="m" data-tex="P(A \mid B^c)">P(A \mid B^c)</span>는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(A \cap B) = 0.6 \times 0.5 = 0.3">P(A \cap B) = 0.6 \times 0.5 = 0.3</span> → <span class="m" data-tex="P(B \mid A) = 0.3/0.4 = 0.75">P(B \mid A) = 0.3/0.4 = 0.75</span>.</li>
+      <li><span class="m" data-tex="P(A \cap B^c) = 0.4 - 0.3 = 0.1">P(A \cap B^c) = 0.4 - 0.3 = 0.1</span> → <span class="m" data-tex="P(A \mid B^c) = 0.1/0.5 = 0.2">P(A \mid B^c) = 0.1/0.5 = 0.2</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 표에서 conditional probability</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> packet 200개를 보냈습니다. 유선 120개 중 6개, 무선 80개 중 12개를 잃었습니다. (a) 무선 packet을 잃을 확률과 (b) 잃은 packet이 무선이었을 확률을 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) 조건 = 무선 80개: <span class="m" data-tex="12/80 = 0.15">12/80 = 0.15</span> (유선은 <span class="m" data-tex="6/120 = 0.05">6/120 = 0.05</span>).</li>
+      <li>(b) 조건 = 잃은 18개: <span class="m" data-tex="12/18 \approx 0.6667">12/18 \approx 0.6667</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> (a)와 (b)를 같은 값으로 보는 것. 분자는 둘 다 12이지만 분모 (조건)가 80과 18로 다릅니다 (8절).</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: total probability + Bayes</span><span class="chip lvl">★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E2.</b> 기호 a, b, c를 확률 0.5, 0.3, 0.2로 보냅니다. channel은 기호를 0.9의 확률로 그대로 전하고, 나머지 두 기호로 각각 0.05의 확률로 바꿉니다. b를 받았을 때 보낸 기호의 posterior를 모두 구하고, MAP 판정을 적으세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(R = b) = 0.5 \cdot 0.05 + 0.3 \cdot 0.9 + 0.2 \cdot 0.05 = 0.025 + 0.27 + 0.01 = 0.305">P(R = b) = 0.5 \cdot 0.05 + 0.3 \cdot 0.9 + 0.2 \cdot 0.05 = 0.025 + 0.27 + 0.01 = 0.305</span>.</li>
+      <li>posterior: a <span class="m" data-tex="0.025/0.305 = 5/61 \approx 0.0820">0.025/0.305 = 5/61 \approx 0.0820</span>, b <span class="m" data-tex="0.27/0.305 = 54/61 \approx 0.8852">0.27/0.305 = 54/61 \approx 0.8852</span>, c <span class="m" data-tex="0.01/0.305 = 2/61 \approx 0.0328">0.01/0.305 = 2/61 \approx 0.0328</span>.</li>
+      <li>MAP 판정 = b.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MAP 판정 영역</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E3.</b> ε = 0.1인 BSC에서 (a) MAP이 1을 받고도 0으로 판정하는 prior π의 범위는? (b) π = 0.05일 때 <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>, 그리고 MAP과 '받은 bit 그대로'의 오류 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="\pi(1 - \varepsilon) \lt (1 - \pi)\varepsilon \iff \pi \lt \varepsilon = 0.1">\pi(1 - \varepsilon) \lt (1 - \pi)\varepsilon \iff \pi \lt \varepsilon = 0.1</span>.</li>
+      <li>(b) <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.045/(0.045 + 0.095) = 0.045/0.14 \approx 0.3214">P(S = 1 \mid R = 1) = 0.045/(0.045 + 0.095) = 0.045/0.14 \approx 0.3214</span> → MAP은 늘 0.</li>
+      <li><span class="m" data-tex="P_e^{\text{MAP}} = \pi = 0.05">P_e^{\text{MAP}} = \pi = 0.05</span>, 받은 bit 그대로는 <span class="m" data-tex="\varepsilon = 0.1">\varepsilon = 0.1</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 두 번의 검사</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> 불량률 2%인 chip을 검사 1 (불량에 alarm 0.9, 정상에 0.05)로 거르고, alarm이 울린 chip만 검사 2 (불량에 0.95, 정상에 0.02)로 다시 봅니다. chip의 상태가 정해지면 두 검사는 independent입니다. 두 검사 모두 alarm을 낸 chip이 불량일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>1000개 중 불량이고 둘 다 alarm: <span class="m" data-tex="20 \times 0.9 \times 0.95 = 17.1">20 \times 0.9 \times 0.95 = 17.1</span>. 정상이고 둘 다 alarm: <span class="m" data-tex="980 \times 0.05 \times 0.02 = 0.98">980 \times 0.05 \times 0.02 = 0.98</span>.</li>
+      <li><span class="m" data-tex="17.1/(17.1 + 0.98) = 17.1/18.08 \approx 0.9458">17.1/(17.1 + 0.98) = 17.1/18.08 \approx 0.9458</span> (검사 1만으로는 0.2687).</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="0.9 \times 0.95">0.9 \times 0.95</span>를 답으로 쓰는 것. 그것은 <span class="m" data-tex="P(\text{both alarms} \mid D)">P(\text{both alarms} \mid D)</span>이지 <span class="m" data-tex="P(D \mid \text{both alarms})">P(D \mid \text{both alarms})</span>가 아닙니다.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 상태 추정 (Bayes + counting)</span><span class="chip lvl">★★★</span><span class="chip">약 10분</span></p>
+    <p class="q"><b>E5.</b> packet마다 channel은 좋은 상태 G (ε = 0.01, 확률 0.9)이거나 나쁜 상태 B (ε = 0.2, 확률 0.1)이고, packet 안에서는 바뀌지 않습니다. 상태가 정해지면 bit 오류는 서로 independent입니다. 미리 아는 pilot 10 bit 중 오류가 정확히 1개였다면 channel이 B일 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>오류 자리는 10가지 (1장), 한 pattern의 확률은 <span class="m" data-tex="\varepsilon(1 - \varepsilon)^9">\varepsilon(1 - \varepsilon)^9</span>: <span class="m" data-tex="P(1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914">P(1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914</span>, <span class="m" data-tex="P(1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684">P(1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684</span>.</li>
+      <li>Bayes: <span class="m" data-tex="\frac{0.1 \cdot 0.2684}{0.1 \cdot 0.2684 + 0.9 \cdot 0.0914} = \frac{0.02684}{0.02684 + 0.08222} \approx 0.2461">\frac{0.1 \cdot 0.2684}{0.1 \cdot 0.2684 + 0.9 \cdot 0.0914} = \frac{0.02684}{0.02684 + 0.08222} \approx 0.2461</span>.</li>
+      <li>오류 1개라는 관측이 B의 확률을 0.1에서 0.2461로 올렸습니다.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: odds와 설계 조건</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E6.</b> 7절의 검사 (sensitivity 0.9, false alarm rate 0.05, base rate 0.02)를 odds로 다시 풀고, <span class="m" data-tex="P(D \mid \text{alarm}) \ge 0.9">P(D \mid \text{alarm}) \ge 0.9</span>가 되려면 false alarm rate를 얼마까지 낮춰야 하는지 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>likelihood ratio <span class="m" data-tex="= 0.9/0.05 = 18">= 0.9/0.05 = 18</span>, prior odds <span class="m" data-tex="= 0.02/0.98 = 1/49 \approx 0.0204">= 0.02/0.98 = 1/49 \approx 0.0204</span> → posterior odds <span class="m" data-tex="= 18/49 \approx 0.3673">= 18/49 \approx 0.3673</span> → <span class="m" data-tex="P = 0.3673/1.3673 \approx 0.2687">P = 0.3673/1.3673 \approx 0.2687</span>.</li>
+      <li><span class="m" data-tex="P \ge 0.9">P \ge 0.9</span> ⇔ posterior odds ≥ 9 ⇔ <span class="m" data-tex="\frac{0.9}{f} \cdot \frac{1}{49} \ge 9">\frac{0.9}{f} \cdot \frac{1}{49} \ge 9</span> ⇔ <span class="m" data-tex="f \le 0.9/441 \approx 0.0020408">f \le 0.9/441 \approx 0.0020408</span>.</li>
+      <li>즉 false alarm rate를 약 0.204% (정상 chip 1000개 중 2개 정도)까지 낮춰야 합니다.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch02_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">세어서 구하는 conditional probability</b> 주사위 두 개의 36칸에서 조건 B 안의 칸만 남기고 다시 셉니다.</p>
+    <div class="codebox"><pre>from itertools import product
+from fractions import Fraction
+omega = list(product(range(1, 7), repeat=2))
+B = [w for w in omega if sum(w) >= 9]            # 조건: 합 ≥ 9
+AB = [w for w in B if w[0] == 6]                 # A ∩ B: 첫째 = 6
+print(len(B), len(AB), Fraction(len(AB), len(B)))
+print(Fraction(sum(1 for w in omega if w[0] == 6), len(omega)))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">10 4 2/5
+1/6</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">BSC simulation과 Bayes</b> bit 100,000개를 channel에 통과시키고, 1을 받은 경우만 골라 그중 1을 보낸 비율을 Bayes 값과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(2)
+n, pi, eps = 100_000, 0.2, 0.1
+s = rng.random(n) &lt; pi                 # 보낸 bit가 1
+flip = rng.random(n) &lt; eps             # channel이 뒤집음
+r = s ^ flip                           # 받은 bit
+print(round(pi * (1 - eps) / (pi * (1 - eps) + (1 - pi) * eps), 4))
+print(r.sum(), round(s[r].mean(), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.6923
+25900 0.6938</p><p>첫 줄은 Bayes 값 9/13, 둘째 줄은 1을 받은 횟수 (expected value 26,000)와 그중 1을 보낸 비율입니다. simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 2로 위의 값.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">검사의 posterior와 base rate</b> base rate만 바꿔 posterior를 비교하고, 같은 검사를 두 번 거친 posterior를 구합니다.</p>
+    <div class="codebox"><pre>def posterior(b, s, f):
+    return b * s / (b * s + (1 - b) * f)
+for b in [0.002, 0.02, 0.2]:
+    print(b, round(posterior(b, 0.9, 0.05), 4))
+p1 = posterior(0.02, 0.9, 0.05)
+print(round(p1, 4), round(posterior(p1, 0.9, 0.05), 4))   # 두 번째 검사</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.002 0.0348
+0.02 0.2687
+0.2 0.8182
+0.2687 0.8686</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>조건 B = 새 sample space; <span class="m" data-tex="P(A \mid B) = P(A \cap B)/P(B)">P(A \mid B) = P(A \cap B)/P(B)</span>.</td></tr>
+      <tr><td class="num">2</td><td>곱셈 법칙: <span class="m" data-tex="P(A \cap B) = P(A)\,P(B \mid A)">P(A \cap B) = P(A)\,P(B \mid A)</span>, 단계마다 이어서 곱한다.</td></tr>
+      <tr><td class="num">3</td><td><span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: 원인으로 나눠서 더한다.</td></tr>
+      <tr><td class="num">4</td><td>Bayes: posterior ∝ prior × likelihood; tree를 뒤집는다.</td></tr>
+      <tr><td class="num">5</td><td>BSC: <span class="m" data-tex="P(S=1 \mid R=1) = \pi(1-\varepsilon)/[\pi(1-\varepsilon) + (1-\pi)\varepsilon]">P(S=1 \mid R=1) = \pi(1-\varepsilon)/[\pi(1-\varepsilon) + (1-\pi)\varepsilon]</span>.</td></tr>
+      <tr><td class="num">6</td><td>MAP = posterior가 큰 쪽; BSC에서 <span class="m" data-tex="P_e = \min(\pi, \varepsilon, 1-\pi)">P_e = \min(\pi, \varepsilon, 1-\pi)</span>.</td></tr>
+      <tr><td class="num">7</td><td>base rate가 낮으면 alarm의 대부분은 false alarm: 18/(18 + 49).</td></tr>
+      <tr><td class="num">8</td><td><span class="m" data-tex="P(A \mid B) \ne P(B \mid A)">P(A \mid B) \ne P(B \mid A)</span>; 비율은 같은 weight로 비교 (Simpson).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>P(A | B)</td><td>conditional probability</td><td>B를 알 때 A의 확률</td></tr>
+      <tr><td>P(A) P(B | A)</td><td>multiplication rule</td><td>교집합 = 단계마다의 곱</td></tr>
+      <tr><td><span class="m" data-tex="A_1">A₁</span>, …, Aₙ</td><td>partition</td><td>겹치지 않고 Ω를 덮는 원인 목록</td></tr>
+      <tr><td>Σ P(Aᵢ) P(L | Aᵢ)</td><td>law of total probability</td><td>원인마다 곱해서 더하기</td></tr>
+      <tr><td>P(Aᵢ | L)</td><td>Bayes' rule, posterior</td><td>관측 뒤의 원인 확률</td></tr>
+      <tr><td>P(Aᵢ)</td><td>prior</td><td>관측 전의 확률</td></tr>
+      <tr><td>P(L | Aᵢ)</td><td>likelihood</td><td>원인이 관측을 설명하는 정도</td></tr>
+      <tr><td>odds</td><td>odds, likelihood ratio</td><td>확률의 비, posterior odds = LR × prior odds</td></tr>
+      <tr><td>BSC, ε</td><td>binary symmetric channel, crossover probability</td><td>bit를 ε으로 뒤집는 channel</td></tr>
+      <tr><td>MAP, ML</td><td>maximum a posteriori, maximum likelihood</td><td>posterior / likelihood가 큰 쪽으로 판정</td></tr>
+      <tr><td><span class="m" data-tex="P_e">P_e</span></td><td>error probability</td><td>판정이 틀릴 확률</td></tr>
+      <tr><td>base rate</td><td>base rate (prevalence)</td><td>검사 전의 비율 = prior</td></tr>
+      <tr><td>TP, FP</td><td>true positive, false positive (false alarm)</td><td>맞은 alarm, 틀린 alarm</td></tr>
+      <tr><td>Simpson</td><td>Simpson's paradox</td><td>weight가 달라 합치면 순서가 뒤집힘</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 3장 independence와 sequential experiment. 정보가 확률을 바꾸지 않는 경우 (<span class="m" data-tex="P(A \mid B) = P(A)">P(A \mid B) = P(A)</span>)를 independence라 하고, 그것으로 여러 단계 실험, 부품의 reliability, repetition code를 계산합니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch02.js"></script>
+</body>
+</html>

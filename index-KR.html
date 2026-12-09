@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Engineering Probability · 차례</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="0" data-base="index">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 차례</p>
+  <h1>Probability를 그림으로</h1>
+  <p class="lead">전자·컴퓨터 공학과의 probability 과목을 15장짜리 책으로 만든 공부 page입니다. 다루는 주제는 University of Maryland의 ENEE 324 (Engineering Probability) 강의 소개 page에 있는 topic 18개와 catalog 설명 끝의 random process 입문 (correlation function, spectral density, linear system)을 15주로 나눈 것입니다. 원칙은 세 가지입니다: <b>그림이 먼저</b> (event는 sample space 위의 점 묶음, 확률은 넓이, distribution은 막대와 곡선), <b>움직이는 그림</b> (simulation을 재생하면 histogram이 쌓이며 이론 곡선에 다가가는 모습을 봅니다), 그리고 <b>식은 개념에서 유도</b> (번호 붙은 단계 그림과 같은 색으로 칠한 식). 예제는 공학, 특히 EE 쪽으로 골랐습니다: bit 오류, channel, packet 도착, thermal·shot noise, SNR, filter. 장마다 질문 → 그림 → 유도 → 쉽게 말하면 → 계산 예제 → 연습 문제 → 시험 대비 문제 → Python 실습 순서입니다.</p>
+  <div class="stage mapstage" id="homeMap"></div>
+</header>
+
+<section id="plan">
+  <h2 data-short="15장 계획"><span class="no">§</span>15장 계획</h2>
+  <p class="note">장 이름을 누르면 다루는 것, 목표, 주와 더 읽을 곳, Python 실습, 절과 그림 목록이 펼쳐집니다.</p>
+  <div class="ctl"><button id="toggleAll" type="button">모두 펼치기</button></div>
+  <div class="plan" id="planList"></div>
+</section>
+
+<section id="umd">
+  <h2 data-short="ENEE 324 주제와 장"><span class="no">§</span>UMD ENEE 324 주제와 장</h2>
+  <p>ENEE 324 강의 소개 page의 topic 목록 (2026-12-08 읽음)을 줄마다 어느 장에서 다루는지 적었습니다. 그 page는 교과서를 적지 않아, 더 읽을 곳은 2026년 가을 반 (A. Barg 교수)의 교과서 <i>Introduction to Probability</i> 2판 (Blitzstein &amp; Hwang; 표의 B&amp;H, 절 번호는 출판사 차례의 순서)과 MIT OpenCourseWare 6.041SC (Bertsekas &amp; Tsitsiklis 교과서를 쓰는 공개 강의) 강의 번호로 적었습니다. 예전 반 (2011, J. Z. Simon 교수)은 EE용 교과서 Yates &amp; Goodman, <i>Probability and Stochastic Processes</i>와 MATLAB을 썼고, 끝에 engineering statistics와 random process를 다뤘습니다 (14–15장).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ENEE 324 주제</th><th>장</th><th>B&amp;H</th><th>MIT 6.041SC</th></tr></thead>
+    <tbody>
+      <tr><td>Sample space and events · Axioms of probability · Computing probabilities</td><td>1</td><td>1.1–1.6</td><td>L1, L4</td></tr>
+      <tr><td>Conditional probability and independence (conditioning, Bayes' rule)</td><td>2</td><td>2.1–2.4, 2.6–2.8</td><td>L2</td></tr>
+      <tr><td>Conditional probability and independence (independence) · Sequential experiments</td><td>3</td><td>2.5, 2.7</td><td>L3</td></tr>
+      <tr><td>Random variables · Some important random variables (discrete)</td><td>4</td><td>3.1–3.9, 4.3</td><td>L5–6</td></tr>
+      <tr><td>Functions of a random variable and expected value (expectation, variance)</td><td>5</td><td>4.1–4.6</td><td>L5–6</td></tr>
+      <tr><td>Some important random variables (Poisson) · noise (shot noise)</td><td>6</td><td>4.7–4.8, 5.6, 13.1–13.2</td><td>L14–15</td></tr>
+      <tr><td>Some important random variables (continuous: uniform, exponential)</td><td>7</td><td>5.1–5.3, 5.5, 5.7</td><td>L8</td></tr>
+      <tr><td>Some important random variables (Gaussian) · digital communications</td><td>8</td><td>5.4</td><td>L8</td></tr>
+      <tr><td>Functions of a random variable · Moment generating functions</td><td>9</td><td>3.7, 6.1–6.6, 8.1</td><td>L10–11</td></tr>
+      <tr><td>Multiple random variables · Joint, marginal and conditional probability distributions</td><td>10</td><td>7.1–7.2</td><td>L7, L9</td></tr>
+      <tr><td>Covariance, correlation matrices</td><td>11</td><td>7.3, 7.5</td><td>L11</td></tr>
+      <tr><td>Conditional expectation · estimation</td><td>12</td><td>9.1–9.6, 7.3, 7.5</td><td>L12, L21–22</td></tr>
+      <tr><td>Functions of multiple random variables · Sums of independent random variables · Central limit theorem</td><td>13</td><td>6.3–6.6, 8.2, 10.1–10.3, 4.8</td><td>L11, L19–20</td></tr>
+      <tr><td>Sample mean · Introduction to parameter estimation via sample mean, confidence intervals</td><td>14</td><td>6.3, 10.4</td><td>L21–25</td></tr>
+      <tr><td>(catalog) Introduction to random processes: correlation functions, spectral densities, linear systems; noise, filtering</td><td>15</td><td>11.1–11.3, 13.1</td><td>L13–18</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="pattern">
+  <h2 data-short="한 절을 읽는 법"><span class="no">§</span>한 절을 읽는 법</h2>
+  <div class="cmp">
+    <div><h4>① 질문</h4><p>이 절이 답하는 물음 하나.</p></div>
+    <div><h4>② 그림</h4><p>점을 고르고, slider를 움직이고, simulation을 재생합니다. '해 볼 것' 목록을 따라가세요.</p></div>
+    <div><h4>③ 유도 띠</h4><p>식이 나오는 길을 ①②③ 단계 그림으로. 단계마다의 식 조각이 큰 식에서 같은 색입니다.</p></div>
+    <div><h4>④ 쉽게 말하면</h4><p>식을 문장으로 다시 읽습니다.</p></div>
+    <div><h4>⑤ 계산 예제</h4><p>숫자를 넣은 계산. 모든 숫자는 <code>tools/chNN_numbers.py</code> (Python, SciPy)로 다시 계산했습니다.</p></div>
+    <div><h4>⑥ 기억할 한 줄</h4><p>절의 결론. 장 끝의 정리에 다시 모읍니다.</p></div>
+  </div>
+  <p class="note">색 약속 (모든 장): 이론값 (PMF·PDF·계산한 확률)은 파랑, simulation과 측정 data (histogram, 표본)는 주황, 지금 구하는 event의 넓이는 초록, 오류·꼬리·판정 threshold는 빨강, 평균·추정값은 보라입니다. 두 event를 함께 그릴 때는 A가 주황, B가 초록입니다. 그림 아래 글에 같은 이름을 적어 색만으로 구별하지 않게 했습니다.</p>
+</section>
+
+<section id="howto">
+  <h2 data-short="page 쓰는 법"><span class="no">§</span>page 쓰는 법</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>하려는 것</th><th>방법</th></tr></thead>
+    <tbody>
+      <tr><td>simulation 돌리기</td><td>'▶ 재생'을 누르면 sample이 하나씩 쌓이고, '❚❚ 멈춤'으로 멈춥니다. '한 번'은 한 걸음, '처음으로'는 비웁니다. 그림이 화면에서 벗어나면 저절로 쉽니다.</td></tr>
+      <tr><td>점·칸 고르기</td><td>sample space의 점이나 칸을 누르거나 끕니다 (손가락도 됨).</td></tr>
+      <tr><td>움직임 줄이기</td><td>기기에서 '동작 줄이기'를 켜면 그림이 저절로 움직이지 않습니다. 재생 button을 누를 때만 움직입니다.</td></tr>
+      <tr><td>언어 바꾸기</td><td>왼쪽 메뉴 맨 위의 English / 한국어 button.</td></tr>
+      <tr><td>연습 문제 풀이</td><td>문제 아래 '풀이 보기'를 누릅니다. 먼저 풀어 보고 여세요.</td></tr>
+      <tr><td>Python 실습</td><td>code 상자의 '복사' button으로 Python (numpy, scipy, matplotlib)에 붙여 넣습니다. 예상 결과는 code 아래에 있고, 이 Mac에서 직접 돌려 확인했습니다.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">그림은 모두 새로 그렸습니다. 교과서나 web의 그림은 복사하지 않았습니다. 기호: random variable은 대문자 (X), 그 값은 소문자 (x); <span class="m" data-tex="P(A)">P(A)</span>, <span class="m" data-tex="p_X(k)">p_X(k)</span> (PMF), <span class="m" data-tex="f_X(x)">f_X(x)</span> (PDF), <span class="m" data-tex="F_X(x)">F_X(x)</span> (CDF), <span class="m" data-tex="E[X]">E[X]</span>, <span class="m" data-tex="\mathrm{Var}(X)">\mathrm{Var}(X)</span>.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

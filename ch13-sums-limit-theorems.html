@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 13 · Sums, the Law of Large Numbers and the CLT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="13" data-base="ch13-sums-limit-theorems">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 13 · PART III · WEEK 13</p>
+  <h1>Sums of Random Variables, the Law of Large Numbers and the CLT</h1>
+  <p class="topic">The PMF and PDF of a sum as a convolution (two dice → triangle → three dice), the MGF of an independent sum as a product of MGFs, the Markov and Chebyshev inequalities, the sample mean and the weak law of large numbers, the central limit theorem, how a sum of many noises becomes Gaussian and the tails of the Gaussian approximation, raising SNR by averaging N readings</p>
+  <p class="lead">Many engineering quantities are sums of random variables: packet delays, the noise in a received signal, the average of measurements. This chapter finds the distribution of a sum directly by convolution (the flip-and-slide picture in which two dice make a triangle) and quickly through MGFs. Then it checks with moving simulations how small a tail must be when only the mean and variance are known (Markov, Chebyshev), why the sample mean settles on the true value (the law of large numbers), and why the shape of a sum always heads for the Gaussian (the central limit theorem). The final application: averaging N readings of a DC level in noise raises the SNR N times.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 13 map" style="font-family: var(--sans);">
+      <defs><marker id="m13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">The distribution of a sum, and tails</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Σ <tspan font-style="italic">p</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(k) </tspan><tspan font-style="italic">p</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(s − k)</tspan></text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Convolving PMFs</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">∫ <tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(x) </tspan><tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(z − x) dx</tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Convolving PDFs</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(s) · </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(s)</tspan></text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ MGFs multiply</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">P(|X − μ| ≥ a) ≤ σ²/a²</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Markov, Chebyshev</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Large n</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">sample mean → μ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Law of large numbers</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">(S − nμ)/(σ√n) → N(0, 1)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Central limit theorem</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">tails of bit-error counts</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Limits of the CLT</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">average N → SNR × N</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Application: SNR</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m13a)"/><path d="M376 81H394" marker-end="url(#m13a)"/><path d="M566 81H592" marker-end="url(#m13a)"/><path d="M186 173H204" marker-end="url(#m13a)"/><path d="M376 173H394" marker-end="url(#m13a)"/><path d="M566 173H592" marker-end="url(#m13a)"/><path d="M679 110V124H150V142" stroke-dasharray="3 3" marker-end="url(#m13a)"/></g>
+      <text x="162" y="138" font-size="10.5" fill="var(--muted)">Chebyshev proves the LLN</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Convolving PMFs"><span class="no">1</span>The PMF of a sum: convolution</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Why does the sum of two fair dice come out 7 most often, and what shape does the sum of three take? How do we compute the PMF of a sum directly from the two PMFs?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="S = X + Y">S = X + Y</span></dt><dd>The sum of two independent random variables.</dd>
+    <dt>convolution <span class="m" data-tex="p_X * p_Y">p_X * p_Y</span></dt><dd><span class="m" data-tex="(p_X * p_Y)(s) = \sum_k p_X(k)\,p_Y(s - k)">(p_X * p_Y)(s) = \sum_k p_X(k)\,p_Y(s - k)</span>: the probabilities of all pairs that add up to s, summed.</dd>
+    <dt>flip-and-slide</dt><dd>The recipe: flip <span class="m" data-tex="p_Y">p_Y</span> left to right, slide it by s, multiply where it overlaps <span class="m" data-tex="p_X">p_X</span>, and add.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>In the top panel the blue bars are <span class="m" data-tex="p_X(k)">p_X(k)</span> and the orange outlined bars are <span class="m" data-tex="p_Y(s - k)">p_Y(s - k)</span>, flipped and slid by s. Adding the products where they overlap (green bands) gives the bar <span class="m" data-tex="p_S(s)">p_S(s)</span> in the bottom panel.</li>
+      <li>Press '▶ Play' and s steps up one at a time, adding one bar at a time below. For two dice the number of overlapping cells is 1, 2, …, 6, …, 1, hence the triangle.</li>
+      <li>'Three dice' convolves that triangle with one more die: the corners round off toward a bell. 'Bit errors' shows that Bin(4, 0.3) plus Bin(3, 0.3) is Bin(7, 0.3).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1c"><span>Sum</span>
+        <button type="button" data-v="d2" aria-pressed="true">two dice</button>
+        <button type="button" data-v="d3" aria-pressed="false">three dice</button>
+        <button type="button" data-v="bin" aria-pressed="false">bit errors (binomial)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>s <input type="range" id="i1s" min="2" max="12" step="1" value="7"><output id="o1s"></output></label>
+      <button type="button" id="b1p">▶ Play</button><button type="button" id="b1r">Reset</button>
+    </div>
+    <canvas id="cv1" aria-label="p_X and the flipped, slid p_Y where they overlap, and the PMF of the sum built bar by bar"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Convolution derivation strip: the cells with sum s, one cell's probability, summing along the diagonal">
+    <div class="dstep"><span class="dn">1</span><canvas id="d1a" aria-label="The diagonal of sum 7 among the 36 cells of two dice"></canvas>
+      <p class="dt">The outcomes with sum s have the form (k, s − k): one diagonal of the 36-cell grid (6 cells for s = 7).</p>
+      <div class="dm" data-tex="\{S = s\} = \bigcup_k \{X = k,\ Y = s - k\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d1b" aria-label="One cell's probability is the product of the two PMFs"></canvas>
+      <p class="dt">Because X and Y are independent, one cell's probability is the product of the two PMFs (1/6 × 1/6 for dice).</p>
+      <div class="dm" data-tex="P(X = k,\ Y = s - k) = \Cb{p_X(k)}\,\Co{p_Y(s - k)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="Summing each diagonal gives the triangular PMF"></canvas>
+      <p class="dt">Summing along the diagonal gives <span class="m" data-tex="p_S(s)">p_S(s)</span>: 6/36 at s = 7. The diagonals have lengths 1, 2, …, 6, …, 1, hence the triangle.</p>
+      <div class="dm" data-tex="p_S(s) = \sum_k \Cb{p_X(k)}\,\Co{p_Y(s - k)}"></div></div>
+  </div>
+  <p class="derive-cap">The mean and variance come out without any convolution: <span class="m" data-tex="E[X + Y] = E[X] + E[Y]">E[X + Y] = E[X] + E[Y]</span> always, and <span class="m" data-tex="\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)">\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)</span> when independent (or uncorrelated). One die has mean 3.5 and variance 35/12, so the sum of three has mean 10.5 and variance 35/4 = 8.75.</p>
+  <div class="eq" data-tex="p_{X+Y}(s) = \sum_k p_X(k)\, p_Y(s - k) = (p_X * p_Y)(s), \qquad E[X + Y] = E[X] + E[Y], \quad \mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y)"></div>
+  <p class="say">In words: the ways to reach the sum s are 'X is k and Y is s − k' for every k. Multiply each way's probabilities (independence) and add the ways. In pictures, flip one PMF, slide it along and count the overlap. For dice the overlap grows from 1 to 6 cells and shrinks back as s moves, giving a triangle; one more convolution rounds the corners. That sums become bell-shaped the more you add is the central limit theorem of section 6.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Two dice: <span class="m" data-tex="p_S(s) = (6 - |s - 7|)/36">p_S(s) = (6 - |s - 7|)/36</span>. <span class="m" data-tex="p_S(7) = 6/36 = 0.1667">p_S(7) = 6/36 = 0.1667</span>, <span class="m" data-tex="p_S(2) = 1/36 = 0.0278">p_S(2) = 1/36 = 0.0278</span>, <span class="m" data-tex="P(S = 9) = 4/36 = 0.1111">P(S = 9) = 4/36 = 0.1111</span>.</li>
+      <li>Three dice (216 cells): the most frequent sums are 10 and 11, with 27/216 = 0.125 each, and a sum of 3 has 1/216 = 0.0046. The counts run 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, ….</li>
+      <li>Bit errors: the total errors of a 4-bit block and a 3-bit block (p = 0.3). The convolution gives <span class="m" data-tex="P(S = 2) = 0.3177">P(S = 2) = 0.3177</span>, the same as <span class="m" data-tex="\mathrm{Bin}(7, 0.3)">\mathrm{Bin}(7, 0.3)</span>: <span class="m" data-tex="\binom{7}{2}0.3^2\,0.7^5 = 21 \cdot 0.09 \cdot 0.16807 = 0.3177">\binom{7}{2}0.3^2\,0.7^5 = 21 \cdot 0.09 \cdot 0.16807 = 0.3177</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.2</b> (Convolutions), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>One line to remember.</b> The PMF of an independent sum is the convolution of the two PMFs: flip one, slide it, and add the products where they overlap.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Convolving PDFs"><span class="no">2</span>The PDF of a sum: flip, slide, overlap area</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>What does the PDF look like when two uniform errors add? What about the total processing time of two packets (exponential)? Or an ADC's quantization noise plus thermal noise?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="f_{X+Y}(z)">f_{X+Y}(z)</span></dt><dd><span class="m" data-tex="\int f_X(x)\,f_Y(z - x)\,dx">\int f_X(x)\,f_Y(z - x)\,dx</span>: the area under the product of <span class="m" data-tex="f_X">f_X</span> and <span class="m" data-tex="f_Y">f_Y</span> flipped and slid by z.</dd>
+    <dt>quantization noise</dt><dd>The error when an ADC rounds to steps of Δ, usually modelled as <span class="m" data-tex="U(-\Delta/2, \Delta/2)">U(-\Delta/2, \Delta/2)</span> (chapter 7).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>In the top panel, blue is <span class="m" data-tex="f_X(x)">f_X(x)</span>, orange is <span class="m" data-tex="f_Y(z - x)">f_Y(z - x)</span> flipped and slid by z, and the green area is their product. That green area is the height of the curve <span class="m" data-tex="f_Z(z)">f_Z(z)</span> in the bottom panel (green dot).</li>
+      <li>Move the slider z or drag on the bottom panel. For two uniforms the overlap length grows and shrinks with z, giving a triangle.</li>
+      <li>'uniform + Gaussian' is quantization noise (width 1) plus thermal noise (standard deviation 0.2): the square PDF's corners are rounded over the Gaussian's width.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2c"><span>Sum</span>
+        <button type="button" data-v="uu" aria-pressed="true">uniform + uniform</button>
+        <button type="button" data-v="ee" aria-pressed="false">exponential + exponential</button>
+        <button type="button" data-v="ug" aria-pressed="false">uniform + Gaussian</button>
+      </div>
+      <label>z <input type="range" id="i2z" min="-0.5" max="2.5" step="0.01" value="0.7"><output id="o2z"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="The area of the product of f_X and the flipped, slid f_Y, and the PDF f_Z of the sum"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{X+Y}(z) = \int_{-\infty}^{\infty} \Cb{f_X(x)}\, \Co{f_Y(z - x)}\, dx; \qquad U(0,1) + U(0,1):\ f(z) = \begin{cases} z & 0 \le z \le 1 \\ 2 - z & 1 \le z \le 2 \end{cases}, \qquad \mathrm{Exp}(\lambda) + \mathrm{Exp}(\lambda):\ f(z) = \lambda^2 z\, e^{-\lambda z}"></div>
+  <p class="say">In words: it is the PMF sum turned into an integral. The probability that Z is near z adds 'X near x and Y near z − x' over all x, which is the overlap area with the flipped, slid curve. Two uniforms give a triangle; two exponentials give a curve that starts at 0 and peaks at z = 1/λ (an Erlang). Adding two noises always gives a PDF smoother and wider than either (the variances add).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Sum of two U(0, 1): <span class="m" data-tex="f_Z(0.7) = 0.7">f_Z(0.7) = 0.7</span>, the peak <span class="m" data-tex="f_Z(1) = 1">f_Z(1) = 1</span>, and <span class="m" data-tex="P(Z \le 0.5) = \tfrac12 \cdot 0.5^2 = 0.125">P(Z \le 0.5) = \tfrac12 \cdot 0.5^2 = 0.125</span> (a triangle's area).</li>
+      <li>Processing time of two packets (each Exp(1), mean 1 ms): <span class="m" data-tex="f_Z(z) = z e^{-z}">f_Z(z) = z e^{-z}</span>, peaking at z = 1 with 0.3679; <span class="m" data-tex="P(Z &gt; 3) = 4e^{-3} = 0.1991">P(Z &gt; 3) = 4e^{-3} = 0.1991</span>; mean 2, variance 2.</li>
+      <li>Quantization noise <span class="m" data-tex="U(-0.5, 0.5)">U(-0.5, 0.5)</span> + thermal noise <span class="m" data-tex="\mathcal N(0, 0.2^2)">\mathcal N(0, 0.2^2)</span>: <span class="m" data-tex="f_Z(z) = \Phi\big(\tfrac{z + 0.5}{0.2}\big) - \Phi\big(\tfrac{z - 0.5}{0.2}\big)">f_Z(z) = \Phi\big(\tfrac{z + 0.5}{0.2}\big) - \Phi\big(\tfrac{z - 0.5}{0.2}\big)</span>, so <span class="m" data-tex="f_Z(0) = \Phi(2.5) - \Phi(-2.5) = 0.9876">f_Z(0) = \Phi(2.5) - \Phi(-2.5) = 0.9876</span> and <span class="m" data-tex="f_Z(0.5) = 0.5">f_Z(0.5) = 0.5</span> (half height at the edge); variance 1/12 + 0.04 = 0.1233.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 8.2</b> (Convolutions), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>One line to remember.</b> The same for PDFs: flip <span class="m" data-tex="f_Y">f_Y</span>, slide it by z, and the area of its product with <span class="m" data-tex="f_X">f_X</span> is <span class="m" data-tex="f_Z(z)">f_Z(z)</span>.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="MGFs multiply"><span class="no">3</span>The MGF of an independent sum is a product</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Can we find the distribution of an independent sum without convolving n times? For example, why is the number of bit errors in a packet (a sum of n Bernoullis) binomial, and why is the sum of two Poissons Poisson again?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="M_X(s)">M_X(s)</span></dt><dd>The MGF <span class="m" data-tex="E[e^{sX}]">E[e^{sX}]</span> (chapter 9); its derivatives near s = 0 are the moments.</dd>
+    <dt><span class="m" data-tex="\ln M_X(s)">\ln M_X(s)</span></dt><dd>The log of the MGF. For an independent sum the product becomes a sum, so the graph gets n times taller; its slope at s = 0 is the mean and its curvature the variance.</dd>
+    <dt>uniqueness</dt><dd>If two MGFs agree near 0, the distributions are equal, so the shape of the MGF names the distribution.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a distribution and move n. On the left is <span class="m" data-tex="\ln M(s)">\ln M(s)</span>: the blue dashed curve is one term, the violet curve the sum <span class="m" data-tex="S_n">S_n</span> (n times taller).</li>
+      <li>On the right, green is the PMF or PDF convolved n times, and the blue dots or dashed curve are the named distribution the MGF points to (binomial, Poisson, Erlang, Gaussian). The two coincide.</li>
+      <li>Look at the exponential: n = 1 is highest at 0, but as n grows the hump moves right and becomes nearly symmetric (the CLT of section 6).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3d"><span>One term</span>
+        <button type="button" data-v="bern" aria-pressed="true">Bernoulli (0.3)</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson (1.5)</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (1)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian N(1, 1)</button>
+      </div>
+      <label>n <input type="range" id="i3n" min="1" max="10" step="1" value="5"><output id="o3n"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="ln MGF of one term and of the sum of n, and the n-fold convolution against the named distribution"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="M_{X+Y}(s) = E\big[e^{sX} e^{sY}\big] = E[e^{sX}]\,E[e^{sY}] = M_X(s)\, M_Y(s) \quad (\text{independent})"></div>
+  <div class="tbl"><table>
+    <thead><tr><th>One term</th><th>MGF of one term</th><th>MGF of the sum of n</th><th>Distribution of the sum</th></tr></thead>
+    <tbody>
+      <tr><td>Bernoulli(p)</td><td><span class="m" data-tex="1 - p + pe^s">1 - p + pe^s</span></td><td><span class="m" data-tex="(1 - p + pe^s)^n">(1 - p + pe^s)^n</span></td><td><span class="m" data-tex="\mathrm{Bin}(n, p)">\mathrm{Bin}(n, p)</span></td></tr>
+      <tr><td>Poisson(λ)</td><td><span class="m" data-tex="e^{\lambda(e^s - 1)}">e^{\lambda(e^s - 1)}</span></td><td><span class="m" data-tex="e^{n\lambda(e^s - 1)}">e^{n\lambda(e^s - 1)}</span></td><td><span class="m" data-tex="\mathrm{Poisson}(n\lambda)">\mathrm{Poisson}(n\lambda)</span></td></tr>
+      <tr><td>Exponential(λ)</td><td><span class="m" data-tex="\frac{\lambda}{\lambda - s}">\frac{\lambda}{\lambda - s}</span></td><td><span class="m" data-tex="\big(\frac{\lambda}{\lambda - s}\big)^n">\big(\frac{\lambda}{\lambda - s}\big)^n</span></td><td>Erlang (gamma, shape n)</td></tr>
+      <tr><td><span class="m" data-tex="\mathcal N(\mu, \sigma^2)">\mathcal N(\mu, \sigma^2)</span></td><td><span class="m" data-tex="e^{\mu s + \sigma^2 s^2/2}">e^{\mu s + \sigma^2 s^2/2}</span></td><td><span class="m" data-tex="e^{n\mu s + n\sigma^2 s^2/2}">e^{n\mu s + n\sigma^2 s^2/2}</span></td><td><span class="m" data-tex="\mathcal N(n\mu, n\sigma^2)">\mathcal N(n\mu, n\sigma^2)</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="say">In words: convolution is heavy work, but moved over to MGFs it is plain multiplication (<span class="m" data-tex="e^{s(X + Y)} = e^{sX}e^{sY}">e^{s(X + Y)} = e^{sX}e^{sY}</span>, and independence splits the mean of the product). If the product is a familiar MGF, the distribution of the sum is settled at once: n Bernoullis → binomial, Poissons → Poisson, Gaussians → Gaussian (variances add), n exponentials → Erlang. Taking logs makes everything n times larger, so the mean and variance of the sum are n times as large too.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Errors in 8 bits (p = 0.3): the MGF <span class="m" data-tex="(0.7 + 0.3e^s)^8">(0.7 + 0.3e^s)^8</span> is that of Bin(8, 0.3), so the error count is binomial with mean 2.4 and variance 1.68. At the figure's default n = 5: mean 1.5, variance 1.05, <span class="m" data-tex="P(S = 2) = 0.3087">P(S = 2) = 0.3087</span>.</li>
+      <li>Packet arrivals: two independent sources with Poisson(2) and Poisson(3) per ms merge into Poisson(5): <span class="m" data-tex="P(N = 5) = e^{-5}5^5/5! = 0.1755">P(N = 5) = e^{-5}5^5/5! = 0.1755</span> and <span class="m" data-tex="P(N = 0) = e^{-5} = 0.0067">P(N = 0) = e^{-5} = 0.0067</span>.</li>
+      <li>Thermal noise of two resistors: <span class="m" data-tex="\mathcal N(0, (3\ \mu\text{V})^2) + \mathcal N(0, (4\ \mu\text{V})^2) = \mathcal N(0, (5\ \mu\text{V})^2)">\mathcal N(0, (3\ \mu\text{V})^2) + \mathcal N(0, (4\ \mu\text{V})^2) = \mathcal N(0, (5\ \mu\text{V})^2)</span>. The variances add, not the standard deviations (9 + 16 = 25).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 6.4–6.6</b> (MGFs, generating moments, sums of independent rvs via MGFs), <b>MIT 6.041SC L11</b>.</p>
+  <p class="key"><b>One line to remember.</b> Independent sums: MGFs multiply (their logs add), and equal MGFs mean equal distributions.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Markov, Chebyshev"><span class="no">4</span>The Markov and Chebyshev inequalities: bounding tails with the mean and variance</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>All we know is that the mean packet delay is 2 ms. At most how likely is a delay of 10 ms or more? How much tighter can we be if we also know the standard deviation is 2 ms?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>Markov inequality</dt><dd>For X ≥ 0, <span class="m" data-tex="P(X \ge a) \le E[X]/a">P(X \ge a) \le E[X]/a</span>: it uses only the mean.</dd>
+    <dt>Chebyshev inequality</dt><dd><span class="m" data-tex="P(|X - \mu| \ge a) \le \sigma^2/a^2">P(|X - \mu| \ge a) \le \sigma^2/a^2</span>; with a = kσ it is <span class="m" data-tex="\le 1/k^2">\le 1/k^2</span>.</dd>
+    <dt>tail</dt><dd>The probability beyond a threshold a, <span class="m" data-tex="P(X \ge a)">P(X \ge a)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>On the left are the PDF, the threshold a (red line) and the red tail area. On the right are the tail probability against a (red, log scale) and the Markov (blue dashed) and Chebyshev (violet dashed) upper bounds.</li>
+      <li>Move the slider a. Both bounds always lie above the red curve (they hold for every distribution). For large a, Chebyshev (like <span class="m" data-tex="1/a^2">1/a^2</span>) falls much faster than Markov (like <span class="m" data-tex="1/a">1/a</span>).</li>
+      <li>With 'Gaussian noise', beyond 3σ the true value is 0.0027 while Chebyshev only promises 0.1111. The bounds are safe but loose.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4d"><span>Delay, noise</span>
+        <button type="button" data-v="expo" aria-pressed="true">exponential (mean 2 ms)</button>
+        <button type="button" data-v="unif" aria-pressed="false">uniform (0–4 ms)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian noise |N|</button>
+      </div>
+      <label>a <input type="range" id="i4a" min="0.5" max="14" step="0.1" value="10"><output id="o4a"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="The PDF and the tail beyond the threshold, and the tail probability against a with the Markov and Chebyshev bounds"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Markov and Chebyshev derivation strip">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="The step a·1{x ≥ a} lying under the line x"></canvas>
+      <p class="dt">For X ≥ 0, X always lies above the step a·1{X ≥ a}: when X &lt; a the step is 0, and when X ≥ a it is a ≤ X.</p>
+      <div class="dm" data-tex="a\,\Cr{\mathbf 1\{X \ge a\}} \le X"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="The tail area times a is below the mean"></canvas>
+      <p class="dt">Take the mean of both sides; the mean of an indicator is a probability, and Markov's inequality follows.</p>
+      <div class="dm" data-tex="\Cr{P(X \ge a)} \le \frac{E[X]}{a}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The step a²·1{|x − μ| ≥ a} under the parabola (x − μ)²"></canvas>
+      <p class="dt">Applying the same step to (X − μ)² ≥ 0 with threshold a² gives Chebyshev, with the variance in place of the mean.</p>
+      <div class="dm" data-tex="P(|X - \mu| \ge a) \le \frac{\sigma^2}{a^2}"></div></div>
+  </div>
+  <p class="derive-cap">Chebyshev's strength, holding for every distribution, comes at a price: it states far larger values than real tails, especially fast-decaying ones like the Gaussian. Still, it is enough to prove the law of large numbers in section 5.</p>
+  <div class="eq" data-tex="P(X \ge a) \le \frac{E[X]}{a}\ \ (X \ge 0), \qquad P(|X - \mu| \ge a) \le \frac{\sigma^2}{a^2}, \qquad P(|X - \mu| \lt k\sigma) \ge 1 - \frac{1}{k^2}"></div>
+  <p class="say">In words: if a positive random variable with mean 2 exceeded 10 with probability more than 0.2, that share alone would push the mean above 2. So the tail cannot exceed mean/a (Markov). Knowing the variance as well bounds the chance of landing a or more away from the mean by σ²/a² (Chebyshev). Both work without knowing the distribution, and both are loose. When the distribution is known (e.g. Gaussian noise) the Q-function is far more accurate.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Mean delay 2 ms: Markov gives <span class="m" data-tex="P(X \ge 10) \le 2/10 = 0.2">P(X \ge 10) \le 2/10 = 0.2</span>. Knowing also the standard deviation of 2 ms, Chebyshev gives <span class="m" data-tex="P(X \ge 10) \le P(|X - 2| \ge 8) \le 4/64 = 0.0625">P(X \ge 10) \le P(|X - 2| \ge 8) \le 4/64 = 0.0625</span>. If the delay is exponential, the truth is <span class="m" data-tex="e^{-5} = 0.0067">e^{-5} = 0.0067</span>.</li>
+      <li>Gaussian noise (σ = 1): <span class="m" data-tex="P(|N| \ge 3) = 2Q(3) = 0.0027">P(|N| \ge 3) = 2Q(3) = 0.0027</span>, while Chebyshev gives <span class="m" data-tex="\le 1/9 = 0.1111">\le 1/9 = 0.1111</span> and Markov on |N| gives <span class="m" data-tex="\le E|N|/3 = 0.7979/3 = 0.2660">\le E|N|/3 = 0.7979/3 = 0.2660</span>.</li>
+      <li>For any distribution, at least <span class="m" data-tex="1 - 1/4 = 75\%">1 - 1/4 = 75\%</span> lies within 2σ of the mean and at least 88.89% within 3σ. For a Gaussian the figures are 95.45% and 99.73%.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.1</b> (Inequalities), <b>MIT 6.041SC L19</b> (Weak Law of Large Numbers).</p>
+  <p class="key"><b>One line to remember.</b> Markov: <span class="m" data-tex="P(X \ge a) \le E[X]/a">P(X \ge a) \le E[X]/a</span>; Chebyshev: <span class="m" data-tex="P(|X - \mu| \ge a) \le \sigma^2/a^2">P(|X - \mu| \ge a) \le \sigma^2/a^2</span>. Always valid, but loose.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Law of large numbers"><span class="no">5</span>The sample mean and the weak law of large numbers</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>To measure a bit error rate we send n bits and count the fraction <span class="m" data-tex="\bar X_n">\bar X_n</span> that are wrong. How do we state precisely that <span class="m" data-tex="\bar X_n">\bar X_n</span> gets close to the true p when n is large? How large must n be?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\bar X_n">\bar X_n</span></dt><dd>The sample mean <span class="m" data-tex="(X_1 + \cdots + X_n)/n">(X_1 + \cdots + X_n)/n</span>, with mean μ and variance <span class="m" data-tex="\sigma^2/n">\sigma^2/n</span>.</dd>
+    <dt>i.i.d.</dt><dd>Independent and identically distributed: samples that are independent and share one distribution.</dd>
+    <dt>weak law of large numbers</dt><dd>For every ε &gt; 0, <span class="m" data-tex="P(|\bar X_n - \mu| \ge \varepsilon) \to 0">P(|\bar X_n - \mu| \ge \varepsilon) \to 0</span> as n → ∞.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and 20 experiments add samples one at a time, each drawing the path of its running mean <span class="m" data-tex="\bar X_n">\bar X_n</span> (orange lines). The horizontal axis is logarithmic.</li>
+      <li>The green band is μ ± ε and the blue dashed lines are μ ± 2σ/√n. As n grows the paths gather inside the funnel and fewer of them stay outside the band.</li>
+      <li>In the readout, compare the fraction outside the band with the Chebyshev bound <span class="m" data-tex="\sigma^2/(n\varepsilon^2)">\sigma^2/(n\varepsilon^2)</span> and with the Gaussian approximation <span class="m" data-tex="2Q(\varepsilon\sqrt n/\sigma)">2Q(\varepsilon\sqrt n/\sigma)</span>. A smaller ε needs a larger n.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5d"><span>One sample</span>
+        <button type="button" data-v="bern" aria-pressed="true">bit error (p = 0.1)</button>
+        <button type="button" data-v="die" aria-pressed="false">die</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (mean 1)</button>
+      </div>
+      <label>ε <input type="range" id="i5e" min="0.005" max="0.05" step="0.005" value="0.02"><output id="o5e"></output></label>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5o">Once (10 samples each)</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="Running means of 20 experiments gathering inside the band μ ± ε and the funnel μ ± 2σ/√n"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\bar X_n = \frac{1}{n}\sum_{i=1}^n X_i, \qquad E[\bar X_n] = \mu, \qquad \mathrm{Var}(\bar X_n) = \frac{\sigma^2}{n}, \qquad P(|\bar X_n - \mu| \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2} \to 0"></div>
+  <p class="say">In words: averaging n samples keeps the mean at μ and shrinks the variance to σ²/n (the variances of n independent terms add, then get divided by n²). Chebyshev then gives 'probability outside the band ≤ σ²/(nε²)', which goes to 0 as n grows: the weak law of large numbers. Relative frequencies settling on probabilities in chapter 1, and measuring a BER by experiment, both rest on this theorem. The n that Chebyshev demands is generous; the n actually needed is estimated more tightly with the CLT of section 6.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>BER p = 0.1 (σ² = 0.09), n = 1000 bits: <span class="m" data-tex="\bar X_n">\bar X_n</span> has standard deviation <span class="m" data-tex="\sqrt{0.09/1000} = 0.009487">\sqrt{0.09/1000} = 0.009487</span>; Chebyshev gives <span class="m" data-tex="P(|\bar X_n - 0.1| \ge 0.02) \le 0.09/(1000 \cdot 0.0004) = 0.225">P(|\bar X_n - 0.1| \ge 0.02) \le 0.09/(1000 \cdot 0.0004) = 0.225</span>, and the Gaussian approximation <span class="m" data-tex="2Q(2.108) = 0.035">2Q(2.108) = 0.035</span>.</li>
+      <li>For the Chebyshev bound to be at most 0.05 at ε = 0.01, <span class="m" data-tex="n \ge 0.09/(0.05 \cdot 0.0001) = 18{,}000">n \ge 0.09/(0.05 \cdot 0.0001) = 18{,}000</span> bits.</li>
+      <li>A die (μ = 3.5, σ² = 35/12 = 2.9167), n = 100: <span class="m" data-tex="\mathrm{Var}(\bar X_n) = 0.029167">\mathrm{Var}(\bar X_n) = 0.029167</span> (standard deviation 0.1708) and <span class="m" data-tex="P(|\bar X_n - 3.5| \ge 0.5) \le 0.1167">P(|\bar X_n - 3.5| \ge 0.5) \le 0.1167</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.2</b> (Law of large numbers), <b>B&amp;H 6.3</b> (Sample moments), <b>MIT 6.041SC L19</b> (Weak Law of Large Numbers).</p>
+  <p class="key"><b>One line to remember.</b> The sample mean has variance σ²/n, so it settles on the true mean as n grows (proved with Chebyshev).</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Central limit theorem"><span class="no">6</span>The central limit theorem: sums become Gaussian</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Add just a few uniforms, a few exponentials, or a few interfering signals with random phase, and the histogram of the sum looks like a bell curve. Why Gaussian, whatever the original distribution? How many terms are enough?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="Z_n">Z_n</span></dt><dd>The standardized sum <span class="m" data-tex="(S_n - n\mu)/(\sigma\sqrt n)">(S_n - n\mu)/(\sigma\sqrt n)</span>, with mean 0 and variance 1.</dd>
+    <dt>central limit theorem</dt><dd>For i.i.d. terms with finite variance, <span class="m" data-tex="P(Z_n \le z) \to \Phi(z)">P(Z_n \le z) \to \Phi(z)</span> for every z.</dd>
+    <dt>skewness</dt><dd>How lopsided a distribution is. The skewness of the sum shrinks by <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span>, so a lopsided distribution needs a larger n.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' to keep drawing sums <span class="m" data-tex="S_n">S_n</span>, standardize them to <span class="m" data-tex="Z_n">Z_n</span> and pile them into the orange histogram. The blue curve is N(0, 1) and the violet dashed curve the exact PDF at this n.</li>
+      <li>Start at n = 1 and step up to 2, 3, 5, 10. Uniforms are nearly Gaussian by about 3 terms, while the lopsided exponential still has a longer right tail at 30.</li>
+      <li>'random-phase cos' is U-shaped (highest at ±1), nothing like a Gaussian, yet a few terms make a bell: this is why the sum of many interfering signals looks like Gaussian noise.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6d"><span>One term</span>
+        <button type="button" data-v="unif" aria-pressed="true">uniform (0, 1)</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential (1)</button>
+        <button type="button" data-v="cos" aria-pressed="false">random-phase cos</button>
+      </div>
+      <label>n <input type="range" id="i6n" min="1" max="40" step="1" value="2"><output id="o6n"></output></label>
+      <button type="button" id="b6p">▶ Play</button><button type="button" id="b6r">Reset</button>
+    </div>
+    <canvas id="cv6" aria-label="Histogram of the standardized sum with N(0, 1) and the exact PDF"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="CLT derivation strip: standardize, multiply MGFs, head for e^{s²/2}">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="One term: the lopsided exponential shifted to mean 0 and variance 1"></canvas>
+      <p class="dt">Shift and scale each term to <span class="m" data-tex="U_i = (X_i - \mu)/\sigma">U_i = (X_i - \mu)/\sigma</span> with mean 0 and variance 1; then <span class="m" data-tex="Z_n">Z_n</span> is the sum of the <span class="m" data-tex="U_i">U_i</span> divided by <span class="m" data-tex="\sqrt n">\sqrt n</span>.</p>
+      <div class="dm" data-tex="Z_n = \frac{1}{\sqrt n}\sum_{i=1}^n U_i"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="MGF curves of Z_n for n = 1, 4, 16"></canvas>
+      <p class="dt">An independent sum, so the MGFs multiply (section 3): evaluate one term's MGF at <span class="m" data-tex="s/\sqrt n">s/\sqrt n</span> and raise it to the n-th power.</p>
+      <div class="dm" data-tex="M_{Z_n}(s) = \big[\Co{M_U(s/\sqrt n)}\big]^n"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="As n grows the MGF curves hug e^{s²/2}"></canvas>
+      <p class="dt">Since <span class="m" data-tex="M_U(t) = 1 + t^2/2 + \cdots">M_U(t) = 1 + t^2/2 + \cdots</span> (mean 0, variance 1), the n-th power tends to <span class="m" data-tex="e^{s^2/2}">e^{s^2/2}</span>, the MGF of N(0, 1).</p>
+      <div class="dm" data-tex="\Big[1 + \frac{s^2}{2n} + \cdots\Big]^n \to \Cb{e^{s^2/2}}"></div></div>
+  </div>
+  <p class="derive-cap">All that survives of one term's distribution is its mean 0 and variance 1 (the first- and second-order terms); the finer shape (the <span class="m" data-tex="t^3">t^3</span> term, skewness) fades at least as fast as <span class="m" data-tex="1/\sqrt n">1/\sqrt n</span>. So the limit is always the same Gaussian, whatever the original shape.</p>
+  <div class="eq" data-tex="Z_n = \frac{S_n - n\mu}{\sigma\sqrt n} = \frac{\bar X_n - \mu}{\sigma/\sqrt n}, \qquad P(Z_n \le z) \to \Phi(z), \qquad P(S_n > s) \approx Q\Big(\frac{s - n\mu}{\sigma\sqrt n}\Big)"></div>
+  <p class="say">In words: add many small independent pieces and the shape of each piece is forgotten; only the mean and variance survive, and the shape those two fix is the Gaussian. That is why thermal noise (the sum of countless electron motions), a sum of interferers, and an average of measurements all look Gaussian. The speed of approach differs, though: the symmetric uniform is fast, the lopsided exponential slow, and the far tails slowest of all (section 7).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>The sum of 12 uniforms minus 6 (an old way to make Gaussian random numbers): mean 0, variance 12 · 1/12 = 1. <span class="m" data-tex="P(Z &gt; 2)">P(Z &gt; 2)</span> is 0.0168, 0.0208, 0.0215, 0.0223 for n = 2, 3, 5, 12, approaching Q(2) = 0.0228. But <span class="m" data-tex="P(|Z| &gt; 3)">P(|Z| &gt; 3)</span> is 0.0020, below the Gaussian 0.0027 (the sum can never pass ±6).</li>
+      <li>Ten exponentials (mean 1 ms each): <span class="m" data-tex="P(S &gt; 15) = 0.0699">P(S &gt; 15) = 0.0699</span>, while the CLT says <span class="m" data-tex="Q(5/\sqrt{10}) = Q(1.5811) = 0.0569">Q(5/\sqrt{10}) = Q(1.5811) = 0.0569</span>; on the other side <span class="m" data-tex="P(S \lt 5)">P(S \lt 5)</span> is 0.0318, and the CLT again says 0.0569. The skew makes it too small on one side and too large on the other.</li>
+      <li>Ten dice (mean 35, standard deviation 5.4006): <span class="m" data-tex="P(S \ge 45)">P(S \ge 45)</span> is exactly 0.0390; the CLT with continuity correction gives <span class="m" data-tex="Q((44.5 - 35)/5.4006) = Q(1.7591) = 0.0393">Q((44.5 - 35)/5.4006) = Q(1.7591) = 0.0393</span>, without it 0.0320.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.3</b> (Central limit theorem), <b>MIT 6.041SC L20</b> (Central Limit Theorem).</p>
+  <p class="key"><b>One line to remember.</b> A standardized sum heads for N(0, 1) whatever the original distribution; lopsided distributions and far tails need a larger n.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Limits of the CLT"><span class="no">7</span>Using the CLT: the Gaussian approximation and the tail trap</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>In a 10,000-bit packet with bit-error probability 0.001, the number of errors averages 10. If the error-correcting code fixes up to 20 errors, what is the packet failure probability P(X > 20)? Can we trust the value the CLT gives?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>Gaussian approximation</dt><dd>Replacing the binomial <span class="m" data-tex="X \sim \mathrm{Bin}(n, p)">X \sim \mathrm{Bin}(n, p)</span> by <span class="m" data-tex="\mathcal N(np, np(1-p))">\mathcal N(np, np(1-p))</span> (the CLT).</dd>
+    <dt>continuity correction</dt><dd>For an integer-valued X, <span class="m" data-tex="P(X &gt; t) \approx Q((t + 0.5 - np)/\sigma)">P(X &gt; t) \approx Q((t + 0.5 - np)/\sigma)</span>: cut at the bar's edge t + 0.5.</dd>
+    <dt>relative error</dt><dd>How many times the exact value the approximation is; for small probabilities the ratio matters more than the difference.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Blue bars are the exact binomial PMF (n = 10,000), the violet curve is the Gaussian approximation, and red bars are the tail beyond the threshold t. At first the two look almost the same.</li>
+      <li>Press 'log y'. In the far tail the violet curve drops far faster than the bars. Watch the ratio 'exact / CLT' in the readout.</li>
+      <li>Raise the mean np to 100 and the ratio approaches 1, but moving t farther from the mean widens it again. The CLT is strong near the mean and weak at the far end of the tail.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7y"><span>y scale</span>
+        <button type="button" data-v="lin" aria-pressed="true">linear</button>
+        <button type="button" data-v="log" aria-pressed="false">log y</button>
+      </div>
+      <label>mean np <input type="range" id="i7m" min="2" max="100" step="1" value="10"><output id="o7m"></output></label>
+      <label>t <input type="range" id="i7t" min="10" max="40" step="1" value="20"><output id="o7t"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="The binomial PMF of bit-error counts, the Gaussian approximation, and the tail beyond the threshold"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X > t) \approx Q\Big(\frac{t + 0.5 - np}{\sqrt{np(1-p)}}\Big), \qquad np = 10,\ t = 20:\quad \underbrace{1.579 \times 10^{-3}}_{\text{exact}}\ \text{vs}\ \underbrace{4.468 \times 10^{-4}}_{\text{CLT}}"></div>
+  <p class="say">In words: the CLT fits the shape within a few σ of the mean very well. But what matters most in engineering (error rates, outages, packet failures) is usually a tiny probability far out in the tail, and there the original shape (here a long right tail) survives, so the Gaussian can be several times too small. Compute small probabilities with the exact binomial sum or the Poisson approximation, and use the CLT for estimates near the mean.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>np = 10 (σ = 3.1607), t = 20: exact <span class="m" data-tex="1.579 \times 10^{-3}">1.579 \times 10^{-3}</span>; the CLT gives <span class="m" data-tex="Q(3.3221) = 4.468 \times 10^{-4}">Q(3.3221) = 4.468 \times 10^{-4}</span>, 3.53 times too small; Poisson(10) gives <span class="m" data-tex="1.588 \times 10^{-3}">1.588 \times 10^{-3}</span>, almost exact.</li>
+      <li>np = 100 (p = 0.01, σ = 9.9499), t = 130: exact <span class="m" data-tex="1.622 \times 10^{-3}">1.622 \times 10^{-3}</span>, CLT <span class="m" data-tex="Q(3.0654) = 1.087 \times 10^{-3}">Q(3.0654) = 1.087 \times 10^{-3}</span>, a ratio of 1.49. Near the mean, <span class="m" data-tex="P(90 \le X \le 110)">P(90 \le X \le 110)</span> is 0.7089 exactly and 0.7087 by the CLT, nearly equal.</li>
+      <li>np = 5, t = 12: exact <span class="m" data-tex="2.013 \times 10^{-3}">2.013 \times 10^{-3}</span>, CLT <span class="m" data-tex="3.969 \times 10^{-4}">3.969 \times 10^{-4}</span>, 5.07 times too small. The smaller the mean (the more skewed the tail), the worse the CLT.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.3</b> (Central limit theorem), <b>B&amp;H 4.8</b> (connections between Poisson and binomial), <b>MIT 6.041SC L20</b>.</p>
+  <p class="key"><b>One line to remember.</b> The CLT is accurate near the mean but can be off by several times in the far tail; compute small error rates with the exact sum or the Poisson.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Application: averaging and SNR"><span class="no">8</span>Application: averaging N readings multiplies the SNR by N</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A DC level of 0.2 V is buried in noise with standard deviation 1 V (SNR −13.98 dB). How much does averaging N readings raise the SNR? How many readings reach 20 dB?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>SNR</dt><dd>Signal power ÷ noise power = <span class="m" data-tex="A^2/\sigma^2">A^2/\sigma^2</span>; in dB, <span class="m" data-tex="10\log_{10}(A^2/\sigma^2)">10\log_{10}(A^2/\sigma^2)</span>.</dd>
+    <dt>averaging gain</dt><dd>Averaging N readings brings the noise variance to <span class="m" data-tex="\sigma^2/N">\sigma^2/N</span>, so the SNR rises N times, i.e. by <span class="m" data-tex="10\log_{10} N">10\log_{10} N</span> dB (×2 = 3.01 dB, ×10 = 10 dB).</dd>
+    <dt>white noise</dt><dd>Noise independent from reading to reading. With correlated noise the gain is smaller (chapter 15).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and readings keep arriving. Orange dots are single readings (the DC level is lost in the noise), violet dots are averages of N readings each, and the green line is the true DC level of 0.2 V.</li>
+      <li>Set the slider N to 1, 10, 100, 1000. The spread of the violet dots (blue dashed ±σ/√N) narrows by a factor √N each time.</li>
+      <li>The lower plot is the SNR (dB) against N: the blue line is theory (+10 dB per factor of 10), the orange dot the SNR measured from the averages so far.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>N <input type="range" id="i8n" min="0" max="12" step="1" value="6"><output id="o8n"></output></label>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="Readings of a DC level in noise, averages of N, and the SNR against N"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\bar Y_N} = A + \frac{1}{N}\sum_{i=1}^N N_i, \qquad \mathrm{Var}(\bar Y_N) = \frac{\sigma^2}{N}, \qquad \mathrm{SNR}_N = \frac{A^2}{\sigma^2/N} = N\,\mathrm{SNR}_1, \qquad \mathrm{SNR}_N\,[\mathrm{dB}] = \mathrm{SNR}_1\,[\mathrm{dB}] + 10\log_{10} N"></div>
+  <p class="say">In words: over N readings the signal A adds up identically (the average is still A), while the noise jiggles independently and partly cancels (variance σ²/N). So the power ratio, the SNR, grows N times. In dB that is 10 dB per factor of 10 and 3 dB per doubling, and each further gain costs ten times the measuring time. Oscilloscope averaging, lock-in amplifiers and GPS's long correlations all work this way, provided the noise is independent and the signal does not change.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>A = 0.2 V, σ = 1 V: <span class="m" data-tex="\mathrm{SNR}_1 = 0.04">\mathrm{SNR}_1 = 0.04</span> (−13.98 dB). With N = 100 the noise standard deviation is 0.1 V and SNR = 4 (6.02 dB): a 20 dB gain.</li>
+      <li>SNR 10 dB (= 10) needs N = 10/0.04 = 250 readings, and 20 dB (= 100) needs N = 2500.</li>
+      <li>Doubling N gains 3.01 dB; halving the noise standard deviation takes 4 times the readings (√N).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 10.2</b> (Law of large numbers), <b>MIT 6.041SC L19</b>. For correlated noise, see the spectra of chapter 15.</p>
+  <p class="key"><b>One line to remember.</b> Averaging independent noise N times cuts the noise power to 1/N and multiplies the SNR by N (<span class="m" data-tex="+10\log_{10} N">+10\log_{10} N</span> dB): ×10 = 10 dB, ×2 = 3 dB.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> For the sum S of two fair dice, what are P(S = 9) and P(S ≥ 10)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Sum 9: the 4 cells (3,6), (4,5), (5,4), (6,3), so 4/36 = 0.1111.</li>
+      <li>Sums 10, 11, 12 take 3 + 2 + 1 = 6 cells, so 6/36 = 0.1667.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> X and Y are independent, each with P(0) = 0.5, P(1) = 0.3, P(2) = 0.2. Find the PMF of S = X + Y and E[S].</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Convolution: P(S = 2) = 0.5·0.2 + 0.3·0.3 + 0.2·0.5 = 0.29. The same way, S = 0, 1, 2, 3, 4 have 0.25, 0.3, 0.29, 0.12, 0.04.</li>
+      <li>E[S] = 2E[X] = 2·0.7 = 1.4 (the PMF gives 1.4 as well).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> For independent X, Y ~ U(0, 1), what is P(X + Y ≤ 1.5)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>In the triangular PDF, the part right of 1.5 is a triangle with base 0.5 and height 0.5: area 0.125.</li>
+      <li><span class="m" data-tex="1 - 0.125 = 0.875">1 - 0.125 = 0.875</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> For the sum S of independent <span class="m" data-tex="X_1 \sim \mathrm{Poisson}(2)">X_1 \sim \mathrm{Poisson}(2)</span> and <span class="m" data-tex="X_2 \sim \mathrm{Poisson}(3)">X_2 \sim \mathrm{Poisson}(3)</span>, what are P(S = 0) and P(S = 1)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The product of MGFs <span class="m" data-tex="e^{2(e^s - 1)}e^{3(e^s - 1)} = e^{5(e^s - 1)}">e^{2(e^s - 1)}e^{3(e^s - 1)} = e^{5(e^s - 1)}</span>, so S ~ Poisson(5).</li>
+      <li><span class="m" data-tex="P(S = 0) = e^{-5} = 0.0067">P(S = 0) = e^{-5} = 0.0067</span>, <span class="m" data-tex="P(S = 1) = 5e^{-5} = 0.0337">P(S = 1) = 5e^{-5} = 0.0337</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> For a quantity with mean 50 and standard deviation 5, and an unknown distribution, at least how large is P(40 &lt; X &lt; 60)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Chebyshev: <span class="m" data-tex="P(|X - 50| \ge 10) \le 25/100 = 0.25">P(|X - 50| \ge 10) \le 25/100 = 0.25</span>.</li>
+      <li>So <span class="m" data-tex="P(40 \lt X \lt 60) \ge 1 - 0.25 = 0.75">P(40 \lt X \lt 60) \ge 1 - 0.25 = 0.75</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> Readings with σ = 2 are averaged n times. How large must n be for Chebyshev to give <span class="m" data-tex="P(|\bar X_n - \mu| \ge 0.5) \le 0.1">P(|\bar X_n - \mu| \ge 0.5) \le 0.1</span>?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sigma^2/(n\varepsilon^2) = 4/(0.25\,n) \le 0.1">\sigma^2/(n\varepsilon^2) = 4/(0.25\,n) \le 0.1</span>.</li>
+      <li><span class="m" data-tex="n \ge 4/(0.1 \cdot 0.25) = 160">n \ge 4/(0.1 \cdot 0.25) = 160</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> The processing times of 100 packets are independent exponentials with mean 1 ms. Use the CLT to find the probability that the total exceeds 110 ms.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Mean 100, variance 100 (standard deviation 10).</li>
+      <li><span class="m" data-tex="P(S &gt; 110) \approx Q((110 - 100)/10) = Q(1) = 0.1587">P(S &gt; 110) \approx Q((110 - 100)/10) = Q(1) = 0.1587</span>. The exact value (Erlang) is 0.1583: one σ from the mean, the CLT is accurate.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: PMF convolution</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> X is uniform on {0, 1, 2, 3}, Y is uniform on {0, 1}, and they are independent. Find the PMF, mean and variance of S = X + Y.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The 8 cells each have probability 1/8; S = 0, 1, 2, 3, 4 take 1, 2, 2, 2, 1 cells: 1/8, 1/4, 1/4, 1/4, 1/8.</li>
+      <li>E[S] = 1.5 + 0.5 = 2 and Var(S) = 1.25 + 0.25 = 1.5 (independent, so the variances add).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: PDF convolution</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E2.</b> For independent X, Y ~ Exp(λ = 2), find the PDF of Z = X + Y by convolution and compute P(Z ≤ 1).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="f_Z(z) = \int_0^z 2e^{-2x}\, 2e^{-2(z - x)}\, dx = 4e^{-2z}\int_0^z dx = 4z e^{-2z}">f_Z(z) = \int_0^z 2e^{-2x}\, 2e^{-2(z - x)}\, dx = 4e^{-2z}\int_0^z dx = 4z e^{-2z}</span> (z ≥ 0).</li>
+      <li><span class="m" data-tex="P(Z \le 1) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940">P(Z \le 1) = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} = 0.5940</span>; mean 1, variance 0.5.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Integrating from 0 to ∞. <span class="m" data-tex="f_Y(z - x)">f_Y(z - x)</span> is 0 for x &gt; z, so the range is 0 to z.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: the distribution of a sum via MGFs</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> Four independent noise sources are each <span class="m" data-tex="\mathcal N(0, 1\ \mathrm{mV}^2)">\mathcal N(0, 1\ \mathrm{mV}^2)</span>. Find the distribution of their sum S with MGFs and compute P(|S| &gt; 4 mV).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="M_S(s) = (e^{s^2/2})^4 = e^{4s^2/2}">M_S(s) = (e^{s^2/2})^4 = e^{4s^2/2}</span>, so <span class="m" data-tex="S \sim \mathcal N(0, 4)">S \sim \mathcal N(0, 4)</span>, standard deviation 2 mV.</li>
+      <li><span class="m" data-tex="P(|S| &gt; 4) = 2Q(4/2) = 2Q(2) = 0.0455">P(|S| &gt; 4) = 2Q(4/2) = 2Q(2) = 0.0455</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Adding the standard deviations to get 4 mV; it is the variances that add.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: inequalities against the exact value</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E4.</b> The number of packets arriving in 1 ms is X ~ Poisson(4). Find P(X ≥ 10) by Markov, by Chebyshev, and exactly.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Markov: <span class="m" data-tex="\le 4/10 = 0.4">\le 4/10 = 0.4</span>.</li>
+      <li>Chebyshev (σ² = 4): <span class="m" data-tex="P(X \ge 10) \le P(|X - 4| \ge 6) \le 4/36 = 0.1111">P(X \ge 10) \le P(|X - 4| \ge 6) \le 4/36 = 0.1111</span>.</li>
+      <li>Exact: <span class="m" data-tex="1 - \sum_{k=0}^{9} e^{-4}4^k/k! = 0.0081">1 - \sum_{k=0}^{9} e^{-4}4^k/k! = 0.0081</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: choosing the sample size with the CLT</span><span class="chip lvl">★★★</span><span class="chip">about 10 min</span></p>
+    <p class="q"><b>E5.</b> On a link with a BER of about <span class="m" data-tex="10^{-3}">10^{-3}</span> we want to measure the BER to within ±10% (<span class="m" data-tex="\varepsilon = 10^{-4}">\varepsilon = 10^{-4}</span>) with 95% probability. Find the number of bits n with the CLT and compare it with the n from Chebyshev.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>CLT: <span class="m" data-tex="P(|\bar X_n - p| \ge \varepsilon) \approx 2Q(\varepsilon\sqrt n/\sigma) = 0.05">P(|\bar X_n - p| \ge \varepsilon) \approx 2Q(\varepsilon\sqrt n/\sigma) = 0.05</span> gives <span class="m" data-tex="\varepsilon\sqrt n/\sigma = 1.96">\varepsilon\sqrt n/\sigma = 1.96</span>, so <span class="m" data-tex="n = 1.96^2\,p(1-p)/\varepsilon^2 = 383{,}776">n = 1.96^2\,p(1-p)/\varepsilon^2 = 383{,}776</span> bits (about 384 errors).</li>
+      <li>Chebyshev: <span class="m" data-tex="p(1-p)/(n\varepsilon^2) \le 0.05">p(1-p)/(n\varepsilon^2) \le 0.05</span> gives <span class="m" data-tex="n = 1{,}998{,}000">n = 1{,}998{,}000</span> bits, about 5 times more.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Plugging in the relative error 0.1 as ε. The ε in the formula is the absolute error in BER units, <span class="m" data-tex="10^{-4}">10^{-4}</span>.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: averaging gain (dB)</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E6.</b> A sensor reads a 1 mV DC level with 10 mV of noise (standard deviation). Find the single-reading SNR (dB), the number of averages for an SNR of 10 dB, and the SNR after averaging 100 readings.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\mathrm{SNR}_1 = 1/100 = 0.01">\mathrm{SNR}_1 = 1/100 = 0.01</span>, i.e. −20 dB.</li>
+      <li>10 dB is a factor of 10, so N = 10/0.01 = 1000 readings.</li>
+      <li>With N = 100: −20 + 20 = 0 dB.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (numpy 2.4; the theoretical values match tools/ch13_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">The PMF of dice sums with numpy.convolve</b> Convolve one die's PMF with itself twice and three times.</p>
+    <div class="codebox"><pre>import numpy as np
+die = np.ones(6) / 6
+two = np.convolve(die, die)          # sums 2..12
+three = np.convolve(two, die)        # sums 3..18
+print(np.round(two * 36).astype(int))
+print(round(two[5], 4), round(three[7], 4), round(three[8], 4))   # p(7), p(10), p(11)
+print(round((np.arange(3, 19) * three).sum(), 4))                 # mean</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">[1 2 3 4 5 6 5 4 3 2 1]
+0.1667 0.125 0.125
+10.5</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">CLT: the tail of exponential sums</b> Compare <span class="m" data-tex="P(Z_n &gt; 2)">P(Z_n &gt; 2)</span> of the standardized sum with the exact (gamma) value and Q(2).</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import gamma, norm
+rng = np.random.default_rng(13)
+for n in [1, 5, 30]:
+    s = rng.exponential(1.0, size=(200_000, n)).sum(axis=1)
+    z = (s - n) / np.sqrt(n)
+    print(n, round((z &gt; 2).mean(), 4), round(gamma(n).sf(n + 2 * np.sqrt(n)), 4), round(norm.sf(2), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">1 0.0501 0.0498 0.0228
+5 0.0407 0.041 0.0228
+30 0.0312 0.0316 0.0228</p><p>Columns: n, simulation, exact (gamma), Q(2). The second column (simulation) moves a little with the seed (numpy 2.4, seed 13). The exact values approach Q(2) = 0.0228 as n grows, but are still larger at n = 30 (0.0316).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Raising SNR by averaging N readings</b> Average a 0.2 V DC level in noise N readings at a time and measure the SNR in dB.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(7)
+A, sigma = 0.2, 1.0
+for N in [1, 10, 100, 1000]:
+    y = A + sigma * rng.standard_normal((2000, N))
+    ybar = y.mean(axis=1)                       # 2000 averages
+    snr = A**2 / ybar.var()
+    print(N, round(10 * np.log10(snr), 2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">1 -13.84
+10 -3.88
+100 5.8
+1000 16.14</p><p>Theory: −13.98, −3.98, 6.02, 16.02 dB (section 8). The measured values use the variance of 2000 averages, so they move by up to about 0.2 dB with the seed (numpy 2.4, seed 7).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="p_{X+Y} = p_X * p_Y">p_{X+Y} = p_X * p_Y</span>: flip, slide, add the overlapping products; two dice = a triangle.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="f_{X+Y}(z) = \int f_X(x) f_Y(z - x)\,dx">f_{X+Y}(z) = \int f_X(x) f_Y(z - x)\,dx</span>; sums get smoother and wider.</td></tr>
+      <tr><td class="num">3</td><td>The MGF of an independent sum is a product: Bernoulli → binomial, Poisson → Poisson, Gaussian → Gaussian.</td></tr>
+      <tr><td class="num">4</td><td>Markov <span class="m" data-tex="E[X]/a">E[X]/a</span>, Chebyshev <span class="m" data-tex="\sigma^2/a^2">\sigma^2/a^2</span>: always valid, but loose.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="\mathrm{Var}(\bar X_n) = \sigma^2/n">\mathrm{Var}(\bar X_n) = \sigma^2/n</span> → the sample mean settles on μ (weak LLN).</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="(S_n - n\mu)/(\sigma\sqrt n) \to \mathcal N(0, 1)">(S_n - n\mu)/(\sigma\sqrt n) \to \mathcal N(0, 1)</span>; slower for lopsided distributions.</td></tr>
+      <tr><td class="num">7</td><td>The CLT is accurate near the mean and can be off several-fold in the far tail.</td></tr>
+      <tr><td class="num">8</td><td>Averaging N readings: SNR × N = <span class="m" data-tex="+10\log_{10} N">+10\log_{10} N</span> dB.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m" data-tex="p_X">p_X</span> * <span class="m" data-tex="p_Y">p_Y</span></td><td>convolution</td><td>flip, slide, sum of overlapping products</td></tr>
+      <tr><td><span class="m" data-tex="M_X">M_X</span>(s)</td><td>moment generating function</td><td><span class="m" data-tex="E[e^{sX}]">E[e^{sX}]</span>; multiplies for independent sums</td></tr>
+      <tr><td>P(X ≥ a) ≤ E[X]/a</td><td>Markov inequality</td><td>bounding a tail with the mean</td></tr>
+      <tr><td>P(|X − μ| ≥ a) ≤ σ²/a²</td><td>Chebyshev inequality</td><td>bounding a tail with the variance</td></tr>
+      <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean</td><td>the average of n samples</td></tr>
+      <tr><td>i.i.d.</td><td>independent and identically distributed</td><td>independent, with one distribution</td></tr>
+      <tr><td>WLLN</td><td>weak law of large numbers</td><td>the sample mean settles on μ</td></tr>
+      <tr><td>CLT</td><td>central limit theorem</td><td>standardized sum → N(0, 1)</td></tr>
+      <tr><td><span class="m" data-tex="Z_n">Z_n</span></td><td>standardized sum</td><td>the sum shifted and scaled to mean 0, variance 1</td></tr>
+      <tr><td>continuity correction</td><td>continuity correction</td><td>cut at a bar's edge (t + 0.5) for integer values</td></tr>
+      <tr><td>SNR</td><td>signal-to-noise ratio</td><td>signal power ÷ noise power</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 14, sample means, confidence intervals and hypothesis tests. With this chapter's CLT we state as an interval how close an average of n measurements is to the true value (<span class="m" data-tex="\bar X_n \pm 1.96\,\sigma/\sqrt n">\bar X_n \pm 1.96\,\sigma/\sqrt n</span>), and treat deciding 0 or 1 in noise as a hypothesis test.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch13.js"></script>
+</body>
+</html>

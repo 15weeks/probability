@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 12 · Conditional Expectation and Estimation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="12" data-base="ch12-conditional-expectation">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 12 · PART III · WEEK 12</p>
+  <h1>Conditional Expectation and Estimation</h1>
+  <p class="topic">E[X | Y = y] as the mean of a vertical slice, the random variable E[X | Y] and the tower property (iterated expectation), conditional variance and the variance decomposition, the MMSE estimate E[X | Y], the linear MMSE estimate and the regression line, the soft bit tanh(y/σ²) of a ±1 signal, shrinkage of a Gaussian signal, the sequential estimate as readings pile up</p>
+  <p class="lead">A receiver never sees the sent signal X directly; it sees only Y, with noise mixed in. How should it guess X from Y? This chapter starts the answer with one picture. Cut the scatter of (Y, X) points into thin vertical slices: the mean of X inside the slice at y is E[X | Y = y], and as the slice moves that mean traces a curve. The curve is the estimate with the smallest mean-square error (MMSE). When the curve is complicated or unknown, restrict to straight lines and get the LMMSE estimate; applied to data, that line is the regression line. The examples are bit errors in packets of random length, resistors from different production lines, the soft bit of a BPSK receiver, and a sensor that measures an amplifier's offset again and again.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 12 map" style="font-family: var(--sans);">
+      <defs><marker id="m12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Conditional expectation: the mean under a condition</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">E[X | Y = y]</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Mean of a slice</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">E[E[X | Y]] = E[X]</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Tower property</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">within + between</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Variance split</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">the best guess</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ MMSE = E[X | Y]</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Estimation</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">a + bY, σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan>(1 − ρ²)</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ The LMMSE line</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">tanh(y/σ²)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ BPSK: curve vs line</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">k = σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan>/(σ<tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">²</tspan> + σ<tspan dy="3.3" font-size="7.92" font-style="italic">N</tspan><tspan dy="-3.3">²</tspan>)</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Gaussian shrinkage</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">as readings pile up</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Application: sequential</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m12a)"/><path d="M376 81H394" marker-end="url(#m12a)"/><path d="M566 81H592" marker-end="url(#m12a)"/><path d="M186 173H204" marker-end="url(#m12a)"/><path d="M376 173H394" marker-end="url(#m12a)"/><path d="M566 173H592" marker-end="url(#m12a)"/><path d="M679 110V124H150V142" stroke-dasharray="3 3" marker-end="url(#m12a)"/></g>
+      <text x="162" y="138" font-size="10.5" fill="var(--muted)">if the curve is hard or unknown, restrict to lines</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Mean of a slice"><span class="no">1</span>E[X | Y = y]: the mean of a vertical slice</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A BPSK receiver has just received Y = 0.8. Collect only the past occasions when Y was near 0.8: what is the average of the sent X (+1 or −1) among them? How does that average change as y changes?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="E[X \mid A]">E[X \mid A]</span></dt><dd>The mean of X once we know that event A occurred: the balance point of the conditional PMF or PDF.</dd>
+    <dt><span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span></dt><dd>The mean of X inside the event {Y = y}. For a continuous Y it is the mean inside a thin slice <span class="m" data-tex="|Y - y| \le \Delta/2">|Y - y| \le \Delta/2</span> in the limit Δ → 0.</dd>
+    <dt><span class="m" data-tex="g(y)">g(y)</span></dt><dd>The conditional-mean curve <span class="m" data-tex="g(y) = E[X \mid Y = y]">g(y) = E[X \mid Y = y]</span>: one number for each y.</dd>
+    <dt>BPSK, 4-PAM</dt><dd>Signals that send ±1, or one of the four levels −3, −1, 1, 3. The received signal is Y = X + N, where N is Gaussian noise.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a model and (Y, X) points appear: the horizontal axis is the received Y, the vertical axis the sent X. The green band is the slice; only the points inside it turn green.</li>
+      <li>Click or drag on the plot (or use the slider y) to move the slice. The orange dot (the mean of X over the points in the slice) rides along the violet curve <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span>. On the right is the histogram of X inside the slice.</li>
+      <li>'▶ Play' keeps adding points; the more points, the closer the orange dot sits on the curve. In BPSK and 4-PAM, X takes only a few values, yet the mean passes through the values in between.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1m"><span>Model</span>
+        <button type="button" data-v="bpsk" aria-pressed="true">BPSK (±1)</button>
+        <button type="button" data-v="gauss" aria-pressed="false">Gaussian signal</button>
+        <button type="button" data-v="pam" aria-pressed="false">4-PAM</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>y <input type="range" id="i1y" min="-3" max="3" step="0.05" value="0.8"><output id="o1y"></output></label>
+      <label>slice width Δ <input type="range" id="i1w" min="0.1" max="1" step="0.05" value="0.3"><output id="o1w"></output></label>
+      <button type="button" id="b1p">▶ Play</button><button type="button" id="b1r">Reset</button>
+    </div>
+    <canvas id="cv1" aria-label="The (Y, X) scatter with a green slice, the mean of X in the slice and the curve E[X | Y = y], with the histogram of X in the slice on the right"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[X \mid Y = y] = \sum_x x\, p_{X|Y}(x \mid y) \ \ \text{or} \ \int x\, f_{X|Y}(x \mid y)\, dx, \qquad f_{X|Y}(x \mid y) = \frac{f_{X,Y}(x, y)}{f_Y(y)}"></div>
+  <p class="say">In words: knowing a condition shrinks the sample space to that condition (chapter 2). E[X | Y = y] is the mean recomputed in the shrunken sample space, the slice where Y is y. On a scatter it is the balance point of a thin vertical band, and as the band moves the balance point traces a curve g(y). For a Gaussian signal (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>) the curve is the straight line 0.64y, for a ±1 signal it is the S-shaped tanh curve, and for 4-PAM it is a staircase. The mean may be a value X can never actually take (e.g. 0.9264).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Gaussian signal (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>): <span class="m" data-tex="E[X \mid Y = y] = 0.64\,y">E[X \mid Y = y] = 0.64\,y</span>, so <span class="m" data-tex="E[X \mid Y = 0.8] = 0.512">E[X \mid Y = 0.8] = 0.512</span>. The spread inside a slice (the conditional variance) is 0.36 whatever y is.</li>
+      <li>BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>): <span class="m" data-tex="P(X = 1 \mid Y = 0.8) = 0.9632">P(X = 1 \mid Y = 0.8) = 0.9632</span>, so <span class="m" data-tex="E[X \mid Y = 0.8] = 0.9632 - 0.0368 = 0.9264 = \tanh(0.8/0.49)">E[X \mid Y = 0.8] = 0.9632 - 0.0368 = 0.9264 = \tanh(0.8/0.49)</span> (derived in section 6). For 4-PAM (<span class="m" data-tex="\sigma = 0.5">\sigma = 0.5</span>), <span class="m" data-tex="E[X \mid Y = 0.5] = 0.964">E[X \mid Y = 0.5] = 0.964</span> and <span class="m" data-tex="E[X \mid Y = 2] = 2">E[X \mid Y = 2] = 2</span>.</li>
+      <li>Conditioning on an event: the number of transmissions X with success probability 0.6 (geometric, values 1, 2, …; B&amp;H's Geom counts the failures, X − 1) has <span class="m" data-tex="E[X] = 1/0.6 = 1.6667">E[X] = 1/0.6 = 1.6667</span>. Knowing that the first two failed, <span class="m" data-tex="E[X \mid X &gt; 2] = 2 + 1.6667 = 3.6667">E[X \mid X &gt; 2] = 2 + 1.6667 = 3.6667</span> (memoryless: it starts over).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 9.1–9.2</b> (conditional expectation given an event and given a random variable), <b>MIT 6.041SC L12</b> (Iterated expectations).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> = the mean of X in the slice where Y is y; moving y traces the curve g(y).</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Tower property"><span class="no">2</span>E[X | Y] is a random variable: the tower property</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Packets have different lengths L (in bits), and each bit is wrong with probability p. Given the length, the mean number of errors is pL. Without knowing the length, what is the mean number of errors per packet?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span></dt><dd>The curve g evaluated at the random Y, g(Y): a random variable whose value depends on which Y comes out.</dd>
+    <dt>tower property</dt><dd><span class="m" data-tex="E[E[X \mid Y]] = E[X]">E[E[X \mid Y]] = E[X]</span>: the slice means, weighted by the slice probabilities, average to the overall mean. Also called the law of iterated expectation or the law of total expectation.</dd>
+    <dt>random sum</dt><dd>A sum whose number of terms L is itself random, <span class="m" data-tex="X = B_1 + \cdots + B_L">X = B_1 + \cdots + B_L</span> (the sum of the bit-error indicators in a packet).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and packets keep arriving. The length is 1000, 2000 or 4000 bits (probabilities 0.5, 0.3, 0.2); on the left, (length, number of errors) piles up as orange dots.</li>
+      <li>Violet bars are the per-length means <span class="m" data-tex="E[X \mid L = \ell] = p\ell">E[X \mid L = \ell] = p\ell</span>; short orange ticks are the simulated per-length means. On the right is the PMF of the random variable <span class="m" data-tex="E[X \mid L]">E[X \mid L]</span>: a bar of height P(L = ℓ) at the value pℓ.</li>
+      <li>The balance point of that PMF (green triangle) is <span class="m" data-tex="E[X] = p\,E[L]">E[X] = p\,E[L]</span>. The average number of errors over all packets (orange vertical line) settles there. Try changing p.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>bit-error probability p (×10⁻³) <input type="range" id="i2p" min="0.5" max="2" step="0.25" value="1"><output id="o2p"></output></label>
+      <button type="button" id="b2p">▶ Play</button><button type="button" id="b2o">Once (100 packets)</button><button type="button" id="b2r">Reset</button>
+    </div>
+    <canvas id="cv2" aria-label="Dots of packet length and error count, per-length means, and the PMF of E[X | L] with its balance point"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Tower property derivation strip: slice means, slice probabilities, weighted average">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="Error counts per length with the per-length means 1, 2, 4"></canvas>
+      <p class="dt">Pretend the length is known (one slice each): the mean is pℓ, which is 1, 2, 4 for 1000, 2000, 4000 bits.</p>
+      <div class="dm" data-tex="\Cv{E[X \mid L = \ell]} = p\,\ell = 1,\ 2,\ 4"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="Bars of the length probabilities 0.5, 0.3, 0.2"></canvas>
+      <p class="dt">Each slice weighs as much as it occurs: P(L = ℓ) = 0.5, 0.3, 0.2.</p>
+      <div class="dm" data-tex="\Cb{P(L = \ell)} = 0.5,\ 0.3,\ 0.2"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="A seesaw with weights 0.5, 0.3, 0.2 at 1, 2, 4 balancing at 1.9"></canvas>
+      <p class="dt">The balance point of the weighted seesaw is the overall mean: 0.5·1 + 0.3·2 + 0.2·4 = 1.9.</p>
+      <div class="dm" data-tex="E[X] = \sum_\ell \Cv{p\ell}\;\Cb{P(L = \ell)} = 1.9"></div></div>
+  </div>
+  <p class="derive-cap">The general proof is one line: <span class="m" data-tex="E[E[X \mid Y]] = \sum_y \big(\sum_x x\, p_{X|Y}(x \mid y)\big) p_Y(y) = \sum_x \sum_y x\, p_{X,Y}(x, y) = E[X]">E[E[X \mid Y]] = \sum_y \big(\sum_x x\, p_{X|Y}(x \mid y)\big) p_Y(y) = \sum_x \sum_y x\, p_{X,Y}(x, y) = E[X]</span>. That is, 'average inside each slice, then average the slices' = 'the overall average'. For a continuous Y the sums become integrals.</p>
+  <div class="eq" data-tex="E\big[\Cv{E[X \mid Y]}\big] = E[X], \qquad X = \sum_{i=1}^{L} B_i:\quad E[X] = E\big[E[X \mid L]\big] = E[pL] = p\,E[L]"></div>
+  <p class="say">In words: before Y is seen, the estimate after seeing Y, <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, is itself a random number not yet fixed. Its average equals the plain average E[X]. So a hard mean can be computed in two steps: first pretend you know something (condition on it), then average over it. The number of errors in a packet is pL once the length is known, and averaging over the length gives p E[L].</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Packets: <span class="m" data-tex="E[L] = 0.5 \cdot 1000 + 0.3 \cdot 2000 + 0.2 \cdot 4000 = 1900">E[L] = 0.5 \cdot 1000 + 0.3 \cdot 2000 + 0.2 \cdot 4000 = 1900</span> bits, so with <span class="m" data-tex="p = 10^{-3}">p = 10^{-3}</span>, <span class="m" data-tex="E[X] = 1.9">E[X] = 1.9</span>. <span class="m" data-tex="E[X \mid L]">E[X \mid L]</span> is a random variable equal to 1, 2 or 4 (probabilities 0.5, 0.3, 0.2).</li>
+      <li>Channel state: in the good state (probability 0.7) each transmission succeeds with probability 0.9, in the bad state (0.3) with 0.4. The mean number of transmissions until success is <span class="m" data-tex="0.7 \cdot (1/0.9) + 0.3 \cdot (1/0.4) = 0.7778 + 0.75 = 1.5278">0.7 \cdot (1/0.9) + 0.3 \cdot (1/0.4) = 0.7778 + 0.75 = 1.5278</span>.</li>
+      <li>Photon counting: with <span class="m" data-tex="M \sim \mathrm{Poisson}(50)">M \sim \mathrm{Poisson}(50)</span> photons arriving at a photodetector, each detected with probability 0.8, the mean number detected is <span class="m" data-tex="E[0.8\,M] = 40">E[0.8\,M] = 40</span> (thinning, chapter 6).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 9.2–9.3</b> (conditional expectation given a random variable, its properties), <b>MIT 6.041SC L12</b> (Iterated expectations; Sum of a random number of random variables).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> is a random variable, a function of Y, and its mean is <span class="m" data-tex="E[X]">E[X]</span>: the mean of the slice means = the overall mean.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Conditional variance"><span class="no">3</span>Conditional variance and the variance decomposition</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Resistors come from three production lines (A, B, C). The total spread of resistance has two sources: the spread within each line, and the differences between the line averages. How do the two add up?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span></dt><dd>The variance inside a slice: the spread around the slice mean, <span class="m" data-tex="E[(X - E[X \mid Y = y])^2 \mid Y = y]">E[(X - E[X \mid Y = y])^2 \mid Y = y]</span>.</dd>
+    <dt><span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span></dt><dd>The average spread inside the slices (within): what remains even when Y is known.</dd>
+    <dt><span class="m" data-tex="\mathrm{Var}(E[X \mid Y])">\mathrm{Var}(E[X \mid Y])</span></dt><dd>The spread of the slice means (between): the part that Y explains.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>On the left are 300 resistors from lines A, B and C (production shares 50%, 30%, 20%). Violet ticks are the line means, red bars the ±1 standard deviation within each line, and the blue dashed line the overall mean of 100 Ω.</li>
+      <li>The 'between' slider scales the differences between line means, the 'within' slider the spread inside each line. On the right, the bar stacking red (within) and violet (between) always matches the height of the blue bar Var(X).</li>
+      <li>Set between to 0 and knowing the line gains nothing; shrink within and knowing the line almost pins down the resistance. The short orange tick is the sample variance of the 300 resistors.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>between <input type="range" id="i3b" min="0" max="2" step="0.1" value="1"><output id="o3b"></output></label>
+      <label>within <input type="range" id="i3w" min="0.2" max="2" step="0.1" value="1"><output id="o3w"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="Resistor dots for three production lines with line means and ±1 standard deviation, and the bars within + between = Var(X)"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Variance decomposition derivation strip: splitting a deviation, the cross term vanishes, the two shares add">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="One point's deviation split into the part to its line mean (red) and from the line mean to the overall mean (violet)"></canvas>
+      <p class="dt">Split one point's deviation X − μ into two pieces: from the point to its slice mean, D = X − E[X | Y] (red), and from the slice mean to the overall mean, V = E[X | Y] − μ (violet).</p>
+      <div class="dm" data-tex="X - \mu = \Cr{D} + \Cv{V}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="Inside one slice the red deviations above and below cancel"></canvas>
+      <p class="dt">Squaring and averaging also produces a cross term 2E[DV], but inside each slice the red pieces D add to zero, so E[DV] = 0.</p>
+      <div class="dm" data-tex="E[\Cr{D}\,\Cv{V}] = 0"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="Stacking within 0.875 and between 1.75 gives Var(X) = 2.625"></canvas>
+      <p class="dt">So Var(X) = E[(D + V)²] keeps only two shares: red E[D²] = E[Var(X | Y)] (the average spread inside the slices) and violet E[V²] = Var(E[X | Y]) (the spread of the slice means).</p>
+      <div class="dm" data-tex="\mathrm{Var}(X) = \Cr{E[D^2]} + \Cv{E[V^2]}"></div></div>
+  </div>
+  <p class="derive-cap">Why the cross term in step 2 vanishes: with Y = y fixed, <span class="m" data-tex="E[X \mid Y] - \mu">E[X \mid Y] - \mu</span> is a constant, and inside the slice <span class="m" data-tex="X - E[X \mid Y = y]">X - E[X \mid Y = y]</span> averages to 0. Hence 'total spread = average spread inside the slices + spread of the slice means'.</p>
+  <div class="eq" data-tex="\mathrm{Var}(X \mid Y = y) = E\big[(X - E[X \mid Y = y])^2 \,\big|\, Y = y\big], \qquad \mathrm{Var}(X) = \Cr{E[\mathrm{Var}(X \mid Y)]} + \Cv{\mathrm{Var}(E[X \mid Y])}"></div>
+  <p class="say">In words: split the reasons X varies into 'because of Y' and 'what remains even when Y is known'. The violet part is the uncertainty that disappears once Y is known (the share the estimate explains); the red part remains. As the next section shows, the red part <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span> is exactly the MSE of the best estimate. In the production-line example, 2/3 of the variance comes from the differences between lines.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Resistors (defaults): line means 99, 100, 102.5 Ω, shares 0.5, 0.3, 0.2, within-line standard deviations 0.5, 1, 1.5 Ω. Between <span class="m" data-tex="= 0.5 \cdot 1^2 + 0.3 \cdot 0^2 + 0.2 \cdot 2.5^2 = 1.75">= 0.5 \cdot 1^2 + 0.3 \cdot 0^2 + 0.2 \cdot 2.5^2 = 1.75</span>, within <span class="m" data-tex="= 0.5 \cdot 0.25 + 0.3 \cdot 1 + 0.2 \cdot 2.25 = 0.875">= 0.5 \cdot 0.25 + 0.3 \cdot 1 + 0.2 \cdot 2.25 = 0.875</span>, total <span class="m" data-tex="\mathrm{Var}(X) = 2.625\ \Omega^2">\mathrm{Var}(X) = 2.625\ \Omega^2</span> (standard deviation 1.6202 Ω).</li>
+      <li>Packets (section 2): within <span class="m" data-tex="= E[L\,p(1-p)] = 1.8981">= E[L\,p(1-p)] = 1.8981</span>, between <span class="m" data-tex="= \mathrm{Var}(pL) = p^2\,\mathrm{Var}(L) = 10^{-6} \cdot 1{,}290{,}000 = 1.29">= \mathrm{Var}(pL) = p^2\,\mathrm{Var}(L) = 10^{-6} \cdot 1{,}290{,}000 = 1.29</span>, total 3.1881. With every packet 1900 bits long it would be only 1.8981, so the random length adds 1.29.</li>
+      <li>Photons (section 2): within <span class="m" data-tex="= E[0.8 \cdot 0.2\,M] = 0.16 \cdot 50 = 8">= E[0.8 \cdot 0.2\,M] = 0.16 \cdot 50 = 8</span>, between <span class="m" data-tex="= \mathrm{Var}(0.8\,M) = 0.64 \cdot 50 = 32">= \mathrm{Var}(0.8\,M) = 0.64 \cdot 50 = 32</span>, total 40 = the mean 40, consistent with the detected count being Poisson(40) as well.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 9.5–9.6</b> (conditional variance, the Adam and Eve examples), <b>MIT 6.041SC L12</b> (Sum of a random number of random variables).</p>
+  <p class="key"><b>One line to remember.</b> Var(X) = the average spread inside the slices (red) + the spread of the slice means (violet).</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="MMSE = E[X | Y]"><span class="no">4</span>The MMSE estimate: the best guess is E[X | Y]</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If you must guess X with one number and pay the squared error, which number makes the average payment smallest? What if you may look at Y first?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>estimator <span class="m" data-tex="\hat X = g(Y)">\hat X = g(Y)</span></dt><dd>A rule (a function) that guesses X from Y; its value is the estimate.</dd>
+    <dt>MSE</dt><dd>The mean-square error <span class="m" data-tex="E[(X - \hat X)^2]">E[(X - \hat X)^2]</span>: the average of the squared error.</dd>
+    <dt>MMSE</dt><dd>Minimum mean-square error: the estimator with the smallest MSE, <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, and that MSE, <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>.</dd>
+    <dt>orthogonality</dt><dd>The MMSE error <span class="m" data-tex="X - E[X \mid Y]">X - E[X \mid Y]</span> is uncorrelated with every function h(Y) of Y: <span class="m" data-tex="E[(X - E[X \mid Y])\,h(Y)] = 0">E[(X - E[X \mid Y])\,h(Y)] = 0</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>In BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>), X is +1 or −1. On the left, the blue bars are the probabilities of X and the red line is your guess c. Move the slider c or drag on the plot.</li>
+      <li>The blue parabola on the right is MSE(c). With 'Y unknown' its lowest point is c = 0: a value X can never take is the best guess.</li>
+      <li>Press 'Y = y observed': the bars become conditional probabilities and the bottom of the parabola moves to <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> (violet) and drops. The height of the bottom is <span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span>. Move the slider y as well.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4m"><span>Information</span>
+        <button type="button" data-v="none" aria-pressed="true">Y unknown</button>
+        <button type="button" data-v="obs" aria-pressed="false">Y = y observed</button>
+      </div>
+      <label>y <input type="range" id="i4y" min="-2" max="2" step="0.05" value="0.8"><output id="o4y"></output></label>
+      <label>guess c <input type="range" id="i4c" min="-1.5" max="1.5" step="0.01" value="0.5"><output id="o4c"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="Probability bars of X with the guess c, and the MSE parabola as a function of c"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[(X - c)^2] = \mathrm{Var}(X) + (c - E[X])^2 \ \Rightarrow\ c^\ast = E[X], \qquad E[(X - g(Y))^2] = \Cr{E[\mathrm{Var}(X \mid Y)]} + E\big[(\Cv{E[X \mid Y]} - g(Y))^2\big]"></div>
+  <p class="say">In words: if you must guess X with one number, the mean is best, because every bit of distance from the mean adds (c − E[X])² on top of the variance. If you can see Y, use the same argument in each slice: inside the slice Y = y the slice mean <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> is best, and choosing it for every y gives the function <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>. Any other function g(Y) is worse by <span class="m" data-tex="E[(E[X \mid Y] - g(Y))^2]">E[(E[X \mid Y] - g(Y))^2]</span>. This is a Pythagoras relation, because the error is orthogonal to every function of Y (B&amp;H's geometric interpretation).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>BPSK, Y unknown: the best c is 0, with MSE = Var(X) = 1. Guessing c = 0.5 gives <span class="m" data-tex="1 + 0.5^2 = 1.25">1 + 0.5^2 = 1.25</span>.</li>
+      <li>BPSK, Y = 0.8 observed: the best c is 0.9264, with MSE = <span class="m" data-tex="\mathrm{Var}(X \mid Y = 0.8) = 1 - 0.9264^2 = 0.1417">\mathrm{Var}(X \mid Y = 0.8) = 1 - 0.9264^2 = 0.1417</span>. The hard decision c = 1 gives <span class="m" data-tex="0.1417 + 0.0736^2 = 0.1471">0.1417 + 0.0736^2 = 0.1471</span>, slightly worse, and c = 0.5 gives 0.3236.</li>
+      <li>Resistors (section 3): without the line, guess 100 Ω with MSE 2.625; knowing the line, guess the line mean with MSE 0.875 (one third).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 9.3–9.4</b> (properties, the geometric interpretation of conditional expectation), <b>MIT 6.041SC L21</b> (Bayesian Statistical Inference I).</p>
+  <p class="key"><b>One line to remember.</b> The guess that minimizes the mean-square error is the mean; after seeing Y it is <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, with MSE <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="The LMMSE line"><span class="no">5</span>Linear MMSE: the best straight line and the regression line</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Finding <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> needs the whole joint distribution. What if only the means, variances and the covariance are known? Which line a + bY is best, and how much does it lose against the curve?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>LMMSE</dt><dd>Linear MMSE: the estimator <span class="m" data-tex="\hat X_L">\hat X_L</span> of the form <span class="m" data-tex="a + bY">a + bY</span> with the smallest MSE.</dd>
+    <dt>regression line</dt><dd>The same formula fed with the sample means, variances and covariance of data (the least-squares line).</dd>
+    <dt><span class="m" data-tex="\rho">\rho</span></dt><dd>The correlation coefficient <span class="m" data-tex="\mathrm{Cov}(X, Y)/(\sigma_X \sigma_Y)">\mathrm{Cov}(X, Y)/(\sigma_X \sigma_Y)</span> (chapter 11).</dd>
+    <dt>residual</dt><dd>The error <span class="m" data-tex="X - \hat X_L">X - \hat X_L</span>: the vertical distance between a point and the line.</dd>
+  </dl></div>
+  <div class="eq" data-tex="\Cb{\hat X_L} = E[X] + \frac{\mathrm{Cov}(X, Y)}{\mathrm{Var}(Y)}\,(Y - E[Y]) = E[X] + \rho\,\frac{\sigma_X}{\sigma_Y}\,(Y - E[Y]), \qquad E[(X - \hat X_L)^2] = \sigma_X^2\,(1 - \rho^2)"></div>
+  <div class="derive" aria-label="LMMSE derivation strip: the intercept, the slope, the remaining MSE">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="Three parallel lines; the one through the centre"></canvas>
+      <p class="dt">Whatever the slope b, choosing a so that the error averages to zero lowers the MSE. That line passes through the centre (E[Y], E[X]).</p>
+      <div class="dm" data-tex="a = E[X] - b\,E[Y]"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="With a wrong slope the residuals keep a tilt; with the right one they are flat"></canvas>
+      <p class="dt">If the residuals still tilt with Y, adjusting the slope lowers the MSE further, so Cov(X − bY, Y) must be 0.</p>
+      <div class="dm" data-tex="b = \frac{\mathrm{Cov}(X, Y)}{\mathrm{Var}(Y)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="A bar of variance 1: 0.64 explained by the line, 0.36 left over"></canvas>
+      <p class="dt">Remove the share ρ²<span class="m" data-tex="\sigma_X^2">σ_X²</span> that Y explains and the MSE remains. In the Gaussian example (ρ = 0.8), 1 = 0.64 + 0.36.</p>
+      <div class="dm" data-tex="\Cr{E[(X - \hat X_L)^2]} = \sigma_X^2 (1 - \rho^2)"></div></div>
+  </div>
+  <p class="derive-cap">The three steps use only means, variances and the covariance, so the line can be computed without the joint distribution, and applied to data it is the regression line. When (X, Y) is jointly Gaussian, <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> is exactly this line, so LMMSE = MMSE (section 7).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The 300 points are (Y, X) drawn from the chosen model. Drag the two circles on the line to change it; the red vertical lines (residuals) and the MSE follow.</li>
+      <li>The starting line is <span class="m" data-tex="\hat X = Y">\hat X = Y</span> ('trust the reading as is'). Press 'least-squares line' to jump to the line with the smallest MSE on these points; no amount of dragging beats it.</li>
+      <li>For the Gaussian signal the violet curve <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> nearly coincides with that line. For BPSK and 4-PAM the curve's MSE is smaller than that of any line.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5m"><span>Model</span>
+        <button type="button" data-v="gauss" aria-pressed="true">Gaussian signal</button>
+        <button type="button" data-v="bpsk" aria-pressed="false">BPSK (±1)</button>
+        <button type="button" data-v="pam" aria-pressed="false">4-PAM</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <button type="button" id="b5b">least-squares line</button>
+      <button type="button" id="b5i">trust the reading</button>
+      <button type="button" id="b5f">flat line (0)</button>
+    </div>
+    <canvas id="cv5" aria-label="A draggable line over a scatter with residuals, and MSE bars for your line, the least-squares line and the curve E[X | Y]"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <p class="say">In words: the best line is fixed by two conditions. The error must average to zero (so the line passes through the centre (E[Y], E[X])), and the error must be uncorrelated with Y (if a tilt explainable by Y remained in the error, adjusting the slope would shrink it further). The remaining MSE is <span class="m" data-tex="\sigma_X^2(1-\rho^2)">\sigma_X^2(1-\rho^2)</span>, so the stronger the correlation, the more of X's variance Y removes. When <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> is a curve, the line loses accordingly.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Gaussian signal (<span class="m" data-tex="\sigma_X = 1">\sigma_X = 1</span>, <span class="m" data-tex="\sigma_N = 0.75">\sigma_N = 0.75</span>): <span class="m" data-tex="\mathrm{Cov}(X, Y) = 1">\mathrm{Cov}(X, Y) = 1</span> and <span class="m" data-tex="\mathrm{Var}(Y) = 1.5625">\mathrm{Var}(Y) = 1.5625</span>, so b = 0.64, ρ = 0.8 and MSE = <span class="m" data-tex="1 - 0.64 = 0.36">1 - 0.64 = 0.36</span>. Trusting the reading (<span class="m" data-tex="\hat X = Y">\hat X = Y</span>) gives MSE = <span class="m" data-tex="\sigma_N^2 = 0.5625">\sigma_N^2 = 0.5625</span>.</li>
+      <li>BPSK (<span class="m" data-tex="\sigma = 0.7">\sigma = 0.7</span>): b = 1/1.49 = 0.6711 and the LMMSE MSE is 0.49/1.49 = 0.3289, while the curve <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> has MSE 0.2251. 4-PAM (<span class="m" data-tex="\sigma = 0.5">\sigma = 0.5</span>): line 0.2381, curve 0.1029.</li>
+      <li>Chip temperature: with <span class="m" data-tex="E[X] = E[Y] = 60">E[X] = E[Y] = 60</span> °C, <span class="m" data-tex="\sigma_X = 8">\sigma_X = 8</span>, <span class="m" data-tex="\sigma_Y = 10">\sigma_Y = 10</span> and ρ = 0.9, b = 0.72. When the sensor reads 75 °C, <span class="m" data-tex="\hat X = 60 + 0.72 \cdot 15 = 70.8">\hat X = 60 + 0.72 \cdot 15 = 70.8</span> °C, with MSE = <span class="m" data-tex="64 \cdot 0.19 = 12.16">64 \cdot 0.19 = 12.16</span> (RMS error 3.4871 °C; 64 without Y).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.3</b> (covariance and correlation), <b>B&amp;H 9.4</b> (the geometric interpretation), <b>MIT 6.041SC L22</b> (Bayesian Statistical Inference II: linear LMS).</p>
+  <p class="key"><b>One line to remember.</b> The best line passes through (E[Y], E[X]) with slope Cov/Var(Y); MSE = <span class="m" data-tex="\sigma_X^2(1 - \rho^2)">\sigma_X^2(1 - \rho^2)</span>.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="BPSK: tanh vs line"><span class="no">6</span>A ±1 signal: E[X | Y] = tanh(y/σ²) versus the line</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A ±1 bit passes through Gaussian noise and arrives as Y = X + N. Modern decoders use the 'soft bit' <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> instead of a 0/1 decision. Why is it a tanh, and how much better is it than the line or a hard decision?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>LLR</dt><dd>The log-likelihood ratio <span class="m" data-tex="\ln\frac{P(X = 1 \mid y)}{P(X = -1 \mid y)} = 2y/\sigma^2">\ln\frac{P(X = 1 \mid y)}{P(X = -1 \mid y)} = 2y/\sigma^2</span> (when +1 and −1 are equally likely).</dd>
+    <dt>soft bit</dt><dd><span class="m" data-tex="E[X \mid Y = y] = \tanh(y/\sigma^2)">E[X \mid Y = y] = \tanh(y/\sigma^2)</span>: 'how sure' expressed as a number between −1 and 1.</dd>
+    <dt>hard decision</dt><dd>sign(y): always decide ±1; a wrong decision is an error of 2.</dd>
+    <dt>SNR</dt><dd>Here <span class="m" data-tex="1/\sigma^2">1/\sigma^2</span> (signal power 1 ÷ noise power); in dB, <span class="m" data-tex="10\log_{10}(1/\sigma^2)">10\log_{10}(1/\sigma^2)</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>On the left, the estimate for each received y: violet = <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span> (MMSE), blue dashed = the LMMSE line <span class="m" data-tex="y/(1 + \sigma^2)">y/(1 + \sigma^2)</span>, red = the hard decision sign(y). Grey is the PDF of Y. Drag on the plot to read the three values at y below.</li>
+      <li>Make σ small (high SNR) and tanh approaches sign; make it large and tanh approaches the line.</li>
+      <li>On the right, the MSE of the three estimators against σ. Violet is always lowest. For σ above 1.4826 the hard decision is worse even than guessing 0 (MSE 1).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i6s" min="0.2" max="2" step="0.05" value="0.7"><output id="o6s"></output></label>
+      <label>y <input type="range" id="i6y" min="-3" max="3" step="0.05" value="0.8"><output id="o6y"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="tanh, the LMMSE line and sign against y, and the MSE of the three estimators against σ"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(X = 1 \mid Y = y) = \frac{e^{-(y-1)^2/2\sigma^2}}{e^{-(y-1)^2/2\sigma^2} + e^{-(y+1)^2/2\sigma^2}} = \frac{1}{1 + e^{-2y/\sigma^2}}, \qquad \Cv{E[X \mid Y = y]} = 2P(X = 1 \mid y) - 1 = \tanh(y/\sigma^2)"></div>
+  <div class="eq" data-tex="\text{MSE:}\quad \Cv{1 - E[\tanh^2(Y/\sigma^2)]} \ \le\ \Cb{\frac{\sigma^2}{1 + \sigma^2}} \ \ (\text{line}), \qquad E[(X - \mathrm{sign}(Y))^2] = \Cr{4\,Q(1/\sigma)}"></div>
+  <p class="say">In words: Bayes' rule gives the probability that +1 was sent as a logistic curve, and the mean (+1)·P + (−1)·(1 − P) is the tanh. For large y the bit is almost certain, so the estimate hugs ±1; near y = 0 nothing is known, so it says almost 0. At high SNR tanh is nearly sign(y), and the hard decision beats the line. At low SNR tanh is nearly the line, and the hard decision can be worse than 1. The curve beats both at every SNR. Passing this 'how sure' number on to the decoder is what soft decoding does.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>σ = 0.7, y = 0.8: LLR = 2·0.8/0.49 = 3.2653, <span class="m" data-tex="P(X = 1 \mid y) = 1/(1 + e^{-3.2653}) = 0.9632">P(X = 1 \mid y) = 1/(1 + e^{-3.2653}) = 0.9632</span>, soft bit tanh(1.6327) = 0.9264, line 0.8/1.49 = 0.5369.</li>
+      <li>MSE at σ = 0.7 (SNR 3.10 dB): tanh 0.2251, line 0.3289, sign <span class="m" data-tex="4Q(1/0.7) = 0.3063">4Q(1/0.7) = 0.3063</span> (Q(1/0.7) = 0.0766). At σ = 0.5 (6.02 dB) they are 0.0686, 0.2 and 0.0910, so the hard decision beats the line.</li>
+      <li>σ = 2 (SNR −6.02 dB): tanh(y/4) is almost straight near 0 (0.2449 at y = 1, against y/4 = 0.25), and its MSE 0.7959 is barely below the line's 0.8. The sign has MSE <span class="m" data-tex="4Q(0.5) = 1.2342">4Q(0.5) = 1.2342</span>, worse than saying 0 (MSE 1).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule), <b>B&amp;H 9.2</b> (conditional expectation given a random variable), <b>MIT 6.041SC L21</b> (Bayesian Statistical Inference I).</p>
+  <p class="key"><b>One line to remember.</b> The MMSE estimate of a ±1 signal is the soft bit <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span>: close to sign at high SNR, close to the line at low SNR, and always better than both.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Gaussian shrinkage"><span class="no">7</span>A Gaussian signal in Gaussian noise: pulling toward the prior</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>An amplifier's offset voltage X is spread with mean 0 and standard deviation 2 mV, as the datasheet says. A measurement with 3 mV of noise reads 5 mV. Should we believe the offset is 5 mV?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>prior</dt><dd>What is known about X before measuring: <span class="m" data-tex="X \sim \mathcal N(\mu_X, \sigma_X^2)">X \sim \mathcal N(\mu_X, \sigma_X^2)</span>.</dd>
+    <dt>posterior</dt><dd>The distribution after seeing Y = y, <span class="m" data-tex="f_{X|Y}(x \mid y)">f_{X|Y}(x \mid y)</span>; for Gaussians it is Gaussian again.</dd>
+    <dt>gain k</dt><dd><span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>: the fraction of the way from the prior mean toward the reading (between 0 and 1).</dd>
+    <dt>precision</dt><dd>1/variance, the amount of information: the precisions of the prior and of the measurement add.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The blue curve is the prior (before measuring), the orange curve the likelihood from the reading y, and the violet curve their product rescaled to area 1: the posterior. Drag the orange vertical line (the reading).</li>
+      <li>The violet line (the estimate) always lies between 0 and y, the fraction k of the way from 0 to y. Shrink <span class="m" data-tex="\sigma_N">\sigma_N</span> (a good sensor) and k goes to 1: trust the reading. Shrink <span class="m" data-tex="\sigma_X">\sigma_X</span> (offsets are small anyway) and it stays near 0.</li>
+      <li>The bars on the right are the MSE of three guesses: the reading as is (<span class="m" data-tex="\sigma_N^2">\sigma_N^2</span>), the prior mean as is (<span class="m" data-tex="\sigma_X^2">\sigma_X^2</span>), and the posterior mean (MMSE). Violet is always the lowest.</li>
+    </ol></div>
+    <div class="ctl">
+      <label><span class="m" data-tex="\sigma_X">\sigma_X</span> (mV) <input type="range" id="i7x" min="0.5" max="5" step="0.1" value="2"><output id="o7x"></output></label>
+      <label><span class="m" data-tex="\sigma_N">\sigma_N</span> (mV) <input type="range" id="i7n" min="0.5" max="6" step="0.1" value="3"><output id="o7n"></output></label>
+      <label>y (mV) <input type="range" id="i7y" min="-9" max="9" step="0.1" value="5"><output id="o7y"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="Prior, likelihood and posterior curves with the estimate, and MSE bars of three guesses"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_{X|Y}(x \mid y) \propto \Cb{e^{-(x - \mu_X)^2/2\sigma_X^2}}\ \Co{e^{-(y - x)^2/2\sigma_N^2}} \ \Rightarrow\ \Cv{E[X \mid Y = y]} = \mu_X + \underbrace{\frac{\sigma_X^2}{\sigma_X^2 + \sigma_N^2}}_{k}\,(y - \mu_X)"></div>
+  <div class="eq" data-tex="\Cv{\sigma_{X|Y}^2} = \frac{\sigma_X^2\, \sigma_N^2}{\sigma_X^2 + \sigma_N^2} = \Big(\frac{1}{\sigma_X^2} + \frac{1}{\sigma_N^2}\Big)^{-1} = (1 - k)\,\sigma_X^2"></div>
+  <p class="say">In words: the prior and the measurement are two bell curves, each saying 'X is about here', and the posterior is their product. The centre of the product is a weighted average of the two centres, with the precisions (1/variance) as weights: the surer side pulls harder. So the estimate does not use the reading as is but shrinks it toward the prior mean. For Gaussians <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> is a straight line, so MMSE and LMMSE coincide.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Offset: <span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span> mV, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV, y = 5 mV: k = 4/13 = 0.3077, estimate 1.5385 mV, posterior standard deviation <span class="m" data-tex="\sqrt{36/13} = 1.6641">\sqrt{36/13} = 1.6641</span> mV.</li>
+      <li>Through precisions: 1/4 + 1/9 = 0.3611, whose inverse is 2.7692 = 36/13. MSE: the reading as is 9, the prior mean as is 4, the posterior mean 2.7692 (in mV²).</li>
+      <li>A good sensor (<span class="m" data-tex="\sigma_N = 1">\sigma_N = 1</span> mV): k = 0.8, estimate 4 mV, posterior standard deviation 0.8944 mV.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 7.5</b> (Multivariate Normal), <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II).</p>
+  <p class="key"><b>One line to remember.</b> Gaussian signal + Gaussian noise: estimate = prior mean + k(y − prior mean), <span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>; precisions add.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Application: sequential estimate"><span class="no">8</span>Application: how the estimate moves as readings pile up</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>The same offset X is measured again and again (new noise each time). As readings arrive one by one, how does the best estimate move, and how fast does its error shrink? Is it better than the plain average of the readings?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="\bar Y_n">\bar Y_n</span></dt><dd>The sample mean of n readings.</dd>
+    <dt><span class="m" data-tex="P_n">P_n</span></dt><dd>The posterior variance after n readings = the MMSE: <span class="m" data-tex="P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}">P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}</span>.</dd>
+    <dt><span class="m" data-tex="K_n">K_n</span></dt><dd>The gain deciding how far to follow a new reading, <span class="m" data-tex="P_{n-1}/(P_{n-1} + \sigma_N^2)">P_{n-1}/(P_{n-1} + \sigma_N^2)</span>: the same form as the gain of a one-dimensional Kalman filter.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play' and readings (orange dots) arrive one at a time. The green dashed line is the true offset X (unknown in practice), the violet line the MMSE estimate, the violet band ±2√<span class="m" data-tex="P_n">P_n</span>.</li>
+      <li>The orange dashed line is the plain average <span class="m" data-tex="\bar Y_n">\bar Y_n</span>. It jumps around during the first few readings, while the violet estimate starts at the prior mean 0 and moves cautiously; for large n the two agree.</li>
+      <li>On the right, the MSE against n: violet = <span class="m" data-tex="P_n">P_n</span>, blue dashed = the sample mean's <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>. Draw another offset with 'New X' or change <span class="m" data-tex="\sigma_N">\sigma_N</span>.</li>
+    </ol></div>
+    <div class="ctl">
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8o">One reading</button><button type="button" id="b8r">Reset</button><button type="button" id="b8x">New X</button>
+      <label><span class="m" data-tex="\sigma_N">\sigma_N</span> (mV) <input type="range" id="i8n" min="0.5" max="6" step="0.5" value="3"><output id="o8n"></output></label>
+    </div>
+    <canvas id="cv8" aria-label="As readings pile up: the MMSE estimate with its band, the sample mean, the true value, and the MSE against n"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cv{\hat X_n} = \mu_X + \frac{\sigma_X^2}{\sigma_X^2 + \sigma_N^2/n}\,(\Co{\bar Y_n} - \mu_X), \qquad \Cv{P_n} = \Big(\frac{1}{\sigma_X^2} + \frac{n}{\sigma_N^2}\Big)^{-1}"></div>
+  <div class="eq" data-tex="\hat X_n = \hat X_{n-1} + K_n\,(\Co{Y_n} - \hat X_{n-1}), \qquad K_n = \frac{P_{n-1}}{P_{n-1} + \sigma_N^2}, \qquad P_n = (1 - K_n)\,P_{n-1}, \qquad \hat X_0 = \mu_X,\ P_0 = \sigma_X^2"></div>
+  <p class="say">In words: n readings give n times the precision of one (the sample mean has variance <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>), so replace <span class="m" data-tex="\sigma_N^2">\sigma_N^2</span> by <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span> in section 7's formula. Instead of recomputing from scratch, correcting by 'gain × (reading − current estimate)' at each new reading gives the same answer. The gain keeps shrinking: the more we already know, the less one new reading weighs. With a prior, the first few estimates are far steadier than the sample mean; for large n the prior's influence fades.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV: <span class="m" data-tex="K_1 = 0.3077">K_1 = 0.3077</span>, <span class="m" data-tex="P_1 = 2.7692">P_1 = 2.7692</span>; <span class="m" data-tex="K_2 = 0.2353">K_2 = 0.2353</span>, <span class="m" data-tex="P_2 = 2.1176">P_2 = 2.1176</span>. At n = 10, <span class="m" data-tex="P_{10} = 0.7347">P_{10} = 0.7347</span> (standard deviation 0.8571 mV), against 0.9 (0.9487 mV) for the sample mean alone.</li>
+      <li>At n = 9, <span class="m" data-tex="P_9 = 0.8">P_9 = 0.8</span> and the gain applied to the mean is <span class="m" data-tex="\sigma_X^2/(\sigma_X^2 + \sigma_N^2/9) = 4/5 = 0.8">\sigma_X^2/(\sigma_X^2 + \sigma_N^2/9) = 4/5 = 0.8</span>: the sample mean is shrunk by a factor 0.8.</li>
+      <li>For a standard deviation of at most 0.5 mV (<span class="m" data-tex="P_n \le 0.25">P_n \le 0.25</span>), MMSE needs n = 34 (<span class="m" data-tex="P_{34} = 0.2483">P_{34} = 0.2483</span>), the sample mean alone n = 36 (<span class="m" data-tex="9/36 = 0.25">9/36 = 0.25</span>).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>MIT 6.041SC L21–22</b> (Bayesian Statistical Inference I–II), <b>B&amp;H 9.2–9.3</b>. The sample mean itself is the subject of chapters 13 and 14.</p>
+  <p class="key"><b>One line to remember.</b> n readings add precision <span class="m" data-tex="n/\sigma_N^2">n/\sigma_N^2</span>; the estimate moves toward the readings by the gain, and the MSE shrinks roughly like <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span>.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> The channel is good with probability 0.6; a transmission succeeds with probability 0.8 in the good state and 0.3 in the bad state. What is the mean number of transmissions X until success?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Given the state, X is geometric: <span class="m" data-tex="E[X \mid \text{good}] = 1/0.8 = 1.25">E[X \mid \text{good}] = 1/0.8 = 1.25</span>, <span class="m" data-tex="E[X \mid \text{bad}] = 1/0.3 = 3.3333">E[X \mid \text{bad}] = 1/0.3 = 3.3333</span>.</li>
+      <li>Tower property: <span class="m" data-tex="0.6 \cdot 1.25 + 0.4 \cdot 3.3333 = 0.75 + 1.3333 = 2.0833">0.6 \cdot 1.25 + 0.4 \cdot 3.3333 = 0.75 + 1.3333 = 2.0833</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> The joint PMF of the sent bit X and the received bit Y is P(0,0) = 0.4, P(0,1) = 0.1, P(1,0) = 0.1, P(1,1) = 0.4 (X first). Write <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> as an expression in Y and check the tower property.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[X \mid Y = 1] = 0.4/0.5 = 0.8">E[X \mid Y = 1] = 0.4/0.5 = 0.8</span>, <span class="m" data-tex="E[X \mid Y = 0] = 0.1/0.5 = 0.2">E[X \mid Y = 0] = 0.1/0.5 = 0.2</span>.</li>
+      <li>So <span class="m" data-tex="E[X \mid Y] = 0.2 + 0.6\,Y">E[X \mid Y] = 0.2 + 0.6\,Y</span> (when Y takes only two values, <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> can always be written as a line).</li>
+      <li><span class="m" data-tex="E[E[X \mid Y]] = 0.5 \cdot 0.2 + 0.5 \cdot 0.8 = 0.5 = E[X]">E[E[X \mid Y]] = 0.5 \cdot 0.2 + 0.5 \cdot 0.8 = 0.5 = E[X]</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> The number of packets arriving in one second is <span class="m" data-tex="K \sim \mathrm{Poisson}(4)">K \sim \mathrm{Poisson}(4)</span>, and the packet sizes B are independent with mean 1500 bytes and standard deviation 500 bytes. What are the mean and standard deviation of the number of bytes S arriving in one second?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[S \mid K] = 1500\,K">E[S \mid K] = 1500\,K</span>, so <span class="m" data-tex="E[S] = 1500 \cdot 4 = 6000">E[S] = 1500 \cdot 4 = 6000</span>.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(S) = E[K]\,\mathrm{Var}(B) + \mathrm{Var}(K)\,E[B]^2 = 4 \cdot 250{,}000 + 4 \cdot 2{,}250{,}000 = 10{,}000{,}000">\mathrm{Var}(S) = E[K]\,\mathrm{Var}(B) + \mathrm{Var}(K)\,E[B]^2 = 4 \cdot 250{,}000 + 4 \cdot 2{,}250{,}000 = 10{,}000{,}000</span>, standard deviation 3162.3 bytes.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using only the within share <span class="m" data-tex="E[K]\mathrm{Var}(B)">E[K]\mathrm{Var}(B)</span>. The share from the fluctuating packet count (between, 9,000,000) is far larger.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> Two lots (equally likely) have means 10 and 14 and within-lot standard deviations 1 and 2. Find Var(X) by splitting it into within and between.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>E[X] = 12. Between = 0.5·(10 − 12)² + 0.5·(14 − 12)² = 4.</li>
+      <li>Within = 0.5·1 + 0.5·4 = 2.5.</li>
+      <li>Var(X) = 4 + 2.5 = 6.5.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> Given E[X] = 2, E[Y] = 0, Var(X) = 4, Var(Y) = 1 and Cov(X, Y) = 1.2, find the LMMSE estimate, its MSE, and the estimate when Y = 1.5.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>b = 1.2/1 = 1.2, <span class="m" data-tex="\hat X_L = 2 + 1.2\,Y">\hat X_L = 2 + 1.2\,Y</span>.</li>
+      <li>MSE = 4 − 1.2²/1 = 4 − 1.44 = 2.56 (with ρ = 0.6 this equals 4·(1 − 0.36)).</li>
+      <li>At Y = 1.5 the estimate is 2 + 1.8 = 3.8.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> In BPSK with σ = 0.5, y = 0.3 is received. Find the MMSE estimate, the LMMSE estimate and <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>MMSE: tanh(0.3/0.25) = tanh(1.2) = 0.8337.</li>
+      <li><span class="m" data-tex="P(X = 1 \mid y) = (1 + 0.8337)/2 = 0.9168">P(X = 1 \mid y) = (1 + 0.8337)/2 = 0.9168</span>.</li>
+      <li>LMMSE: 0.3/(1 + 0.25) = 0.24.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> With prior <span class="m" data-tex="X \sim \mathcal N(10, 3^2)">X \sim \mathcal N(10, 3^2)</span>, noise standard deviation 4 and reading y = 16, what are the MMSE estimate and the posterior standard deviation?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>k = 9/(9 + 16) = 0.36.</li>
+      <li>Estimate = 10 + 0.36·6 = 12.16.</li>
+      <li>Posterior variance = 9·16/25 = 5.76, standard deviation 2.4.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using the reading 16 as is, or the plain average (10 + 16)/2 = 13. The weights are not half and half but in the ratio of the precisions (1/9 : 1/16).</p></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: conditional expectation from a table</span><span class="chip lvl">★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E1.</b> The joint PMF of X ∈ {0, 1, 2} and Y ∈ {0, 1} is P(0,0) = 0.2, P(1,0) = 0.2, P(2,0) = 0.1, P(0,1) = 0.1, P(1,1) = 0.1, P(2,1) = 0.3 (X first). Find (a) <span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span>, (b) <span class="m" data-tex="\mathrm{Var}(X \mid Y = y)">\mathrm{Var}(X \mid Y = y)</span>, and (c) check Var(X) as the sum of two shares.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>P(Y = 0) = P(Y = 1) = 0.5. <span class="m" data-tex="E[X \mid Y = 0] = (0.2 + 2 \cdot 0.1)/0.5 = 0.8">E[X \mid Y = 0] = (0.2 + 2 \cdot 0.1)/0.5 = 0.8</span>, <span class="m" data-tex="E[X \mid Y = 1] = (0.1 + 2 \cdot 0.3)/0.5 = 1.4">E[X \mid Y = 1] = (0.1 + 2 \cdot 0.3)/0.5 = 1.4</span>.</li>
+      <li><span class="m" data-tex="E[X^2 \mid Y = 0] = (0.2 + 4 \cdot 0.1)/0.5 = 1.2">E[X^2 \mid Y = 0] = (0.2 + 4 \cdot 0.1)/0.5 = 1.2</span>, so Var = 1.2 − 0.64 = 0.56; <span class="m" data-tex="E[X^2 \mid Y = 1] = (0.1 + 4 \cdot 0.3)/0.5 = 2.6">E[X^2 \mid Y = 1] = (0.1 + 4 \cdot 0.3)/0.5 = 2.6</span>, so Var = 2.6 − 1.96 = 0.64.</li>
+      <li>Within = 0.5·0.56 + 0.5·0.64 = 0.6, between = 0.5·0.3² + 0.5·0.3² = 0.09 (E[X] = 1.1). The sum 0.69 = <span class="m" data-tex="E[X^2] - E[X]^2 = 1.9 - 1.21">E[X^2] - E[X]^2 = 1.9 - 1.21</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: random sum</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> <span class="m" data-tex="M \sim \mathrm{Poisson}(3)">M \sim \mathrm{Poisson}(3)</span> photons arrive, each producing an independent charge Q (mean 2, variance 1). What are the mean, variance and standard deviation of the total charge S?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[S \mid M] = 2M">E[S \mid M] = 2M</span>, so E[S] = 6.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(S) = E[M]\,\mathrm{Var}(Q) + \mathrm{Var}(M)\,E[Q]^2 = 3 \cdot 1 + 3 \cdot 4 = 15">\mathrm{Var}(S) = E[M]\,\mathrm{Var}(Q) + \mathrm{Var}(M)\,E[Q]^2 = 3 \cdot 1 + 3 \cdot 4 = 15</span> (for a Poisson count this equals <span class="m" data-tex="\lambda E[Q^2] = 3 \cdot 5">\lambda E[Q^2] = 3 \cdot 5</span>). Standard deviation 3.873.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Writing <span class="m" data-tex="\mathrm{Var}(S) = M\,\mathrm{Var}(Q)">\mathrm{Var}(S) = M\,\mathrm{Var}(Q)</span> with the random M left in the answer. The answer must be a number, and the fluctuation of M (the between share) must be included.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: LMMSE</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> Given E[X] = 5, Var(X) = 9, E[Y] = 2, Var(Y) = 4 and Cov(X, Y) = 3, find (a) the LMMSE line, (b) the estimate at Y = 4, and (c) the MSE and ρ.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>b = 3/4 = 0.75, <span class="m" data-tex="\hat X_L = 5 + 0.75\,(Y - 2)">\hat X_L = 5 + 0.75\,(Y - 2)</span>.</li>
+      <li>At Y = 4 the estimate is 5 + 1.5 = 6.5.</li>
+      <li>MSE = 9 − 3²/4 = 6.75. With ρ = 3/(3·2) = 0.5, the check is 9·(1 − 0.25) = 6.75.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: Gaussian shrinkage and the number of readings</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E4.</b> Prior <span class="m" data-tex="X \sim \mathcal N(0, 4^2)">X \sim \mathcal N(0, 4^2)</span> and measurement noise standard deviation 2. (a) Find the estimate and the posterior variance for y = 3. (b) How many readings make the posterior standard deviation at most 0.5?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>k = 16/20 = 0.8, estimate 0.8·3 = 2.4, posterior variance 16·4/20 = 3.2.</li>
+      <li><span class="m" data-tex="P_n = (1/16 + n/4)^{-1} \le 0.25">P_n = (1/16 + n/4)^{-1} \le 0.25</span> ⇔ <span class="m" data-tex="1/16 + n/4 \ge 4">1/16 + n/4 \ge 4</span> ⇔ n ≥ 15.75. So n = 16 (<span class="m" data-tex="P_{16} = 0.2462">P_{16} = 0.2462</span>; n = 15 gives 0.2623).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: deriving the BPSK soft bit</span><span class="chip lvl">★★★</span><span class="chip">about 10 min</span></p>
+    <p class="q"><b>E5.</b> X = ±1 (equally likely), Y = X + N, <span class="m" data-tex="N \sim \mathcal N(0, 0.6^2)">N \sim \mathcal N(0, 0.6^2)</span>. (a) Derive <span class="m" data-tex="E[X \mid Y = y] = \tanh(y/\sigma^2)">E[X \mid Y = y] = \tanh(y/\sigma^2)</span>. (b) Find its value and <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span> at y = 0.3. (c) Write the MSE of the hard decision with Q and evaluate it.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Bayes: <span class="m" data-tex="P(X = 1 \mid y)/P(X = -1 \mid y) = e^{-(y-1)^2/2\sigma^2}/e^{-(y+1)^2/2\sigma^2} = e^{2y/\sigma^2}">P(X = 1 \mid y)/P(X = -1 \mid y) = e^{-(y-1)^2/2\sigma^2}/e^{-(y+1)^2/2\sigma^2} = e^{2y/\sigma^2}</span>, so <span class="m" data-tex="P(X = 1 \mid y) = 1/(1 + e^{-2y/\sigma^2})">P(X = 1 \mid y) = 1/(1 + e^{-2y/\sigma^2})</span> and <span class="m" data-tex="E[X \mid y] = 2P - 1 = \tanh(y/\sigma^2)">E[X \mid y] = 2P - 1 = \tanh(y/\sigma^2)</span>.</li>
+      <li>y = 0.3: <span class="m" data-tex="y/\sigma^2 = 0.8333">y/\sigma^2 = 0.8333</span>, tanh = 0.6823, <span class="m" data-tex="P(X = 1 \mid y) = 0.8411">P(X = 1 \mid y) = 0.8411</span>.</li>
+      <li>A wrong sign is an error of 2, so MSE = 4·P(wrong) = <span class="m" data-tex="4Q(1/0.6) = 4Q(1.6667) = 0.1912">4Q(1/0.6) = 4Q(1.6667) = 0.1912</span> (Q = 0.0478). Compare: MMSE 0.1423, LMMSE 0.2647.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using <span class="m" data-tex="P(X = 1 \mid y)">P(X = 1 \mid y)</span> as the estimate instead of <span class="m" data-tex="E[X \mid y]">E[X \mid y]</span>. P is a probability between 0 and 1; the mean of ±1 is 2P − 1.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: uncorrelated but dependent</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E6.</b> X is equally likely to be −1, 0 or 1, and Y = X². Find (a) Cov(X, Y), (b) <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> and its MSE. (c) Are X and Y independent?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Cov(X, Y) = E[X³] − E[X]E[X²] = 0 − 0 = 0.</li>
+      <li>If Y = 1, X = ±1 with equal chance, so the mean is 0; if Y = 0, X = 0. So <span class="m" data-tex="E[X \mid Y] = 0">E[X \mid Y] = 0</span>, with MSE = Var(X) = 2/3 = 0.6667.</li>
+      <li>Not independent: Y = 0 makes X = 0 certain. Uncorrelated ≠ independent.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Concluding 'Cov = 0, so Y is useless'. Y says nothing about the sign of X, but it pins down |X| or X² perfectly.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (numpy 2.4; the theoretical values match tools/ch12_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Slice means = E[X | Y = y]</b> Draw 200,000 Gaussian signal-plus-noise pairs and compare the mean of X in thin slices with the theory 0.64y.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(12)
+x = rng.normal(0, 1, 200_000)              # signal
+y = x + rng.normal(0, 0.75, 200_000)       # reading
+for y0 in [-1.0, 0.0, 0.8, 1.5]:
+    s = np.abs(y - y0) &lt; 0.05              # thin slice
+    print(y0, s.sum(), round(x[s].mean(), 3), round(0.64 * y0, 3))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">-1.0 4602 -0.641 -0.64
+0.0 6326 0.005 0.0
+0.8 5245 0.505 0.512
+1.5 3066 0.958 0.96</p><p>Columns: y0, the number of points in the slice, the mean of X in the slice, and the theory 0.64·y0. Being a simulation, the third decimal moves a little with the seed.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">BPSK: the MSE of tanh, the line and sign</b> Measure the MSE of the three estimators at σ = 0.7 by simulation and compare with theory.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(6)
+s = 0.7
+x = rng.choice([-1.0, 1.0], 500_000)
+y = x + rng.normal(0, s, x.size)
+for name, xh in [("tanh", np.tanh(y / s**2)), ("line", y / (1 + s**2)), ("sign", np.sign(y))]:
+    print(name, round(np.mean((x - xh)**2), 4))
+print("theory line", round(s**2 / (1 + s**2), 4), "sign", round(4 * norm.sf(1 / s), 4))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">tanh 0.2248
+line 0.3285
+sign 0.3062
+theory line 0.3289 sign 0.3063</p><p>The theoretical values are tanh 0.2251, line 0.3289, sign 0.3063 (section 6).</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">The sequential estimate, corrected at every reading</b> Run section 8's offset example (<span class="m" data-tex="\sigma_X = 2">\sigma_X = 2</span>, <span class="m" data-tex="\sigma_N = 3">\sigma_N = 3</span> mV) with the gain recursion.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(8)
+sx, sn = 2.0, 3.0
+X = rng.normal(0, sx)                      # true offset (mV)
+xh, P = 0.0, sx**2                         # start from the prior
+for n in range(1, 11):
+    yn = X + rng.normal(0, sn)             # new reading
+    K = P / (P + sn**2)
+    xh, P = xh + K * (yn - xh), (1 - K) * P
+    if n in (1, 2, 5, 10):
+        print(n, round(K, 4), round(P, 4), round(xh, 3))
+print("true X", round(X, 3))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">1 0.3077 2.7692 -2.304
+2 0.2353 2.1176 -3.54
+5 0.1379 1.2414 -4.695
+10 0.0816 0.7347 -3.45
+true X -3.477</p><p>K and P are not random, so they equal section 8's values (0.3077, 2.7692, …, 0.7347) exactly. The estimate and the true X are the values for seed 8 (numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="m" data-tex="E[X \mid Y = y]">E[X \mid Y = y]</span> = the mean of X in the slice Y = y; moving y traces a curve (a line, a tanh, a staircase).</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span> is a random variable and <span class="m" data-tex="E[E[X \mid Y]] = E[X]">E[E[X \mid Y]] = E[X]</span>; the mean of a random sum is p E[L].</td></tr>
+      <tr><td class="num">3</td><td><span class="m" data-tex="\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])">\mathrm{Var}(X) = E[\mathrm{Var}(X \mid Y)] + \mathrm{Var}(E[X \mid Y])</span> = within + between.</td></tr>
+      <tr><td class="num">4</td><td>The guess with the smallest MSE is <span class="m" data-tex="E[X \mid Y]">E[X \mid Y]</span>, with MSE <span class="m" data-tex="E[\mathrm{Var}(X \mid Y)]">E[\mathrm{Var}(X \mid Y)]</span>; the error is orthogonal to functions of Y.</td></tr>
+      <tr><td class="num">5</td><td>LMMSE: <span class="m" data-tex="E[X] + \frac{\mathrm{Cov}}{\mathrm{Var}(Y)}(Y - E[Y])">E[X] + \frac{\mathrm{Cov}}{\mathrm{Var}(Y)}(Y - E[Y])</span>, MSE <span class="m" data-tex="\sigma_X^2(1 - \rho^2)">\sigma_X^2(1 - \rho^2)</span>; on data, the regression line.</td></tr>
+      <tr><td class="num">6</td><td>±1 signal: the soft bit <span class="m" data-tex="\tanh(y/\sigma^2)">\tanh(y/\sigma^2)</span>; the hard decision has MSE <span class="m" data-tex="4Q(1/\sigma)">4Q(1/\sigma)</span>.</td></tr>
+      <tr><td class="num">7</td><td>Gaussian: estimate = prior mean + k(y − prior mean), <span class="m" data-tex="k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)">k = \sigma_X^2/(\sigma_X^2 + \sigma_N^2)</span>; precisions add.</td></tr>
+      <tr><td class="num">8</td><td>n readings: <span class="m" data-tex="P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}">P_n = (1/\sigma_X^2 + n/\sigma_N^2)^{-1}</span>; correct one reading at a time with the gain <span class="m" data-tex="K_n">K_n</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>E[X | Y = y]</td><td>conditional expectation of X given Y = y</td><td>the mean inside a slice</td></tr>
+      <tr><td>E[X | Y]</td><td>conditional expectation (a random variable)</td><td>a random variable that is a function of Y</td></tr>
+      <tr><td>E[E[X | Y]] = E[X]</td><td>tower property, law of iterated expectation</td><td>the mean of the means = the mean</td></tr>
+      <tr><td>Var(X | Y)</td><td>conditional variance</td><td>the spread inside a slice</td></tr>
+      <tr><td>MSE</td><td>mean-square error</td><td>the average squared error</td></tr>
+      <tr><td>MMSE</td><td>minimum mean-square error</td><td>E[X | Y] and the smallest MSE</td></tr>
+      <tr><td>LMMSE</td><td>linear minimum mean-square error</td><td>the best line a + bY</td></tr>
+      <tr><td>residual</td><td>residual (estimation error)</td><td>the vertical gap between a point and the line</td></tr>
+      <tr><td>LLR</td><td>log-likelihood ratio</td><td>2y/σ² for BPSK</td></tr>
+      <tr><td>prior, posterior</td><td>prior and posterior distributions</td><td>the distribution before and after measuring</td></tr>
+      <tr><td>k, <span class="m" data-tex="K_n">K_n</span></td><td>gain (shrinkage factor, Kalman gain)</td><td>the fraction moved toward the reading</td></tr>
+      <tr><td>1/σ²</td><td>precision</td><td>the amount of information; it adds</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 13, sums of random variables, the law of large numbers and the central limit theorem. We see why averages of measurements settle on the true value (the <span class="m" data-tex="\sigma_N^2/n">\sigma_N^2/n</span> of section 8) and why their fluctuation is Gaussian.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch12.js"></script>
+</body>
+</html>

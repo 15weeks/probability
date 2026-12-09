@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 15 · Introduction to Random Processes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="15" data-base="ch15-random-processes">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 15 · PART IV · WEEK 15</p>
+  <h1>Introduction to Random Processes</h1>
+  <p class="topic">Random signals that change in time, sample functions and the ensemble, the mean function and autocorrelation, wide-sense stationarity, the power spectral density (Wiener–Khinchin), white noise and kTB, the spectrum of noise after an LTI filter, |H(f)|² S(f), a first look at Markov chains and stationary distributions</p>
+  <p class="lead">The noise voltage across a resistor, a received signal, the state of a channel: random signals that change in time are called random processes. One run of the experiment produces not a number but a whole waveform (a sample function). This chapter summarizes such signals in three ways: the mean function, the autocorrelation (how alike the values at two nearby instants are) and the power spectral density (at which frequencies the power sits). Then come white noise and the thermal noise of a resistor (4kTR, kTB), the spectrum <span class="m" data-tex="|H(f)|^2 S_X(f)">|H(f)|^2 S_X(f)</span> of noise after an RC filter and its power (kT/C), and finally a two-state Markov chain that produces burst errors. The chapter covers the last line of the ENEE 324 catalog description (correlation functions, spectral densities, linear systems; applications to noise and filtering).</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 15 map" style="font-family: var(--sans);">
+      <defs><marker id="m15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Summarizing a random signal</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">one outcome = one waveform</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Ensemble</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">E[X(t) X(t + τ)]</text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Autocorrelation</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">depends only on τ</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ WSS</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">Fourier transform of R</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ PSD</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--fa)">Noise, filters, Markov chains</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">4kTR, −174 dBm/Hz</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Thermal noise</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">|H(f)|² S(f)</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ RC filter</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">kT/C</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Noise bandwidth</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">burst-error channel</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Markov chain</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m15a)"/><path d="M376 81H394" marker-end="url(#m15a)"/><path d="M566 81H592" marker-end="url(#m15a)"/><path d="M186 173H204" marker-end="url(#m15a)"/><path d="M376 173H394" marker-end="url(#m15a)"/><path d="M566 173H592" marker-end="url(#m15a)"/><path d="M679 110V122H291V142" stroke-dasharray="3 3" marker-end="url(#m15a)"/></g>
+      <text x="300" y="136" font-size="10.5" fill="var(--muted)">a filter multiplies the spectrum by |H|²</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Ensemble"><span class="no">1</span>A random process: an ensemble of waveforms</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Every time we look at a noise voltage on an oscilloscope we see a different waveform. How do we describe that with probability? What is 'the voltage at time <span class="m" data-tex="t_1">t₁</span>'?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="X(t)">X(t)</span> (random process)</dt><dd>A rule that assigns a time function <span class="m" data-tex="x(t, \omega)">x(t, \omega)</span> to every outcome ω. Fix ω and you get a waveform; fix t and you get a random variable.</dd>
+    <dt>sample function, ensemble</dt><dd>The waveform from one run, and the collection of all waveforms that can come out.</dd>
+    <dt>random-phase sinusoid</dt><dd><span class="m" data-tex="X(t) = A\cos(2\pi f_0 t + \Theta)">X(t) = A\cos(2\pi f_0 t + \Theta)</span> with <span class="m" data-tex="\Theta \sim \mathrm{Unif}[0, 2\pi)">\Theta \sim \mathrm{Unif}[0, 2\pi)</span>; here A = 1 V and <span class="m" data-tex="f_0">f₀</span> = 1 kHz.</dd>
+    <dt>random telegraph signal</dt><dd>A ±1 signal whose sign flips at the arrival times of a Poisson process of rate λ; here λ = 2 flips per ms.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a process; on the left, 6 sample functions are drawn one per row. Each row is one outcome (one Θ, or one set of switching times).</li>
+      <li>Drag the red vertical line (time <span class="m" data-tex="t_1">t₁</span>) or move the slider. On the right is the histogram of the values (orange dots) that 2000 ensemble members take at that instant: <span class="m" data-tex="X(t_1)">X(t_1)</span> is a random variable. Blue is the theory (an arcsine shape, high at both ends, for the sinusoid; 1/2 at each of ±1 for the telegraph).</li>
+      <li>Press '▶ Play' and <span class="m" data-tex="t_1">t₁</span> moves by itself. The shape of the histogram does not change: these two processes have the same distribution at every instant (stationarity, section 3).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="true">random-phase sinusoid</button>
+        <button type="button" data-v="tele" aria-pressed="false">random telegraph</button>
+      </div>
+      <label><span class="m" data-tex="t_1">t₁</span> (ms) <input type="range" id="i1t" min="0" max="4" step="0.01" value="1.3"><output id="o1t"></output></label>
+      <button type="button" id="b1p">▶ Play</button><button type="button" id="b1n">New ensemble</button>
+    </div>
+    <canvas id="cv1" aria-label="Six sample functions with the vertical line at t₁, and the histogram of X(t₁) over 2000 ensemble members"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="X(t) = A\cos(2\pi f_0 t + \Theta),\ \ \Theta \sim \mathrm{Unif}[0, 2\pi):\qquad E[X(t)] = 0,\quad \mathrm{Var}(X(t)) = \frac{A^2}{2},\quad f_{X(t)}(x) = \frac{1}{\pi\sqrt{A^2 - x^2}}\ \ (|x| < A)"></div>
+  <p class="say">In words: a random process is an experiment that pulls a whole waveform out of a bag. There are two ways to look at it: follow one waveform in time (a sample function), or cut across many waveforms at one instant (the random variable at that time). If the cut values have the same distribution at every time, things become much easier; that is stationarity, section 3. A sinusoid lingers near ±A, so probability piles up at the two ends (the arcsine distribution).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Random-phase sinusoid (A = 1 V): <span class="m" data-tex="E[X(t_1)] = 0">E[X(t_1)] = 0</span>, <span class="m" data-tex="\mathrm{Var}(X(t_1)) = A^2/2 = 0.5">\mathrm{Var}(X(t_1)) = A^2/2 = 0.5</span> V², <span class="m" data-tex="P(X(t_1) &gt; 0.5) = \arccos(0.5)/\pi = 1/3 = 0.3333">P(X(t_1) &gt; 0.5) = \arccos(0.5)/\pi = 1/3 = 0.3333</span>.</li>
+      <li>Telegraph (λ = 2 flips per ms): the number of flips in 1 ms is Poisson(2). The probability of no flip is <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>; over 4 ms there are 8 flips on average.</li>
+      <li>In the telegraph, the probability of the same sign after τ = the probability of an even number of flips = <span class="m" data-tex="(1 + e^{-2\lambda\tau})/2">(1 + e^{-2\lambda\tau})/2</span>: τ = 0.25 ms → 0.6839, τ = 1 ms → 0.5092 (almost a coin toss).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 13.1</b> (Poisson processes in one dimension: the switching times of the telegraph signal), <b>MIT 6.041SC L14–15</b> (Poisson Process I–II). ENEE 324 catalog: introduction to random processes.</p>
+  <p class="key"><b>One line to remember.</b> A random process = one waveform per outcome; cut at one instant, it is a random variable.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Autocorrelation"><span class="no">2</span>The mean function and autocorrelation: ensemble and time averages</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Knowing the present value of a noise signal, how well can we guess the value τ later? Measured over the whole ensemble, or along a single waveform for a long time, do we get the same answer?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="m_X(t) = E[X(t)]">m_X(t) = E[X(t)]</span></dt><dd>The mean function: the mean at each instant.</dd>
+    <dt><span class="m" data-tex="R_X(t_1, t_2) = E[X(t_1)X(t_2)]">R_X(t_1, t_2) = E[X(t_1)X(t_2)]</span></dt><dd>The autocorrelation: the mean of the product of the values at two instants. Large: they tend to move together; 0: unrelated (for zero mean).</dd>
+    <dt>ensemble average, time average</dt><dd>Averaging many waveforms at the same instant vs averaging one waveform along time; when they agree the process is ergodic.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose τ; on the left every ensemble member puts a point <span class="m" data-tex="(X(t_0), X(t_0+\tau))">(X(t_0), X(t_0+\tau))</span> (<span class="m" data-tex="t_0">t_0</span> = 0.5 ms). Points crowding along the rising diagonal mean positive correlation.</li>
+      <li>On the right, the blue curve is the theory <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>: <span class="m" data-tex="0.5\cos(2\pi f_0\tau)">0.5\cos(2\pi f_0\tau)</span> for the sinusoid, <span class="m" data-tex="e^{-2\lambda\tau}">e^{-2\lambda\tau}</span> for the telegraph. Press '▶ Play' and the ensemble grows; the orange dots (ensemble averages) settle on the curve.</li>
+      <li>The violet line is the time average along a single waveform over 1 s (1000 ms); for both processes it nearly agrees with the ensemble average (ergodic). The telegraph has already fallen to <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span> at τ = 0.25 ms.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="false">random-phase sinusoid</button>
+        <button type="button" data-v="tele" aria-pressed="true">random telegraph</button>
+      </div>
+      <label>τ (ms) <input type="range" id="i2u" min="0" max="2" step="0.01" value="0.25"><output id="o2u"></output></label>
+      <button type="button" id="b2p">▶ Play</button><button type="button" id="b2r">Reset</button>
+    </div>
+    <canvas id="cv2" aria-label="Ensemble points (X(t₀), X(t₀ + τ)) and the autocorrelation: theory, ensemble average and time average"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="m_X(t) = E[X(t)], \qquad R_X(t, t+\tau) = E[X(t)\,X(t+\tau)], \qquad \text{sinusoid: } \frac{A^2}{2}\cos(2\pi f_0\tau), \qquad \text{telegraph: } e^{-2\lambda|\tau|}"></div>
+  <p class="say">In words: the autocorrelation says how much a signal remembers itself. The telegraph forgets a little at every flip, so it decays as <span class="m" data-tex="e^{-2\lambda\tau}">e^{-2\lambda\tau}</span>; the sinusoid returns to the same shape every period, so it oscillates forever as a cosine. The value at τ = 0, <span class="m" data-tex="R_X(0) = E[X^2]">R_X(0) = E[X^2]</span>, is the average power. In a real measurement we cannot own an ensemble (thousands of identical circuits), so we measure the time average of one waveform. Processes for which this works are called ergodic, and every example in this chapter is. A counterexample: <span class="m" data-tex="X(t) = A">X(t) = A</span> with a random DC level A fixed for each waveform; its time average is just that waveform's A, not E[A].</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Sinusoid (A = 1 V, <span class="m" data-tex="f_0">f₀</span> = 1 kHz): <span class="m" data-tex="R_X(0) = 0.5">R_X(0) = 0.5</span> V² (average power), <span class="m" data-tex="R_X(0.125\text{ ms}) = 0.3536">R_X(0.125\text{ ms}) = 0.3536</span>, <span class="m" data-tex="R_X(0.25\text{ ms}) = 0">R_X(0.25\text{ ms}) = 0</span>, <span class="m" data-tex="R_X(0.5\text{ ms}) = -0.5">R_X(0.5\text{ ms}) = -0.5</span>, <span class="m" data-tex="R_X(1\text{ ms}) = 0.5">R_X(1\text{ ms}) = 0.5</span>.</li>
+      <li>Telegraph (λ = 2 flips per ms): <span class="m" data-tex="R_X(\tau) = 2P(\text{same}) - 1 = e^{-2\lambda\tau}">R_X(\tau) = 2P(\text{same}) - 1 = e^{-2\lambda\tau}</span>. τ = 0.25, 0.5, 1 ms → 0.3679, 0.1353, 0.0183; the correlation time is <span class="m" data-tex="1/(2\lambda) = 0.25">1/(2\lambda) = 0.25</span> ms.</li>
+      <li>Python practice M1 (seed 15): 2000 ensemble members give <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span> = 0.3695, the time average along one 200 ms waveform gives 0.3538, theory 0.3536.</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: correlation functions (B&amp;H has no section on this topic). The random-variable version of the same idea is <b>B&amp;H 7.3</b> (covariance and correlation).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="R_X(\tau) = E[X(t)X(t+\tau)]">R_X(\tau) = E[X(t)X(t+\tau)]</span> = the signal's memory of itself; <span class="m" data-tex="R_X(0)">R_X(0)</span> = average power. If ergodic, measure it as a time average of one waveform.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="WSS"><span class="no">3</span>Wide-sense stationarity (WSS)</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>How do we say 'the statistics do not change in time' using only the mean and the autocorrelation? What if a sinusoid's amplitude is random instead of its phase?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>WSS</dt><dd><span class="m" data-tex="m_X(t)">m_X(t)</span> is constant and <span class="m" data-tex="R_X(t, t+\tau)">R_X(t, t+\tau)</span> depends only on τ, not on t.</dd>
+    <dt>random amplitude</dt><dd><span class="m" data-tex="X(t) = A\cos(2\pi f_0 t)">X(t) = A\cos(2\pi f_0 t)</span> with <span class="m" data-tex="A \sim \mathcal N(0, 1)">A \sim \mathcal N(0, 1)</span>: every waveform crosses 0 at the same instants.</dd>
+    <dt>random walk</dt><dd>Steps of ±0.25 V every 0.1 ms: <span class="m" data-tex="\mathrm{Var}(X(t)) = 0.625\,t">\mathrm{Var}(X(t)) = 0.625\,t</span> (t in ms) and <span class="m" data-tex="R_X(t_1, t_2) = 0.625\min(t_1, t_2)">R_X(t_1, t_2) = 0.625\min(t_1, t_2)</span>.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip for the random-phase sinusoid's autocorrelation: product to sum, average over Θ, only τ remains">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="One waveform with the two instants t and t + τ"></canvas>
+      <p class="dt">Turn the product into a sum (a = 2π<span class="m" data-tex="f_0">f₀</span>t + Θ, b = 2π<span class="m" data-tex="f_0">f₀</span>(t + τ) + Θ). The difference a − b contains no Θ; the sum a + b contains 2Θ.</p>
+      <div class="dm" data-tex="\cos a\cos b = \Cv{\tfrac12\cos(a-b)} + \Co{\tfrac12\cos(a+b)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="The product swinging with Θ, and its average"></canvas>
+      <p class="dt">Averaging over Θ, the orange term (φ = 2π<span class="m" data-tex="f_0">f₀</span>(2t + τ); 2Θ goes around the circle twice) becomes 0. Only the violet term ½cos(2π<span class="m" data-tex="f_0">f₀</span>τ) remains.</p>
+      <div class="dm" data-tex="E_\Theta\big[\Co{\cos(\phi + 2\Theta)}\big] = 0"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="R(t, t + τ) giving the same cosine for several t"></canvas>
+      <p class="dt">The result contains no t: whatever instant we start from, we get the same cosine (three values of t drawn on top of each other). The mean is the constant 0, so the process is WSS.</p>
+      <div class="dm" data-tex="R_X(t, t+\tau) = \Cv{\frac{A^2}{2}\cos(2\pi f_0\tau)}"></div></div>
+  </div>
+  <p class="derive-cap">The key is that Θ is spread evenly over [0, 2π). If Θ were spread only over [0, π), the mean would be <span class="m" data-tex="-(2/\pi)\sin(2\pi f_0 t)">-(2/\pi)\sin(2\pi f_0 t)</span>, changing with t, so the process would not be WSS (exam-style problem E1). With a fixed phase, as in the random-amplitude example, every waveform crosses 0 at the same instants and the variance swings as <span class="m" data-tex="\cos^2(2\pi f_0 t)">\cos^2(2\pi f_0 t)</span>.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a process; on the left are 30 waveforms (faint orange) and the theoretical mean ± standard deviation band (blue). With random phase the band keeps a constant width; with random amplitude it swings; with the random walk it keeps widening.</li>
+      <li>The right picture colours <span class="m" data-tex="R_X(t_1, t_2)">R_X(t_1, t_2)</span> as a map (blue = positive, red = negative, darker = larger). For a WSS process the value depends only on <span class="m" data-tex="t_2 - t_1">t_2 - t_1</span>, so it forms stripes along the diagonal.</li>
+      <li>Click or drag on the map to read <span class="m" data-tex="(t_1, t_2)">(t_1, t_2)</span> and <span class="m" data-tex="R_X">R_X</span> at that point. For the random walk the value grows as you go up the diagonal (<span class="m" data-tex="0.625\min(t_1, t_2)">0.625\min(t_1, t_2)</span>).</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3p"><span>process</span>
+        <button type="button" data-v="phase" aria-pressed="true">random phase</button>
+        <button type="button" data-v="amp" aria-pressed="false">random amplitude</button>
+        <button type="button" data-v="walk" aria-pressed="false">random walk</button>
+      </div>
+    </div>
+    <canvas id="cv3" aria-label="Thirty waveforms with the mean ± standard deviation band, and a colour map of R(t₁, t₂)"></canvas>
+    <div class="read tex" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\text{WSS:}\quad m_X(t) = m,\qquad R_X(t, t+\tau) = R_X(\tau),\qquad R_X(0) = E[X^2] \ge |R_X(\tau)|,\qquad R_X(-\tau) = R_X(\tau)"></div>
+  <p class="say">In words: WSS is the promise that 'the mean and the likeness are the same whenever you start measuring'. Then the autocorrelation becomes a function of the single time difference τ, and the spectrum of section 4 can be defined. Most laboratory noise (the thermal noise of a resistor, the output of a settled amplifier) can be treated as WSS, except right after power-up. A drifting signal or a random walk (noise fed into an integrator) spreads out with time and is not WSS.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Random phase: <span class="m" data-tex="m_X(t) = 0">m_X(t) = 0</span>, <span class="m" data-tex="R_X(t, t+\tau) = 0.5\cos(2\pi f_0\tau)">R_X(t, t+\tau) = 0.5\cos(2\pi f_0\tau)</span> → WSS.</li>
+      <li>Random amplitude (<span class="m" data-tex="A \sim \mathcal N(0,1)">A \sim \mathcal N(0,1)</span>): <span class="m" data-tex="\mathrm{Var}(X(t)) = \cos^2(2\pi f_0 t)">\mathrm{Var}(X(t)) = \cos^2(2\pi f_0 t)</span> = 1 (t = 0), 0.5 (t = 0.125 ms), 0 (t = 0.25 ms) → the mean is a constant 0, but the process is not WSS.</li>
+      <li>Random walk: <span class="m" data-tex="\mathrm{Var}(X(t))">\mathrm{Var}(X(t))</span> = 0.625 V² (t = 1 ms), 2.5 V² (t = 4 ms), <span class="m" data-tex="R_X(1, 4) = 0.625\min(1, 4) = 0.625">R_X(1, 4) = 0.625\min(1, 4) = 0.625</span> V² → not WSS.</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: introduction to random processes (B&amp;H has no section on this).</p>
+  <p class="key"><b>One line to remember.</b> WSS = a constant mean + an autocorrelation depending only on τ. Random phase is WSS; random amplitude and the random walk are not.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="PSD"><span class="no">4</span>The power spectral density: Wiener–Khinchin</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>At which frequencies does a noise signal keep its power, and how much? How does the spectrum of a fast-switching telegraph differ from a slow one?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="S_X(f)">S_X(f)</span> (PSD)</dt><dd>The Fourier transform of <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>, in V²/Hz; its area is the average power <span class="m" data-tex="R_X(0)">R_X(0)</span>.</dd>
+    <dt>Wiener–Khinchin</dt><dd>For a WSS process, <span class="m" data-tex="S_X(f) = \int R_X(\tau)e^{-j2\pi f\tau}d\tau">S_X(f) = \int R_X(\tau)e^{-j2\pi f\tau}d\tau</span> and back, <span class="m" data-tex="R_X(\tau) = \int S_X(f)e^{j2\pi f\tau}df">R_X(\tau) = \int S_X(f)e^{j2\pi f\tau}df</span>.</dd>
+    <dt>Lorentzian</dt><dd>The shape <span class="m" data-tex="\frac{2aP}{a^2 + (2\pi f)^2}">\frac{2aP}{a^2 + (2\pi f)^2}</span>, the partner of the exponential autocorrelation <span class="m" data-tex="Pe^{-a|\tau|}">Pe^{-a|\tau|}</span>.</dd>
+    <dt>half-height point</dt><dd>The frequency f = a/(2π) where S falls to half of S(0).</dd>
+  </dl></div>
+  <div class="derive" aria-label="Derivation strip for the Fourier transform of the exponential autocorrelation: split in two, transform each, add">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="The exponential split into its τ ≥ 0 and τ < 0 sides"></canvas>
+      <p class="dt">Split the telegraph autocorrelation <span class="m" data-tex="e^{-a|\tau|}">e^{-a|\tau|}</span> (a = 2λ) into the τ ≥ 0 side (green) and the τ < 0 side (orange).</p>
+      <div class="dm" data-tex="R_X(\tau) = \Cg{P e^{-a\tau}\ (\tau \ge 0)} + \Co{P e^{a\tau}\ (\tau < 0)}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="The two transforms: equal real parts, opposite imaginary parts"></canvas>
+      <p class="dt">The Fourier transform of each side is <span class="m" data-tex="P/(a \pm j2\pi f)">P/(a \pm j2\pi f)</span>. Their real parts (solid) are equal and their imaginary parts (dashed) have opposite signs, so the imaginary parts cancel when added.</p>
+      <div class="dm" data-tex="\Cg{\frac{P}{a + j2\pi f}} + \Co{\frac{P}{a - j2\pi f}}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The Lorentzian with height 2P/a and half height at a/2π"></canvas>
+      <p class="dt">The sum is a Lorentzian: height 2P/a, half height at f = a/(2π), area P.</p>
+      <div class="dm" data-tex="S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2}"></div></div>
+  </div>
+  <p class="derive-cap">The faster the correlation dies out (the larger a), the wider and lower the spectrum: widths in time and in frequency are inversely related. The area always equals <span class="m" data-tex="R_X(0) = P">R_X(0) = P</span>, so the power stays the same and only its spread changes.</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Change the telegraph's flip rate λ. Left: <span class="m" data-tex="R_X(\tau) = e^{-2\lambda|\tau|}">R_X(\tau) = e^{-2\lambda|\tau|}</span>; right: its Fourier transform <span class="m" data-tex="S_X(f)">S_X(f)</span> (blue, in V²/kHz). The green area is always 1 V² = the average power.</li>
+      <li>The orange dots average the spectra (periodograms) of 40 pieces of a simulated telegraph waveform and sit on the theory curve. With λ = 2 flips per ms, S(0) = 0.5 V²/kHz and the half-height point is at 636.62 Hz.</li>
+      <li>Press 'sinusoid': R is a cosine that never dies out, and S is two arrows at ±1 kHz (area 0.25 each): all the power sits at one frequency.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i4p"><span>process</span>
+        <button type="button" data-v="tele" aria-pressed="true">telegraph</button>
+        <button type="button" data-v="phase" aria-pressed="false">sinusoid</button>
+      </div>
+      <label>λ (flips/ms) <input type="range" id="i4l" min="0.5" max="8" step="0.5" value="2"><output id="o4l"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="The autocorrelation R(τ) and the power spectral density S(f), with simulated periodogram dots"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="S_X(f) = \int_{-\infty}^{\infty} R_X(\tau)\,e^{-j2\pi f\tau}\,d\tau, \qquad R_X(0) = \int_{-\infty}^{\infty} \Cg{S_X(f)}\,df = E[X^2(t)]"></div>
+  <p class="say">In words: the autocorrelation and the spectrum say the same thing in two languages. A signal that forgets quickly (short correlation) is a signal that shakes quickly, so its power spreads to high frequencies. This relation (Wiener–Khinchin) gives S from R and R from S. The spectrum is the convenient one because, as sections 6–7 show, a filter acts on it by multiplication.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Telegraph with λ = 2 flips per ms (a = 4000/s): <span class="m" data-tex="S_X(0) = 2/a = 5 \times 10^{-4}">S_X(0) = 2/a = 5 \times 10^{-4}</span> V²/Hz = 0.5 V²/kHz, half height at <span class="m" data-tex="a/(2\pi) = 636.62">a/(2\pi) = 636.62</span> Hz.</li>
+      <li>λ = 8 flips per ms: S(0) = 0.125 V²/kHz, half height at 2546.48 Hz. Switching 4 times faster makes the spectrum 4 times wider and 4 times lower (the area stays 1).</li>
+      <li>Within the half-height point (|f| &lt; a/2π) lies <span class="m" data-tex="(2/\pi)\arctan 1 = 0.5">(2/\pi)\arctan 1 = 0.5</span> of the power; within 5 times that, <span class="m" data-tex="(2/\pi)\arctan 5 = 0.8743">(2/\pi)\arctan 5 = 0.8743</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: spectral densities (B&amp;H has no section on this).</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="S_X(f)">S_X(f)</span> = the Fourier transform of <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>, area = power. Short correlation ↔ wide spectrum.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Thermal noise"><span class="no">5</span>White noise and thermal noise: 4kTR and kTB</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Even a 1 kΩ resistor with nothing connected has a noise voltage across it. How large is it, and what happens when the measurement bandwidth widens? Where does a radio receiver's '−174 dBm/Hz' come from?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>white noise</dt><dd>Noise with a flat <span class="m" data-tex="S_X(f) = N_0/2">S_X(f) = N_0/2</span> at every f; <span class="m" data-tex="R_X(\tau) = (N_0/2)\delta(\tau)">R_X(\tau) = (N_0/2)\delta(\tau)</span>: no correlation between any two distinct instants.</dd>
+    <dt>4kTR</dt><dd>The one-sided PSD (V²/Hz) of the open-circuit noise voltage of a resistor R; k = 1.380649 × 10⁻²³ J/K and T is the absolute temperature.</dd>
+    <dt>kTB</dt><dd>The noise power (W) a resistor delivers into a matched load; at 290 K, kT = −174 dBm/Hz.</dd>
+    <dt>B</dt><dd>The bandwidth (Hz) of the instrument or receiver.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose the resistance R, the bandwidth B and the temperature T with the buttons. Left: the noise PSD (horizontal axis: log frequency; vertical axis: ratio to the low-frequency value 4kTR); the green band from 0 to B gives the mean-square noise voltage <span class="m" data-tex="\overline{v^2} = 4kTRB">\overline{v^2} = 4kTRB</span>.</li>
+      <li>The PSD bends down only at very high frequency (a quantum effect, around kT/h: 6.04 THz at 290 K, 83.3 GHz at 4 K). That is why circuits treat it as white noise.</li>
+      <li>Right: a simulated waveform of that noise voltage with ±<span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> (violet). For R = 1 kΩ, B = 20 kHz and 290 K, <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> = 0.566 μV.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5r"><span>R</span>
+        <button type="button" data-v="50" aria-pressed="false">50 Ω</button>
+        <button type="button" data-v="1000" aria-pressed="true">1 kΩ</button>
+        <button type="button" data-v="10000" aria-pressed="false">10 kΩ</button>
+        <button type="button" data-v="1000000" aria-pressed="false">1 MΩ</button>
+      </div>
+      <div class="seg" id="i5b"><span>B</span>
+        <button type="button" data-v="1000" aria-pressed="false">1 kHz</button>
+        <button type="button" data-v="20000" aria-pressed="true">20 kHz</button>
+        <button type="button" data-v="1000000" aria-pressed="false">1 MHz</button>
+        <button type="button" data-v="20000000" aria-pressed="false">20 MHz</button>
+      </div>
+      <div class="seg" id="i5t"><span>T</span>
+        <button type="button" data-v="4" aria-pressed="false">4 K</button>
+        <button type="button" data-v="77" aria-pressed="false">77 K</button>
+        <button type="button" data-v="290" aria-pressed="true">290 K</button>
+        <button type="button" data-v="400" aria-pressed="false">400 K</button>
+      </div>
+    </div>
+    <canvas id="cv5" aria-label="The thermal-noise PSD of a resistor with the bandwidth band, and a simulated noise-voltage waveform"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\overline{v^2} = 4kTR\,B, \qquad P_{\text{avail}} = kTB, \qquad kT_0 = 1.380649\times10^{-23} \times 290 = 4.0039\times10^{-21}\ \text{W/Hz} = -173.98\ \text{dBm/Hz}"></div>
+  <p class="say">In words: the electrons in a resistor at temperature T jiggle constantly with heat, and the jiggling puts a random voltage across its ends. Its spectrum is flat up to THz, so the wider we look (the larger B), the more noise gets in: <span class="m" data-tex="\overline{v^2}">\overline{v^2}</span> grows in proportion to B and <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> to √B. That is why a 'noise floor' must be quoted with its bandwidth; per hertz it is −174 dBm/Hz, or 4 nV/√Hz for 1 kΩ. It is also why a receiver keeps only as much bandwidth as the signal needs.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="kT_0 = 4.0039 \times 10^{-21}">kT_0 = 4.0039 \times 10^{-21}</span> W/Hz = −173.98 dBm/Hz. With B = 1 MHz, kTB = <span class="m" data-tex="4.0039 \times 10^{-15}">4.0039 \times 10^{-15}</span> W = −113.98 dBm; with B = 20 MHz, −100.96 dBm.</li>
+      <li>1 kΩ: <span class="m" data-tex="4kTR = 1.6016 \times 10^{-17}">4kTR = 1.6016 \times 10^{-17}</span> V²/Hz, i.e. 4.0019 nV/√Hz. Over B = 20 kHz (audio), <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span> = 0.566 μV.</li>
+      <li>50 Ω, 1 MHz: 0.8949 μV. 1 MΩ, 1 MHz: 126.5525 μV (10,000 times the resistance gives 100 times the voltage).</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: applications to noise (B&amp;H has no section on this).</p>
+  <p class="key"><b>One line to remember.</b> Thermal noise has a flat PSD <span class="m" data-tex="4kTR">4kTR</span>: <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>, kT = −174 dBm/Hz (290 K).</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="RC filter"><span class="no">6</span>LTI filters: how an RC low-pass reshapes noise</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>If white noise goes into an RC low-pass filter, what kind of noise comes out? Are outputs at nearby instants alike?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="H(f)">H(f)</span></dt><dd>The filter's frequency response; for an RC low-pass, <span class="m" data-tex="H(f) = 1/(1 + j2\pi fRC)">H(f) = 1/(1 + j2\pi fRC)</span> and <span class="m" data-tex="|H(f)|^2 = 1/(1 + (f/f_c)^2)">|H(f)|^2 = 1/(1 + (f/f_c)^2)</span>.</dd>
+    <dt><span class="m" data-tex="f_c = 1/(2\pi RC)">f_c = 1/(2\pi RC)</span></dt><dd>The cutoff frequency, where <span class="m" data-tex="|H|^2">|H|^2</span> falls to half (−3 dB).</dd>
+    <dt><span class="m" data-tex="S_Y(f) = |H(f)|^2 S_X(f)">S_Y(f) = |H(f)|^2 S_X(f)</span></dt><dd>A WSS input passing through an LTI filter has its spectrum multiplied by <span class="m" data-tex="|H|^2">|H|^2</span> at each frequency.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': white noise (first panel, grey) goes through the RC filter and comes out (second panel, orange). The output is smooth and slow: nearby instants are alike.</li>
+      <li>The third panel is the spectrum (dB, log frequency). The input is flat (0 dB); the output follows <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span>, −3 dB at <span class="m" data-tex="f_c">f_c</span> and −20 dB per decade above it. The orange dots are the spectrum measured from the output waveform.</li>
+      <li>The fourth panel is the output autocorrelation (normalized): theory <span class="m" data-tex="e^{-|\tau|/RC}">e^{-|\tau|/RC}</span> (blue) and measurement (orange). A larger RC lowers <span class="m" data-tex="f_c">f_c</span> and stretches the correlation. With RC = 1 μs, <span class="m" data-tex="f_c">f_c</span> = 159.15 kHz and the value at τ = RC is 0.3679.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>RC (μs) <input type="range" id="i6c" min="0.5" max="5" step="0.1" value="1"><output id="o6c"></output></label>
+      <button type="button" id="b6p">▶ Play</button><button type="button" id="b6r">Reset</button>
+    </div>
+    <canvas id="cv6" aria-label="White-noise input and RC-filter output waveforms, the output spectrum (dB) and the output autocorrelation"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="S_Y(f) = |H(f)|^2\,S_X(f) = \frac{N_0/2}{1 + (f/f_c)^2}, \qquad R_Y(\tau) = \frac{N_0}{4RC}\,e^{-|\tau|/RC}"></div>
+  <p class="say">In words: a filter scales the spectrum by <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span> at each frequency. An RC low-pass cuts high frequencies, so the fast wiggles vanish and the output remembers its value for a time of about RC. The Lorentzian–exponential pair of section 4 appears again: the output spectrum is Lorentzian, so the autocorrelation is exponential. If samples are taken much closer together than RC, neighbouring samples are not independent and cannot be counted as 'n independent readings' as in chapter 14.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>R = 1 kΩ, C = 1 nF: RC = 1 μs, <span class="m" data-tex="f_c = 1/(2\pi RC) = 159.15">f_c = 1/(2\pi RC) = 159.15</span> kHz. <span class="m" data-tex="|H(f_c)|^2 = 0.5">|H(f_c)|^2 = 0.5</span> (−3.01 dB), <span class="m" data-tex="|H(10f_c)|^2">|H(10f_c)|^2</span> = −20.04 dB.</li>
+      <li>Output correlation <span class="m" data-tex="e^{-\tau/RC}">e^{-\tau/RC}</span>: τ = RC → 0.3679, 3RC → 0.0498, 5RC → 0.0067. Samples more than 3RC apart are nearly unrelated.</li>
+      <li>Simulation (0.05 μs steps, input variance 1): output variance = <span class="m" data-tex="(1-a)/(1+a)">(1-a)/(1+a)</span> with <span class="m" data-tex="a = e^{-0.05/RC}">a = e^{-0.05/RC}</span>. RC = 1 μs → 0.024995 ≈ dt/(2RC) = 0.025; Python practice M2 gives 0.02486.</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: linear systems, filtering (B&amp;H has no section on this).</p>
+  <p class="key"><b>One line to remember.</b> LTI filter: <span class="m" data-tex="S_Y = |H|^2 S_X">S_Y = |H|^2 S_X</span>. An RC low-pass turns white noise into noise with correlation time RC.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Noise bandwidth"><span class="no">7</span>Output noise power, noise bandwidth and kT/C</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>What is the output noise voltage of an RC circuit made of a resistor R and a capacitor C? Does a larger R give more noise?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt><span class="m" data-tex="B_N">B_N</span> (noise bandwidth)</dt><dd>The width of the rectangle with the same area as <span class="m" data-tex="|H|^2">|H|^2</span> (one-sided); for an RC filter <span class="m" data-tex="B_N = \frac{\pi}{2}f_c = \frac{1}{4RC}">B_N = \frac{\pi}{2}f_c = \frac{1}{4RC}</span>.</dd>
+    <dt>kT/C noise</dt><dd>The mean-square noise voltage on the capacitor of an RC circuit, independent of R.</dd>
+    <dt>LSB</dt><dd>One step of an ADC = full scale / 2ⁿ.</dd>
+  </dl></div>
+  <div class="derive" aria-label="Noise bandwidth and kT/C derivation strip: area under |H|², rectangle of equal area, R cancels">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="The RC filter's |H(f)|² and the area under it"></canvas>
+      <p class="dt">When white noise (<span class="m" data-tex="S_X = N_0/2">S_X = N_0/2</span>) passes the filter, the output power is <span class="m" data-tex="N_0/2">N_0/2</span> times the area under <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span> (green).</p>
+      <div class="dm" data-tex="P_Y = \frac{N_0}{2}\int_{-\infty}^{\infty}\Cg{|H(f)|^2}\,df"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="A rectangle with the same area as |H|² (width 2B_N)"></canvas>
+      <p class="dt">The area under the RC <span class="m" data-tex="|H|^2">|H|^2</span> is <span class="m" data-tex="\pi f_c">\pi f_c</span> (an arctan integral). Replace it by a rectangle of the same area (height 1, two-sided width <span class="m" data-tex="2B_N">2B_N</span>): <span class="m" data-tex="B_N = 1.5708 f_c">B_N = 1.5708 f_c</span>.</p>
+      <div class="dm" data-tex="\int_{-\infty}^{\infty}\frac{df}{1 + (f/f_c)^2} = \pi f_c = 2\Cv{B_N}, \qquad \Cv{B_N} = \frac{1}{4RC}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="An R–C circuit with the noise source 4kTR"></canvas>
+      <p class="dt">Feed in R's own thermal noise (one-sided 4kTR) and R cancels: a larger R gives a higher noise PSD but a proportionally narrower bandwidth.</p>
+      <div class="dm" data-tex="\overline{v^2} = 4kTR \cdot \Cv{\frac{1}{4RC}} = \frac{kT}{C}"></div></div>
+  </div>
+  <p class="derive-cap">The noise bandwidth <span class="m" data-tex="B_N">B_N</span>, defined by area, is larger than the −3 dB bandwidth <span class="m" data-tex="f_c">f_c</span> (1.5708 times for RC), because the slowly decaying tail of <span class="m" data-tex="|H|^2">|H|^2</span> lets noise in too. The steeper the filter, the closer <span class="m" data-tex="B_N">B_N</span> comes to <span class="m" data-tex="f_c">f_c</span> (1.1107 times for a 2-pole Butterworth, 1.0262 for a 4-pole).</p>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Choose a filter type; on the left are <span class="m" data-tex="|H(f)|^2">|H(f)|^2</span> (blue, area under it in green) and the rectangle of equal area (violet, width <span class="m" data-tex="B_N">B_N</span>). The horizontal axis is <span class="m" data-tex="f/f_c">f/f_c</span>.</li>
+      <li>On the right, the kT/C noise (<span class="m" data-tex="v_{\text{rms}} = \sqrt{kT/C}">v_{\text{rms}} = \sqrt{kT/C}</span>, 290 K) is plotted against C (log–log). Move the point with the C slider: 63.28 μV at 1 pF.</li>
+      <li>The red dashed lines are the LSBs of a 1 V full-scale ADC (12 bits: 244.14 μV, 16 bits: 15.26 μV). Keeping the noise below 1 LSB at 16 bits takes C ≥ 17.1965 pF.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7f"><span>filter</span>
+        <button type="button" data-v="rc" aria-pressed="true">RC (1-pole)</button>
+        <button type="button" data-v="bw2" aria-pressed="false">Butterworth 2-pole</button>
+        <button type="button" data-v="bw4" aria-pressed="false">Butterworth 4-pole</button>
+        <button type="button" data-v="ideal" aria-pressed="false">ideal (rectangle)</button>
+      </div>
+      <label>C <input type="range" id="i7c" min="-2" max="4" step="0.1" value="0"><output id="o7c"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="|H(f)|² with the rectangle of equal area, and the kT/C noise against C with ADC LSB lines"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\overline{v^2} = \int_0^\infty 4kTR\,|H(f)|^2\,df = 4kTR\,\Cv{B_N}, \qquad \text{RC:}\ \ v_{\text{rms}} = \sqrt{\frac{kT}{C}}"></div>
+  <p class="say">In words: to get the noise power at a filter output, instead of the detailed shape of <span class="m" data-tex="|H|^2">|H|^2</span> you need only the width <span class="m" data-tex="B_N">B_N</span> of the rectangle with the same area. The RC circuit gives a surprising result: the resistor R that makes the noise drops out of the answer, leaving only <span class="m" data-tex="kT/C">kT/C</span>. In switched-capacitor circuits and the sample-and-hold of an ADC, this kT/C noise is the floor, so high resolution needs a large capacitor (and a large current to charge it quickly).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>RC = 1 μs (1 kΩ, 1 nF): <span class="m" data-tex="f_c">f_c</span> = 159.15 kHz, <span class="m" data-tex="B_N = 1/(4RC)">B_N = 1/(4RC)</span> = 250.0 kHz. <span class="m" data-tex="\overline{v^2} = 4kTR B_N = 4.0039 \times 10^{-12}">\overline{v^2} = 4kTR B_N = 4.0039 \times 10^{-12}</span> V² = kT/C → <span class="m" data-tex="v_{\text{rms}}">v_{\text{rms}}</span> = 2.0010 μV.</li>
+      <li>kT/C (290 K): C = 0.1 pF → 200.10 μV, 1 pF → 63.28 μV, 10 pF → 20.01 μV, 1 nF → 2.00 μV. 100 times the capacitance gives a tenth of the noise voltage.</li>
+      <li>1 V full scale, 16 bits: LSB = 15.26 μV. For kT/C ≤ 1 LSB, <span class="m" data-tex="C \ge kT/\text{LSB}^2">C \ge kT/\text{LSB}^2</span> = 17.1965 pF; at 12 bits, 0.0672 pF is enough.</li>
+    </ol></div>
+  <p class="ref">Read more: ENEE 324 catalog: linear systems; noise and filtering (B&amp;H has no section on this).</p>
+  <p class="key"><b>One line to remember.</b> Output noise power = (input PSD) × <span class="m" data-tex="B_N">B_N</span>; the RC circuit's noise voltage is <span class="m" data-tex="\sqrt{kT/C}">\sqrt{kT/C}</span>, whatever R is.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Markov chain"><span class="no">8</span>A two-state Markov chain: a burst-error channel</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A wireless channel moves between a 'good' and a 'bad' state because of fading, and errors come in bunches (bursts) in the bad state. In the long run, what fraction of time is spent in the bad state? What is the average BER?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>Markov property</dt><dd>The probabilities of the next state depend only on the present state, not on the history before it.</dd>
+    <dt>transition matrix P</dt><dd><span class="m" data-tex="P_{ij}">P_{ij}</span> = the probability of moving from state i to j; here G → B has p = 0.02 and B → G has r = 0.18.</dd>
+    <dt>stationary distribution π</dt><dd>The distribution with <span class="m" data-tex="\pi P = \pi">\pi P = \pi</span>; in the long run, the fraction of time spent in each state.</dd>
+    <dt>Gilbert–Elliott channel</dt><dd>A two-state channel model with bit-error probability <span class="m" data-tex="e_G">e_G</span> = 0.001 in G and <span class="m" data-tex="e_B">e_B</span> = 0.2 in B.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play'; at every bit the channel decides whether to change state (the bold circle in the state diagram on the left is the current state). The middle strip shows the states of the last 300 bits (green = G, red = B) and the bit errors (black ticks): errors bunch up in the B stretches.</li>
+      <li>The bars below compare the fraction of time spent in B and the BER (orange) with the theory (blue ticks: <span class="m" data-tex="\pi_B = p/(p+r) = 0.1">\pi_B = p/(p+r) = 0.1</span> and BER <span class="m" data-tex="0.9 \times 0.001 + 0.1 \times 0.2 = 0.0209">0.9 \times 0.001 + 0.1 \times 0.2 = 0.0209</span>).</li>
+      <li>Change p and r. A small r keeps the channel in B longer and makes bursts longer (mean length 1/r: 5.5556 bits for r = 0.18).</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p (G → B) <input type="range" id="i8p" min="0.005" max="0.2" step="0.005" value="0.02"><output id="o8p"></output></label>
+      <label>r (B → G) <input type="range" id="i8r" min="0.05" max="0.5" step="0.01" value="0.18"><output id="o8r"></output></label>
+      <button type="button" id="b8p">▶ Play</button><button type="button" id="b8r">Reset</button>
+    </div>
+    <canvas id="cv8" aria-label="The two-state Markov chain diagram, a strip of states and errors for the last 300 bits, and bars for the time fraction and the BER"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P = \begin{pmatrix} 1-p & p \\ r & 1-r \end{pmatrix}, \qquad \pi P = \pi\ \Rightarrow\ \pi_G\,p = \pi_B\,r,\quad \Cb{\pi_B = \frac{p}{p+r}}, \qquad \text{BER} = \pi_G e_G + \pi_B e_B"></div>
+  <p class="say">In words: a Markov chain is a random process that remembers only its present state. Run long enough, it forgets where it started and settles into the stationary distribution π. With two states a single balance equation does it: the flow <span class="m" data-tex="\pi_G p">\pi_G p</span> from G to B must equal the flow <span class="m" data-tex="\pi_B r">\pi_B r</span> back from B to G. Even with the same average BER, a channel whose errors come in bunches is much harder for error-correcting codes than one whose errors are spread evenly: in this example the error probability right after an error is 0.1573, 7.53 times the average 0.0209. That is why interleaving is used to spread bursts out.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>p = 0.02, r = 0.18: <span class="m" data-tex="\pi_B = 0.02/0.2 = 0.1">\pi_B = 0.02/0.2 = 0.1</span>, <span class="m" data-tex="\pi_G = 0.9">\pi_G = 0.9</span>. BER = 0.0009 + 0.0200 = 0.0209.</li>
+      <li>Starting in G, the probability of being in B after n bits is <span class="m" data-tex="\pi_B(1 - 0.8^n)">\pi_B(1 - 0.8^n)</span>: n = 1 → 0.0200, 5 → 0.0672, 20 → 0.0988 (0.8 = 1 − p − r). After about 20 bits the starting state is nearly forgotten.</li>
+      <li>The stay L in B is geometric (trials up to the first 'success' = leaving B, support 1, 2, …): mean 1/r = 5.5556 bits, and the probability of staying 10 bits or more is <span class="m" data-tex="0.82^9 = 0.1676">0.82^9 = 0.1676</span>. B&amp;H's Geom counts failures, so it corresponds to L − 1. The channel stays in G for 1/p = 50 bits on average.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 11.1</b> (Markov property and transition matrix), <b>B&amp;H 11.3</b> (Stationary distribution), <b>MIT 6.041SC L16–18</b> (Markov Chains I–III), <b>L13</b> (Bernoulli process: a channel with independent errors).</p>
+  <p class="key"><b>One line to remember.</b> Two-state Markov chain: <span class="m" data-tex="\pi_B = p/(p+r)">\pi_B = p/(p+r)</span>; stays are geometric (mean 1/r). At the same BER, bursts do more harm.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> <span class="m" data-tex="X(t) = 2\cos(2\pi \cdot 50t + \Theta)">X(t) = 2\cos(2\pi \cdot 50t + \Theta)</span> V with Θ uniform on [0, 2π). Find the average power, <span class="m" data-tex="R_X(5\text{ ms})">R_X(5\text{ ms})</span> and <span class="m" data-tex="R_X(10\text{ ms})">R_X(10\text{ ms})</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="R_X(\tau) = (A^2/2)\cos(2\pi \cdot 50\tau) = 2\cos(100\pi\tau)">R_X(\tau) = (A^2/2)\cos(2\pi \cdot 50\tau) = 2\cos(100\pi\tau)</span>; the average power is <span class="m" data-tex="R_X(0) = 2">R_X(0) = 2</span> V².</li>
+      <li><span class="m" data-tex="R_X(5\text{ ms}) = 2\cos(\pi/2) = 0">R_X(5\text{ ms}) = 2\cos(\pi/2) = 0</span>, <span class="m" data-tex="R_X(10\text{ ms}) = 2\cos\pi = -2">R_X(10\text{ ms}) = 2\cos\pi = -2</span> V² (half a period later the sign is exactly reversed).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> A random telegraph signal flips at rate λ = 500 per second. Find <span class="m" data-tex="R_X(1\text{ ms})">R_X(1\text{ ms})</span> and the probability that the sign is the same 1 ms later.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="2\lambda\tau = 2 \times 500 \times 0.001 = 1">2\lambda\tau = 2 \times 500 \times 0.001 = 1</span>, so <span class="m" data-tex="R_X(1\text{ ms}) = e^{-1} = 0.3679">R_X(1\text{ ms}) = e^{-1} = 0.3679</span>.</li>
+      <li>P(same) = <span class="m" data-tex="(1 + 0.3679)/2 = 0.6839">(1 + 0.3679)/2 = 0.6839</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> With A and B independent, zero mean and variance σ², is <span class="m" data-tex="X(t) = A\cos(2\pi f_0 t) + B\sin(2\pi f_0 t)">X(t) = A\cos(2\pi f_0 t) + B\sin(2\pi f_0 t)</span> WSS?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="E[X(t)] = 0">E[X(t)] = 0</span> (a constant).</li>
+      <li><span class="m" data-tex="E[AB] = 0">E[AB] = 0</span> removes the cross terms, and <span class="m" data-tex="R_X = \sigma^2[\cos(2\pi f_0 t)\cos(2\pi f_0(t+\tau)) + \sin(2\pi f_0 t)\sin(2\pi f_0(t+\tau))] = \sigma^2\cos(2\pi f_0\tau)">R_X = \sigma^2[\cos(2\pi f_0 t)\cos(2\pi f_0(t+\tau)) + \sin(2\pi f_0 t)\sin(2\pi f_0(t+\tau))] = \sigma^2\cos(2\pi f_0\tau)</span> → WSS.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> With the cosine term alone (B = 0) it is the random-amplitude case, which is not WSS; the sine term fills the gaps and makes the variance constant.</p></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> For <span class="m" data-tex="R_X(\tau) = 4e^{-2000|\tau|}">R_X(\tau) = 4e^{-2000|\tau|}</span> V², find <span class="m" data-tex="S_X(f)">S_X(f)</span>, <span class="m" data-tex="S_X(0)">S_X(0)</span>, the half-height point and the average power.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>a = 2000/s, P = 4: <span class="m" data-tex="S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2} = \frac{16000}{4\times10^6 + (2\pi f)^2}">S_X(f) = \frac{2aP}{a^2 + (2\pi f)^2} = \frac{16000}{4\times10^6 + (2\pi f)^2}</span> V²/Hz.</li>
+      <li><span class="m" data-tex="S_X(0) = 2P/a = 0.004">S_X(0) = 2P/a = 0.004</span> V²/Hz, half height at <span class="m" data-tex="a/(2\pi) = 318.31">a/(2\pi) = 318.31</span> Hz, average power <span class="m" data-tex="R_X(0) = 4">R_X(0) = 4</span> V².</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> Find the rms thermal-noise voltage of a 10 kΩ resistor at 300 K over a 100 kHz bandwidth.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\sqrt{4kTRB} = \sqrt{4 \times 1.380649\times10^{-23} \times 300 \times 10^4 \times 10^5}">\sqrt{4kTRB} = \sqrt{4 \times 1.380649\times10^{-23} \times 300 \times 10^4 \times 10^5}</span> = 4.0704 μV.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Dropping the 4 and using kTRB: 4kTR is the PSD of the open-circuit voltage, while kTB is the power delivered into a matched load. Do not mix them.</p></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> White noise with two-sided PSD <span class="m" data-tex="N_0/2 = 10^{-12}">N_0/2 = 10^{-12}</span> V²/Hz passes an RC low-pass with RC = 10 μs. Find the noise bandwidth, the output power and the rms voltage.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="B_N = 1/(4RC) = 25">B_N = 1/(4RC) = 25</span> kHz.</li>
+      <li><span class="m" data-tex="P_Y = (N_0/2) \times 2B_N = N_0/(4RC) = 5\times10^{-8}">P_Y = (N_0/2) \times 2B_N = N_0/(4RC) = 5\times10^{-8}</span> V², <span class="m" data-tex="v_{\text{rms}} = 0.2236">v_{\text{rms}} = 0.2236</span> mV.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> A Gilbert channel has p = 0.05, r = 0.45, <span class="m" data-tex="e_G = 0">e_G = 0</span> and <span class="m" data-tex="e_B = 0.5">e_B = 0.5</span>. Find <span class="m" data-tex="\pi_B">\pi_B</span>, the average BER and the mean burst length.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="\pi_B = 0.05/0.5 = 0.1">\pi_B = 0.05/0.5 = 0.1</span>, BER = <span class="m" data-tex="0.1 \times 0.5 = 0.05">0.1 \times 0.5 = 0.05</span>.</li>
+      <li>Mean burst length = 1/r = 1/0.45 = 2.2222 bits.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: is it WSS?</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> <span class="m" data-tex="X(t) = \cos(2\pi f_0 t + \Theta)">X(t) = \cos(2\pi f_0 t + \Theta)</span>, but Θ is uniform only on [0, π). Is the process WSS?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="m_X(t) = \frac{1}{\pi}\int_0^\pi \cos(2\pi f_0 t + \theta)\,d\theta = \frac{1}{\pi}[\sin(2\pi f_0 t + \pi) - \sin(2\pi f_0 t)] = -\frac{2}{\pi}\sin(2\pi f_0 t)">m_X(t) = \frac{1}{\pi}\int_0^\pi \cos(2\pi f_0 t + \theta)\,d\theta = \frac{1}{\pi}[\sin(2\pi f_0 t + \pi) - \sin(2\pi f_0 t)] = -\frac{2}{\pi}\sin(2\pi f_0 t)</span>.</li>
+      <li>It is 0 at t = 0 and −0.6366 at t = 1/(4<span class="m" data-tex="f_0">f₀</span>): the mean changes with time, so the process is not WSS.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Deciding from the autocorrelation alone; WSS also requires a constant mean.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: PSD ↔ autocorrelation</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> A two-sided PSD equals <span class="m" data-tex="N_0/2 = 10^{-9}">N_0/2 = 10^{-9}</span> V²/Hz for |f| &lt; W and 0 elsewhere (W = 1 MHz). Find the average power, <span class="m" data-tex="R_X(\tau)">R_X(\tau)</span>, and the first τ where <span class="m" data-tex="R_X">R_X</span> is 0.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Power = area = <span class="m" data-tex="(N_0/2)(2W) = 2\times10^{-3}">(N_0/2)(2W) = 2\times10^{-3}</span> V².</li>
+      <li><span class="m" data-tex="R_X(\tau) = \int_{-W}^{W}\frac{N_0}{2}e^{j2\pi f\tau}df = N_0 W\,\mathrm{sinc}(2W\tau)">R_X(\tau) = \int_{-W}^{W}\frac{N_0}{2}e^{j2\pi f\tau}df = N_0 W\,\mathrm{sinc}(2W\tau)</span> with <span class="m" data-tex="\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)">\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)</span>.</li>
+      <li>The first zero is at τ = 1/(2W) = 0.5 μs: samples taken at the Nyquist spacing are uncorrelated.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: noise floor</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E3.</b> What is the thermal noise floor (290 K) of a receiver with 20 MHz bandwidth, in dBm? What is the SNR of a −80 dBm signal?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>kT = −173.975 dBm/Hz, <span class="m" data-tex="10\log_{10}(2\times10^7)">10\log_{10}(2\times10^7)</span> = 73.010 dB → kTB = −100.965 dBm (about −101 dBm).</li>
+      <li>SNR = −80 − (−100.965) = 20.965 dB (about 21 dB).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: sizing a capacitor with kT/C</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E4.</b> You are choosing the sample-and-hold capacitor of a 14-bit ADC with 2 V full scale. How large must C be to keep the kT/C noise (290 K) at or below LSB/2?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>LSB = <span class="m" data-tex="2/2^{14}">2/2^{14}</span> = 122.07 μV, LSB/2 = 61.04 μV.</li>
+      <li><span class="m" data-tex="\sqrt{kT/C} \le 61.04">\sqrt{kT/C} \le 61.04</span> μV → <span class="m" data-tex="C \ge kT/(61.04\ \mu\text{V})^2">C \ge kT/(61.04\ \mu\text{V})^2</span> = 1.0748 pF.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: correlation and noise at an RC output</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E5.</b> White noise enters an RC low-pass with R = 2 kΩ and C = 1 nF. Find (a) <span class="m" data-tex="f_c">f_c</span> and <span class="m" data-tex="B_N">B_N</span>, (b) the τ at which the output correlation falls to 0.01, (c) the output rms voltage when only R's own thermal noise is present (290 K).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) RC = 2 μs, <span class="m" data-tex="f_c = 1/(2\pi RC)">f_c = 1/(2\pi RC)</span> = 79.58 kHz, <span class="m" data-tex="B_N = 1/(4RC)">B_N = 1/(4RC)</span> = 125 kHz.</li>
+      <li>(b) <span class="m" data-tex="e^{-\tau/RC} = 0.01">e^{-\tau/RC} = 0.01</span> → τ = RC ln 100 = 9.2103 μs.</li>
+      <li>(c) <span class="m" data-tex="\sqrt{kT/C} = \sqrt{4.0039\times10^{-21}/10^{-9}}">\sqrt{kT/C} = \sqrt{4.0039\times10^{-21}/10^{-9}}</span> = 2.0010 μV (R does not enter the answer).</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: distribution of the burst length</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E6.</b> In a Gilbert–Elliott channel with r = 0.18, find the distribution of the stay L in B, and P(L = 1), P(L = 3), P(L ≥ 10) and E[L].</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Each bit leaves B with probability r, so L is geometric: <span class="m" data-tex="P(L = k) = (1-r)^{k-1}r">P(L = k) = (1-r)^{k-1}r</span> for k = 1, 2, ….</li>
+      <li>P(L = 1) = 0.18, P(L = 3) = <span class="m" data-tex="0.82^2 \times 0.18">0.82^2 \times 0.18</span> = 0.1210, P(L ≥ 10) = <span class="m" data-tex="0.82^9">0.82^9</span> = 0.1676, E[L] = 1/0.18 = 5.5556.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Writing P(L ≥ 10) as <span class="m" data-tex="0.82^{10}">0.82^{10}</span>. To reach 10 or more the channel must stay on the first 9 bits, so the exponent is 9.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the theoretical values match tools/ch15_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Ensemble average and time average</b> Measure the mean and <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span> of the random-phase sinusoid with 2000 ensemble members and with one waveform (200 ms).</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(15)
+f0, M = 1e3, 2000                              # 1 kHz, 2000 sample functions
+theta = rng.uniform(0, 2 * np.pi, M)
+t0, tau = 0.3e-3, 0.125e-3
+x1 = np.cos(2 * np.pi * f0 * t0 + theta)       # X(t0) across the ensemble
+x2 = np.cos(2 * np.pi * f0 * (t0 + tau) + theta)
+print(round(x1.mean(), 4), round(np.mean(x1 * x2), 4))     # ensemble averages
+t = np.arange(0, 0.2, 1e-6)                    # one sample function, 200 ms
+x = np.cos(2 * np.pi * f0 * t + theta[0])
+lag = round(tau / 1e-6)
+print(round(x.mean(), 4) + 0, round(np.mean(x[:-lag] * x[lag:]), 4))   # time averages
+print(round(0.5 * np.cos(2 * np.pi * f0 * tau), 4))                 # theory R(tau)</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.0231 0.3695
+0.0 0.3538
+0.3536</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 15 on this Mac (numpy 2.4). The time average on the second line is closer to the theory (third line) because it averages one waveform over 200 periods.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">White noise through an RC filter</b> Compare the output variance, the correlation at τ = RC and the spectrum measured with scipy.signal.welch against the theory.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy import signal
+rng = np.random.default_rng(15)
+dt, RC = 0.05e-6, 1e-6                         # 0.05 us steps, RC = 1 us
+a = np.exp(-dt / RC)
+x = rng.normal(0, 1, 2_000_000)                # white input, variance 1
+y = signal.lfilter([1 - a], [1, -a], x)        # RC low-pass
+print(round(y.var(), 5), round((1 - a) / (1 + a), 5))
+k = round(RC / dt)                             # lag = RC
+print(round(np.mean(y[:-k] * y[k:]) / y.var(), 4), round(np.exp(-1), 4))
+f, S = signal.welch(y, fs=1 / dt, nperseg=4096)
+fc = 1 / (2 * np.pi * RC)
+H2 = lambda f1: 1 / (1 + (f1 / fc)**2)          # |H(f)|^2
+j = np.argmin(abs(f - 20e3))                    # reference near 20 kHz
+for f1 in [fc, 10 * fc]:
+    i = np.argmin(abs(f - f1))
+    print(round(f[i] / 1e3, 1), round(10 * np.log10(S[i] / S[j]), 2), round(10 * np.log10(H2(f[i]) / H2(f[j])), 2))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.02486 0.02499
+0.3669 0.3679
+161.1 -2.96 -3.0
+1591.8 -20.03 -19.98</p><p>Last two lines: frequency (kHz), measured spectrum (dB relative to 20 kHz), theory <span class="m" data-tex="|H|^2">|H|^2</span> (dB); seed 15, numpy 2.4. Taking the bin right next to 0 Hz as the reference spoils the comparison, because welch removes the mean and that bin comes out low.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Simulating a two-state Markov chain</b> Run the Gilbert–Elliott channel for a million bits and measure the time fraction in B, the BER, the mean burst length and the error probability right after an error.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(15)
+p, r, eG, eB, n = 0.02, 0.18, 0.001, 0.2, 1_000_000
+u = rng.random(n)
+state = np.empty(n, dtype=int); s = 0          # 0 = good, 1 = bad
+for i in range(n):
+    if s == 0 and u[i] < p: s = 1
+    elif s == 1 and u[i] < r: s = 0
+    state[i] = s
+err = rng.random(n) < np.where(state == 1, eB, eG)
+print(round(state.mean(), 4), round(p / (p + r), 4))          # time in B vs pi_B
+print(round(err.mean(), 4), round(0.9 * eG + 0.1 * eB, 4))     # BER
+d = np.diff(np.concatenate(([0], state, [0])))
+L = np.flatnonzero(d == -1) - np.flatnonzero(d == 1)            # burst lengths
+print(round(L.mean(), 3), round(1 / r, 3))
+print(round(err[1:][err[:-1]].mean(), 4))                       # P(error | previous error)</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.1006 0.1
+0.0212 0.0209
+5.562 5.556
+0.1597</p><p>Seed 15, numpy 2.4. The theoretical value for the last line is 0.1573 (7.53 times the average BER).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>A random process = one waveform per outcome; its value at one instant is a random variable.</td></tr>
+      <tr><td class="num">2</td><td><span class="m" data-tex="R_X(\tau) = E[X(t)X(t+\tau)]">R_X(\tau) = E[X(t)X(t+\tau)]</span>, <span class="m" data-tex="R_X(0)">R_X(0)</span> = average power; if ergodic, time average = ensemble average.</td></tr>
+      <tr><td class="num">3</td><td>WSS = constant mean + R depending only on τ.</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="S_X(f)">S_X(f)</span> = the Fourier transform of R, area = power; <span class="m" data-tex="e^{-a|\tau|}">e^{-a|\tau|}</span> ↔ Lorentzian.</td></tr>
+      <tr><td class="num">5</td><td>Thermal-noise PSD 4kTR, <span class="m" data-tex="v_{\text{rms}} = \sqrt{4kTRB}">v_{\text{rms}} = \sqrt{4kTRB}</span>, kT = −174 dBm/Hz (290 K).</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="S_Y = |H|^2 S_X">S_Y = |H|^2 S_X</span>; an RC filter turns white noise into noise with correlation <span class="m" data-tex="e^{-|\tau|/RC}">e^{-|\tau|/RC}</span>.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="B_N = \pi f_c/2 = 1/(4RC)">B_N = \pi f_c/2 = 1/(4RC)</span>; the RC circuit's noise = <span class="m" data-tex="\sqrt{kT/C}">\sqrt{kT/C}</span>.</td></tr>
+      <tr><td class="num">8</td><td><span class="m" data-tex="\pi_B = p/(p+r)">\pi_B = p/(p+r)</span>; burst lengths are geometric (mean 1/r).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>X(t)</td><td>random process</td><td>one waveform per outcome</td></tr>
+      <tr><td>sample function, ensemble</td><td>sample function, ensemble</td><td>one waveform, all waveforms</td></tr>
+      <tr><td><span class="m" data-tex="m_X(t)">m_X(t)</span></td><td>mean function</td><td>the mean at each instant</td></tr>
+      <tr><td><span class="m" data-tex="R_X(\tau)">R_X(\tau)</span></td><td>autocorrelation function</td><td>the mean product of values at two instants</td></tr>
+      <tr><td>WSS</td><td>wide-sense stationary</td><td>constant mean, R depends only on τ</td></tr>
+      <tr><td>ergodic</td><td>ergodic process</td><td>time average = ensemble average</td></tr>
+      <tr><td><span class="m" data-tex="S_X(f)">S_X(f)</span></td><td>power spectral density (PSD)</td><td>power per unit frequency</td></tr>
+      <tr><td><span class="m" data-tex="N_0/2">N_0/2</span></td><td>white-noise PSD (two-sided)</td><td>the height of the flat spectrum</td></tr>
+      <tr><td>4kTR, kTB</td><td>Johnson–Nyquist (thermal) noise</td><td>resistor noise PSD, noise power into a matched load</td></tr>
+      <tr><td><span class="m" data-tex="H(f)">H(f)</span>, <span class="m" data-tex="f_c">f_c</span></td><td>frequency response, cutoff frequency</td><td>the filter's gain, the −3 dB point</td></tr>
+      <tr><td><span class="m" data-tex="B_N">B_N</span></td><td>noise bandwidth</td><td>the width of the equal-area rectangle</td></tr>
+      <tr><td>P, π</td><td>transition matrix, stationary distribution</td><td>next-state probabilities, long-run time fractions</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">This chapter ends the 15-chapter course. We started from the sample space of chapter 1 and came through random variables, several random variables and statistics to random signals that change in time. Revisit the chapter map on the contents page to see how the chapters connect.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch15.js"></script>
+</body>
+</html>

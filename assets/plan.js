@@ -1,0 +1,550 @@
+/* ENEE324 Engineering Probability 15장 계획. 차례 page, 왼쪽 메뉴, wiki 장 page (tools/study_import.py)가 모두 이 파일 하나에서 나온다
+   ENEE324 Engineering Probability 15-chapter plan. The home pages, the left menu and the wiki chapter pages (tools/study_import.py) all come from this one file
+   주제 출처: UMD ENEE 324 강의 소개 page의 topic 18개와 catalog 설명 (2026-12-08 읽음), Barg 교수 2026 가을 강의 일정 (교과서 절 번호).
+   더 읽기: Blitzstein & Hwang, Introduction to Probability 2판 (B&H, 절 번호는 Routledge 차례 순서), MIT OCW 6.041SC (Bertsekas & Tsitsiklis) 강의 번호
+   Topic source: the 18 topics and the catalog description on UMD's ENEE 324 course page (read 2026-12-08) and A. Barg's Fall 2026 schedule (textbook sections).
+   Further reading: Blitzstein & Hwang, Introduction to Probability, 2nd ed. (B&H; section numbers follow the Routledge contents order) and MIT OCW 6.041SC lecture numbers */
+"use strict";
+
+/* Part: 차례 page 지도의 줄. "|"는 줄바꿈. col = wiki 개념도 (tools/study_import.py --maps)에서 놓일 열 / Parts: rows of the home-page map; "|" is a line break; col = column in the wiki concept map */
+const PR_PARTS = [
+  { ko: "Part I|Probability", en: "Part I|Probability", ch: [1, 2, 3], col: 0 },
+  { ko: "Part II|Random variable", en: "Part II|Random variables", ch: [4, 5, 6], col: 1 },
+  { ko: "Part II (계속)|연속 RV와 함수", en: "Part II (cont.)|Continuous RVs", ch: [7, 8, 9], col: 2 },
+  { ko: "Part III|여러 random variable", en: "Part III|Several random variables", ch: [10, 11, 12, 13], col: 3 },
+  { ko: "Part IV|Statistics와 random process", en: "Part IV|Statistics, random processes", ch: [14, 15], col: 4 }
+];
+
+/* 장마다: file (언어 표시 없는 이름), name (짧은 장 이름), week, topic, goal, lab (Python 실습), ref (더 읽기 + ENEE324 주제), sections, figures, src (ENEE324 주제 줄)
+   Per chapter: file (base name), name (short), week, topic, goal, lab (Python practice), ref (further reading + ENEE 324 topic), sections, figures, src (ENEE 324 topic line)
+   절과 그림은 [한글, 영어] 짝; 절 목록은 tools/sync_plan.py가 page에서 맞춘다 / sections and figures are [Korean, English] pairs; tools/sync_plan.py syncs sections from the page */
+const PR_PLAN = [
+  {
+    n: 1, file: "ch01-sample-space-counting", ready: true, week: 1,
+    name: { ko: "Sample space, event, counting", en: "Sample Spaces, Events and Counting" },
+    topic: { ko: "실험과 outcome, sample space와 event, union·intersection·complement와 De Morgan, 같은 가능성일 때의 확률, Kolmogorov axiom과 그 결과 (inclusion–exclusion), 곱의 법칙과 permutation, combination과 bit error pattern, 네 가지 뽑기, birthday 문제와 ID 충돌", en: "Experiments and outcomes, sample spaces and events, union, intersection, complement and De Morgan, probability for equally likely outcomes, the Kolmogorov axioms and their consequences (inclusion–exclusion), the multiplication rule and permutations, combinations and bit-error patterns, the four ways of sampling, the birthday problem and ID collisions" },
+    goal: { ko: "event를 sample space의 부분집합으로 그려서 다루고, axiom 세 개에서 계산 규칙을 끌어내며, 경우의 수를 세어 확률을 구한다 (bit 오류 pattern, password, ID 충돌 같은 EE 예).", en: "Treat events as subsets of a sample space you can draw, derive the computing rules from three axioms, and find probabilities by counting (EE examples: bit-error patterns, passwords, ID collisions)." },
+    lab: { ko: "Python: itertools로 sample space 나열, math.comb·math.perm, birthday 확률 계산과 simulation", en: "Python: listing sample spaces with itertools, math.comb and math.perm, the birthday probability computed and simulated" },
+    ref: { ko: "B&H 1.1–1.6 · MIT 6.041SC L1, L4 · ENEE324 주제: Sample space and events, Axioms of probability, Computing probabilities", en: "B&H 1.1–1.6 · MIT 6.041SC L1, L4 · ENEE 324 topics: Sample space and events, Axioms of probability, Computing probabilities" },
+    sections: [
+      ["실험, outcome, sample space", "Experiments, outcomes and sample spaces"],
+      ["Event 연산: union, intersection, complement", "Event operations: union, intersection, complement"],
+      ["같은 가능성: |A| / |Ω|와 그 한계", "Equally likely outcomes: |A| / |Ω| and its limits"],
+      ["Axiom 세 개와 거기서 나오는 규칙", "The three axioms and the rules that follow"],
+      ["곱의 법칙과 permutation", "The multiplication rule and permutations"],
+      ["Combination과 bit 오류 pattern", "Combinations and bit-error patterns"],
+      ["네 가지 뽑기: 순서와 중복", "The four ways of sampling: order and repeats"],
+      ["응용: birthday 문제와 ID 충돌", "Application: the birthday problem and ID collisions"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Sample space의 점: 3 bit, 주사위 두 개, 동전 네 번 (event 고르기)", "Points of a sample space: 3 bits, two dice, four coins (pick events)"],
+      ["Venn diagram과 주사위 36칸에 같은 식 칠하기", "The same expression on a Venn diagram and the 36 dice cells"],
+      ["De Morgan 유도 띠", "De Morgan derivation strip"],
+      ["주사위 합의 상대 빈도 simulation (재생)", "Simulated relative frequencies of dice sums (play)"],
+      ["Inclusion–exclusion 유도 띠", "Inclusion–exclusion derivation strip"],
+      ["넓이 1인 사각형 안의 P(A), P(B), P(A ∩ B) (slider)", "P(A), P(B), P(A ∩ B) as areas in a unit square (sliders)"],
+      ["자라는 tree: 곱의 법칙과 permutation (재생)", "A growing tree: the multiplication rule and permutations (play)"],
+      ["Combination 유도 띠: 순서 있게 세고 k!로 나누기", "Combination derivation strip: count with order, divide by k!"],
+      ["n bit 오류 pattern과 Pascal 줄 (재생)", "n-bit error patterns and a Pascal row (play)"],
+      ["네 가지 뽑기와 별·칸막이", "The four ways of sampling, stars and bars"],
+      ["충돌 확률 곡선과 첫 충돌까지의 histogram (재생)", "The collision-probability curve and the histogram of draws to the first collision (play)"]
+    ],
+    src: ["UMD ENEE 324 · Sample space and events · Axioms of probability · Computing probabilities"]
+  },
+  {
+    n: 2, file: "ch02-conditional-bayes", ready: true, week: 2,
+    name: { ko: "Conditional probability와 Bayes", en: "Conditional Probability and Bayes' Rule" },
+    topic: { ko: "조건이 sample space를 줄인다, conditional probability의 정의, 곱셈 법칙, law of total probability, Bayes rule, binary symmetric channel에서 받은 bit로 보낸 bit 추정, 검사의 false positive와 base rate, MAP 판정, 흔한 함정 (거꾸로 읽기, Simpson paradox)", en: "Conditioning shrinks the sample space, the definition of conditional probability, the multiplication rule, the law of total probability, Bayes' rule, inferring the sent bit from the received bit on a binary symmetric channel, false positives and base rates, MAP decisions, common pitfalls (reading it backwards, Simpson's paradox)" },
+    goal: { ko: "조건을 '새 sample space'로 그려서 conditional probability를 구하고, 원인에서 결과로 (total probability), 결과에서 원인으로 (Bayes) 계산을 뒤집는다.", en: "Compute conditional probabilities by drawing the condition as a new sample space, and reverse the direction of a calculation: cause to effect (total probability) and effect to cause (Bayes)." },
+    lab: { ko: "Python: binary symmetric channel simulation과 Bayes 계산 비교, 검사 문제의 posterior", en: "Python: simulating a binary symmetric channel against the Bayes calculation, the posterior in a screening test" },
+    ref: { ko: "B&H 2.1–2.4, 2.6–2.8 · MIT 6.041SC L2 · ENEE324 주제: Conditional probability", en: "B&H 2.1–2.4, 2.6–2.8 · MIT 6.041SC L2 · ENEE 324 topic: Conditional probability" },
+    sections: [
+      ["조건이 sample space를 줄인다", "Conditioning shrinks the sample space"],
+      ["곱셈 법칙: conditional probability를 차례로 곱하기", "The multiplication rule: chaining conditional probabilities"],
+      ["Law of total probability: 원인마다 나눠서 더하기", "The law of total probability: split by cause, then add"],
+      ["Bayes rule: tree를 뒤집기", "Bayes' rule: reversing the tree"],
+      ["Binary symmetric channel: 받은 bit로 보낸 bit 추정", "The binary symmetric channel: inferring the sent bit"],
+      ["MAP 판정: prior가 다를 때", "MAP decisions when the priors differ"],
+      ["검사와 base rate: alarm의 대부분이 false alarm인 이유", "Tests and base rates: why most alarms are false"],
+      ["흔한 함정: 거꾸로 읽기와 Simpson paradox", "Common pitfalls: the inverse and Simpson's paradox"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["조건 = 새 sample space: 주사위 36칸에서 B만 꺼내기 (event·조건 고르기, 칸 누르기)", "Condition = new sample space: taking B out of the 36 dice cells (pick events and conditions, click cells)"],
+      ["Conditional probability 정의 유도 띠", "Derivation strip: the definition of conditional probability"],
+      ["곱셈 법칙: lot 시험의 tree와 단계마다 자른 막대 (재생)", "The multiplication rule: the lot-test tree and a bar cut stage by stage (play)"],
+      ["Law of total probability: 날씨 → packet loss tree와 넓이 그림 (slider, 지역 button)", "Law of total probability: weather → packet-loss tree and area picture (sliders, region buttons)"],
+      ["Law of total probability 유도 띠", "Derivation strip: the law of total probability"],
+      ["Bayes rule: 앞으로의 tree와 뒤집은 tree, posterior 막대 (관측 고르기)", "Bayes' rule: the forward and reversed trees with the posterior bar (pick the observation)"],
+      ["Bayes rule 유도 띠", "Derivation strip: Bayes' rule"],
+      ["Binary symmetric channel과 보낸 bit × 받은 bit 개수 표 (재생)", "The binary symmetric channel and the sent × received count table (play)"],
+      ["MAP 판정: prior에 따른 posterior와 세 판정 규칙의 오류 확률 (slider, 누르기)", "MAP decisions: posteriors versus the prior and the error probability of three rules (sliders, click)"],
+      ["검사와 base rate: chip 1000개 icon array (재생)", "Tests and base rates: an icon array of 1000 chips (play)"],
+      ["흔한 함정: 같은 분자와 다른 분모, Simpson paradox (slider)", "Pitfalls: same numerator with different denominators, Simpson's paradox (slider)"]
+    ],
+    src: ["UMD ENEE 324 · Conditional probability and independence (conditioning, Bayes' rule)"]
+  },
+  {
+    n: 3, file: "ch03-independence-sequential", ready: true, week: 3,
+    name: { ko: "Independence와 sequential experiment", en: "Independence and Sequential Experiments" },
+    topic: { ko: "독립인 event, 여러 event의 독립과 pairwise 독립, conditional independence, tree로 그리는 sequential experiment, 직렬·병렬 system의 reliability, 반복 부호 (repetition code)와 다수결 판정, 반복 시행과 '적어도 한 번', multi-hop 재전송 (hop마다 vs 끝에서 끝으로)", en: "Independent events, mutual versus pairwise independence, conditional independence, sequential experiments drawn as trees, reliability of series and parallel systems, the repetition code and majority decoding, repeated trials and 'at least once', multi-hop retransmission (hop by hop vs end to end)" },
+    goal: { ko: "독립을 '곱이 된다'로 확인하고, 여러 단계의 실험을 tree로 계산하며, 부품과 channel의 reliability를 직렬·병렬로 조립한다.", en: "Check independence as 'the probability factors', compute multi-stage experiments on trees, and assemble the reliability of components and channels in series and in parallel." },
+    lab: { ko: "Python: 직렬·병렬 network의 reliability 계산과 Monte Carlo, 3번 반복 부호의 error rate", en: "Python: reliability of series–parallel networks, exact and by Monte Carlo; the error rate of a 3-fold repetition code" },
+    ref: { ko: "B&H 2.5, 2.7 · MIT 6.041SC L3 · ENEE324 주제: Conditional probability and independence, Sequential experiments", en: "B&H 2.5, 2.7 · MIT 6.041SC L3 · ENEE 324 topics: Conditional probability and independence, Sequential experiments" },
+    sections: [
+      ["Independence: 확률이 곱으로 나뉘는지 확인하기", "Independence: checking that the probability factors"],
+      ["Pairwise와 mutual independence: parity bit", "Pairwise versus mutual independence: the parity bit"],
+      ["Conditional independence: 공통 원인을 가진 두 sensor", "Conditional independence: two sensors with a common cause"],
+      ["Sequential experiment와 tree: bit 하나가 hop을 여러 번 지날 때", "Sequential experiments on trees: a bit crossing several hops"],
+      ["Reliability: 직렬 system과 병렬 system", "Reliability of series and parallel systems"],
+      ["Repetition code와 다수결 decoding", "The repetition code and majority decoding"],
+      ["'적어도 한 번'과 재전송", "'At least once' and retransmission"],
+      ["응용: multi-hop 경로에서 어디서 재전송할까", "Application: where to retransmit on a multi-hop route"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Independence: 주사위 36칸과 B·Bᶜ 안에서 A의 높이를 비교하는 넓이 그림 (event 고르기)", "Independence: the 36 dice cells and an area picture comparing the height of A inside B and Bᶜ (pick events)"],
+      ["Independence 유도 띠: 같은 높이 → 넓이 = 곱", "Derivation strip: equal heights → area = product"],
+      ["Pairwise vs mutual: 3 bit word 정육면체와 곱 확인 표 (parity bit / independent bit)", "Pairwise vs mutual: the cube of 3-bit words and the product-check table (parity bit / independent bit)"],
+      ["Conditional independence: 상태를 알 때의 곱 그림과 섞었을 때의 넓이 그림 (slider)", "Conditional independence: product squares for a known state and the mixed area picture (sliders)"],
+      ["Sequential experiment: hop마다 그대로·뒤집힘 tree와 hop 수에 따른 오류 확률 (slider, 잎 누르기)", "Sequential experiment: kept/flipped tree per hop and the error probability against the number of hops (sliders, click a leaf)"],
+      ["Reliability: 직렬·병렬 network의 무작위 고장과 Monte Carlo (재생)", "Reliability: random failures in series–parallel networks with Monte Carlo (play)"],
+      ["Reliability 유도 띠: 직렬 = 곱, 병렬 = complement, 안쪽부터", "Derivation strip: series = product, parallel = complement, inside out"],
+      ["Repetition code: n번 반복한 bit가 channel을 지나 다수결로 정해지는 모습과 P_e 곡선 (재생)", "Repetition code: bits repeated n times through the channel and decided by majority, with P_e curves (play)"],
+      ["Repetition code 유도 띠: 오류 pattern 8가지 → 곱 → 3ε² − 2ε³", "Derivation strip: 8 error patterns → products → 3ε² − 2ε³"],
+      ["'적어도 한 번': n번 모두 실패할 확률 (log)과 첫 성공까지의 시도 수 histogram (재생)", "'At least once': the probability that all n attempts fail (log) and the histogram of attempts until the first success (play)"],
+      ["응용: multi-hop 경로의 hop-by-hop vs end-to-end 재전송 (slider)", "Application: hop-by-hop vs end-to-end retransmission on a multi-hop route (sliders)"]
+    ],
+    src: ["UMD ENEE 324 · Conditional probability and independence · Sequential experiments"]
+  },
+  {
+    n: 4, file: "ch04-discrete-rv", ready: true, week: 4,
+    name: { ko: "Discrete random variable", en: "Discrete Random Variables" },
+    topic: { ko: "random variable = outcome에 붙인 숫자, PMF와 CDF, Bernoulli, binomial (packet 안의 bit 오류 수), geometric (성공까지 재전송 횟수), hypergeometric (불량품 sample 검사), discrete uniform, binomial과 hypergeometric의 관계", en: "A random variable is a number attached to each outcome; PMF and CDF; Bernoulli, binomial (bit errors in a packet), geometric (retransmissions until success), hypergeometric (sampling inspection of defects), discrete uniform; how binomial and hypergeometric connect" },
+    goal: { ko: "outcome → 숫자 대응을 그리고, 대표 이산 distribution의 PMF를 '이야기'에서 직접 유도하며, PMF와 CDF를 오가며 확률을 읽는다.", en: "Draw the map from outcomes to numbers, derive the PMF of each standard discrete distribution from its story, and read probabilities from the PMF and the CDF." },
+    lab: { ko: "Python: scipy.stats의 binom·geom·hypergeom, packet 오류 수 simulation과 PMF 비교", en: "Python: binom, geom and hypergeom in scipy.stats; simulated error counts per packet against the PMF" },
+    ref: { ko: "B&H 3.1–3.9, 4.3 · MIT 6.041SC L5–6 · ENEE324 주제: Random variables, Some important random variables", en: "B&H 3.1–3.9, 4.3 · MIT 6.041SC L5–6 · ENEE 324 topics: Random variables, Some important random variables" },
+    sections: [
+      ["Random variable: outcome에 붙인 숫자", "A random variable: a number attached to each outcome"],
+      ["PMF와 CDF: 막대와 계단", "PMF and CDF: bars and a staircase"],
+      ["Bernoulli와 binomial: packet 안의 bit 오류 수", "Bernoulli and binomial: bit errors in a packet"],
+      ["Galton board: Bernoulli 걸음을 더해 binomial 만들기", "The Galton board: building the binomial from Bernoulli steps"],
+      ["Geometric: 첫 성공까지의 전송 횟수", "Geometric: transmissions until the first success"],
+      ["Hypergeometric: 되돌려 놓지 않는 sample 검사", "Hypergeometric: sampling inspection without replacement"],
+      ["Discrete uniform: 모든 값이 같은 확률", "Discrete uniform: every value equally likely"],
+      ["Binomial과 hypergeometric: lot이 크면 같아진다", "Binomial and hypergeometric: they agree when the lot is large"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Random variable = Ω에서 수직선으로 가는 화살표 (3 bit 오류 pattern; X, D, L 고르기, p slider)", "A random variable as arrows from Ω to a number line (3-bit error patterns; pick X, D or L; p slider)"],
+      ["주사위 합의 PMF 막대와 CDF 계단, 구간 확률 (slider a, b)", "PMF bars and CDF staircase of the dice sum, with an interval probability (sliders a, b)"],
+      ["PMF에서 CDF로 가는 유도 띠: 막대, 쌓기, 계단", "PMF-to-CDF derivation strip: bars, stacking, staircase"],
+      ["Binomial PMF 유도 띠: pattern 하나의 확률, pattern 28개, 곱", "Binomial PMF derivation strip: one pattern's probability, 28 patterns, the product"],
+      ["packet의 오류 개수: binomial PMF와 고칠 수 없는 꼬리 P(X > t) (n, p, t slider, packet 보내기)", "Errors in a packet: the binomial PMF and the uncorrectable tail P(X > t) (n, p, t sliders, send a packet)"],
+      ["Galton board: Bernoulli 걸음으로 쌓이는 binomial (재생)", "Galton board: the binomial built from Bernoulli steps (play)"],
+      ["Geometric 유도 띠: 순서 하나, 곱, 꼬리와 memoryless", "Geometric derivation strip: one sequence, the product, the tail and memorylessness"],
+      ["성공할 때까지의 전송과 geometric histogram, B&H의 실패 횟수 (재생)", "Transmissions until success and the geometric histogram, with B&H's failure count (play)"],
+      ["Hypergeometric: lot과 sample, 받는 쪽 P(X ≤ c) (slider, sample 뽑기)", "Hypergeometric: a lot, a sample and the accepting side P(X ≤ c) (sliders, draw a sample)"],
+      ["Discrete uniform의 PMF·CDF와 두 기기의 m × m 칸 (event 고르기)", "Discrete uniform PMF and CDF, and the m × m grid of two devices (pick events)"],
+      ["Hypergeometric과 binomial: lot 크기에 따른 가장 큰 차이 (slider)", "Hypergeometric against binomial: the largest gap as the lot grows (sliders)"]
+    ],
+    src: ["UMD ENEE 324 · Random variables · Some important random variables"]
+  },
+  {
+    n: 5, file: "ch05-expectation-variance", ready: true, week: 5,
+    name: { ko: "Expected value와 variance", en: "Expected Value and Variance" },
+    topic: { ko: "expected value = PMF의 무게 중심, linearity of expectation, indicator random variable로 세기, LOTUS (함수의 expected value), variance와 standard deviation, 신호의 평균 power와 E[X²], binomial·geometric의 평균과 variance", en: "Expected value as the balance point of the PMF, linearity of expectation, counting with indicator random variables, LOTUS (the expected value of a function), variance and standard deviation, average signal power and E[X²], the mean and variance of the binomial and geometric" },
+    goal: { ko: "expected value를 무게 중심으로 보고, linearity와 indicator로 복잡한 평균을 한 줄로 구하며, variance로 퍼짐을 잰다.", en: "See the expected value as a balance point, get complicated means in one line with linearity and indicators, and measure spread with the variance." },
+    lab: { ko: "Python: 평균과 variance를 PMF에서 계산하고 simulation 평균과 비교, indicator로 고정점 개수 세기", en: "Python: means and variances from the PMF against simulation averages; counting fixed points with indicators" },
+    ref: { ko: "B&H 4.1–4.6 · MIT 6.041SC L5–6 · ENEE324 주제: Functions of a random variable and expected value", en: "B&H 4.1–4.6 · MIT 6.041SC L5–6 · ENEE 324 topic: Functions of a random variable and expected value" },
+    sections: [
+      ["Expected value: PMF의 무게 중심", "Expected value: the balance point of the PMF"],
+      ["긴 평균: running average가 E[X]로 모인다", "The long-run average: the running average settles at E[X]"],
+      ["Linearity of expectation", "Linearity of expectation"],
+      ["Indicator random variable: 개수 = 0과 1의 합", "Indicator random variables: a count is a sum of 0s and 1s"],
+      ["LOTUS: 함수의 expected value", "LOTUS: the expected value of a function"],
+      ["Variance와 standard deviation: 평균 둘레의 퍼짐", "Variance and standard deviation: spread around the mean"],
+      ["Binomial과 geometric의 평균과 variance", "Mean and variance of the binomial and the geometric"],
+      ["E[X²] = variance + 평균²: AC power + DC power", "E[X²] = variance + mean²: AC power plus DC power"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["받침점 위의 PMF: 막대 끌기, 받침점 옮기기와 torque", "A PMF on a fulcrum: drag bars, move the fulcrum and see the torque"],
+      ["running average 다섯 줄이 E[X]로 모이는 그림 (재생, log 축)", "Five running averages settling at E[X] (play, log axis)"],
+      ["Linearity 유도 띠: 조약돌의 X와 Y, 합의 평균, 두 줄로 나누기", "Linearity derivation strip: X and Y on the pebbles, the mean of the sum, two rows"],
+      ["aX + b의 PMF와 받침점, independent가 아닌 X + Y (slider)", "PMF and fulcrum of aX + b, and a dependent X + Y (sliders)"],
+      ["Indicator 유도 띠: bit마다 indicator, 평균 p, 합 np", "Indicator derivation strip: one indicator per bit, mean p, sum np"],
+      ["무작위 배달의 fixed point, 그 개수의 histogram과 평균 1 (재생)", "Fixed points of a random delivery, their histogram and mean 1 (play)"],
+      ["LOTUS: V에서 g(V)로 가는 화살표, E[g(V)]와 g(E[V]) (g, P(V) 고르기)", "LOTUS: arrows from V to g(V), E[g(V)] against g(E[V]) (pick g and P(V))"],
+      ["3 level 신호의 퍼짐: 거리 제곱 × 확률과 μ ± σ 띠 (slider)", "Spread of a 3-level signal: squared distance × probability and the μ ± σ band (sliders)"],
+      ["Var = E[X²] − μ² 유도 띠: 정사각형 나누기, 가운데 항 지우기, 남는 것", "Var = E[X²] − μ² derivation strip: split the square, cancel the middle term, what remains"],
+      ["Geometric의 평균과 variance 유도 띠: 첫 전송 tree, E[X] = 1/p, μ ± σ", "Geometric mean and variance derivation strip: first-transmission tree, E[X] = 1/p, μ ± σ"],
+      ["Binomial·geometric PMF와 평균, μ ± σ 띠 (slider)", "Binomial and geometric PMFs with the mean and the μ ± σ band (sliders)"],
+      ["DC level 위 noise sample과 DC + AC power 막대 (재생)", "Noise samples on a DC level and the DC + AC power bar (play)"]
+    ],
+    src: ["UMD ENEE 324 · Functions of a random variable and expected value"]
+  },
+  {
+    n: 6, file: "ch06-poisson", ready: true, week: 6,
+    name: { ko: "Poisson distribution과 Poisson process", en: "The Poisson Distribution and Process" },
+    topic: { ko: "드문 사건의 개수 = Poisson, binomial에서 Poisson으로 (n 큼, p 작음), Poisson process: 시간 축 위의 무작위 도착, 도착 사이 시간 = exponential, 합치기 (superposition)와 걸러내기 (thinning), packet 도착과 photon count (shot noise)", en: "Counts of rare events are Poisson; from binomial to Poisson (large n, small p); the Poisson process as random arrivals in time; exponential gaps between arrivals; superposition and thinning; packet arrivals and photon counts (shot noise)" },
+    goal: { ko: "드문 사건의 수를 Poisson으로 모형화하고, 도착 과정을 '개수'와 '기다리는 시간' 두 눈으로 본다.", en: "Model counts of rare events with the Poisson distribution, and see an arrival process through two eyes: the counts and the waiting times." },
+    lab: { ko: "Python: Poisson process simulation (도착 시각, 칸마다 개수), binomial과 Poisson의 PMF 비교", en: "Python: simulating a Poisson process (arrival times, counts per interval); comparing binomial and Poisson PMFs" },
+    ref: { ko: "B&H 4.7–4.8, 5.6, 13.1–13.2 · MIT 6.041SC L14–15 · ENEE324 주제: Some important random variables", en: "B&H 4.7–4.8, 5.6, 13.1–13.2 · MIT 6.041SC L14–15 · ENEE 324 topic: Some important random variables" },
+    sections: [
+      ["드문 event의 개수: Poisson PMF", "Counting rare events: the Poisson PMF"],
+      ["Binomial에서 Poisson으로: n 큼, p 작음", "From binomial to Poisson: large n, small p"],
+      ["Poisson process: 시간 축 위의 무작위 도착", "The Poisson process: random arrivals in time"],
+      ["도착 사이 간격: exponential", "Gaps between arrivals: the exponential"],
+      ["합치기와 걸러내기: superposition, thinning", "Superposition and thinning"],
+      ["Shot noise와 photon counting: variance = 평균", "Shot noise and photon counting: variance = mean"],
+      ["응용: router 용량과 Poisson 꼬리", "Application: router capacity and the Poisson tail"],
+      ["k번째 도착 시각: Erlang (gamma)", "The time of the k-th arrival: Erlang (gamma)"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Poisson PMF와 event 확률 (λ, k slider, event 고르기)", "The Poisson PMF and event probabilities (λ and k sliders, pick an event)"],
+      ["Binomial → Poisson 유도 띠: n칸, 네 조각, n → ∞", "Binomial-to-Poisson derivation strip: n slots, four pieces, n → ∞"],
+      ["Binomial(n, λ/n)이 Poisson(λ)에 다가가는 모습 (재생)", "Binomial(n, λ/n) closing in on Poisson(λ) (play)"],
+      ["Poisson process: 시간 축 위의 도착과 칸마다 개수의 histogram (재생)", "The Poisson process: arrivals on a time axis and the histogram of window counts (play)"],
+      ["도착 사이 간격 유도 띠: 빈 구간 → CDF → density", "Gap derivation strip: an empty interval → the CDF → the density"],
+      ["도착 사이 간격의 histogram과 exponential density, P(T > t) (재생)", "Histogram of the gaps with the exponential density and P(T > t) (play)"],
+      ["Thinning 유도 띠: 도착마다 동전, binomial, Pois(pλ)", "Thinning derivation strip: a coin per arrival, binomial, Pois(pλ)"],
+      ["합치기와 걸러내기: 세 줄의 시간 축과 1 ms 개수 (재생)", "Merging and thinning: three time axes and the counts per ms (play)"],
+      ["Shot noise: 칸마다 photon 수와 1/√λ의 log–log 그림 (재생)", "Shot noise: photon counts per bin and 1/√λ on log–log axes (play)"],
+      ["Router 용량: Poisson 꼬리와 넘칠 확률의 log 그림 (slider)", "Router capacity: the Poisson tail and the overflow probability on a log scale (slider)"],
+      ["k번째 도착 시각: Erlang histogram과 P(T_k ≤ t) = P(N(t) ≥ k) (재생)", "The k-th arrival time: the Erlang histogram and P(T_k ≤ t) = P(N(t) ≥ k) (play)"]
+    ],
+    src: ["UMD ENEE 324 · Some important random variables (Poisson) · applications to noise (shot noise)"]
+  },
+  {
+    n: 7, file: "ch07-continuous-rv", ready: true, week: 7,
+    name: { ko: "Continuous random variable", en: "Continuous Random Variables" },
+    topic: { ko: "PDF = 확률의 밀도 (넓이가 확률), CDF와 PDF의 관계, uniform (quantization noise), exponential (부품 수명, memoryless), 연속 RV의 평균·variance, uniform의 보편성 (random number로 아무 distribution이나 만들기)", en: "The PDF as a density of probability (area is probability), how CDF and PDF relate, the uniform (quantization noise), the exponential (component lifetime, memoryless), mean and variance of continuous RVs, the universality of the uniform (making any distribution from random numbers)" },
+    goal: { ko: "확률을 넓이로 읽고, CDF ↔ PDF를 derivative·integral로 오가며, uniform과 exponential을 공학 예와 함께 쓴다.", en: "Read probability as area, move between CDF and PDF by differentiating and integrating, and use the uniform and exponential with engineering examples." },
+    lab: { ko: "Python: quantization 오차의 histogram과 uniform PDF, inverse transform으로 exponential random number 만들기", en: "Python: the histogram of quantization error against the uniform PDF; exponential random numbers by the inverse transform" },
+    ref: { ko: "B&H 5.1–5.3, 5.5, 5.7 · MIT 6.041SC L8 · ENEE324 주제: Random variables, Some important random variables", en: "B&H 5.1–5.3, 5.5, 5.7 · MIT 6.041SC L8 · ENEE 324 topics: Random variables, Some important random variables" },
+    sections: [
+      ["PDF: 확률의 density", "The PDF: a density of probability"],
+      ["넓이가 확률, CDF는 쌓인 넓이", "Probability is area; the CDF is accumulated area"],
+      ["CDF ↔ PDF: derivative와 integral", "CDF ↔ PDF: derivative and integral"],
+      ["Uniform과 ADC의 quantization noise", "The uniform and ADC quantization noise"],
+      ["Exponential: 부품 수명과 memoryless", "The exponential: lifetimes and memorylessness"],
+      ["연속 RV의 평균과 variance", "Mean and variance of a continuous RV"],
+      ["Uniform의 universality: inverse transform", "Universality of the uniform: the inverse transform"],
+      ["응용: 직렬·병렬 system의 수명", "Application: lifetimes of series and parallel systems"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Density 눈금 histogram: sample이 쌓이며 칸이 좁아지고 PDF에 붙음 (재생)", "Density-scale histogram: the bins narrow as samples pile up and settle on the PDF (play)"],
+      ["PDF 아래 넓이와 CDF의 높이: P(X ≤ x), P(a < X ≤ b) (손잡이 끌기)", "Area under the PDF and height of the CDF: P(X ≤ x), P(a < X ≤ b) (drag the handles)"],
+      ["CDF ↔ PDF 유도 띠: 쌓인 넓이, 얇은 띠, 기울기", "CDF ↔ PDF derivation strip: accumulated area, a thin strip, the slope"],
+      ["CDF의 tangent·secant 기울기와 PDF의 높이 (x 끌기, Δx slider)", "Tangent and secant slopes of the CDF against the PDF height (drag x, Δx slider)"],
+      ["SQNR 유도 띠: Δ²/12, full-scale sine의 power, 6.02b + 1.76 dB", "SQNR derivation strip: Δ²/12, the power of a full-scale sine, 6.02b + 1.76 dB"],
+      ["ADC quantization: 계단 출력, 오차, 오차의 histogram (재생)", "ADC quantization: staircase output, error and the error histogram (play)"],
+      ["Exponential과 wear-out 수명: s에서 다시 그린 conditional survival과 hazard rate (slider)", "Exponential and wear-out lifetimes: conditional survival restarted at s and the hazard rate (slider)"],
+      ["받침점 위의 PDF 판: 평균 = 무게 중심, ±σ 띠 (받침점 끌기)", "The PDF plate on a pivot: mean = balance point, ±σ band (drag the pivot)"],
+      ["Inverse transform 유도 띠: U, CDF 곡선으로 옮기기, 결과의 CDF", "Inverse-transform derivation strip: U, mapping through the CDF curve, the CDF of the result"],
+      ["Inverse transform: uniform 점이 CDF를 거쳐 떨어지며 histogram이 쌓임 (재생)", "Inverse transform: uniform points drop through the CDF and pile into a histogram (play)"],
+      ["직렬·병렬 system: 부품 수명 막대와 system 수명의 histogram (재생)", "Series and parallel systems: unit lifetime bars and the histogram of system lifetimes (play)"]
+    ],
+    src: ["UMD ENEE 324 · Random variables · Some important random variables (continuous)"]
+  },
+  {
+    n: 8, file: "ch08-gaussian", ready: true, week: 8,
+    name: { ko: "Gaussian과 Q-function", en: "The Gaussian and the Q-Function" },
+    topic: { ko: "Gaussian (normal) PDF와 그 모양, 표준화 Z = (X − μ)/σ, Φ와 Q-function, 68–95–99.7, thermal noise가 Gaussian인 이유 (맛보기), BPSK의 bit error rate = Q(√(2·E_b/N_0)), 판정 threshold와 SNR", en: "The Gaussian (normal) PDF and its shape, standardizing Z = (X − μ)/σ, Φ and the Q-function, 68–95–99.7, why thermal noise is Gaussian (a preview), the BPSK bit error rate Q(√(2·E_b/N_0)), decision thresholds and SNR" },
+    goal: { ko: "어떤 Gaussian이든 표준화해서 Φ·Q로 확률을 구하고, noise 속에서 bit를 판정할 때의 error rate를 계산한다.", en: "Turn any Gaussian probability into Φ or Q by standardizing, and compute the error rate of deciding bits in Gaussian noise." },
+    lab: { ko: "Python: scipy.stats.norm과 Q-function, BPSK 전송 simulation으로 BER 곡선 그리기", en: "Python: scipy.stats.norm and the Q-function; drawing the BER curve from a simulated BPSK link" },
+    ref: { ko: "B&H 5.4 · MIT 6.041SC L8 · ENEE324 주제: Some important random variables, applications to digital communications", en: "B&H 5.4 · MIT 6.041SC L8 · ENEE 324 topic: Some important random variables; applications to digital communications" },
+    sections: [
+      ["Gaussian PDF: 종 모양과 μ, σ", "The Gaussian PDF: the bell, μ and σ"],
+      ["표준화: Z = (X − μ)/σ는 옮기고 줄이기", "Standardizing: Z = (X − μ)/σ shifts and rescales"],
+      ["Φ와 Q-function: 넓이로 읽기, 68–95–99.7", "Φ and the Q-function as areas; 68–95–99.7"],
+      ["깊은 꼬리: log 눈금의 Q와 Q⁻¹", "Deep tails: Q on a log scale and Q⁻¹"],
+      ["Thermal noise는 왜 Gaussian인가 (맛보기)", "Why thermal noise is Gaussian (a preview)"],
+      ["BPSK 판정: noise 속 두 종과 threshold", "BPSK detection: two bells in noise and a threshold"],
+      ["BER 곡선: E_b/N_0 (dB)과 error rate", "The BER curve: E_b/N_0 in dB and the error rate"],
+      ["prior가 다르면: MAP threshold", "Unequal priors: the MAP threshold"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Gaussian PDF: μ, σ slider와 꼭대기 높이, inflection point", "The Gaussian PDF: μ and σ sliders, peak height and inflection points"],
+      ["표준화: μ만큼 옮기고 σ로 줄이기, 초록 넓이는 그대로 (재생)", "Standardizing: shift by μ, rescale by σ, the green area unchanged (play)"],
+      ["표준화 유도 띠: 같은 넓이 0.9332", "Standardizing derivation strip: the same area 0.9332"],
+      ["Φ와 Q를 넓이로, CDF 위의 같은 높이 (68–95–99.7)", "Φ and Q as areas, the same values as CDF heights (68–95–99.7)"],
+      ["log 눈금의 Q(z)와 두 bound, 목표 확률에서 Q⁻¹ (slider)", "Q(z) on a log scale with two bounds, Q⁻¹ from a target probability (slider)"],
+      ["Q(z) ≤ φ(z)/z 유도 띠", "Derivation strip for Q(z) ≤ φ(z)/z"],
+      ["작은 kick n개의 합이 종이 되는 simulation (재생)", "Sums of n small kicks becoming a bell (play)"],
+      ["BPSK: 두 종, threshold, 오류 넓이와 받은 값 histogram (재생)", "BPSK: two bells, the threshold, error areas and received-value histograms (play)"],
+      ["BPSK 오류 확률 유도 띠: Q(√(2E_b/N_0))", "BPSK error-probability derivation strip: Q(√(2E_b/N_0))"],
+      ["BER 곡선과 Monte Carlo 점, 목표 BER에 필요한 dB (재생)", "The BER curve with Monte Carlo points and the dB needed for a target BER (play)"],
+      ["prior를 곱한 두 종과 P_e(τ): MAP threshold", "Prior-weighted bells and P_e(τ): the MAP threshold"],
+      ["MAP threshold 유도 띠: likelihood 비와 log", "MAP threshold derivation strip: the likelihood ratio and its log"]
+    ],
+    src: ["UMD ENEE 324 · Some important random variables (Gaussian) · applications to noise and digital communications"]
+  },
+  {
+    n: 9, file: "ch09-functions-mgf", ready: true, week: 9,
+    name: { ko: "RV의 함수와 moment generating function", en: "Functions of a Random Variable and MGFs" },
+    topic: { ko: "Y = g(X)의 distribution: CDF 방법과 변수 바꾸기 (|dg/dx|), 단조가 아닐 때 (제곱 detector Y = X²), linear transformation과 Gaussian, moment와 moment generating function (MGF), MGF로 moment 구하기, 독립 합의 MGF = 곱", en: "The distribution of Y = g(X): the CDF method and change of variables (|dg/dx|), non-monotone cases (a square-law detector Y = X²), linear transformations and the Gaussian, moments and the moment generating function (MGF), moments from the MGF, the MGF of an independent sum is a product" },
+    goal: { ko: "회로가 신호를 바꾸듯 RV를 함수에 통과시켜 새 distribution을 구하고, MGF 하나로 모든 moment를 얻는다.", en: "Pass a random variable through a function, as a circuit transforms a signal, to get its new distribution, and get every moment from one MGF." },
+    lab: { ko: "Python: 제곱 detector 출력의 histogram과 유도한 PDF, sympy로 MGF derivative", en: "Python: the histogram of a square-law detector output against the derived PDF; differentiating MGFs with sympy" },
+    ref: { ko: "B&H 3.7, 6.1–6.6, 8.1 · MIT 6.041SC L10–11 · ENEE324 주제: Functions of a random variable, Moment generating functions", en: "B&H 3.7, 6.1–6.6, 8.1 · MIT 6.041SC L10–11 · ENEE 324 topics: Functions of a random variable, Moment generating functions" },
+    sections: [
+      ["이산 RV의 함수: y마다 확률 모으기", "A function of a discrete RV: collecting probabilities per y"],
+      ["CDF 방법: {Y ≤ y}를 x 축으로 되돌리기", "The CDF method: pulling {Y ≤ y} back to the x-axis"],
+      ["Monotone 함수: density를 늘이고 줄이는 |g′(x)|", "Monotone maps: |g′(x)| stretches and squeezes density"],
+      ["Monotone이 아닐 때: 제곱 detector Y = X²", "Non-monotone maps: the square-law detector Y = X²"],
+      ["Linear transformation: Gaussian은 Gaussian으로", "Linear maps: a Gaussian stays Gaussian"],
+      ["Moment: E[X], E[X²], E[X³], E[X⁴]를 넓이로", "Moments: E[X], E[X²], E[X³], E[X⁴] as areas"],
+      ["MGF: 모든 moment를 담은 함수와 t = 0에서의 기울기", "The MGF: one function holding every moment, and its slopes at t = 0"],
+      ["Independent 합의 MGF = 곱", "The MGF of an independent sum is a product"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["이산 Y = g(X): X의 PMF 막대가 Y의 막대로 모이는 그림 (함수 고르기, 막대 누르기)", "Discrete Y = g(X): PMF bars of X merging into bars of Y (choose g, click a bar)"],
+      ["CDF 방법: level y 아래의 x 집합, 그 넓이, F_Y(y) (slider)", "The CDF method: the x-set below level y, its area, F_Y(y) (slider)"],
+      ["CDF 방법 유도 띠: 반직선, dx 띠와 dy 띠, 감소 함수", "CDF-method derivation strip: the half-line, the dx and dy bands, a decreasing map"],
+      ["sample이 곡선 g를 지나 Y의 histogram에 쌓이는 그림과 dx → dy 띠 (재생, 끌기)", "Samples passing through the curve g into the histogram of Y, with the dx → dy band (play, drag)"],
+      ["제곱 detector: 포물선의 두 branch와 출력 histogram·PDF (재생)", "Square-law detector: the two branches of the parabola, the output histogram and PDF (play)"],
+      ["제곱 detector 유도 띠: 가운데 구간, 두 branch, chi-square", "Square-law derivation strip: the middle interval, two branches, chi-square"],
+      ["Linear transformation: 두 축 사이의 quantile 선, 늘이기와 뒤집기 (slider)", "Linear maps: quantile lines between two axes, stretching and flipping (sliders)"],
+      ["Moment를 넓이로: x^k f(x)의 + 넓이와 − 넓이 (k slider)", "Moments as areas: the positive and negative areas of x^k f(x) (k slider)"],
+      ["MGF: exp(tx) f(x)의 넓이와 M(t)의 tangent line·포물선 (t slider)", "The MGF: the area of exp(tx) f(x), and M(t) with its tangent line and parabola (t slider)"],
+      ["MGF 유도 띠: power series, 처음 세 항, t = 0의 기울기", "MGF derivation strip: the power series, the first three terms, the slope at t = 0"],
+      ["합의 MGF = 곱: MGF 곡선 (log 눈금)과 합의 PMF simulation (재생)", "The MGF of a sum is a product: MGF curves (log scale) and the simulated PMF of the sum (play)"]
+    ],
+    src: ["UMD ENEE 324 · Functions of a random variable and expected value · Moment generating functions"]
+  },
+  {
+    n: 10, file: "ch10-joint", ready: true, week: 10,
+    name: { ko: "Joint, marginal, conditional distribution", en: "Joint, Marginal and Conditional Distributions" },
+    topic: { ko: "두 RV를 함께: joint PMF·PDF, 가장자리로 더해 marginal, 한 줄을 잘라 conditional, RV의 independence (joint = 곱), 2D LOTUS, 송신 bit와 수신 신호의 joint distribution", en: "Two random variables together: the joint PMF and PDF, marginals by summing to the edge, conditionals by slicing, independence of RVs (joint = product), 2D LOTUS, the joint distribution of a sent bit and the received signal" },
+    goal: { ko: "joint distribution을 표·곡면으로 그리고, 더하기 (marginal)와 자르기 (conditional)로 필요한 확률을 꺼낸다.", en: "Draw a joint distribution as a table or a surface, and get the probabilities you need by summing (marginal) and slicing (conditional)." },
+    lab: { ko: "Python: 2차원 histogram과 joint PDF, marginal·conditional을 수치로", en: "Python: 2D histograms against a joint PDF, marginals and conditionals numerically" },
+    ref: { ko: "B&H 7.1–7.2 · MIT 6.041SC L7, L9 · ENEE324 주제: Multiple random variables, Joint, marginal and conditional probability distributions", en: "B&H 7.1–7.2 · MIT 6.041SC L7, L9 · ENEE 324 topics: Multiple random variables; Joint, marginal and conditional probability distributions" },
+    sections: [
+      ["Joint PMF: 두 RV를 한 표에", "The joint PMF: two random variables in one table"],
+      ["Marginal PMF: 가장자리로 더하기", "Marginal PMFs: summing to the edges"],
+      ["Conditional PMF: 한 줄을 잘라 다시 1로", "Conditional PMFs: slice and rescale to 1"],
+      ["RV의 independence: joint = 가장자리의 곱", "Independence of random variables: joint = product of the margins"],
+      ["Joint PDF: 넓이 대신 부피", "The joint PDF: volume instead of area"],
+      ["Joint PDF에서 marginal과 conditional", "Marginal and conditional densities from a joint PDF"],
+      ["2D LOTUS: E[g(X, Y)]", "2D LOTUS: E[g(X, Y)]"],
+      ["응용: 보낸 bit와 받은 신호", "Application: the sent bit and the received signal"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Channel 곡선을 threshold로 자른 조각과 보낸 bit × level의 joint PMF 표 (event 고르기, σ·prior slider)", "Channel curves cut at the thresholds and the sent-bit × level joint PMF table (pick events, σ and prior sliders)"],
+      ["칸이 가장자리로 미끄러져 marginal PMF가 되는 표 (재생)", "Table cells sliding to the margins to become the marginal PMFs (play)"],
+      ["Marginal 유도 띠: 세로줄을 쌓아 P(max = 4) = 7/36", "Marginal derivation strip: stack a column, P(max = 4) = 7/36"],
+      ["Conditional 유도 띠: 한 줄 남기기, 합, 나누기 (표로 쓴 Bayes)", "Conditional derivation strip: keep one line, sum it, divide (Bayes on a table)"],
+      ["한 줄을 잘라 합으로 나눈 conditional PMF (조건 button, σ·prior slider)", "One line divided by its sum: conditional PMFs (condition buttons, σ and prior sliders)"],
+      ["joint 표, 가장자리의 곱, 그 차이 (네 가지 쌍)", "The joint table, the product of its margins and their difference (four pairs)"],
+      ["Joint PDF의 heatmap과 3D surface, {X ≤ a, Y ≤ b} 위의 부피, 점 simulation (재생)", "A joint PDF as a heatmap and a 3D surface, the volume over {X ≤ a, Y ≤ b}, simulated points (play)"],
+      ["Marginal·conditional density 유도 띠: 자르기, 넓이, 넓이로 나누기", "Marginal and conditional density strip: slice, area, divide by the area"],
+      ["Joint PDF를 자른 slice, marginal, conditional PDF와 그 평균 (slider)", "Slicing a joint PDF: the slice, the marginal, the conditional PDF and its mean (slider)"],
+      ["2D LOTUS: 칸마다 g 값과 simulation 평균 (재생)", "2D LOTUS: g in every cell and its simulated running average (play)"],
+      ["보낸 bit와 받은 값: 두 곡선, histogram, posterior와 threshold (재생)", "Sent bit and received value: two curves, a histogram, the posterior and the threshold (play)"]
+    ],
+    src: ["UMD ENEE 324 · Multiple random variables · Joint, marginal and conditional probability distributions"]
+  },
+  {
+    n: 11, file: "ch11-covariance-gaussian-vectors", ready: true, week: 11,
+    name: { ko: "Covariance, correlation, Gaussian vector", en: "Covariance, Correlation and Gaussian Vectors" },
+    topic: { ko: "covariance와 correlation coefficient, uncorrelated와 independent의 차이, random vector의 평균 vector와 covariance matrix, linear transformation AX의 covariance, bivariate Gaussian의 등고선 타원, correlated noise와 whitening", en: "Covariance and the correlation coefficient, uncorrelated versus independent, the mean vector and covariance matrix of a random vector, the covariance of a linear transformation AX, the elliptical contours of the bivariate Gaussian, correlated noise and whitening" },
+    goal: { ko: "두 RV가 함께 움직이는 정도를 숫자와 타원으로 보고, covariance matrix로 여러 신호의 noise를 한 번에 다룬다.", en: "See how two random variables move together as a number and as an ellipse, and handle the noise of many signals at once with the covariance matrix." },
+    lab: { ko: "Python: numpy.cov, correlated Gaussian 만들기 (Cholesky), whitening", en: "Python: numpy.cov, generating correlated Gaussians (Cholesky), whitening" },
+    ref: { ko: "B&H 7.3, 7.5 · MIT 6.041SC L11 · ENEE324 주제: Covariance, correlation matrices", en: "B&H 7.3, 7.5 · MIT 6.041SC L11 · ENEE 324 topic: Covariance, correlation matrices" },
+    sections: [
+      ["Covariance: 함께 움직이는 정도", "Covariance: how two variables move together"],
+      ["Correlation coefficient ρ: 단위 없는 −1 ~ 1", "The correlation coefficient ρ: unit-free, between −1 and 1"],
+      ["Uncorrelated이지만 dependent", "Uncorrelated but dependent"],
+      ["Random vector: mean vector와 covariance matrix", "Random vectors: the mean vector and the covariance matrix"],
+      ["Linear transformation: Cov(AX) = AΣAᵀ", "Linear transformations: Cov(AX) = AΣAᵀ"],
+      ["Bivariate Gaussian과 등고선 타원", "The bivariate Gaussian and its contour ellipses"],
+      ["Cholesky로 만들기, whitening으로 되돌리기", "Making correlation with Cholesky, removing it by whitening"],
+      ["응용: 두 receiver의 correlated noise와 평균", "Application: correlated noise at two receivers, and averaging"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["점마다의 부호 있는 사각형과 Cov로 다가가는 sample covariance (재생, ρ·σ slider)", "Signed rectangles per point and the sample covariance settling at Cov (play, ρ and σ sliders)"],
+      ["−1 ≤ ρ ≤ 1 유도 띠: 표준화한 합과 차이 방향의 퍼짐", "Derivation strip for −1 ≤ ρ ≤ 1: spread along the standardized sum and difference"],
+      ["가장 좋은 직선과 남은 오차, Var(Y) = ρ² + (1 − ρ²) (ρ slider, V/mV)", "The best line and its errors, Var(Y) = ρ² + (1 − ρ²) (ρ slider, V/mV)"],
+      ["Y = (X − a)²: uncorrelated이지만 dependent, X와 X²의 joint 표 (offset slider)", "Y = (X − a)²: uncorrelated but dependent, and the joint table of X and X² (offset slider)"],
+      ["방향 a로 본 variance aᵀΣa와 eigenvalue (θ slider, Σ 고르기)", "The variance aᵀΣa in direction a and the eigenvalues (θ slider, choice of Σ)"],
+      ["AΣAᵀ 유도 띠: 벗어난 양, X의 타원, AX의 타원", "AΣAᵀ derivation strip: the deviation, the ellipse of X, the ellipse of AX"],
+      ["x가 Ax로 미끄러지는 구름과 1σ 타원 (재생, A 고르기)", "A cloud sliding from x to Ax with its 1σ ellipse (play, choice of A)"],
+      ["Bivariate Gaussian의 등고선 타원, regression line과 긴축, 3D 종 (σ·ρ slider)", "Contour ellipses of the bivariate Gaussian, the regression line versus the long axis, the 3D bell (σ and ρ sliders)"],
+      ["Cholesky와 whitening 유도 띠: Cov = I → Σ → I", "Cholesky and whitening strip: Cov = I → Σ → I"],
+      ["둥근 구름 → LZ → L⁻¹X (재생, ρ·σ slider)", "Round cloud → LZ → L⁻¹X (play, ρ and σ sliders)"],
+      ["두 receiver의 noise와 평균, receiver M개 평균의 variance simulation (재생, ρ slider)", "Noise at two receivers and their average, the simulated variance of averaging M receivers (play, ρ slider)"]
+    ],
+    src: ["UMD ENEE 324 · Covariance, correlation matrices"]
+  },
+  {
+    n: 12, file: "ch12-conditional-expectation", ready: true, week: 12,
+    name: { ko: "Conditional expectation과 estimation", en: "Conditional Expectation and Estimation" },
+    topic: { ko: "E[X | Y = y]와 E[X | Y], iterated expectation (tower property), conditional variance와 전체 variance의 분해, 최소 평균 제곱 오차 (MMSE) 추정 = E[X | Y], linear MMSE 추정과 regression 직선, noise 속 신호 추정", en: "E[X | Y = y] and E[X | Y], iterated expectation (the tower property), conditional variance and the variance decomposition, the minimum mean-square-error (MMSE) estimate E[X | Y], the linear MMSE estimate and the regression line, estimating a signal in noise" },
+    goal: { ko: "관측 Y로 X를 가장 잘 맞히는 법을 conditional expectation으로 이해하고, 선형으로 제한한 추정 (LMMSE)을 계산한다.", en: "Understand the best guess of X from an observation Y as a conditional expectation, and compute the estimate restricted to straight lines (LMMSE)." },
+    lab: { ko: "Python: 신호 + noise 관측에서 MMSE·LMMSE 추정과 평균 제곱 오차 비교", en: "Python: MMSE and LMMSE estimates from signal-plus-noise observations, comparing mean-square errors" },
+    ref: { ko: "B&H 9.1–9.6, 7.3, 7.5 · MIT 6.041SC L12, L21–22 · ENEE324 주제: Conditional expectation, applications to estimation", en: "B&H 9.1–9.6, 7.3, 7.5 · MIT 6.041SC L12, L21–22 · ENEE 324 topic: Conditional expectation; applications to estimation" },
+    sections: [
+      ["E[X | Y = y]: 세로 slice의 평균", "E[X | Y = y]: the mean of a vertical slice"],
+      ["E[X | Y]는 random variable: tower property", "E[X | Y] is a random variable: the tower property"],
+      ["Conditional variance와 variance의 분해", "Conditional variance and the variance decomposition"],
+      ["MMSE estimate: 가장 좋은 추측은 E[X | Y]", "The MMSE estimate: the best guess is E[X | Y]"],
+      ["Linear MMSE: 가장 좋은 직선과 regression line", "Linear MMSE: the best straight line and the regression line"],
+      ["±1 신호: E[X | Y] = tanh(y/σ²)와 직선의 비교", "A ±1 signal: E[X | Y] = tanh(y/σ²) versus the line"],
+      ["Gaussian 신호와 Gaussian noise: prior 쪽으로 당기기", "A Gaussian signal in Gaussian noise: pulling toward the prior"],
+      ["응용: 측정이 쌓일 때 estimate가 움직이는 모습", "Application: how the estimate moves as readings pile up"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Slice의 평균: (Y, X) scatter와 E[X | Y = y] 곡선, slice 안 X의 histogram (BPSK, Gaussian, 4-PAM, 재생)", "Mean of a slice: the (Y, X) scatter, the curve E[X | Y = y] and the histogram of X in the slice (BPSK, Gaussian, 4-PAM; play)"],
+      ["길이가 random인 packet의 오류 수와 random variable E[X | L]의 PMF (재생)", "Errors in packets of random length and the PMF of the random variable E[X | L] (play)"],
+      ["Tower property 유도 띠: slice 평균, slice 확률, 시소의 균형점", "Tower property derivation strip: slice means, slice probabilities, the seesaw's balance point"],
+      ["생산 line 세 개의 저항: within + between = Var(X) 막대 (slider)", "Resistors from three production lines: within + between = Var(X) bars (sliders)"],
+      ["Variance 분해 유도 띠: X − μ = D + V, E[DV] = 0", "Variance decomposition derivation strip: X − μ = D + V, E[DV] = 0"],
+      ["추측 c의 MSE 포물선: Y를 모를 때와 볼 때 (BPSK, 끌기)", "The MSE parabola of a guess c, without and with Y (BPSK; drag)"],
+      ["LMMSE 유도 띠: intercept, 기울기, 남는 MSE", "LMMSE derivation strip: intercept, slope, remaining MSE"],
+      ["직선 끌기: residual, MSE, least squares 직선과 E[X | Y] 곡선 비교", "Drag the line: residuals, MSE, the least-squares line against the curve E[X | Y]"],
+      ["BPSK의 soft bit tanh(y/σ²), LMMSE 직선, sign과 σ에 따른 MSE (slider)", "The BPSK soft bit tanh(y/σ²), the LMMSE line and sign, with MSE against σ (slider)"],
+      ["Prior × likelihood = posterior: offset 측정의 shrinkage와 세 추측의 MSE (끌기)", "Prior × likelihood = posterior: shrinkage of an offset reading and the MSE of three guesses (drag)"],
+      ["측정이 쌓일 때의 MMSE estimate와 ±2 standard deviation 띠, sample mean, n에 따른 MSE (재생)", "The MMSE estimate with its ±2-standard-deviation band, the sample mean, and the MSE against n as readings arrive (play)"]
+    ],
+    src: ["UMD ENEE 324 · Conditional expectation · applications to estimation"]
+  },
+  {
+    n: 13, file: "ch13-sums-limit-theorems", ready: true, week: 13,
+    name: { ko: "RV의 합, LLN, CLT", en: "Sums, the Law of Large Numbers and the CLT" },
+    topic: { ko: "두 RV 합의 distribution = convolution, 독립 합의 MGF, Markov·Chebyshev inequality, sample 평균과 weak law of large numbers, central limit theorem, 여러 noise의 합이 Gaussian이 되는 모습, 신호 평균내기로 SNR 올리기", en: "The distribution of a sum is a convolution, the MGF of an independent sum, the Markov and Chebyshev inequalities, the sample mean and the weak law of large numbers, the central limit theorem, how a sum of many noises becomes Gaussian, raising SNR by averaging" },
+    goal: { ko: "합의 distribution을 convolution으로 구하고, 평균이 왜 참값으로 모이며 (LLN) 그 흔들림이 왜 Gaussian인지 (CLT) 그림으로 확인한다.", en: "Get the distribution of a sum by convolution, and see in pictures why averages settle on the true value (LLN) and why their fluctuation is Gaussian (CLT)." },
+    lab: { ko: "Python: numpy.convolve로 주사위 합의 PMF, sample 평균의 histogram이 Gaussian으로 가는 simulation", en: "Python: the PMF of dice sums with numpy.convolve; simulating sample-mean histograms approaching the Gaussian" },
+    ref: { ko: "B&H 6.3–6.6, 8.2, 10.1–10.3, 4.8 · MIT 6.041SC L11, L19–20 · ENEE324 주제: Functions of multiple random variables, Sums of independent random variables, Central limit theorem", en: "B&H 6.3–6.6, 8.2, 10.1–10.3, 4.8 · MIT 6.041SC L11, L19–20 · ENEE 324 topics: Functions of multiple random variables, Sums of independent random variables, Central limit theorem" },
+    sections: [
+      ["합의 PMF: convolution", "The PMF of a sum: convolution"],
+      ["합의 PDF: 뒤집어 밀고 겹친 넓이", "The PDF of a sum: flip, slide, overlap area"],
+      ["Independent 합의 MGF는 곱", "The MGF of an independent sum is a product"],
+      ["Markov와 Chebyshev inequality: 평균과 variance만으로 꼬리 누르기", "The Markov and Chebyshev inequalities: bounding tails with the mean and variance"],
+      ["Sample mean과 weak law of large numbers", "The sample mean and the weak law of large numbers"],
+      ["Central limit theorem: 합은 Gaussian으로", "The central limit theorem: sums become Gaussian"],
+      ["CLT 쓰기: Gaussian approximation과 꼬리의 함정", "Using the CLT: the Gaussian approximation and the tail trap"],
+      ["응용: 측정 N번을 평균하면 SNR이 N배", "Application: averaging N readings multiplies the SNR by N"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["PMF의 convolution: 한 PMF를 뒤집어 밀며 겹친 곳의 곱, 하나씩 쌓이는 합의 PMF (주사위 둘·셋, bit 오류, 재생)", "Convolving PMFs: flip one PMF, slide it, multiply where they overlap, and build the PMF of the sum bar by bar (two and three dice, bit errors; play)"],
+      ["Convolution 유도 띠: 합이 s인 대각선, 칸 하나의 확률, 대각선의 합", "Convolution derivation strip: the diagonal of sum s, one cell's probability, the diagonal sums"],
+      ["PDF의 convolution: 겹친 곱의 넓이 = 합의 PDF 높이 (uniform, exponential, quantization + thermal noise; slider·끌기)", "Convolving PDFs: the overlap area = the height of the sum's PDF (uniform, exponential, quantization + thermal noise; slider, drag)"],
+      ["MGF는 곱: ln M의 n배, 그리고 n번 convolution 대 binomial·Poisson·Erlang·Gaussian (slider)", "MGFs multiply: n times ln M, and the n-fold convolution against the binomial, Poisson, Erlang and Gaussian (slider)"],
+      ["Markov·Chebyshev bound 대 실제 꼬리 (exponential 지연, uniform, Gaussian noise; log 눈금, slider)", "Markov and Chebyshev bounds against the true tail (exponential delay, uniform, Gaussian noise; log scale, slider)"],
+      ["Markov·Chebyshev 유도 띠: 계단 a·1{X ≥ a}는 X 아래", "Markov and Chebyshev derivation strip: the step a·1{X ≥ a} lies under X"],
+      ["Law of large numbers: running mean 20개가 μ ± ε 띠와 μ ± 2σ/√n 깔때기로 모이는 모습 (재생)", "Law of large numbers: 20 running means gathering into the band μ ± ε and the funnel μ ± 2σ/√n (play)"],
+      ["CLT: standardize한 합의 histogram, N(0, 1)과 정확한 PDF (uniform, exponential, random phase cos; n slider, 재생)", "CLT: histogram of the standardized sum against N(0, 1) and the exact PDF (uniform, exponential, random-phase cos; n slider, play)"],
+      ["CLT 유도 띠: standardize, MGF의 곱, exp(s²/2)로 가는 MGF", "CLT derivation strip: standardize, multiply the MGFs, MGFs heading for exp(s²/2)"],
+      ["bit 오류 수의 binomial PMF와 Gaussian approximation: 먼 꼬리의 비율 (보통·log 눈금, slider)", "The binomial PMF of bit-error counts against the Gaussian approximation: the far-tail ratio (linear and log scales; sliders)"],
+      ["N번 평균과 SNR: noise 속 DC level의 측정값과 평균, N에 따른 SNR (재생)", "Averaging N readings and SNR: readings of a DC level in noise, their averages, and the SNR against N (play)"]
+    ],
+    src: ["UMD ENEE 324 · Functions of multiple random variables · Sums of independent random variables · Central limit theorem"]
+  },
+  {
+    n: 14, file: "ch14-estimation-ci-testing", ready: true, week: 14,
+    name: { ko: "Sample mean, confidence interval, hypothesis test", en: "Sample Mean, Confidence Intervals and Testing" },
+    topic: { ko: "sample mean과 sample variance, unbiased estimator, 평균의 confidence interval (σ를 알 때 z, 모를 때 t), 구간의 '95%'가 뜻하는 것, 측정 횟수 정하기, 0/1 판정 = hypothesis test (MAP·ML 판정, 오류 두 종류), p-value 맛보기", en: "The sample mean and sample variance, unbiased estimators, confidence intervals for a mean (z when σ is known, t when it is not), what the '95%' of an interval means, choosing the number of measurements, deciding 0 or 1 as a hypothesis test (MAP and ML decisions, two kinds of error), a first look at p-values" },
+    goal: { ko: "측정값으로 평균을 추정하고 그 불확실성을 confidence interval로 말하며, noise 속 판정을 hypothesis test로 다룬다.", en: "Estimate a mean from measurements and state its uncertainty as a confidence interval, and treat decisions in noise as hypothesis tests." },
+    lab: { ko: "Python: confidence interval 100개 simulation과 coverage, scipy.stats.t, 판정 threshold에 따른 두 오류", en: "Python: simulating 100 confidence intervals and their coverage, scipy.stats.t, the two errors as the decision threshold moves" },
+    ref: { ko: "B&H 6.3, 10.4 · MIT 6.041SC L21–25 · ENEE324 주제: Sample mean, Introduction to parameter estimation via sample mean, confidence intervals", en: "B&H 6.3, 10.4 · MIT 6.041SC L21–25 · ENEE 324 topics: Sample mean; Introduction to parameter estimation via sample mean, confidence intervals" },
+    sections: [
+      ["Sample mean: 평균을 추정하는 estimator", "The sample mean: an estimator of the mean"],
+      ["Sample variance: 왜 n − 1로 나누나", "The sample variance: why divide by n − 1"],
+      ["σ를 알 때의 confidence interval (z)", "Confidence intervals when σ is known (z)"],
+      ["σ를 모를 때: Student t", "When σ is unknown: Student's t"],
+      ["'95%'가 뜻하는 것: 구간 100개", "What '95%' means: 100 intervals"],
+      ["측정 횟수 정하기와 BER 추정", "How many measurements? Estimating a BER"],
+      ["0/1 판정 = hypothesis test: ML과 MAP", "A 0/1 decision as a hypothesis test: ML and MAP"],
+      ["p-value 맛보기", "A first look at p-values"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["측정 묶음과 sample mean의 histogram: σ/√n으로 좁아짐 (재생)", "Batches of readings and the histogram of sample means narrowing as σ/√n (play)"],
+      ["S² (n − 1)과 S_n² (n)의 누적 평균, S²의 histogram (재생)", "Running averages of S² (n − 1) and S_n² (n), and the histogram of S² (play)"],
+      ["n − 1 유도 띠: 편차 나누기, σ² 하나만큼 모자람", "n − 1 derivation strip: splitting the deviations, one σ² short"],
+      ["z 구간 유도 띠: 표준화, 가운데 0.95, μ에 대해 풀기", "z-interval derivation strip: standardize, the middle 0.95, solve for μ"],
+      ["confidence level과 n에 따른 z와 구간 (button, slider)", "z and the interval for each confidence level and n (buttons, slider)"],
+      ["t distribution과 normal, n에 따른 t critical value (slider)", "The t distribution against the normal, and the t critical value against n (slider)"],
+      ["구간 100개와 놓친 구간 세기: z, t, 1.96 × s (재생)", "100 intervals and the count of misses: z, t, 1.96 × s (play)"],
+      ["측정 횟수에 따른 margin과 목표 (log–log, slider)", "The margin against the number of readings, with the target (log–log, sliders)"],
+      ["BER 시험기: 추정값, 95% 구간, rule of three (재생)", "A BER tester: the estimate, its 95% interval and the rule of three (play)"],
+      ["0/1 판정: prior를 곱한 두 bell, threshold, α와 β, P_e 곡선 (slider, 끌기)", "A 0/1 decision: prior-weighted bells, the threshold, α and β, the P_e curve (slider, drag)"],
+      ["MAP threshold 유도 띠: posterior 비교, likelihood ratio, log", "MAP threshold derivation strip: compare posteriors, the likelihood ratio, take logs"],
+      ["p-value = 꼬리 넓이, 되풀이한 실험의 p-value histogram (재생)", "The p-value as a tail area, and the histogram of p-values from repeated experiments (play)"]
+    ],
+    src: ["UMD ENEE 324 · Sample mean · Introduction to parameter estimation via sample mean, confidence intervals"]
+  },
+  {
+    n: 15, file: "ch15-random-processes", ready: true, week: 15,
+    name: { ko: "Random process 입문", en: "Introduction to Random Processes" },
+    topic: { ko: "시간에 따라 변하는 random 신호, sample 함수와 ensemble, 평균 함수와 autocorrelation, wide-sense stationary, power spectral density (Wiener–Khinchin), white noise와 kTB, LTI filter를 지난 noise의 spectrum = |H(f)|² S(f), Markov chain과 stationary distribution 맛보기", en: "Random signals that change in time, sample functions and the ensemble, the mean function and autocorrelation, wide-sense stationarity, the power spectral density (Wiener–Khinchin), white noise and kTB, the spectrum of noise after an LTI filter, |H(f)|² S(f), a first look at Markov chains and stationary distributions" },
+    goal: { ko: "random 신호를 평균·autocorrelation·spectrum으로 요약하고, filter가 noise의 spectrum과 power를 어떻게 바꾸는지 계산한다.", en: "Summarize a random signal by its mean, autocorrelation and spectrum, and compute how a filter reshapes the spectrum and power of noise." },
+    lab: { ko: "Python: white noise를 RC filter에 통과시키고 autocorrelation과 PSD (scipy.signal.welch) 확인, 두 상태 Markov chain simulation", en: "Python: white noise through an RC filter, checking the autocorrelation and the PSD (scipy.signal.welch); simulating a two-state Markov chain" },
+    ref: { ko: "B&H 11.1–11.3, 13.1 · MIT 6.041SC L13–18 · ENEE324 catalog: random process 입문 (correlation function, spectral density, linear system)", en: "B&H 11.1–11.3, 13.1 · MIT 6.041SC L13–18 · ENEE 324 catalog: introduction to random processes (correlation functions, spectral densities, linear systems)" },
+    sections: [
+      ["Random process: 파형들의 ensemble", "A random process: an ensemble of waveforms"],
+      ["평균 함수와 autocorrelation: ensemble 평균과 시간 평균", "The mean function and autocorrelation: ensemble and time averages"],
+      ["Wide-sense stationary (WSS)", "Wide-sense stationarity (WSS)"],
+      ["Power spectral density: Wiener–Khinchin", "The power spectral density: Wiener–Khinchin"],
+      ["White noise와 thermal noise: 4kTR와 kTB", "White noise and thermal noise: 4kTR and kTB"],
+      ["LTI filter: RC low-pass가 noise를 바꾸는 법", "LTI filters: how an RC low-pass reshapes noise"],
+      ["출력 noise power, noise bandwidth, kT/C", "Output noise power, noise bandwidth and kT/C"],
+      ["두 상태 Markov chain: burst error channel", "A two-state Markov chain: a burst-error channel"],
+      ["연습 문제", "Problems"],
+      ["시험 대비 문제", "Exam-style problems"],
+      ["Python 실습", "Python practice"],
+      ["정리와 기호 사전", "Summary and dictionary"]
+    ], figures: [
+      ["Ensemble: sample function 6개와 시각 t₁의 histogram (끌기, 재생)", "An ensemble: six sample functions and the histogram at t₁ (drag, play)"],
+      ["(X(t₀), X(t₀ + τ)) 점들과 autocorrelation: 이론, ensemble 평균, 시간 평균 (재생)", "Points (X(t₀), X(t₀ + τ)) and the autocorrelation: theory, ensemble and time averages (play)"],
+      ["random-phase sinusoid의 R 유도 띠: 곱을 합으로, Θ 평균, τ만 남음", "Derivation strip for R of the random-phase sinusoid: product to sum, average over Θ, only τ remains"],
+      ["WSS: 평균 ± standard deviation 띠와 R(t₁, t₂) 색 지도 (button, 누르기)", "WSS: the mean ± standard deviation band and the colour map of R(t₁, t₂) (buttons, click)"],
+      ["Wiener–Khinchin 유도 띠: exponential을 두 쪽으로, 변환, Lorentzian", "Wiener–Khinchin derivation strip: split the exponential, transform, Lorentzian"],
+      ["R(τ)와 S(f), simulation한 periodogram (slider)", "R(τ) and S(f) with a simulated periodogram (slider)"],
+      ["thermal noise PSD (quantum 꺾임)와 noise 전압 파형 (button)", "The thermal-noise PSD with its quantum roll-off, and the noise-voltage waveform (buttons)"],
+      ["white noise → RC filter: 파형, spectrum (dB), autocorrelation (재생)", "White noise → RC filter: waveforms, spectrum (dB), autocorrelation (play)"],
+      ["noise bandwidth와 kT/C 유도 띠: |H|² 넓이, 같은 넓이 사각형, R이 지워짐", "Noise bandwidth and kT/C derivation strip: area under |H|², equal-area rectangle, R cancels"],
+      ["|H|²와 같은 넓이의 사각형, C에 따른 kT/C와 ADC LSB (button, slider)", "|H|² with its equal-area rectangle, and kT/C against C with ADC LSBs (buttons, slider)"],
+      ["Gilbert–Elliott channel: 상태 그림, 최근 300 bit, 시간 비율과 BER (재생)", "Gilbert–Elliott channel: state diagram, the last 300 bits, time fraction and BER (play)"]
+    ],
+    src: ["UMD ENEE 324 catalog · Introduction to random processes: correlation functions, spectral densities, linear systems; noise and filtering"]
+  }
+];

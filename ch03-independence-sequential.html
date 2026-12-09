@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 Ch 3 · Independence and Sequential Experiments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="3" data-base="ch03-independence-sequential">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 3 · PART I · WEEK 3</p>
+  <h1>Independence and Sequential Experiments</h1>
+  <p class="topic">Independent events and the product rule, pairwise versus mutual independence (the parity bit), conditional independence (a common cause), sequential experiments drawn as trees, reliability of series and parallel systems, the repetition code and majority decoding, repeated trials and 'at least once', retransmission on a multi-hop route</p>
+  <p class="lead">Chapter 2 showed information changing probabilities. This chapter is about the case where it does not: independence. With independent events the probability of 'and' splits into a product, so multi-stage experiments, systems built from many components and codes that send the same bit several times can be computed by hand. We first check the product on the 36 dice cells, then see where independence in pairs is not enough (the parity bit) and how a common cause creates dependence (conditional independence). Then we compute trees, series and parallel reliability, the repetition code and the 'at least once' formula <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span> with EE examples, and finally compare where to retransmit on a multi-hop route.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 3 map" style="font-family: var(--sans);">
+      <defs><marker id="m3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">Chapter map (click a box to jump to its section)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Checking independence</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--ink)">P(A ∩ B) = P(A) P(B)</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① Does it factor?</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">3</tspan><tspan dy="-3.3"> = </tspan><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">1</tspan><tspan dy="-3.3"> ⊕ </tspan><tspan font-style="italic">X</tspan><tspan dy="3.3" font-size="7.92">2</tspan><tspan dy="-3.3"></tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② Pairwise vs mutual</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">conditional independence</text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ A common cause</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">a bit over many hops</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ Experiments on trees</text></a>
+      <text x="764" y="136" font-size="11.5" font-weight="700" fill="var(--fa)" text-anchor="end">EE problems solved by products</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">pⁿ, 1 − (1 − p)ⁿ</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Series and parallel</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">3ε² − 2ε³</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Repetition code</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">at least once in n</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ Retransmission</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">per hop vs end to end</text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ Application: multi-hop</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m3a)"/><path d="M376 81H394" marker-end="url(#m3a)"/><path d="M566 81H592" marker-end="url(#m3a)"/><path d="M186 173H204" marker-end="url(#m3a)"/><path d="M376 173H394" marker-end="url(#m3a)"/><path d="M566 173H592" marker-end="url(#m3a)"/><path d="M101 110V142" stroke-dasharray="3 3" marker-end="url(#m3a)"/></g>
+      <text x="112" y="131" font-size="10.5" fill="var(--muted)">independent: multiply</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="Does it factor?"><span class="no">1</span>Independence: checking that the probability factors</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>With two dice, are 'the first die is even' and 'the sum is 7' related? Does hearing 'the sum is 7' change the probability that the first die is even? How do we check 'unrelated' with numbers?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>independent events</dt><dd>Two events with <span class="m" data-tex="P(A \cap B) = P(A)\,P(B)">P(A \cap B) = P(A)\,P(B)</span>. When <span class="m" data-tex="P(B) \gt 0">P(B) \gt 0</span> this is the same as <span class="m" data-tex="P(A \mid B) = P(A)">P(A \mid B) = P(A)</span>: knowing B leaves the probability of A unchanged.</dd>
+    <dt>dependent</dt><dd>Not independent: knowing B raises or lowers the probability of A.</dd>
+    <dt>not the same as disjoint</dt><dd>Disjoint means 'cannot happen together' (<span class="m" data-tex="P(A \cap B) = 0">P(A \cap B) = 0</span>). Two disjoint events with positive probabilities are in fact strongly dependent.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Left, the 36 cells: A has an orange frame, B is shaded green, A ∩ B is filled orange.</li>
+      <li>Right, the area picture: the height taken by A (orange) in the two columns of widths P(B) and P(Bᶜ). If both heights equal the dashed line P(A), the events are independent. For A = 'first even' and B = 'sum = 7' both heights are 1/2.</li>
+      <li>Switch B to 'sum ≥ 9' and the heights split into 3/5 and 6/13 (dependent). A = 'sum = 7' with B = 'doubles' is disjoint, so the height inside B is 0: disjoint is not independent.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1a"><span>Event A</span>
+        <button type="button" data-v="ev" aria-pressed="true">first even</button>
+        <button type="button" data-v="f6" aria-pressed="false">first = 6</button>
+        <button type="button" data-v="s7" aria-pressed="false">sum = 7</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i1b"><span>Event B</span>
+        <button type="button" data-v="o2" aria-pressed="false">second odd</button>
+        <button type="button" data-v="dbl" aria-pressed="false">doubles</button>
+        <button type="button" data-v="s7" aria-pressed="true">sum = 7</button>
+        <button type="button" data-v="s9" aria-pressed="false">sum ≥ 9</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="A and B on the 36 dice cells, and an area picture comparing the height of A inside B and inside Bᶜ"></canvas>
+    <div class="read tex" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Co{A} \cap \Cg{B}) = P(\Co{A})\,P(\Cg{B}) \iff P(A \mid B) = P(A) \iff P(A \mid B) = P(A \mid B^c) \quad (0 \lt P(B) \lt 1)"></div>
+  <div class="derive" aria-label="Independence derivation strip: equal heights, area = width × height, all four pieces are products">
+    <div class="dstep"><span class="dn">1</span><canvas id="d1a" aria-label="Area picture with equal heights of A inside B and Bᶜ"></canvas>
+      <p class="dt">A = 'first even', B = 'sum = 7': A takes 1/2 inside B (3/6) and outside B (15/30). The heights are equal.</p>
+      <div class="dm" data-tex="P(A \mid B) = P(A \mid B^c) = P(A) = \tfrac{1}{2}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d1b" aria-label="Width and height of the rectangle A ∩ B"></canvas>
+      <p class="dt">A ∩ B is a rectangle of width P(B) and height P(A | B). The height is P(A), so the area is P(B)P(A).</p>
+      <div class="dm" data-tex="P(A \cap B) = \Cg{\tfrac{1}{6}} \cdot \Co{\tfrac{1}{2}} = \tfrac{1}{12}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="Area picture in which all four rectangles are width × height"></canvas>
+      <p class="dt">All four rectangles are 'width × height = product', so Aᶜ and B, A and Bᶜ, and Aᶜ and Bᶜ are independent too.</p>
+      <div class="dm" data-tex="P(A^c \cap B) = P(A^c)\,P(B), \ \ldots"></div></div>
+  </div>
+  <p class="derive-cap">Why write the definition as the product <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span>: it works even when <span class="m" data-tex="P(B) = 0">P(B) = 0</span>, and it is symmetric in A and B, so <span class="m" data-tex="P(B \mid A) = P(B)">P(B \mid A) = P(B)</span> follows automatically. In the area picture, independence looks like 'the band of A runs straight across the columns of B at one height'.</p>
+  <p class="say">In words: independent means 'knowing B gives no reason to revise the probability of A'. Then the probability of 'both' splits into a product, and this product rule is the starting point of every calculation in this chapter (components in series, repeated transmissions, repeated trials). A caution: independence cannot be seen in the shape of a Venn diagram, only checked with numbers. Two non-overlapping (disjoint) events actually tell a lot about each other: if one happens, the other certainly does not.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>A = first even, B = sum = 7: <span class="m" data-tex="P(A \cap B) = 3/36 = 1/12 = (1/2)(1/6)">P(A \cap B) = 3/36 = 1/12 = (1/2)(1/6)</span> → independent, with A ∩ B = {(2,5), (4,3), (6,1)}.</li>
+      <li>A = first even, B = sum ≥ 9: <span class="m" data-tex="P(A \cap B) = 6/36 \approx 0.1667">P(A \cap B) = 6/36 \approx 0.1667</span> but <span class="m" data-tex="P(A)P(B) = 5/36 \approx 0.1389">P(A)P(B) = 5/36 \approx 0.1389</span> → dependent; <span class="m" data-tex="P(A \mid B) = 3/5">P(A \mid B) = 3/5</span>, above 1/2.</li>
+      <li>A = sum = 7, B = doubles: disjoint, so <span class="m" data-tex="P(A \cap B) = 0 \ne 1/36">P(A \cap B) = 0 \ne 1/36</span>. If B happens, the probability of A drops from 1/6 to 0.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b> (Independence of events), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>One line to remember.</b> Independent ⇔ <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span> ⇔ knowing B leaves the probability of A unchanged. Disjoint is not independent.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="Pairwise vs mutual"><span class="no">2</span>Pairwise versus mutual independence: the parity bit</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Two fair bits <span class="m" data-tex="X_1">X₁</span>, <span class="m" data-tex="X_2">X₂</span> and their parity bit <span class="m" data-tex="X_3">X₃</span> = <span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span> (XOR) are sent. Any two of the bits are independent of each other; can we say that all three are independent?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>pairwise independent</dt><dd>Every pair satisfies <span class="m" data-tex="P(A_i \cap A_j) = P(A_i)P(A_j)">P(A_i \cap A_j) = P(A_i)P(A_j)</span>.</dd>
+    <dt>mutually independent</dt><dd>Not only pairs but every group of three, four, … factors. For three events <span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = P(A_1)P(A_2)P(A_3)">P(A_1 \cap A_2 \cap A_3) = P(A_1)P(A_2)P(A_3)</span> is also needed; for n events there are <span class="m" data-tex="2^n - n - 1">2^n - n - 1</span> equations to check.</dd>
+    <dt><span class="m" data-tex="A_i">A_i</span>, ⊕ (XOR)</dt><dd><span class="m" data-tex="A_i">A_i</span> = '<span class="m" data-tex="X_i = 1">X_i = 1</span>'. ⊕ gives 1 if the two bits differ and 0 if they agree (an even-parity bit).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The 8 corners of the cube are the 8 three-bit words. With 'parity', only the 4 words with an even number of 1s (000, 011, 101, 110) have probability 1/4; the other four have 0.</li>
+      <li>Pick <span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span>, <span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_3">A₃</span>, <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span> in turn with the event buttons (orange rings = the corners of that event). Every pair gives 1/4 = (1/2)(1/2).</li>
+      <li>Pick <span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span>: it is 0 while the product is 1/8, so the bits are pairwise but not mutually independent. Switch the third bit to 'independent bit' and all four rows of the table on the right check out.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2x"><span>Third bit</span>
+        <button type="button" data-v="par" aria-pressed="true">parity <span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span></button>
+        <button type="button" data-v="ind" aria-pressed="false">independent bit</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i2e"><span>Event</span>
+        <button type="button" data-v="12" aria-pressed="true"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span></button>
+        <button type="button" data-v="13" aria-pressed="false"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+        <button type="button" data-v="23" aria-pressed="false"><span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+        <button type="button" data-v="123" aria-pressed="false"><span class="m" data-tex="A_1">A₁</span> ∩ <span class="m" data-tex="A_2">A₂</span> ∩ <span class="m" data-tex="A_3">A₃</span></button>
+      </div>
+    </div>
+    <canvas id="cv2" aria-label="The 8 three-bit words as the corners of a cube with the chosen event marked, and the table of independence checks"></canvas>
+    <div class="read" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(A_1 \cap A_2) = P(A_1 \cap A_3) = P(A_2 \cap A_3) = \tfrac{1}{4} = \tfrac{1}{2} \cdot \tfrac{1}{2}, \qquad P(A_1 \cap A_2 \cap A_3) = \Cr{0} \ne \tfrac{1}{8}"></div>
+  <p class="say">In words: one bit tells nothing about one other bit, but two bits together fix the third (<span class="m" data-tex="X_3 = X_1 \oplus X_2">X_3 = X_1 \oplus X_2</span>). So 'independent in pairs' is weaker than 'all independent'. This is also how a parity check catches errors: because the three bits are not mutually independent, three received bits that break the parity rule reveal that an error happened.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Parity: <span class="m" data-tex="P(A_1 \cap A_2) = P(\{110\}) = 1/4">P(A_1 \cap A_2) = P(\{110\}) = 1/4</span>, <span class="m" data-tex="P(A_1 \cap A_3) = P(\{101\}) = 1/4">P(A_1 \cap A_3) = P(\{101\}) = 1/4</span>, <span class="m" data-tex="P(A_2 \cap A_3) = P(\{011\}) = 1/4">P(A_2 \cap A_3) = P(\{011\}) = 1/4</span>, each (1/2)(1/2).</li>
+      <li>But <span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = 0 \ne 1/8">P(A_1 \cap A_2 \cap A_3) = 0 \ne 1/8</span>, and <span class="m" data-tex="P(A_3 \mid A_1 \cap A_2) = 0">P(A_3 \mid A_1 \cap A_2) = 0</span> (<span class="m" data-tex="X_1">X₁</span> = <span class="m" data-tex="X_2">X₂</span> = 1 forces <span class="m" data-tex="X_3">X₃</span> = 0).</li>
+      <li>The number of equations to check: 3 events need <span class="m" data-tex="2^3 - 3 - 1 = 4">2^3 - 3 - 1 = 4</span> (3 pairs + 1 triple), 4 events need 11, 5 events 26.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b> (Independence of events: several events), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>One line to remember.</b> Pairwise independent ≠ mutually independent: every group must factor for mutual independence.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="A common cause"><span class="no">3</span>Conditional independence: two sensors with a common cause</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Two sensors watch one machine. Once the machine's state (faulty or normal) is fixed, the two sensors raise alarms without influencing each other. Are the two sensors' alarms then independent?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>conditionally independent</dt><dd><span class="m" data-tex="P(S_1 \cap S_2 \mid F) = P(S_1 \mid F)\,P(S_2 \mid F)">P(S_1 \cap S_2 \mid F) = P(S_1 \mid F)\,P(S_2 \mid F)</span>: the product holds inside the condition, separately for each state (both F and N).</dd>
+    <dt>F, N</dt><dd>The machine is faulty or normal; initially <span class="m" data-tex="P(F) = 0.1">P(F) = 0.1</span>.</dd>
+    <dt><span class="m" data-tex="S_1">S₁</span>, <span class="m" data-tex="S_2">S₂</span></dt><dd>The alarm of sensor 1 or 2. Initially it sounds with probability 0.9 if faulty (detection) and 0.05 if normal (false alarm).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The two squares on the left are for a known state: across = <span class="m" data-tex="S_1">S₁</span>, up = <span class="m" data-tex="S_2">S₂</span>, green = both alarm. Faulty: 0.9 × 0.9 = 0.81; normal: 0.05 × 0.05 = 0.0025. Inside a state the probability factors (independent).</li>
+      <li>The area picture on the right is for an unknown state (the two mixed). In the column where <span class="m" data-tex="S_1">S₁</span> sounded, the height of <span class="m" data-tex="S_2">S₂</span>, 0.6167, is far above 0.0598 in the other column: mixed together, the alarms are dependent.</li>
+      <li>Set the detection probability equal to the false alarm rate (say both 0.3): the sensors then tell nothing about the state, and the alarms become independent again.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>P(F) <input type="range" id="i3p" min="0.01" max="0.99" step="0.01" value="0.1"><output id="o3p"></output></label>
+      <label>detection <input type="range" id="i3d" min="0" max="1" step="0.01" value="0.9"><output id="o3d"></output></label>
+      <label>false alarm <input type="range" id="i3f" min="0" max="1" step="0.01" value="0.05"><output id="o3f"></output></label>
+    </div>
+    <canvas id="cv3" aria-label="Product pictures of the two sensors when faulty and when normal, and the area picture when the state is unknown"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(S_1 \cap S_2) = \sum_{m \in \{F, N\}} P(m)\,P(S_1 \mid m)\,P(S_2 \mid m) = 0.081 + 0.00225 = \Cg{0.08325} \ne P(S_1)\,P(S_2) = 0.018225"></div>
+  <p class="say">In words: the two sensors do not look at each other, but they look at the same machine. When one sensor sounds we learn 'the machine is probably faulty' (P(F) 0.1 → 0.6667), and that knowledge makes the other alarm likely too. Fixing the common cause (the machine state) as the condition cuts this link, and the probability factors. This is exactly the assumption used for the repeated test in section 7 of chapter 2.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li><span class="m" data-tex="P(S_1) = 0.1 \cdot 0.9 + 0.9 \cdot 0.05 = 0.09 + 0.045 = 0.135">P(S_1) = 0.1 \cdot 0.9 + 0.9 \cdot 0.05 = 0.09 + 0.045 = 0.135</span> and <span class="m" data-tex="P(S_1 \cap S_2) = 0.1 \cdot 0.81 + 0.9 \cdot 0.0025 = 0.081 + 0.00225 = 0.08325">P(S_1 \cap S_2) = 0.1 \cdot 0.81 + 0.9 \cdot 0.0025 = 0.081 + 0.00225 = 0.08325</span>, whereas <span class="m" data-tex="P(S_1)P(S_2) = 0.018225">P(S_1)P(S_2) = 0.018225</span>.</li>
+      <li><span class="m" data-tex="P(S_2 \mid S_1) = 0.08325/0.135 \approx 0.6167">P(S_2 \mid S_1) = 0.08325/0.135 \approx 0.6167</span> and <span class="m" data-tex="P(S_2 \mid S_1^c) \approx 0.0598">P(S_2 \mid S_1^c) \approx 0.0598</span>: one alarm raises the other's probability about 4.57 times.</li>
+      <li>Posteriors (chapter 2): one alarm gives <span class="m" data-tex="P(F \mid S_1) = 0.09/0.135 \approx 0.6667">P(F \mid S_1) = 0.09/0.135 \approx 0.6667</span>, both give <span class="m" data-tex="P(F \mid S_1 \cap S_2) = 0.081/0.08325 \approx 0.9730">P(F \mid S_1 \cap S_2) = 0.081/0.08325 \approx 0.9730</span>, and exactly one gives <span class="m" data-tex="P(F \mid S_1 \cap S_2^c) = 0.009/0.05175 \approx 0.1739">P(F \mid S_1 \cap S_2^c) = 0.009/0.05175 \approx 0.1739</span>.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b> (conditional independence), <b>B&amp;H 2.7</b> (Conditioning as a problem-solving tool), <b>MIT 6.041SC L3</b>.</p>
+  <p class="key"><b>One line to remember.</b> Independence within a condition ≠ independence without it; a common cause makes the events dependent when viewed unconditionally.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="Experiments on trees"><span class="no">4</span>Sequential experiments on trees: a bit crossing several hops</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A bit crosses n hops through relays. If each hop flips it independently with probability ε, what is the probability that the bit received at the end is wrong? What if ε = 0.1 and there are 3 hops?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>sequential experiment</dt><dd>An experiment made of stages in order, drawn as a tree that branches at every stage.</dd>
+    <dt>leaf probability</dt><dd>The product of the branch probabilities from the root to the leaf (multiplication rule). With independent stages each branch is just ε or 1 − ε.</dd>
+    <dt>hop, relay</dt><dd>One link from relay to relay, and a relay that decides the received bit and sends it on.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>At every hop the tree branches into 'kept' (up, 1 − ε) and 'flipped' (down, ε). The digit in each circle is the bit at that point (a 0 was sent): blue = right, red = wrong.</li>
+      <li>Click a leaf to see its path and probability (the product of its branches). The leaves that end wrong are those flipped an odd number of times; for n = 3, ε = 0.1 the red leaves add up to 0.244.</li>
+      <li>The bars on the right show the error probability against the number of hops. It approaches 0.5 as hops are added: the bit ends up as a coin toss.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>hops n <input type="range" id="i4n" min="1" max="4" step="1" value="3"><output id="o4n"></output></label>
+      <label>ε <input type="range" id="i4e" min="0" max="0.5" step="0.01" value="0.1"><output id="o4e"></output></label>
+    </div>
+    <canvas id="cv4" aria-label="A tree branching into kept and flipped at every hop, and bars of the error probability against the number of hops"></canvas>
+    <div class="read tex" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cr{\text{wrong after } n \text{ hops}}) = \sum_{k \text{ odd}} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k} = \frac{1 - (1 - 2\varepsilon)^n}{2}"></div>
+  <p class="say">In words: a multi-stage experiment is organized by one tree. The probability of a leaf is the product along its path (with independent stages each branch is ε or 1 − ε), and the leaves with the wanted result are added; here 'flipped an odd number of times' is the wrong result. The closed form comes from expanding <span class="m" data-tex="(1 - \varepsilon + \varepsilon)^n = 1">(1 - \varepsilon + \varepsilon)^n = 1</span> and <span class="m" data-tex="(1 - \varepsilon - \varepsilon)^n = (1 - 2\varepsilon)^n">(1 - \varepsilon - \varepsilon)^n = (1 - 2\varepsilon)^n</span> with the binomial theorem and subtracting: the even terms cancel and each odd term remains twice.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>Two hops, ε = 0.1: the wrong leaves are (flipped, kept) and (kept, flipped), so <span class="m" data-tex="2 \cdot 0.1 \cdot 0.9 = 0.18">2 \cdot 0.1 \cdot 0.9 = 0.18</span>.</li>
+      <li>Three hops: one flip <span class="m" data-tex="3 \cdot 0.1 \cdot 0.9^2 = 0.243">3 \cdot 0.1 \cdot 0.9^2 = 0.243</span>, three flips <span class="m" data-tex="0.1^3 = 0.001">0.1^3 = 0.001</span>, total <span class="m" data-tex="0.244 = (1 - 0.8^3)/2 = (1 - 0.512)/2">0.244 = (1 - 0.8^3)/2 = (1 - 0.512)/2</span>. The leaf 'flipped, kept, flipped' has probability <span class="m" data-tex="\varepsilon^2(1 - \varepsilon) = 0.009">\varepsilon^2(1 - \varepsilon) = 0.009</span> and ends right.</li>
+      <li>With ε = 0.1, 5 hops give 0.33616 and 8 hops 0.416114. Even with ε = 0.05, 8 hops give 0.284766: relays that decide and resend accumulate errors.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.7</b> (Conditioning as a problem-solving tool), <b>MIT 6.041SC L3</b> (Independence), chapter 4 (binomial).</p>
+  <p class="key"><b>One line to remember.</b> On a tree, leaf = product along the path and event = sum of leaves. Independent per-hop errors accumulate as <span class="m" data-tex="(1 - (1 - 2\varepsilon)^n)/2">(1 - (1 - 2\varepsilon)^n)/2</span>.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Series and parallel"><span class="no">5</span>Reliability of series and parallel systems</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A system is built from 4 components that each work with probability 0.9. Which is more reliable: two parallel pairs connected in series, or two series pairs connected in parallel?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>reliability</dt><dd>The probability of working without failure for a given time. Each component has p, and component failures are assumed independent.</dd>
+    <dt>series</dt><dd>The system works only if all components work: <span class="m" data-tex="R = p^n">R = p^n</span>.</dd>
+    <dt>parallel</dt><dd>One working component is enough: <span class="m" data-tex="R = 1 - (1 - p)^n">R = 1 - (1 - p)^n</span> (the system fails only if all fail).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Pick a network. Boxes are components, lines are connections. The system works if a path leads from the left end to the right end through working components only.</li>
+      <li>Press '▶ Play': in each trial components fail at random (red ×). Working paths turn green, and the orange dot (the Monte Carlo fraction) approaches the blue curve (the exact value).</li>
+      <li>At p = 0.9, 'parallel pairs in series' gives 0.9801 and 'series pairs in parallel' 0.9639: redundancy per component wins.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5n"><span>Network</span>
+        <button type="button" data-v="s3" aria-pressed="false">3 in series</button>
+        <button type="button" data-v="p3" aria-pressed="false">3 in parallel</button>
+        <button type="button" data-v="ps" aria-pressed="true">parallel pairs in series</button>
+        <button type="button" data-v="sp" aria-pressed="false">series pairs in parallel</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>p <input type="range" id="i5p" min="0.5" max="0.99" step="0.01" value="0.9"><output id="o5p"></output></label>
+      <button type="button" id="b5p">▶ Play</button><button type="button" id="b5o">Once (100 trials)</button><button type="button" id="b5r">Reset</button>
+    </div>
+    <canvas id="cv5" aria-label="A component network with random failure trials, the reliability curve and the Monte Carlo dot"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Reliability derivation strip: series is a product, parallel uses the complement, mixed networks from the inside out">
+    <div class="dstep"><span class="dn">1</span><canvas id="d5a" aria-label="Three components in series"></canvas>
+      <p class="dt">Series: 'all work' is the intersection of 'each works'; independence makes it a product.</p>
+      <div class="dm" data-tex="R_{\text{series}} = P(W_1 \cap W_2 \cap W_3) = \Cb{p^3}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d5b" aria-label="Three components in parallel, with the all-failed case marked"></canvas>
+      <p class="dt">Parallel: the complement of 'at least one works' is 'all fail', with probability <span class="m" data-tex="(1 - p)^3">(1 - p)^3</span>.</p>
+      <div class="dm" data-tex="R_{\text{parallel}} = 1 - \Cr{(1 - p)^3}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d5c" aria-label="Two parallel pairs in series"></canvas>
+      <p class="dt">Mixed networks: replace each inner block by one component with the block's reliability and work outwards.</p>
+      <div class="dm" data-tex="R_{\text{PS}} = \big(1 - (1 - p)^2\big)^2"></div></div>
+  </div>
+  <p class="derive-cap">With p = 0.9: 3 in series give 0.729, 3 in parallel 0.999. Series gets worse with every added component (10 components of 0.99 in series give 0.9044); parallel gets better. All of this rests on independent failures. Components that share a power supply or heat tend to fail together (a common cause, section 3), so the real reliability can be lower.</p>
+  <div class="eq" data-tex="R_{\text{series}} = \prod_i p_i, \qquad R_{\text{parallel}} = 1 - \prod_i (1 - p_i)"></div>
+  <p class="say">In words: series means 'and' (all work), parallel means 'or' (at least one works). With independence, 'and' is a product, and 'or' is 1 minus the product for the complement ('all fail'). A complicated network is computed by replacing inner blocks with single components step by step. Redundancy works best close to what fails, that is, per component.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>p = 0.9: 3 in series <span class="m" data-tex="0.9^3 = 0.729">0.9^3 = 0.729</span>, 3 in parallel <span class="m" data-tex="1 - 0.1^3 = 0.999">1 - 0.1^3 = 0.999</span>.</li>
+      <li>Parallel pairs in series: <span class="m" data-tex="(1 - 0.1^2)^2 = 0.99^2 = 0.9801">(1 - 0.1^2)^2 = 0.99^2 = 0.9801</span>. Series pairs in parallel: <span class="m" data-tex="1 - (1 - 0.81)^2 = 1 - 0.0361 = 0.9639">1 - (1 - 0.81)^2 = 1 - 0.0361 = 0.9639</span>.</li>
+      <li>How many p = 0.9 components in parallel for 0.9999? <span class="m" data-tex="1 - 0.1^n \ge 0.9999">1 - 0.1^n \ge 0.9999</span> → n = 4 (three give 0.999).</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b> (Independence of events), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>One line to remember.</b> Series = product <span class="m" data-tex="p^n">p^n</span>, parallel = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; compute inner blocks first, replacing each by one component.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Repetition code"><span class="no">6</span>The repetition code and majority decoding</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>Each bit is sent 3 (or 5) times, and the receiver decides by majority. If each copy is flipped independently with probability ε, what is the probability that decoding fails? How much better is it at ε = 0.1?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>repetition code</dt><dd>A code that sends one bit n times; its rate (information bits / sent bits) is 1/n.</dd>
+    <dt>majority decoding</dt><dd>Decide the value held by most of the n copies (n odd); it fails only when more than half are flipped.</dd>
+    <dt><span class="m" data-tex="P_e(n)">P_e(n)</span></dt><dd>The probability that decoding fails with the n-fold repetition code (decoded bit error probability).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>Press '▶ Play': each bit is repeated n times and sent through the channel. Red cells are flipped copies; at the right end is the majority result (✓ right, ✗ wrong).</li>
+      <li>The plot on the right shows <span class="m" data-tex="P_e">P_e</span> against ε (log vertical axis). Compare the n = 1, 3, 5 curves and watch the orange dot (simulation) settle on the curve of the chosen n.</li>
+      <li>At ε = 0.1, n = 3 gives 0.028 and n = 5 gives 0.00856. Raise ε to 0.5 and all curves meet at 0.5: if the channel carries nothing, repetition does not help.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6n"><span>n</span>
+        <button type="button" data-v="1" aria-pressed="false">1</button>
+        <button type="button" data-v="3" aria-pressed="true">3</button>
+        <button type="button" data-v="5" aria-pressed="false">5</button>
+      </div>
+      <label>ε <input type="range" id="i6e" min="0.01" max="0.5" step="0.01" value="0.1"><output id="o6e"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b6p">▶ Play</button><button type="button" id="b6o">Once (1000 bits)</button><button type="button" id="b6r">Reset</button></div>
+    <canvas id="cv6" aria-label="Bits repeated n times crossing the channel and decided by majority, with error-probability curves against ε"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="Repetition code derivation strip: the 8 error patterns, the probability of one pattern, adding patterns with the same k">
+    <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="The 8 error patterns of 3 copies and the 4 on which majority fails"></canvas>
+      <p class="dt">3 copies have 8 error patterns (chapter 1). Majority decoding fails on the 4 with two or more errors (red frame).</p>
+      <div class="dm" data-tex="\{110,\ 101,\ 011,\ 111\}"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="Multiplying cell by cell for the probability of pattern 110"></canvas>
+      <p class="dt">Copies are independent, so one pattern's probability is a product: <span class="m" data-tex="\varepsilon^k (1 - \varepsilon)^{3-k}">\varepsilon^k (1 - \varepsilon)^{3-k}</span> for k errors.</p>
+      <div class="dm" data-tex="P(110) = \Cr{\varepsilon} \cdot \Cr{\varepsilon} \cdot (1 - \varepsilon)"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="The 3 patterns with two errors and the 1 with three, grouped"></canvas>
+      <p class="dt">Group patterns with the same k and add: 3 patterns with two errors + 1 with three.</p>
+      <div class="dm" data-tex="P_e(3) = 3\varepsilon^2(1 - \varepsilon) + \varepsilon^3 = 3\varepsilon^2 - 2\varepsilon^3"></div></div>
+  </div>
+  <p class="derive-cap">With ε = 0.1 this is <span class="m" data-tex="0.027 + 0.001 = 0.028">0.027 + 0.001 = 0.028</span>. For odd n, <span class="m" data-tex="P_e(n) = \sum_{k \gt n/2} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k}">P_e(n) = \sum_{k \gt n/2} \binom{n}{k} \varepsilon^k (1 - \varepsilon)^{n-k}</span>: chapter 1's counting combined with this chapter's product rule, named the binomial distribution in chapter 4.</p>
+  <div class="eq" data-tex="P_e(n) = \sum_{k = (n+1)/2}^{n} \binom{n}{k}\, \Cr{\varepsilon}^k (1 - \Cr{\varepsilon})^{n-k}, \qquad P_e(5) = 10\varepsilon^3(1 - \varepsilon)^2 + 5\varepsilon^4(1 - \varepsilon) + \varepsilon^5"></div>
+  <p class="say">In words: when copies fail independently, the probability that several fail at once is a product and becomes very small. Majority decoding fails only when more than half fail, so for small ε, <span class="m" data-tex="P_e">P_e</span> shrinks roughly like <span class="m" data-tex="\varepsilon^2">\varepsilon^2</span> (n = 3) or <span class="m" data-tex="\varepsilon^3">\varepsilon^3</span> (n = 5). The price is the rate: sending everything 3 times carries 1/3 of the information in the same time. The same formula appears in hardware: the reliability of TMR (triple modular redundancy, three modules and a majority voter) is <span class="m" data-tex="3p^2 - 2p^3">3p^2 - 2p^3</span>.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>ε = 0.1: n = 1 gives 0.1, n = 3 gives <span class="m" data-tex="0.027 + 0.001 = 0.028">0.027 + 0.001 = 0.028</span>, n = 5 gives <span class="m" data-tex="0.0081 + 0.00045 + 0.00001 = 0.00856">0.0081 + 0.00045 + 0.00001 = 0.00856</span>.</li>
+      <li>ε = 0.01: n = 3 gives 0.000298 (about 34 times smaller than n = 1), n = 5 about <span class="m" data-tex="9.85 \times 10^{-6}">9.85 \times 10^{-6}</span>.</li>
+      <li>TMR: with p = 0.9 per module and a perfect voter, <span class="m" data-tex="R = 3(0.81) - 2(0.729) = 0.972 = 1 - 0.028">R = 3(0.81) - 2(0.729) = 0.972 = 1 - 0.028</span>, the repetition-code formula with ε = 1 − p.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b>, <b>B&amp;H 3.3</b> (Bernoulli and Binomial, a preview of chapter 4), <b>MIT 6.041SC L3</b> (Independence).</p>
+  <p class="key"><b>One line to remember.</b> Majority decoding fails only when more than half fail: <span class="m" data-tex="P_e(3) = 3\varepsilon^2 - 2\varepsilon^3">P_e(3) = 3\varepsilon^2 - 2\varepsilon^3</span>. The price is rate 1/n.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="Retransmission"><span class="no">7</span>'At least once' and retransmission</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A packet gets through on one attempt with probability 0.7, independently across attempts. What is the probability that it arrives within 3 attempts? How many attempts guarantee 99.9%?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>at least once</dt><dd>Subtract from 1 the probability of the complement 'never', <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span>.</dd>
+    <dt>ARQ</dt><dd>Automatic repeat request: resending a packet when no acknowledgement (ACK) comes back.</dd>
+    <dt>attempts until the first success</dt><dd>The first success comes at attempt k with probability <span class="m" data-tex="(1 - p)^{k-1} p">(1 - p)^{k-1} p</span>: the geometric distribution of chapter 4 (B&amp;H's Geom counts the failures, that is, attempts − 1).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The plot on the left is the probability that all n attempts fail, <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span> (a straight line on the log scale). The red dashed line is the allowed failure probability 1 − target; the green dot is the first n below it.</li>
+      <li>With p = 0.7 and the target 0.999, n = 6 (<span class="m" data-tex="1 - 0.3^6 = 0.999271">1 - 0.3^6 = 0.999271</span>); five attempts give 0.99757, not enough.</li>
+      <li>'▶ Play' sends each packet until it succeeds and piles the number of attempts into the orange histogram on the right; the blue dots are <span class="m" data-tex="(1 - p)^{k-1} p">(1 - p)^{k-1} p</span>.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>p <input type="range" id="i7p" min="0.1" max="0.95" step="0.01" value="0.7"><output id="o7p"></output></label>
+      <div class="seg" id="i7t"><span>Target</span>
+        <button type="button" data-v="0.99" aria-pressed="false">0.99</button>
+        <button type="button" data-v="0.999" aria-pressed="true">0.999</button>
+        <button type="button" data-v="0.9999" aria-pressed="false">0.9999</button>
+      </div>
+    </div>
+    <div class="ctl"><button type="button" id="b7p">▶ Play</button><button type="button" id="b7o">Once (100 packets)</button><button type="button" id="b7r">Reset</button></div>
+    <canvas id="cv7" aria-label="The probability that all n attempts fail (log scale) and the histogram of attempts until the first success"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="P(\Cg{\text{at least one success in } n}) = 1 - \Cr{(1 - p)^n}, \qquad n \ge \frac{\ln(1 - r)}{\ln(1 - p)}"></div>
+  <p class="say">In words: 'at least once' has many cases and is hard to count directly, but its complement 'never' is a single product of independent failures. So the failure probability <span class="m" data-tex="(1 - p)^n">(1 - p)^n</span> falls exponentially as attempts are added. A common mistake is to add probabilities (3 × 0.7 = 2.1). Adding is only an approximation when p is very small: for p = 0.01 and n = 10 the exact value is 0.0956, against np = 0.1.</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>p = 0.7: arrival within 3 attempts <span class="m" data-tex="1 - 0.3^3 = 0.973">1 - 0.3^3 = 0.973</span>, within 4 attempts 0.9919.</li>
+      <li>Target 0.999: <span class="m" data-tex="n \ge \ln(0.001)/\ln(0.3) = 5.7375">n \ge \ln(0.001)/\ln(0.3) = 5.7375</span> → 6 attempts (<span class="m" data-tex="1 - 0.3^6 = 0.999271">1 - 0.3^6 = 0.999271</span>); for 0.9999, 8 attempts.</li>
+      <li>The first success at attempt k (p = 0.7): 0.7, 0.21, 0.063, 0.0189, …, shrinking by a factor of 0.3 each time.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 1.6</b> (the complement), <b>B&amp;H 2.5</b>, <b>B&amp;H 4.3</b> (Geometric, a preview of chapter 4), <b>MIT 6.041SC L3</b>.</p>
+  <p class="key"><b>One line to remember.</b> 'At least once' = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; the attempts needed are <span class="m" data-tex="n = \lceil \ln(1 - r)/\ln(1 - p) \rceil">n = \lceil \ln(1 - r)/\ln(1 - p) \rceil</span>.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="Application: multi-hop"><span class="no">8</span>Application: where to retransmit on a multi-hop route</h2>
+  <div class="ask"><p class="tag">QUESTION</p><p>A packet crosses 5 hops, each delivering it with probability 0.8. Allowing up to 3 attempts, is it better to resend on each hop (hop-by-hop) or to resend over the whole route from the source (end-to-end)?</p></div>
+  <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
+    <dt>h, q, m</dt><dd>The number of hops, the probability that one hop delivers on one attempt, and the maximum number of attempts.</dd>
+    <dt>hop-by-hop</dt><dd>Up to m attempts on each hop. One hop succeeds with <span class="m" data-tex="1 - (1 - q)^m">1 - (1 - q)^m</span>; the hops are chained in series: <span class="m" data-tex="(1 - (1 - q)^m)^h">(1 - (1 - q)^m)^h</span>.</dd>
+    <dt>end-to-end</dt><dd>Up to m attempts over the whole route. One pass succeeds with <span class="m" data-tex="q^h">q^h</span>, and 'at least once' gives <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
+      <li>The figure at the top is a route of h hops. 'Hop-by-hop' resends around a small loop on each hop; 'end-to-end' around one big loop over the whole route.</li>
+      <li>The curves below show the route reliability against the per-hop delivery probability q. With q = 0.8, h = 5, m = 3: hop-by-hop 0.9606, end-to-end 0.6961.</li>
+      <li>Set m = 1 and the two curves merge into <span class="m" data-tex="q^h">q^h</span> (series, no retries). Increase h and end-to-end degrades quickly.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>hops h <input type="range" id="i8h" min="1" max="8" step="1" value="5"><output id="o8h"></output></label>
+      <label>max attempts m <input type="range" id="i8m" min="1" max="5" step="1" value="3"><output id="o8m"></output></label>
+      <label>q <input type="range" id="i8q" min="0.5" max="0.99" step="0.01" value="0.8"><output id="o8q"></output></label>
+      <div class="seg" id="i8s"><span>Draw</span>
+        <button type="button" data-v="hop" aria-pressed="true">hop-by-hop</button>
+        <button type="button" data-v="e2e" aria-pressed="false">end-to-end</button>
+      </div>
+    </div>
+    <canvas id="cv8" aria-label="A route of h hops with its retransmission loops, and the reliability curves of the two schemes against the per-hop probability q"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="R_{\text{hop}} = \Cb{\big(1 - (1 - q)^m\big)^h}, \qquad R_{\text{e2e}} = \Cv{1 - \big(1 - q^h\big)^m}"></div>
+  <p class="say">In words: both schemes mix 'series' and 'at least once', in a different order. Hop-by-hop first makes each hop nearly certain with 'at least once' and then chains the hops in series. End-to-end first chains the hops, shrinking the success probability to <span class="m" data-tex="q^h">q^h</span>, and then applies 'at least once' to that. Retrying something with a small success probability helps little, so with many lossy hops it is better to repair each hop (the same reason as 'redundancy per component' in section 5).</p>
+  <div class="ex"><p class="tag">WORKED EXAMPLES</p>
+    <ol>
+      <li>q = 0.8, h = 5, m = 3: hop-by-hop <span class="m" data-tex="(1 - 0.2^3)^5 = 0.992^5 \approx 0.9606">(1 - 0.2^3)^5 = 0.992^5 \approx 0.9606</span>, end-to-end <span class="m" data-tex="1 - (1 - 0.32768)^3 \approx 1 - 0.3039 = 0.6961">1 - (1 - 0.32768)^3 \approx 1 - 0.3039 = 0.6961</span>.</li>
+      <li>With m = 1 both are <span class="m" data-tex="0.8^5 = 0.32768">0.8^5 = 0.32768</span>: without retries the route is just a series system.</li>
+      <li>To match hop-by-hop's 0.960635 end-to-end needs <span class="m" data-tex="m \ge \ln(1 - 0.960635)/\ln(1 - 0.32768) \approx 8.148">m \ge \ln(1 - 0.960635)/\ln(1 - 0.32768) \approx 8.148</span> → 9 attempts (giving 0.971934), at the cost of many more transmissions and much more time.</li>
+    </ol></div>
+  <p class="ref">Read more: <b>B&amp;H 2.5</b>, <b>MIT 6.041SC L3</b> (Independence); sections 5 (series and parallel) and 7 ('at least once') of this chapter.</p>
+  <p class="key"><b>One line to remember.</b> Hop-by-hop <span class="m" data-tex="(1 - (1-q)^m)^h">(1 - (1-q)^m)^h</span> versus end-to-end <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>: do not retry something with a tiny success probability; repair close to where failures happen.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="Problems"><span class="no">9</span>Problems</h2>
+  <div class="prob"><p class="q"><b>P1.</b> With two dice, are 'the sum is even' and 'the first die is even' independent?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>P(sum even) = 1/2 and P(first even) = 1/2.</li>
+      <li>Both = first even and second even = 9 cells: <span class="m" data-tex="9/36 = 1/4 = (1/2)(1/2)">9/36 = 1/4 = (1/2)(1/2)</span> → independent.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> A and B are independent with P(A) = 0.3 and P(B) = 0.4. Find P(A ∪ B) and P(A ∩ Bᶜ).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(A \cap B) = 0.12">P(A \cap B) = 0.12</span> → <span class="m" data-tex="P(A \cup B) = 0.3 + 0.4 - 0.12 = 0.58">P(A \cup B) = 0.3 + 0.4 - 0.12 = 0.58</span>.</li>
+      <li>A and Bᶜ are independent too: <span class="m" data-tex="P(A \cap B^c) = 0.3 \times 0.6 = 0.18">P(A \cap B^c) = 0.3 \times 0.6 = 0.18</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> What is the reliability of a chain of 4 components in series, each working with probability 0.95? What if two such chains are put in parallel?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="0.95^4 = 0.81450625 \approx 0.8145">0.95^4 = 0.81450625 \approx 0.8145</span>.</li>
+      <li>In parallel: <span class="m" data-tex="1 - (1 - 0.8145)^2 \approx 0.9656">1 - (1 - 0.8145)^2 \approx 0.9656</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> Sensors that each detect with probability 0.6 are placed independently. How many are needed for at least one detection with probability 0.99 or more?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="1 - 0.4^n \ge 0.99">1 - 0.4^n \ge 0.99</span> ⇔ <span class="m" data-tex="0.4^n \le 0.01">0.4^n \le 0.01</span> ⇔ <span class="m" data-tex="n \ge \ln(0.01)/\ln(0.4) = 5.0259">n \ge \ln(0.01)/\ln(0.4) = 5.0259</span>.</li>
+      <li>6 sensors (<span class="m" data-tex="0.4^5 = 0.01024">0.4^5 = 0.01024</span> is above 0.01; <span class="m" data-tex="0.4^6 = 0.004096">0.4^6 = 0.004096</span>).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> On a channel with ε = 0.05, what is <span class="m" data-tex="P_e">P_e</span> for the 3-fold repetition code?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="3 \cdot 0.05^2 \cdot 0.95 + 0.05^3 = 0.007125 + 0.000125 = 0.00725">3 \cdot 0.05^2 \cdot 0.95 + 0.05^3 = 0.007125 + 0.000125 = 0.00725</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> What is the probability that a bit crossing 2 hops is wrong (ε = 0.05 per hop, independent)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>Two wrong leaves: <span class="m" data-tex="2 \cdot 0.05 \cdot 0.95 = 0.095">2 \cdot 0.05 \cdot 0.95 = 0.095</span>.</li>
+      <li>Check: <span class="m" data-tex="(1 - 0.9^2)/2 = 0.095">(1 - 0.9^2)/2 = 0.095</span>.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Adding '0.05 per hop, so 0.1'. If both hops flip, the bit is right again, so that case must not be counted.</p></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> A machine is faulty with probability 0.2; two sensors alarm with probability 0.8 if it is faulty and 0.1 if it is normal, independently given the state. Compare P(both alarm) with P(<span class="m" data-tex="S_1">S₁</span>)P(<span class="m" data-tex="S_2">S₂</span>).</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(S_1 \cap S_2) = 0.2 \cdot 0.64 + 0.8 \cdot 0.01 = 0.128 + 0.008 = 0.136">P(S_1 \cap S_2) = 0.2 \cdot 0.64 + 0.8 \cdot 0.01 = 0.128 + 0.008 = 0.136</span>.</li>
+      <li><span class="m" data-tex="P(S_1) = 0.16 + 0.08 = 0.24">P(S_1) = 0.16 + 0.08 = 0.24</span> and <span class="m" data-tex="P(S_1)P(S_2) = 0.0576">P(S_1)P(S_2) = 0.0576</span>. Since 0.136 &gt; 0.0576 they are dependent (a common cause).</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
+  <p class="note">Solve these in exam conditions; the times are rough targets.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: checking independence from counts</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+    <p class="q"><b>E1.</b> Of 500 packets, 200 took route A and 300 took route B. Thirty were lost: 12 on A and 18 on B. Are packet loss and the route independent?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(\text{loss}) = 30/500 = 0.06">P(\text{loss}) = 30/500 = 0.06</span>, <span class="m" data-tex="P(\text{loss} \mid A) = 12/200 = 0.06">P(\text{loss} \mid A) = 12/200 = 0.06</span>, <span class="m" data-tex="P(\text{loss} \mid B) = 18/300 = 0.06">P(\text{loss} \mid B) = 18/300 = 0.06</span>.</li>
+      <li>Check the product too: <span class="m" data-tex="P(A \cap \text{loss}) = 12/500 = 0.024 = 0.4 \times 0.06">P(A \cap \text{loss}) = 12/500 = 0.024 = 0.4 \times 0.06</span> → independent.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: pairwise versus mutual</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E2.</b> <span class="m" data-tex="P(A) = P(B) = P(C) = 1/2">P(A) = P(B) = P(C) = 1/2</span>, every pair has <span class="m" data-tex="P(A \cap B) = P(A \cap C) = P(B \cap C) = 1/4">P(A \cap B) = P(A \cap C) = P(B \cap C) = 1/4</span>, and <span class="m" data-tex="P(A \cap B \cap C) = 1/4">P(A \cap B \cap C) = 1/4</span>. (a) Pairwise independent? (b) Mutually independent? (c) Find <span class="m" data-tex="P(A \cup B \cup C)">P(A \cup B \cup C)</span>.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) Every pair gives 1/4 = (1/2)(1/2): yes.</li>
+      <li>(b) <span class="m" data-tex="1/4 \ne 1/8">1/4 \ne 1/8</span>: no.</li>
+      <li>(c) Inclusion–exclusion: <span class="m" data-tex="3/2 - 3/4 + 1/4 = 1">3/2 - 3/4 + 1/4 = 1</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: reliability of a mixed network</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
+    <p class="q"><b>E3.</b> Component 1 (0.95), a parallel pair (components 2 and 3, 0.8 each) and component 4 (0.99) are connected in series. With independent failures, what is the system reliability?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>The parallel pair: <span class="m" data-tex="1 - 0.2^2 = 0.96">1 - 0.2^2 = 0.96</span>.</li>
+      <li>In series: <span class="m" data-tex="0.95 \times 0.96 \times 0.99 = 0.90288">0.95 \times 0.96 \times 0.99 = 0.90288</span>.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: comparing repetition codes</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
+    <p class="q"><b>E4.</b> On a channel with ε = 0.2, compare <span class="m" data-tex="P_e">P_e</span> and the rate of the repetition codes with n = 1, 3, 5.</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>n = 1: 0.2 (rate 1).</li>
+      <li>n = 3: <span class="m" data-tex="3 \cdot 0.04 \cdot 0.8 + 0.008 = 0.096 + 0.008 = 0.104">3 \cdot 0.04 \cdot 0.8 + 0.008 = 0.096 + 0.008 = 0.104</span> (rate 1/3).</li>
+      <li>n = 5: <span class="m" data-tex="10 \cdot 0.008 \cdot 0.64 + 5 \cdot 0.0016 \cdot 0.8 + 0.2^5 = 0.0512 + 0.0064 + 0.00032 = 0.05792">10 \cdot 0.008 \cdot 0.64 + 5 \cdot 0.0016 \cdot 0.8 + 0.2^5 = 0.0512 + 0.0064 + 0.00032 = 0.05792</span> (rate 1/5).</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Counting only 'exactly two errors' for n = 3. Majority decoding also fails when all three are wrong, so <span class="m" data-tex="\varepsilon^3">\varepsilon^3</span> must be added.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: conditional independence + Bayes</span><span class="chip lvl">★★★</span><span class="chip">about 9 min</span></p>
+    <p class="q"><b>E5.</b> A machine is in a good state with probability 0.9 and a bad state with probability 0.1. A chip is defective with probability 0.02 in the good state and 0.3 in the bad state, independently across chips given the state. Two chips were both defective. (a) What is the probability that the machine is in the bad state? (b) Are the two chips' defects independent (unconditionally)?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="P(\text{bad} \cap DD) = 0.1 \cdot 0.3^2 = 0.009">P(\text{bad} \cap DD) = 0.1 \cdot 0.3^2 = 0.009</span> and <span class="m" data-tex="P(\text{good} \cap DD) = 0.9 \cdot 0.02^2 = 0.00036">P(\text{good} \cap DD) = 0.9 \cdot 0.02^2 = 0.00036</span> → <span class="m" data-tex="0.009/0.00936 \approx 0.9615">0.009/0.00936 \approx 0.9615</span>.</li>
+      <li>(b) <span class="m" data-tex="P(D_1) = 0.03 + 0.018 = 0.048">P(D_1) = 0.03 + 0.018 = 0.048</span>, so <span class="m" data-tex="P(D_1)P(D_2) = 0.002304">P(D_1)P(D_2) = 0.002304</span>, but <span class="m" data-tex="P(D_1 \cap D_2) = 0.00936">P(D_1 \cap D_2) = 0.00936</span>: dependent.</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Using 'chips are independent' without the condition. They are independent only given the state; with the state unknown, one defective chip points to the bad state and raises the next chip's defect probability.</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: designing retransmission</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> Each attempt succeeds with probability 0.6 (independently). (a) What is the probability of arrival within 4 attempts? (b) At least how many attempts give 0.999 or more? (c) For a route of 3 such hops with hop-by-hop retransmission up to the number in (b), what is the route reliability?</p>
+    <details><summary>Show the solution</summary><ol class="stepsol">
+      <li>(a) <span class="m" data-tex="1 - 0.4^4 = 0.9744">1 - 0.4^4 = 0.9744</span>.</li>
+      <li>(b) <span class="m" data-tex="n \ge \ln(0.001)/\ln(0.4) = 7.5388">n \ge \ln(0.001)/\ln(0.4) = 7.5388</span> → 8 attempts (<span class="m" data-tex="0.4^7 = 0.001638">0.4^7 = 0.001638</span> is above 0.001; <span class="m" data-tex="0.4^8 = 0.00065536">0.4^8 = 0.00065536</span>).</li>
+      <li>(c) <span class="m" data-tex="(1 - 0.4^8)^3 \approx 0.998035">(1 - 0.4^8)^3 \approx 0.998035</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch03_numbers.py).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Checking the product by counting</b> On the 36 dice cells, check whether 'first even' is independent of 'sum = 7' and of 'sum ≥ 9'.</p>
+    <div class="codebox"><pre>from itertools import product
+from fractions import Fraction
+omega = list(product(range(1, 7), repeat=2))
+def P(ev):
+    return Fraction(sum(1 for w in omega if ev(w)), len(omega))
+A = lambda w: w[0] % 2 == 0                      # first die even
+for name, B in [("sum = 7", lambda w: sum(w) == 7), ("sum >= 9", lambda w: sum(w) >= 9)]:
+    pab = P(lambda w: A(w) and B(w))
+    print(name, pab, P(A) * P(B), pab == P(A) * P(B))</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">sum = 7 1/12 1/12 True
+sum >= 9 1/6 5/36 False</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Series–parallel reliability: exact and Monte Carlo</b> Draw the failures of 4 components 100,000 times and compare the reliability of two networks with the exact values.</p>
+    <div class="codebox"><pre>import numpy as np
+rng = np.random.default_rng(3)
+p, n = 0.9, 100_000
+up = rng.random((n, 4)) &lt; p                           # each component works
+ps = (up[:, 0] | up[:, 1]) &amp; (up[:, 2] | up[:, 3])   # two parallel pairs in series
+sp = (up[:, 0] &amp; up[:, 1]) | (up[:, 2] &amp; up[:, 3])   # two series pairs in parallel
+print(round((1 - (1 - p) ** 2) ** 2, 4), ps.mean())
+print(round(1 - (1 - p * p) ** 2, 4), sp.mean())</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.9801 0.9803
+0.9639 0.96389</p><p>The second value on each line is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 3 gives the values above.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">The error rate of the 3-fold repetition code</b> Get the exact value with math.comb and compare it with a simulation of 200,000 bits.</p>
+    <div class="codebox"><pre>import numpy as np
+from math import comb
+eps, n, N = 0.1, 3, 200_000
+exact = sum(comb(n, k) * eps ** k * (1 - eps) ** (n - k) for k in range(n // 2 + 1, n + 1))
+rng = np.random.default_rng(4)
+flips = rng.random((N, n)) &lt; eps                  # which copies the channel flips
+wrong = flips.sum(axis=1) &gt; n // 2                # majority decoding fails
+print(round(exact, 4), wrong.mean())</pre></div>
+    <details><summary>Expected results</summary><p class="mlout">0.028 0.02822</p><p>The second value is the simulation (seed 4, numpy 2.4).</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="Summary and dictionary"><span class="no">12</span>Summary and dictionary</h2>
+  <div class="tbl"><table>
+    <caption>At a glance</caption>
+    <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Independent ⇔ <span class="m" data-tex="P(A \cap B) = P(A)P(B)">P(A \cap B) = P(A)P(B)</span>; disjoint is not independent.</td></tr>
+      <tr><td class="num">2</td><td>Pairwise ≠ mutual (the parity bit: 1/4 for every pair, 0 for all three).</td></tr>
+      <tr><td class="num">3</td><td>Independent given the state, yet dependent unconditionally because of the common cause.</td></tr>
+      <tr><td class="num">4</td><td>Trees: leaf = product along the path, event = sum of leaves; hop errors give <span class="m" data-tex="(1 - (1 - 2\varepsilon)^n)/2">(1 - (1 - 2\varepsilon)^n)/2</span>.</td></tr>
+      <tr><td class="num">5</td><td>Series <span class="m" data-tex="p^n">p^n</span>, parallel <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; redundancy per component.</td></tr>
+      <tr><td class="num">6</td><td>Repetition code: <span class="m" data-tex="P_e(3) = 3\varepsilon^2 - 2\varepsilon^3">P_e(3) = 3\varepsilon^2 - 2\varepsilon^3</span>, rate 1/n.</td></tr>
+      <tr><td class="num">7</td><td>At least once = <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>; needed n = <span class="m" data-tex="\lceil \ln(1 - r)/\ln(1 - p) \rceil">\lceil \ln(1 - r)/\ln(1 - p) \rceil</span>.</td></tr>
+      <tr><td class="num">8</td><td>Hop-by-hop <span class="m" data-tex="(1 - (1 - q)^m)^h">(1 - (1 - q)^m)^h</span> &gt; end-to-end <span class="m" data-tex="1 - (1 - q^h)^m">1 - (1 - q^h)^m</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>Dictionary</caption>
+    <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>P(A ∩ B) = P(A)P(B)</td><td>independent events</td><td>knowing B leaves P(A) unchanged</td></tr>
+      <tr><td>pairs / all groups</td><td>pairwise / mutual independence</td><td>only pairs factor / every group factors</td></tr>
+      <tr><td>P(A ∩ B | C)</td><td>conditional independence</td><td>the product holds inside C</td></tr>
+      <tr><td><span class="m" data-tex="X_1">X₁</span> ⊕ <span class="m" data-tex="X_2">X₂</span></td><td>XOR, parity bit</td><td>1 if the two bits differ</td></tr>
+      <tr><td>tree</td><td>sequential experiment</td><td>a picture branching at every stage</td></tr>
+      <tr><td>R</td><td>reliability</td><td>probability that the system works</td></tr>
+      <tr><td>series, parallel</td><td>series, parallel system</td><td>all work / at least one works</td></tr>
+      <tr><td>TMR</td><td>triple modular redundancy</td><td>three modules + majority voter</td></tr>
+      <tr><td>(n, 1) code</td><td>repetition code</td><td>each bit repeated n times</td></tr>
+      <tr><td><span class="m" data-tex="P_e">P_e</span></td><td>decoded bit error probability</td><td>probability that decoding fails</td></tr>
+      <tr><td>1 − (1 − p)ⁿ</td><td>at least once</td><td>at least one success in n trials</td></tr>
+      <tr><td>ARQ, ACK</td><td>automatic repeat request, acknowledgement</td><td>resend when no acknowledgement arrives</td></tr>
+      <tr><td>hop-by-hop, end-to-end</td><td>per-link vs whole-route retransmission</td><td>resend per hop / over the whole route</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Next: chapter 4, discrete random variables. Attaching a number to each outcome (the number of errors, the number of retransmissions) turns this chapter's calculations into distributions such as the binomial and the geometric.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch03.js"></script>
+</body>
+</html>

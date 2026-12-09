@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEE324 9장 · RV의 함수와 MGF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/pr.css">
+</head>
+<body data-chapter="9" data-base="ch09-functions-mgf">
+<div class="page">
+<main>
+<header class="ch-head">
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 9장 · PART II · WEEK 9</p>
+  <h1>RV의 함수와 moment generating function</h1>
+  <p class="topic">Y = g(X)의 distribution: 이산이면 확률 모으기, CDF 방법, monotone 함수와 |g′(x)| (density 늘이기와 줄이기), monotone이 아닐 때 (제곱 detector Y = X², chi-square), linear transformation과 Gaussian, moment, moment generating function (MGF)과 t = 0에서의 derivative, independent 합의 MGF = 곱 (Bernoulli → binomial, Poisson + Poisson)</p>
+  <p class="lead">회로는 신호를 바꿉니다: amplifier는 늘이고 옮기고, 포화하면 눌러 담고, power detector는 제곱합니다. 입력이 random variable X이면 출력 Y = g(X)도 random variable이고, 이 장은 그 distribution을 구하는 법을 그림으로 익힙니다. 이산이면 같은 y로 가는 확률을 모으고, 연속이면 {Y ≤ y}를 x 축으로 되돌려 넓이를 잽니다. monotone 함수에서는 이것이 'density를 |g′|로 나눈다'는 한 줄이 되고, 제곱처럼 두 x가 한 y로 가면 두 항이 더해집니다. 뒤 절반은 moment입니다: E[X^k]를 넓이로 보고, 모든 moment를 함수 하나에 담은 MGF를 만들며, independent RV의 합은 MGF의 곱이라는 성질로 bit 오류 수와 packet 수의 distribution을 바로 알아냅니다.</p>
+  <div class="stage mapstage">
+    <svg viewBox="0 0 780 214" role="img" aria-label="9장 지도" style="font-family: var(--sans);">
+      <defs><marker id="m9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <text x="16" y="20" font-size="13" font-weight="600" fill="var(--ink)">9장 지도 (상자를 누르면 그 절로 갑니다)</text>
+      <text x="16" y="44" font-size="11.5" font-weight="700" fill="var(--sig)">Y = g(X)의 distribution</text>
+      <a href="#s1"><rect x="16" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">y마다 확률 모으기</text><text x="101" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">① 이산 Y = g(X)</text></a>
+      <a href="#s2"><rect x="206" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="76" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan font-style="italic">F</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3">(y) = P(g(X) ≤ y)</tspan></text><text x="291" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">② CDF 방법</text></a>
+      <a href="#s3"><rect x="396" y="52" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="76" font-size="11" text-anchor="middle" fill="var(--ink)"><tspan font-style="italic">f</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3">(x) / |g′(x)|</tspan></text><text x="481" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">③ Monotone 함수</text></a>
+      <a href="#s4"><rect x="594" y="52" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="679" y="76" font-size="11" text-anchor="middle" fill="var(--muted)">+x와 −x가 한 y로</text><text x="679" y="98" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">④ 제곱 detector</text></a>
+      <text x="16" y="136" font-size="11.5" font-weight="700" fill="var(--vio)">moment와 MGF</text>
+      <a href="#s5"><rect x="16" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="101" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">aX + b</text><text x="101" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑤ Linear transformation</text></a>
+      <a href="#s6"><rect x="206" y="144" width="170" height="58" rx="8" fill="var(--surface)" stroke="var(--line)"/><text x="291" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">E[X], E[X²], E[X³], …</text><text x="291" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑥ Moment</text></a>
+      <a href="#s7"><rect x="396" y="144" width="170" height="58" rx="8" fill="var(--sigwash)" stroke="var(--sig)"/><text x="481" y="168" font-size="11" text-anchor="middle" fill="var(--ink)">M(t) = E[exp(tX)]</text><text x="481" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑦ MGF와 기울기</text></a>
+      <a href="#s8"><rect x="594" y="144" width="170" height="58" rx="8" fill="var(--okwash)" stroke="var(--ok)"/><text x="679" y="168" font-size="11" text-anchor="middle" fill="var(--ink)"><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92">X+Y</tspan><tspan dy="-3.3"> = </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">X</tspan><tspan dy="-3.3"> · </tspan><tspan font-style="italic">M</tspan><tspan dy="3.3" font-size="7.92" font-style="italic">Y</tspan><tspan dy="-3.3"></tspan></text><text x="679" y="190" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">⑧ 합의 MGF = 곱</text></a>
+      <g fill="none" stroke="var(--muted)" stroke-width="1.3"><path d="M186 81H204" marker-end="url(#m9a)"/><path d="M376 81H394" marker-end="url(#m9a)"/><path d="M566 81H592" marker-end="url(#m9a)"/><path d="M186 173H204" marker-end="url(#m9a)"/><path d="M376 173H394" marker-end="url(#m9a)"/><path d="M566 173H592" marker-end="url(#m9a)"/><path d="M679 110V124H291V142" stroke-dasharray="3 3" marker-end="url(#m9a)"/></g>
+      <text x="302" y="137" font-size="10.5" fill="var(--muted)">제곱의 흔들림 Var(X²)에는 E[X⁴]가 필요</text>
+    </svg>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2 data-short="이산 Y = g(X)"><span class="no">1</span>이산 RV의 함수: y마다 확률 모으기</h2>
+  <div class="ask"><p class="tag">질문</p><p>X가 정수 값만 갖는 RV일 때, Y = X² (power), Y = sign(X) (comparator), 끝을 자른 Y (limiter)의 PMF는 어떻게 구할까요? 여러 x가 같은 y로 가면 어떻게 될까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="Y = g(X)">Y = g(X)</span></dt><dd>X의 값마다 g를 적용한 새 RV. 회로가 신호를 바꾸는 것과 같습니다.</dd>
+    <dt><span class="m" data-tex="p_Y(y)">p_Y(y)</span></dt><dd>Y의 PMF = y로 가는 모든 x의 확률의 합.</dd>
+    <dt>LOTUS</dt><dd><span class="m" data-tex="E[g(X)] = \sum_x g(x)\,p_X(x)">E[g(X)] = \sum_x g(x)\,p_X(x)</span>: Y의 PMF를 몰라도 평균은 바로 구합니다 (5장).</dd>
+    <dt>이 절의 X</dt><dd>±0.5 V offset 6개의 합. X ∈ {−3, …, 3}, <span class="m" data-tex="p_X(x) = \binom{6}{x+3}/64">p_X(x) = \binom{6}{x+3}/64</span> = 1, 6, 15, 20, 15, 6, 1 (/64).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>함수를 고르면 위 막대 (X의 PMF)에서 아래 막대 (Y의 PMF)로 선이 그려집니다. 같은 y로 가는 선은 한 막대에 모입니다.</li>
+      <li>아래 막대를 누르면 그 y로 오는 x들이 초록으로 칠해지고, 확률을 더하는 식이 readout에 나옵니다.</li>
+      <li>Y = X²와 Y = |X|는 막대 높이가 같습니다 (같은 x 묶음). clip은 잘린 확률을 끝 값에 쌓습니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i1g"><span>함수</span>
+        <button type="button" data-v="sq" aria-pressed="true">Y = X²</button>
+        <button type="button" data-v="abs" aria-pressed="false">Y = |X|</button>
+        <button type="button" data-v="sign" aria-pressed="false">Y = sign(X)</button>
+        <button type="button" data-v="clip" aria-pressed="false">Y = clip(X, ±2)</button>
+      </div>
+    </div>
+    <canvas id="cv1" aria-label="X의 PMF 막대에서 Y = g(X)의 PMF 막대로 확률이 모이는 그림"></canvas>
+    <div class="read" id="r1" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="\Cg{p_Y(y)} = \sum_{x:\ g(x) = y} p_X(x), \qquad E[Y] = \sum_x g(x)\,p_X(x) \quad (\text{LOTUS})"></div>
+  <p class="say">쉽게 말하면: Y의 확률은 새로 생기는 것이 아니라 X의 확률을 y별로 다시 담은 것입니다. g가 서로 다른 x를 같은 y로 보내면 (X²에서 −1과 1) 그 확률이 합쳐지고, g가 일대일이면 막대가 자리만 옮깁니다. 평균만 필요하면 Y의 PMF를 만들 필요도 없이 g(x)에 <span class="m" data-tex="p_X">p_X</span>(x)를 곱해 더하면 됩니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li><span class="m" data-tex="Y = X^2">Y = X^2</span>: <span class="m" data-tex="P(Y = 0) = 20/64 = 0.3125">P(Y = 0) = 20/64 = 0.3125</span>, <span class="m" data-tex="P(Y = 1) = (15 + 15)/64 = 0.4688">P(Y = 1) = (15 + 15)/64 = 0.4688</span>, <span class="m" data-tex="P(Y = 4) = 12/64 = 0.1875">P(Y = 4) = 12/64 = 0.1875</span>, <span class="m" data-tex="P(Y = 9) = 2/64 = 0.03125">P(Y = 9) = 2/64 = 0.03125</span>. <span class="m" data-tex="E[Y] = 96/64 = 1.5">E[Y] = 96/64 = 1.5</span> = Var(X).</li>
+      <li>comparator <span class="m" data-tex="Y = \mathrm{sign}(X)">Y = \mathrm{sign}(X)</span>: <span class="m" data-tex="P(Y = 1) = P(Y = -1) = 22/64 = 0.3438">P(Y = 1) = P(Y = -1) = 22/64 = 0.3438</span>, <span class="m" data-tex="P(Y = 0) = 20/64 = 0.3125">P(Y = 0) = 20/64 = 0.3125</span>.</li>
+      <li>limiter clip(X, ±2): 잘린 값이 끝에 쌓여 <span class="m" data-tex="P(Y = 2) = (6 + 1)/64 = 7/64 = 0.1094">P(Y = 2) = (6 + 1)/64 = 7/64 = 0.1094</span>, <span class="m" data-tex="P(Y = -2)">P(Y = -2)</span>도 같습니다. <span class="m" data-tex="E[|X|] = 60/64 = 0.9375">E[|X|] = 60/64 = 0.9375</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 3.7</b> (Functions of random variables), <b>B&amp;H 4.5</b> (LOTUS), <b>MIT 6.041SC L5</b> (Discrete Random Variables).</p>
+  <p class="key"><b>기억할 한 줄.</b> 이산 Y = g(X): 같은 y로 가는 x의 확률을 모은다; 평균은 LOTUS로 바로.</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2 data-short="CDF 방법"><span class="no">2</span>CDF 방법: {Y ≤ y}를 x 축으로 되돌리기</h2>
+  <div class="ask"><p class="tag">질문</p><p>X가 연속이면 '같은 y로 가는 x를 모은다'를 어떻게 할까요? P(Y = y)는 0이니, 대신 무엇을 모아야 할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="F_Y(y) = P(g(X) \le y)">F_Y(y) = P(g(X) \le y)</span></dt><dd>Y의 CDF. {Y ≤ y}를 x 축의 집합 {x : g(x) ≤ y}로 되돌려 그 넓이를 잽니다.</dd>
+    <dt><span class="m" data-tex="g^{-1}">g^{-1}</span></dt><dd>inverse function: y에서 x로 거꾸로 가는 함수 (g가 monotone일 때).</dd>
+    <dt>monotone</dt><dd>늘 증가하거나 늘 감소하는 함수. 그러면 {g(X) ≤ y}가 반직선 하나가 됩니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>y slider를 움직이면 위 그림에서 빨간 선 아래에 있는 곡선 부분 (초록)과 그 x 집합 (x 축의 초록 막대)이 바뀝니다.</li>
+      <li>아래 그림은 X ~ N(0, 1)의 PDF에서 그 x 집합의 넓이 (초록)입니다. 그 넓이가 오른쪽 <span class="m" data-tex="F_Y">F_Y</span>(y) 곡선의 높이입니다.</li>
+      <li>1 − 2X를 고르면 감소 함수라 x 집합이 오른쪽 반직선이 되고, X²를 고르면 가운데 구간 [−√y, √y]가 됩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i2g"><span>Y =</span>
+        <button type="button" data-v="exp" aria-pressed="true">exp(X)</button>
+        <button type="button" data-v="lin" aria-pressed="false">1 − 2X</button>
+        <button type="button" data-v="sq" aria-pressed="false">X²</button>
+      </div>
+      <label>y <input type="range" id="i2y" min="0.05" max="6" step="0.05" value="2"><output id="o2y"></output></label>
+    </div>
+    <canvas id="cv2" aria-label="g의 곡선과 level y 아래의 x 집합, X의 PDF에서 그 넓이, 그리고 F_Y(y) 곡선"></canvas>
+    <div class="read tex" id="r2" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="CDF 방법 유도 띠: 반직선으로 되돌리기, 띠의 폭, 감소 함수">
+    <div class="dstep"><span class="dn">1</span><canvas id="d2a" aria-label="증가 함수의 level y 아래 부분과 x 축의 반직선"></canvas>
+      <p class="dt">g가 증가하면 'g(X) ≤ y'는 'X ≤ g⁻¹(y)'와 같습니다: y 아래의 곡선 부분이 x 축의 반직선 하나로 돌아갑니다.</p>
+      <div class="dm" data-tex="F_Y(y) = P\big(X \le g^{-1}(y)\big) = F_X\big(g^{-1}(y)\big)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d2b" aria-label="폭 dx인 띠가 폭 dy인 띠로 가는 그림"></canvas>
+      <p class="dt">y로 미분하면 chain rule로 <span class="m" data-tex="g^{-1}">g^{-1}</span>의 derivative가 붙습니다. 그림: 폭 dx인 띠가 폭 dy = g′(x) dx인 띠로 갑니다.</p>
+      <div class="dm" data-tex="f_Y(y) = f_X\big(g^{-1}(y)\big)\,\frac{d\,g^{-1}(y)}{dy} = \frac{f_X(x)}{g'(x)}\Big|_{x = g^{-1}(y)}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="감소 함수의 level y 아래 부분과 오른쪽 반직선"></canvas>
+      <p class="dt">g가 감소하면 부등호가 뒤집혀 <span class="m" data-tex="F_Y(y) = 1 - F_X(g^{-1}(y))">F_Y(y) = 1 - F_X(g^{-1}(y))</span>이고, 미분하면 음수 g′(x)가 나와 부호가 사라집니다. 둘을 합치면 |g′(x)|.</p>
+      <div class="dm" data-tex="\Cg{f_Y(y) = \frac{f_X(x)}{|g'(x)|}\Big|_{x = g^{-1}(y)}}"></div></div>
+  </div>
+  <p class="derive-cap">간단한 확인: g(x) = 2x + 1이면 g′ = 2라 <span class="m" data-tex="f_Y(y) = \tfrac12 f_X\big(\tfrac{y-1}{2}\big)">f_Y(y) = \tfrac12 f_X\big(\tfrac{y-1}{2}\big)</span>, 폭이 두 배가 된 만큼 높이가 반이 됩니다. 넓이 (확률)는 dx 띠에서 dy 띠로 그대로 옮겨 갑니다: <span class="m" data-tex="f_Y\,dy = f_X\,dx">f_Y\,dy = f_X\,dx</span>.</p>
+  <div class="eq" data-tex="F_Y(y) = P\big(X \in \{x : g(x) \le y\}\big), \qquad f_Y(y) = \frac{d}{dy}\,F_Y(y)"></div>
+  <p class="say">쉽게 말하면: 연속 RV에서는 점 하나의 확률이 0이라 'y로 가는 x'를 모을 수 없지만, 'y 이하로 가는 x'는 모을 수 있습니다. 그 x 집합의 넓이가 <span class="m" data-tex="F_Y">F_Y</span>(y)이고, 이것을 y로 미분하면 <span class="m" data-tex="f_Y">f_Y</span>(y)입니다. 이 방법은 g가 monotone이든 아니든 늘 통하는 기본기입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>random number 만들기: U ~ Uniform(0, 1), Y = −ln(U)/2. <span class="m" data-tex="F_Y(y) = P(U \ge e^{-2y}) = 1 - e^{-2y}">F_Y(y) = P(U \ge e^{-2y}) = 1 - e^{-2y}</span>: exponential (λ = 2). <span class="m" data-tex="F_Y(1) = 1 - e^{-2} = 0.8647">F_Y(1) = 1 - e^{-2} = 0.8647</span>.</li>
+      <li>X ~ N(0, 1), Y = 1 − 2X (감소): <span class="m" data-tex="F_Y(2) = P(X \ge -0.5) = \Phi(0.5) = 0.6915">F_Y(2) = P(X \ge -0.5) = \Phi(0.5) = 0.6915</span>.</li>
+      <li>X ~ N(0, 1), <span class="m" data-tex="Y = e^X">Y = e^X</span>: <span class="m" data-tex="F_Y(2) = \Phi(\ln 2) = \Phi(0.6931) = 0.7559">F_Y(2) = \Phi(\ln 2) = \Phi(0.6931) = 0.7559</span>. <span class="m" data-tex="Y = X^2">Y = X^2</span>: <span class="m" data-tex="F_Y(1) = 2\Phi(1) - 1 = 0.6827">F_Y(1) = 2\Phi(1) - 1 = 0.6827</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.1</b> (Change of variables), <b>B&amp;H 5.3</b> (Universality of the Uniform), <b>MIT 6.041SC L10–L11</b> (Derived Distributions).</p>
+  <p class="key"><b>기억할 한 줄.</b> CDF 방법: {g(X) ≤ y}를 x 집합으로 되돌려 넓이를 재고 y로 미분한다.</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2 data-short="Monotone 함수"><span class="no">3</span>Monotone 함수: density를 늘이고 줄이는 |g′(x)|</h2>
+  <div class="ask"><p class="tag">질문</p><p>amplifier가 포화하면 (soft limiter, y = tanh x) 출력은 ±1 근처에 몰립니다. 어디에 density가 쌓이고 어디서 엷어지는지 |g′(x)| 하나로 설명할 수 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="|g'(x)|">|g'(x)|</span></dt><dd>x 근처의 작은 구간이 y 쪽에서 몇 배로 늘어나는지 (stretch factor).</dd>
+    <dt>soft limiter</dt><dd><span class="m" data-tex="y = \tanh x">y = \tanh x</span>: 작은 신호는 거의 그대로, 큰 신호는 ±1 안으로 눌러 담는 amplifier model.</dd>
+    <dt>log-normal</dt><dd>X가 Gaussian일 때 <span class="m" data-tex="Y = e^X">Y = e^X</span> (dB에서 linear 단위로 바꾼 <span class="m" data-tex="10^{X/10}">10^{X/10}</span>도 같은 꼴)의 distribution.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 X ~ N(0, σ²)의 sample (아래 그림)이 곡선까지 올라간 뒤 왼쪽으로 가서 Y의 histogram (왼쪽 그림, 옆으로 누운 막대)에 쌓입니다.</li>
+      <li>tanh에서 σ를 1.2 이상으로 올려 보세요. 곡선이 평평한 곳 (|g′| 작음)으로 간 sample이 좁은 y 구간에 몰려 ±1 근처의 density가 솟습니다.</li>
+      <li>곡선 그림을 누르거나 끌면 <span class="m" data-tex="x_0">x₀</span>가 옮겨 갑니다. 초록 띠 dx는 y 쪽에서 |g′(<span class="m" data-tex="x_0">x₀</span>)|배 넓은 띠 dy가 되고, density는 그만큼 나뉩니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i3g"><span>g(x)</span>
+        <button type="button" data-v="tanh" aria-pressed="true">tanh x (soft limiter)</button>
+        <button type="button" data-v="exp" aria-pressed="false">exp x (log-normal)</button>
+        <button type="button" data-v="lin" aria-pressed="false">2x + 1 (linear)</button>
+      </div>
+      <label>σ <input type="range" id="i3s" min="0.2" max="1.6" step="0.05" value="1"><output id="o3s"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b3p">▶ 재생</button><button type="button" id="b3o">한 번 (2000개)</button><button type="button" id="b3r">처음으로</button></div>
+    <canvas id="cv3" aria-label="X의 sample이 곡선 g를 지나 Y의 histogram에 쌓이는 움직이는 그림, dx 띠와 dy 띠"></canvas>
+    <div class="read" id="r3" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_Y(y) = \frac{f_X(x)}{|g'(x)|}\Big|_{x = g^{-1}(y)}: \qquad \tanh:\ f_Y(y) = \frac{f_X(\operatorname{artanh} y)}{1 - y^2}, \qquad \exp:\ f_Y(y) = \frac{f_X(\ln y)}{y}"></div>
+  <p class="say">쉽게 말하면: 확률은 사라지지도 생기지도 않고 x의 띠에서 y의 띠로 옮겨 갑니다 (<span class="m" data-tex="f_Y\,dy = f_X\,dx">f_Y\,dy = f_X\,dx</span>). 그래서 g가 가파른 곳 (|g′| 큼)에서는 같은 확률이 넓게 퍼져 density가 낮아지고, g가 평평한 곳에서는 좁게 몰려 density가 높아집니다. 포화하는 amplifier의 출력이 ±1에 몰리는 것, dB로는 Gaussian인 fading이 linear 단위로는 오른쪽에 긴 꼬리를 갖는 것이 모두 이 그림입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>soft limiter, X ~ N(0, 1), Y = tanh X: <span class="m" data-tex="P(|Y| \gt 0.9) = P(|X| \gt \operatorname{artanh} 0.9) = 2Q(1.4722) = 0.1410">P(|Y| \gt 0.9) = P(|X| \gt \operatorname{artanh} 0.9) = 2Q(1.4722) = 0.1410</span>. <span class="m" data-tex="f_Y(0) = 0.3989">f_Y(0) = 0.3989</span>, <span class="m" data-tex="f_Y(0.9) = \varphi(1.4722)/0.19 = 0.1350/0.19 = 0.7104">f_Y(0.9) = \varphi(1.4722)/0.19 = 0.1350/0.19 = 0.7104</span>: 가장자리 쪽 density가 가운데보다 높습니다.</li>
+      <li>shadow fading: dB 값 <span class="m" data-tex="X \sim \mathcal N(0, 8^2)">X \sim \mathcal N(0, 8^2)</span>, linear gain <span class="m" data-tex="Y = 10^{X/10}">Y = 10^{X/10}</span>. median은 1이지만 <span class="m" data-tex="P(Y \lt 0.1) = \Phi(-1.25) = 0.1056">P(Y \lt 0.1) = \Phi(-1.25) = 0.1056</span>이고, 평균은 <span class="m" data-tex="E[Y] = 5.455">E[Y] = 5.455</span> (7절의 MGF로 계산)로 median보다 훨씬 큽니다: 오른쪽 꼬리가 깁니다.</li>
+      <li>tanh에서 <span class="m" data-tex="x_0">x₀</span> = 0.8: <span class="m" data-tex="g(0.8) = 0.664">g(0.8) = 0.664</span>, <span class="m" data-tex="g'(0.8) = 0.5591">g'(0.8) = 0.5591</span>이라 <span class="m" data-tex="f_Y(0.664) = \varphi(0.8)/0.5591 = 0.2897/0.5591 = 0.5182">f_Y(0.664) = \varphi(0.8)/0.5591 = 0.2897/0.5591 = 0.5182</span>. linear <span class="m" data-tex="Y = 2X + 1">Y = 2X + 1</span>이면 <span class="m" data-tex="f_Y(1) = \varphi(0)/2 = 0.1995">f_Y(1) = \varphi(0)/2 = 0.1995</span> (높이가 반).</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.1</b> (Change of variables), <b>MIT 6.041SC L11</b> (Derived Distributions).</p>
+  <p class="key"><b>기억할 한 줄.</b> monotone g: <span class="m" data-tex="f_Y = f_X/|g'|">f_Y = f_X/|g'|</span>. 가파른 곳은 엷어지고 평평한 곳은 쌓인다.</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2 data-short="제곱 detector"><span class="no">4</span>Monotone이 아닐 때: 제곱 detector Y = X²</h2>
+  <div class="ask"><p class="tag">질문</p><p>power detector는 입력 전압의 제곱을 냅니다: Y = X². X가 Gaussian noise일 때 Y의 PDF는 무엇이고, '+x와 −x가 같은 y로 간다'는 것은 식에서 어떻게 나타날까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt>square-law detector</dt><dd>출력이 입력의 제곱에 비례하는 detector (diode power detector 등).</dd>
+    <dt><span class="m" data-tex="\chi^2_1">\chi^2_1</span></dt><dd>chi-square, degree of freedom 1: standard normal을 제곱한 값의 distribution. 평균 1, variance 2.</dd>
+    <dt>branch</dt><dd>한 y로 가는 x가 여럿일 때 그 각각. 여기서는 +√y와 −√y 두 개.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'▶ 재생'을 누르면 X ~ N(m, σ²)의 sample을 제곱해 Y의 histogram (주황)을 쌓습니다. 파란 실선이 유도한 PDF입니다.</li>
+      <li>파란 점선 두 개는 두 branch (+√y 쪽과 −√y 쪽)의 기여이고, 실선은 그 합입니다. m = 0이면 둘이 같고, 신호 m을 올리면 +√y 쪽이 커집니다.</li>
+      <li><span class="m" data-tex="y_0">y₀</span> slider를 움직이면 왼쪽 포물선에서 ±√<span class="m" data-tex="y_0">y₀</span> 두 점이 하나의 <span class="m" data-tex="y_0">y₀</span>로 가는 모습과, 오른쪽에서 두 기여의 높이가 보입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <label>σ <input type="range" id="i4s" min="0.5" max="1.2" step="0.05" value="1"><output id="o4s"></output></label>
+      <label>신호 m <input type="range" id="i4m" min="0" max="1.5" step="0.05" value="0"><output id="o4m"></output></label>
+      <label><span class="m" data-tex="y_0">y₀</span> <input type="range" id="i4y" min="0.1" max="8" step="0.05" value="1"><output id="o4y"></output></label>
+    </div>
+    <div class="ctl"><button type="button" id="b4p">▶ 재생</button><button type="button" id="b4o">한 번 (5000개)</button><button type="button" id="b4r">처음으로</button></div>
+    <canvas id="cv4" aria-label="포물선 y = x²의 두 branch와, 제곱 detector 출력의 histogram 및 유도한 PDF"></canvas>
+    <div class="read" id="r4" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="제곱 detector 유도 띠: 가운데 구간, 두 branch, chi-square">
+    <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="포물선이 높이 y 아래에 있는 가운데 구간"></canvas>
+      <p class="dt">Y ≤ y는 포물선이 높이 y 아래에 있는 곳, 즉 가운데 구간 −√y ≤ X ≤ √y입니다.</p>
+      <div class="dm" data-tex="F_Y(y) = P(-\sqrt y \le X \le \sqrt y) = F_X(\sqrt y) - F_X(-\sqrt y)"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="두 끝 ±√y의 띠가 같은 y 띠로 가는 그림"></canvas>
+      <p class="dt">y로 미분하면 두 끝 ±√y에서 하나씩, 두 branch의 기여가 나옵니다 (<span class="m" data-tex="d\sqrt y/dy = 1/(2\sqrt y)">d\sqrt y/dy = 1/(2\sqrt y)</span>).</p>
+      <div class="dm" data-tex="f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y}"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="chi-square (degree of freedom 1)의 PDF"></canvas>
+      <p class="dt">X ~ N(0, 1)이면 두 기여가 같아 <span class="m" data-tex="f_Y(y) = e^{-y/2}/\sqrt{2\pi y}">f_Y(y) = e^{-y/2}/\sqrt{2\pi y}</span>: chi-square (degree of freedom 1). y → 0에서 한없이 높아지고 오른쪽 꼬리가 깁니다.</p>
+      <div class="dm" data-tex="\Cb{f_Y(y) = \frac{e^{-y/2}}{\sqrt{2\pi y}}} \ \ (y \gt 0), \qquad Y \sim \chi^2_1"></div></div>
+  </div>
+  <p class="derive-cap">y = 1에서 두 branch는 φ(1)/2 = 0.1210씩 기여해 <span class="m" data-tex="f_Y(1) = 0.2420">f_Y(1) = 0.2420</span>입니다. X ~ N(0, σ²)이면 <span class="m" data-tex="Y/\sigma^2 \sim \chi^2_1">Y/\sigma^2 \sim \chi^2_1</span>이라 <span class="m" data-tex="E[Y] = \sigma^2">E[Y] = \sigma^2</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 2\sigma^4">\mathrm{Var}(Y) = 2\sigma^4</span> (6절의 <span class="m" data-tex="E[X^4] = 3\sigma^4">E[X^4] = 3\sigma^4</span>에서).</p>
+  <div class="eq" data-tex="f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y}, \qquad X \sim \mathcal N(m, \sigma^2):\ \ E[Y] = m^2 + \sigma^2,\ \ \mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4"></div>
+  <p class="say">쉽게 말하면: 제곱은 부호를 지우므로 +x와 −x가 같은 출력이 되고, 그래서 PDF에 두 항이 더해집니다. 0 근처에서는 넓은 입력 구간이 아주 좁은 출력 구간으로 눌려 들어가 (g′ = 2x → 0) density가 솟습니다. noise만 있으면 출력은 chi-square이고, 신호 m이 더해지면 distribution이 오른쪽으로 밀려 detection threshold를 넘을 확률이 커집니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>X ~ N(0, 1): <span class="m" data-tex="P(Y \gt 1) = 2Q(1) = 0.3173">P(Y \gt 1) = 2Q(1) = 0.3173</span>, <span class="m" data-tex="P(Y \gt 4) = 2Q(2) = 0.0455">P(Y \gt 4) = 2Q(2) = 0.0455</span>, <span class="m" data-tex="E[Y] = 1">E[Y] = 1</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 2">\mathrm{Var}(Y) = 2</span>.</li>
+      <li>noise만 있을 때의 false alarm: threshold가 <span class="m" data-tex="3\sigma^2">3\sigma^2</span>이면 <span class="m" data-tex="P(Y \gt 3\sigma^2) = 2Q(\sqrt 3) = 0.0833">P(Y \gt 3\sigma^2) = 2Q(\sqrt 3) = 0.0833</span>, <span class="m" data-tex="9\sigma^2">9\sigma^2</span>이면 <span class="m" data-tex="2Q(3) = 0.0027">2Q(3) = 0.0027</span>.</li>
+      <li>신호 + noise (m = 2, σ = 1), threshold 4: <span class="m" data-tex="P(Y \gt 4) = Q(0) + \Phi(-4) = 0.5000">P(Y \gt 4) = Q(0) + \Phi(-4) = 0.5000</span> (noise만이면 0.0455). <span class="m" data-tex="E[Y] = m^2 + \sigma^2 = 5">E[Y] = m^2 + \sigma^2 = 5</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 18">\mathrm{Var}(Y) = 18</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 8.1</b> (Change of variables), <b>B&amp;H 10.4</b> (Chi-Square and Student-t), <b>MIT 6.041SC L11</b> (Derived Distributions).</p>
+  <p class="key"><b>기억할 한 줄.</b> Y = X²: <span class="m" data-tex="f_Y = [f_X(\sqrt y) + f_X(-\sqrt y)]/(2\sqrt y)">f_Y = [f_X(\sqrt y) + f_X(-\sqrt y)]/(2\sqrt y)</span>, Gaussian noise이면 chi-square.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2 data-short="Linear transformation"><span class="no">5</span>Linear transformation: Gaussian은 Gaussian으로</h2>
+  <div class="ask"><p class="tag">질문</p><p>gain a와 offset b를 가진 amplifier (Y = aX + b)를 지나면 distribution의 모양은 어떻게 될까요? Gaussian noise는 amplifier를 지나도 Gaussian일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="Y = aX + b">Y = aX + b</span></dt><dd>linear transformation (정확히는 affine): 늘이기 a, 옮기기 b. a &lt; 0이면 좌우도 뒤집힙니다.</dd>
+    <dt>quantile</dt><dd><span class="m" data-tex="F_X(x_q) = q">F_X(x_q) = q</span>인 점. linear transformation은 quantile을 quantile로 보냅니다 (a &lt; 0이면 순서가 뒤집힘).</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>위 그림이 X, 아래 그림 (거꾸로 매달린 곡선)이 Y = aX + b입니다. 가운데 선들은 X의 quantile 7개가 Y의 어디로 가는지 보여 줍니다.</li>
+      <li>a를 키우면 아래 곡선이 a배 넓어지고 1/a배 낮아집니다. a를 음수로 하면 선이 서로 엇갈려 좌우가 뒤집힙니다.</li>
+      <li>입력을 uniform, exponential로 바꿔 보세요. 모양은 그대로이고 자리와 폭만 바뀝니다. Gaussian이 Gaussian으로 가는 것도 같은 이유입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i5d"><span>입력 X</span>
+        <button type="button" data-v="norm" aria-pressed="true">Gaussian</button>
+        <button type="button" data-v="unif" aria-pressed="false">uniform</button>
+        <button type="button" data-v="expo" aria-pressed="false">exponential</button>
+      </div>
+      <label>a <input type="range" id="i5a" min="-3" max="3" step="0.25" value="2"><output id="o5a"></output></label>
+      <label>b <input type="range" id="i5b" min="-4" max="4" step="0.5" value="1"><output id="o5b"></output></label>
+    </div>
+    <canvas id="cv5" aria-label="X의 PDF와 Y = aX + b의 PDF, 그리고 quantile이 옮겨 가는 선"></canvas>
+    <div class="read" id="r5" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="f_Y(y) = \frac{1}{|a|}\, f_X\Big(\frac{y-b}{a}\Big), \qquad X \sim \mathcal N(\mu, \sigma^2) \ \Rightarrow\ aX + b \sim \mathcal N\big(\Cv{a\mu + b},\ a^2\sigma^2\big)"></div>
+  <p class="say">쉽게 말하면: linear transformation은 축의 눈금을 바꾸는 것과 같습니다. 모든 점이 같은 비율 |a|로 늘어나므로 모양은 그대로이고, 위치는 aμ + b로, 폭은 |a|σ로 바뀝니다. 그래서 Gaussian noise는 amplifier, °C → °F 같은 단위 바꾸기, ADC의 눈금 맞추기를 지나도 Gaussian이고, simulation에서는 standard normal Z로 <span class="m" data-tex="X = \mu + \sigma Z">X = \mu + \sigma Z</span>를 만들어 씁니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>°C → °F: <span class="m" data-tex="F = 1.8C + 32">F = 1.8C + 32</span>, <span class="m" data-tex="C \sim \mathcal N(25, 0.5^2)">C \sim \mathcal N(25, 0.5^2)</span> → <span class="m" data-tex="F \sim \mathcal N(77, 0.9^2)">F \sim \mathcal N(77, 0.9^2)</span>. <span class="m" data-tex="P(F \gt 78.8) = Q(2) = 0.0228">P(F \gt 78.8) = Q(2) = 0.0228</span>.</li>
+      <li>noise <span class="m" data-tex="X \sim \mathcal N(0, (2\ \mu\text{V})^2)">X \sim \mathcal N(0, (2\ \mu\text{V})^2)</span>가 gain 100 (40 dB), offset 1 mV의 amplifier를 지나면 <span class="m" data-tex="Y \sim \mathcal N(1\ \text{mV}, (0.2\ \text{mV})^2)">Y \sim \mathcal N(1\ \text{mV}, (0.2\ \text{mV})^2)</span>. <span class="m" data-tex="P(|Y - 1\ \text{mV}| \gt 0.5\ \text{mV}) = 2Q(2.5) = 0.0124">P(|Y - 1\ \text{mV}| \gt 0.5\ \text{mV}) = 2Q(2.5) = 0.0124</span>.</li>
+      <li>a &lt; 0: <span class="m" data-tex="X \sim \mathcal N(2, 9)">X \sim \mathcal N(2, 9)</span>, <span class="m" data-tex="Y = -2X + 1 \sim \mathcal N(-3, 36)">Y = -2X + 1 \sim \mathcal N(-3, 36)</span>. <span class="m" data-tex="P(Y \gt 0) = Q(3/6) = Q(0.5) = 0.3085">P(Y \gt 0) = Q(3/6) = Q(0.5) = 0.3085</span>.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 5.4</b> (Normal: location and scale), <b>B&amp;H 8.1</b> (Change of variables), <b>MIT 6.041SC L10</b> (Derived Distributions).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="aX + b">aX + b</span>: 모양 그대로, 평균 aμ + b, 폭 |a|σ; Gaussian은 Gaussian으로.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2 data-short="Moment"><span class="no">6</span>Moment: E[X], E[X²], E[X³], E[X⁴]를 넓이로</h2>
+  <div class="ask"><p class="tag">질문</p><p>평균과 variance만으로는 모양을 다 말하지 못합니다. E[X²], E[X³], E[X⁴]는 그림에서 무엇이고, 공학에서는 어디에 쓰일까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="E[X^k]">E[X^k]</span> (moment)</dt><dd>k번째 moment = <span class="m" data-tex="\int x^k f_X(x)\,dx">\int x^k f_X(x)\,dx</span> = 곡선 <span class="m" data-tex="x^k f_X(x)">x^k f_X(x)</span> 아래의 넓이.</dd>
+    <dt>central moment</dt><dd><span class="m" data-tex="E[(X-\mu)^k]">E[(X-\mu)^k]</span>: 평균에서 잰 moment. k = 2가 variance.</dd>
+    <dt>skewness, kurtosis</dt><dd><span class="m" data-tex="E[(X-\mu)^3]/\sigma^3">E[(X-\mu)^3]/\sigma^3</span> (한쪽으로 치우친 정도), <span class="m" data-tex="E[(X-\mu)^4]/\sigma^4">E[(X-\mu)^4]/\sigma^4</span> (꼬리의 무게). Gaussian은 0과 3.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>k를 1에서 4까지 바꾸면 곡선 <span class="m" data-tex="x^k f_X(x)">x^k f_X(x)</span>가 그려지고, 그 넓이 (초록은 + 쪽, 빨강은 − 쪽)가 <span class="m" data-tex="E[X^k]">E[X^k]</span>입니다.</li>
+      <li>N(0, 1)에서 k = 1, 3은 왼쪽과 오른쪽이 서로 지워져 0입니다. k = 4에서는 꼬리 쪽이 크게 들어가 3이 됩니다.</li>
+      <li>'평균에서'를 누르면 <span class="m" data-tex="(x-\mu)^k">(x-\mu)^k</span>로 바뀝니다. exponential에서 k = 3의 넓이가 양수 (오른쪽으로 치우침, skewness 2)인 것을 보세요.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i6d"><span>distribution</span>
+        <button type="button" data-v="n0" aria-pressed="true">N(0, 1)</button>
+        <button type="button" data-v="n1" aria-pressed="false">N(1, 1)</button>
+        <button type="button" data-v="unif" aria-pressed="false">Uniform(0, 1)</button>
+        <button type="button" data-v="expo" aria-pressed="false">Exp(1)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="seg" id="i6c"><span>기준</span>
+        <button type="button" data-v="raw" aria-pressed="true">0에서</button>
+        <button type="button" data-v="cen" aria-pressed="false">평균에서</button>
+      </div>
+      <label>k <input type="range" id="i6k" min="1" max="4" step="1" value="2"><output id="o6k"></output></label>
+    </div>
+    <canvas id="cv6" aria-label="곡선 x^k f(x)와 그 넓이 (양수 초록, 음수 빨강) = k번째 moment"></canvas>
+    <div class="read" id="r6" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="E[X^k] = \int_{-\infty}^{\infty} x^k f_X(x)\,dx, \qquad \mathrm{Var}(X) = E[X^2] - (E[X])^2, \qquad E[X^2] = \underbrace{\mu^2}_{\text{DC}} + \underbrace{\sigma^2}_{\text{noise}}"></div>
+  <p class="say">쉽게 말하면: moment는 'x^k로 무게를 단 평균'입니다. k가 클수록 멀리 있는 값에 무게가 크게 실려, E[X⁴]는 꼬리를 아주 민감하게 잽니다. 회로에서는 E[X²]가 평균 power (1 Ω에서)이고, DC 부분 μ²과 noise power σ²로 나뉩니다. power를 측정한 값 X²의 흔들림 Var(X²)에는 E[X⁴]가 필요합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>DC 1 V + noise N(0, 0.5²) V: <span class="m" data-tex="E[X^2] = 1 + 0.25 = 1.25">E[X^2] = 1 + 0.25 = 1.25</span> V², 즉 1 Ω에서 평균 power 1.25 W (DC 1 W + noise 0.25 W).</li>
+      <li>Gaussian N(0, σ²): <span class="m" data-tex="E[X^4] = 3\sigma^4">E[X^4] = 3\sigma^4</span>이므로 power를 한 번 잰 값 X²의 variance는 <span class="m" data-tex="3\sigma^4 - \sigma^4 = 2\sigma^4">3\sigma^4 - \sigma^4 = 2\sigma^4</span>, standard deviation은 <span class="m" data-tex="\sqrt2\,\sigma^2">\sqrt2\,\sigma^2</span>: 측정값 하나가 평균 power만큼이나 흔들립니다.</li>
+      <li>moment 표: N(1, 1)은 1, 2, 4, 10; Uniform(0, 1)은 1/2, 1/3, 1/4, 1/5; Exp(1)은 k! = 1, 2, 6, 24. skewness와 kurtosis는 Gaussian 0, 3; uniform 0, 1.8; exponential 2, 9.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.1–6.3</b> (Summaries of a distribution, Interpreting moments, Sample moments), <b>B&amp;H 4.6</b> (Variance).</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[X^k]">E[X^k]</span> = <span class="m" data-tex="x^k f_X">x^k f_X</span> 아래 넓이; E[X²] = DC² + noise power, E[X⁴]는 꼬리와 power 측정의 흔들림.</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2 data-short="MGF"><span class="no">7</span>MGF: 모든 moment를 담은 함수와 t = 0에서의 기울기</h2>
+  <div class="ask"><p class="tag">질문</p><p>moment를 하나씩 integral로 구하지 않고 함수 하나에 모두 담아 둘 수 있을까요? 그 함수의 t = 0에서의 기울기는 무엇을 말할까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="M_X(t) = E[e^{tX}]">M_X(t) = E[e^{tX}]</span></dt><dd>moment generating function (MGF). t마다 숫자 하나 = <span class="m" data-tex="e^{tx} f_X(x)">e^{tx} f_X(x)</span> 아래의 넓이.</dd>
+    <dt><span class="m" data-tex="M^{(k)}(0)">M^{(k)}(0)</span></dt><dd>t = 0에서의 k번째 derivative = <span class="m" data-tex="E[X^k]">E[X^k]</span>.</dd>
+    <dt>존재 범위</dt><dd><span class="m" data-tex="E[e^{tX}]">E[e^{tX}]</span>가 유한한 t의 범위. Exp(λ)은 t &lt; λ.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>t slider를 움직이면 왼쪽의 <span class="m" data-tex="e^{tx} f_X(x)">e^{tx} f_X(x)</span> (초록)가 바뀝니다. t &gt; 0이면 오른쪽 값에, t &lt; 0이면 왼쪽 값에 무게가 실립니다. 그 넓이가 오른쪽 M(t) 곡선 위의 점입니다.</li>
+      <li>보라 직선은 t = 0에서의 tangent line입니다. 그 기울기가 평균: M′(0) = E[X].</li>
+      <li>보라 점선 (포물선)은 1 + E[X]t + E[X²]t²/2입니다. t = 0 근처에서 M(t)에 붙어 있습니다: 휘는 정도가 E[X²].</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i7d"><span>X</span>
+        <button type="button" data-v="bern" aria-pressed="false">Bernoulli(0.3)</button>
+        <button type="button" data-v="expo" aria-pressed="true">Exp(2)</button>
+        <button type="button" data-v="norm" aria-pressed="false">N(1, 0.5²)</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson(1)</button>
+      </div>
+      <label>t <input type="range" id="i7t" min="-1" max="1" step="0.01" value="0.5"><output id="o7t"></output></label>
+    </div>
+    <canvas id="cv7" aria-label="e^(tx) f(x)의 넓이가 M(t)인 그림과, M(t) 곡선의 t = 0 tangent line과 포물선"></canvas>
+    <div class="read" id="r7" aria-live="polite"></div>
+  </div>
+  <div class="derive" aria-label="MGF 유도 띠: power series, expected value, t = 0에서의 derivative">
+    <div class="dstep"><span class="dn">1</span><canvas id="d7a" aria-label="e^u와 처음 몇 항의 power series"></canvas>
+      <p class="dt">exponential 함수를 power series로 펼칩니다 (그림: <span class="m" data-tex="e^u">e^u</span>와 처음 몇 항).</p>
+      <div class="dm" data-tex="e^{tX} = 1 + tX + \frac{t^2X^2}{2!} + \frac{t^3X^3}{3!} + \cdots"></div></div>
+    <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="Exp(2)의 M(t)와 처음 세 항"></canvas>
+      <p class="dt">expected value를 취하면 (linearity) 항마다 moment가 붙습니다. 그림: Exp(2)의 M(t)와 처음 세 항.</p>
+      <div class="dm" data-tex="M(t) = 1 + t\,\Cv{E[X]} + \frac{t^2}{2!}E[X^2] + \frac{t^3}{3!}E[X^3] + \cdots"></div></div>
+    <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="t = 0에서 M(t)의 tangent line과 기울기 E[X]"></canvas>
+      <p class="dt">k번 미분하고 t = 0을 넣으면 <span class="m" data-tex="t^k">t^k</span> 항만 남습니다. 그림: t = 0의 기울기 = E[X] = 0.5.</p>
+      <div class="dm" data-tex="M^{(k)}(0) = E[X^k], \qquad M'(0) = \Cv{E[X]},\ \ M''(0) = E[X^2]"></div></div>
+  </div>
+  <p class="derive-cap">Exp(2)이면 <span class="m" data-tex="M(t) = 2/(2-t)">M(t) = 2/(2-t)</span>이고 처음 세 항은 <span class="m" data-tex="1 + 0.5t + 0.25t^2">1 + 0.5t + 0.25t^2</span>입니다: t = 0.5에서 1.3333 대 1.3125. MGF는 0 주위의 어떤 구간에서라도 존재해야 쓸 수 있습니다.</p>
+  <div class="eq" data-tex="M_X(t) = E[e^{tX}] = \int e^{tx} f_X(x)\,dx, \qquad M_X(0) = 1, \qquad E[X^k] = M_X^{(k)}(0), \qquad \mathrm{Var}(X) = M''(0) - M'(0)^2"></div>
+  <p class="say">쉽게 말하면: MGF는 모든 moment를 한 함수에 접어 넣은 것입니다. t = 0에서의 높이는 늘 1, 기울기는 평균, 휘는 정도는 E[X²]입니다. 또 MGF가 0 주위에서 같으면 distribution도 같으므로, MGF를 보고 distribution의 이름을 알아낼 수 있습니다. 이것이 다음 절에서 합의 distribution을 찾는 열쇠입니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>Exp(λ): <span class="m" data-tex="M(t) = \lambda/(\lambda - t)">M(t) = \lambda/(\lambda - t)</span> (t &lt; λ). <span class="m" data-tex="M'(0) = 1/\lambda">M'(0) = 1/\lambda</span>, <span class="m" data-tex="M''(0) = 2/\lambda^2">M''(0) = 2/\lambda^2</span>, Var = <span class="m" data-tex="1/\lambda^2">1/\lambda^2</span>. λ = 2이면 0.5, 0.5, 0.25.</li>
+      <li>Gaussian: <span class="m" data-tex="M(t) = e^{\mu t + \sigma^2 t^2/2}">M(t) = e^{\mu t + \sigma^2 t^2/2}</span>. <span class="m" data-tex="M'(0) = \mu">M'(0) = \mu</span>, <span class="m" data-tex="M''(0) = \mu^2 + \sigma^2">M''(0) = \mu^2 + \sigma^2</span>; N(1, 0.5²)이면 1과 1.25. 3절의 shadow fading 평균은 <span class="m" data-tex="E[10^{X/10}] = M_X(\ln 10/10) = 5.455">E[10^{X/10}] = M_X(\ln 10/10) = 5.455</span> (σ = 8 dB).</li>
+      <li>Bernoulli(p): <span class="m" data-tex="M(t) = 1 - p + pe^t">M(t) = 1 - p + pe^t</span>이고 <span class="m" data-tex="X^k = X">X^k = X</span>라 모든 moment가 p입니다. p = 0.3이면 E[X] = E[X²] = 0.3, Var = 0.21.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.4–6.5</b> (Moment generating functions, Generating moments with MGFs).</p>
+  <p class="key"><b>기억할 한 줄.</b> MGF <span class="m" data-tex="M(t) = E[e^{tX}]">M(t) = E[e^{tX}]</span>: M(0) = 1, 기울기 M′(0) = E[X], <span class="m" data-tex="M^{(k)}(0) = E[X^k]">M^{(k)}(0) = E[X^k]</span>.</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2 data-short="합의 MGF"><span class="no">8</span>Independent 합의 MGF = 곱</h2>
+  <div class="ask"><p class="tag">질문</p><p>packet 하나의 bit 오류 수는 bit마다의 오류 (Bernoulli)의 합이고, 두 source에서 오는 packet 수는 두 Poisson의 합입니다. 합의 distribution을 convolution 없이 바로 알 수 있을까요?</p></div>
+  <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
+    <dt><span class="m" data-tex="M_{X+Y}(t) = M_X(t)\,M_Y(t)">M_{X+Y}(t) = M_X(t)\,M_Y(t)</span></dt><dd>X, Y가 independent이면 합의 MGF는 두 MGF의 곱.</dd>
+    <dt>convolution</dt><dd>합의 PMF·PDF를 직접 구하는 계산 (13장). MGF로는 곱 한 번이면 됩니다.</dd>
+  </dl></div>
+  <div class="stage">
+    <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
+      <li>'Bernoulli n개'에서 n과 p를 고르면 왼쪽에 MGF가 그려집니다: 점선은 bit 하나의 <span class="m" data-tex="1 - p + pe^t">1 - p + pe^t</span>, 실선은 그 n제곱, 보라 점은 Bin(n, p)의 MGF.</li>
+      <li>'▶ 재생'을 누르면 실제로 합을 만들어 PMF를 쌓습니다 (주황). 파란 막대기는 MGF로 알아낸 distribution의 PMF입니다.</li>
+      <li>'Poisson + Poisson'에서 <span class="m" data-tex="\lambda_1">λ₁</span>, <span class="m" data-tex="\lambda_2">λ₂</span>를 바꿔 보세요. 두 MGF의 곱이 <span class="m" data-tex="e^{(\lambda_1 + \lambda_2)(e^t - 1)}">e^{(\lambda_1 + \lambda_2)(e^t - 1)}</span>이라 합은 Poisson(<span class="m" data-tex="\lambda_1">λ₁</span> + <span class="m" data-tex="\lambda_2">λ₂</span>)입니다.</li>
+    </ol></div>
+    <div class="ctl">
+      <div class="seg" id="i8m"><span>합</span>
+        <button type="button" data-v="bern" aria-pressed="true">Bernoulli n개</button>
+        <button type="button" data-v="pois" aria-pressed="false">Poisson + Poisson</button>
+      </div>
+      <label><span id="l8a">n</span> <input type="range" id="i8a" min="1" max="30" step="1" value="8"><output id="o8a"></output></label>
+      <label><span id="l8b">p</span> <input type="range" id="i8b" min="0.02" max="0.5" step="0.01" value="0.1"><output id="o8b"></output></label>
+      <button type="button" id="b8p">▶ 재생</button><button type="button" id="b8r">처음으로</button>
+    </div>
+    <canvas id="cv8" aria-label="하나의 MGF와 그 곱, 그리고 합의 PMF (simulation과 이론)"></canvas>
+    <div class="read" id="r8" aria-live="polite"></div>
+  </div>
+  <div class="eq" data-tex="M_{X+Y}(t) = E\big[e^{tX}e^{tY}\big] = E[e^{tX}]\,E[e^{tY}] = M_X(t)\,M_Y(t) \quad (X, Y \text{ independent})"></div>
+  <div class="eq" data-tex="\big(1 - p + pe^t\big)^n = M_{\mathrm{Bin}(n,p)}(t), \qquad e^{\lambda_1(e^t-1)}\,e^{\lambda_2(e^t-1)} = e^{(\lambda_1+\lambda_2)(e^t-1)} = M_{\mathrm{Pois}(\lambda_1+\lambda_2)}(t)"></div>
+  <p class="say">쉽게 말하면: independent한 RV를 더하면 MGF는 곱해집니다. <span class="m" data-tex="e^{t(X+Y)}">e^{t(X+Y)}</span>가 <span class="m" data-tex="e^{tX}e^{tY}">e^{tX}e^{tY}</span>로 갈라지고, independence 덕분에 곱의 평균이 평균의 곱이 되기 때문입니다. 곱한 결과가 아는 MGF이면 (binomial, Poisson, Gaussian) 합의 distribution 이름이 바로 나옵니다. 13장의 central limit theorem도 이 곱의 모양을 보고 증명합니다.</p>
+  <div class="ex"><p class="tag">계산 예제</p>
+    <ol>
+      <li>8 bit packet, bit 오류 확률 0.1: <span class="m" data-tex="(0.9 + 0.1e^t)^8">(0.9 + 0.1e^t)^8</span> → Bin(8, 0.1). <span class="m" data-tex="E[S] = M'(0) = 0.8">E[S] = M'(0) = 0.8</span>, <span class="m" data-tex="P(S = 0) = 0.9^8 = 0.4305">P(S = 0) = 0.9^8 = 0.4305</span>, <span class="m" data-tex="P(S \le 1) = 0.8131">P(S \le 1) = 0.8131</span>.</li>
+      <li>두 source가 1 ms마다 Poisson(2)개와 Poisson(3)개의 packet을 보내면 합은 Poisson(5): <span class="m" data-tex="P(N = 0) = e^{-5} = 0.00674">P(N = 0) = e^{-5} = 0.00674</span>, <span class="m" data-tex="P(N \le 2) = 0.1247">P(N \le 2) = 0.1247</span>.</li>
+      <li>independent한 Gaussian noise 3 μV rms와 4 μV rms: MGF 곱이 <span class="m" data-tex="e^{(9 + 16)t^2/2}">e^{(9 + 16)t^2/2}</span> (μV 단위)라 합은 rms 5 μV의 Gaussian.</li>
+    </ol></div>
+  <p class="ref">더 읽기: <b>B&amp;H 6.6</b> (Sums of independent rvs via MGFs), <b>B&amp;H 4.8</b> (Connections between Poisson and Binomial), <b>MIT 6.041SC L11</b> (Derived Distributions; Convolution).</p>
+  <p class="key"><b>기억할 한 줄.</b> independent 합의 MGF = MGF의 곱 → Bernoulli n개 = binomial, Poisson + Poisson = Poisson.</p>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
+  <div class="prob"><p class="q"><b>P1.</b> X가 {−2, −1, 0, 1, 2}에서 같은 확률일 때 Y = X²의 PMF와 E[Y]는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Y = 0 ← {0}: 1/5; Y = 1 ← {−1, 1}: 2/5; Y = 4 ← {−2, 2}: 2/5.</li>
+      <li><span class="m" data-tex="E[Y] = 0 \cdot \tfrac15 + 1 \cdot \tfrac25 + 4 \cdot \tfrac25 = 2">E[Y] = 0 \cdot \tfrac15 + 1 \cdot \tfrac25 + 4 \cdot \tfrac25 = 2</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P2.</b> X ~ Uniform(0, 1), Y = X²의 CDF와 PDF, 그리고 P(Y ≤ 0.25)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="F_Y(y) = P(X \le \sqrt y) = \sqrt y">F_Y(y) = P(X \le \sqrt y) = \sqrt y</span> (0 ≤ y ≤ 1).</li>
+      <li><span class="m" data-tex="f_Y(y) = 1/(2\sqrt y)">f_Y(y) = 1/(2\sqrt y)</span>, <span class="m" data-tex="P(Y \le 0.25) = \sqrt{0.25} = 0.5">P(Y \le 0.25) = \sqrt{0.25} = 0.5</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="f_Y(y) = f_X(\sqrt y) = 1">f_Y(y) = f_X(\sqrt y) = 1</span>로 쓰는 것: |dx/dy| = 1/(2√y)를 빠뜨렸습니다.</p></details></div>
+  <div class="prob"><p class="q"><b>P3.</b> X ~ Exp(1)일 때 Y = √X의 PDF와 P(Y &gt; 1)은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="F_Y(y) = P(X \le y^2) = 1 - e^{-y^2}">F_Y(y) = P(X \le y^2) = 1 - e^{-y^2}</span> (y ≥ 0).</li>
+      <li><span class="m" data-tex="f_Y(y) = 2y\,e^{-y^2}">f_Y(y) = 2y\,e^{-y^2}</span> (Rayleigh 모양), <span class="m" data-tex="P(Y \gt 1) = e^{-1} = 0.3679">P(Y \gt 1) = e^{-1} = 0.3679</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P4.</b> X ~ N(2, 9)를 standard normal로 만드는 Y = aX + b (a &gt; 0)의 a와 b는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="aX + b \sim \mathcal N(2a + b, 9a^2)">aX + b \sim \mathcal N(2a + b, 9a^2)</span>.</li>
+      <li>9a² = 1 → a = 1/3; 2a + b = 0 → b = −2/3. 즉 Y = (X − 2)/3 (8장의 표준화).</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P5.</b> X ~ N(0, 4) (σ = 2)를 제곱 detector에 넣습니다. P(Y &gt; 16), E[Y], Var(Y)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="P(X^2 \gt 16) = P(|X| \gt 4) = 2Q(4/2) = 2Q(2) = 0.0455">P(X^2 \gt 16) = P(|X| \gt 4) = 2Q(4/2) = 2Q(2) = 0.0455</span>.</li>
+      <li><span class="m" data-tex="E[Y] = \sigma^2 = 4">E[Y] = \sigma^2 = 4</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 2\sigma^4 = 32">\mathrm{Var}(Y) = 2\sigma^4 = 32</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P6.</b> MGF가 <span class="m" data-tex="M(t) = (0.6 + 0.4e^t)^5">M(t) = (0.6 + 0.4e^t)^5</span>인 RV의 distribution, 평균, variance는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Bernoulli(0.4) MGF의 5제곱이므로 Bin(5, 0.4) (8절).</li>
+      <li>평균 <span class="m" data-tex="M'(0) = 5 \times 0.4 = 2">M'(0) = 5 \times 0.4 = 2</span>, variance <span class="m" data-tex="5 \times 0.4 \times 0.6 = 1.2">5 \times 0.4 \times 0.6 = 1.2</span>.</li>
+    </ol></details></div>
+  <div class="prob"><p class="q"><b>P7.</b> Poisson(λ)의 MGF <span class="m" data-tex="e^{\lambda(e^t - 1)}">e^{\lambda(e^t - 1)}</span>에서 평균과 variance를 구하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="M'(t) = \lambda e^t M(t)">M'(t) = \lambda e^t M(t)</span> → <span class="m" data-tex="M'(0) = \lambda">M'(0) = \lambda</span>.</li>
+      <li><span class="m" data-tex="M''(t) = (\lambda e^t + \lambda^2 e^{2t}) M(t)">M''(t) = (\lambda e^t + \lambda^2 e^{2t}) M(t)</span> → <span class="m" data-tex="M''(0) = \lambda + \lambda^2">M''(0) = \lambda + \lambda^2</span>, Var = <span class="m" data-tex="M''(0) - M'(0)^2 = \lambda">M''(0) - M'(0)^2 = \lambda</span>.</li>
+    </ol></details></div>
+</section>
+
+<!-- 10 -->
+<section id="sx">
+  <h2 data-short="시험 대비 문제"><span class="no">10</span>시험 대비 문제</h2>
+  <p class="note">실제 시험과 같은 형식으로 풀어 보세요. 시간은 대략의 목표입니다. Φ와 Q 값은 표나 계산기로 찾는다고 가정합니다.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 이산 RV의 함수</span><span class="chip lvl">★</span><span class="chip">약 5분</span></p>
+    <p class="q"><b>E1.</b> X = K − 2, K ~ Bin(4, 1/2) (X ∈ {−2, …, 2})입니다. Y = |X|의 PMF와 E[Y]는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="p_X">p_X</span> = 1/16, 4/16, 6/16, 4/16, 1/16 (x = −2, …, 2).</li>
+      <li>P(Y = 0) = 6/16 = 3/8, P(Y = 1) = 8/16 = 1/2, P(Y = 2) = 2/16 = 1/8.</li>
+      <li>E[Y] = 1 · 1/2 + 2 · 1/8 = 3/4.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: dB와 log-normal</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
+    <p class="q"><b>E2.</b> 받은 power의 dB 값이 <span class="m" data-tex="X \sim \mathcal N(0, 4^2)">X \sim \mathcal N(0, 4^2)</span> (shadow fading)입니다. linear gain <span class="m" data-tex="Y = 10^{X/10}">Y = 10^{X/10}</span>이 2를 넘을 확률과 0.5보다 작을 확률은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Y &gt; 2 ⇔ X &gt; 10 lo<span class="m" data-tex="g_{10}">g₁₀</span> 2 = 3.0103 dB (증가 함수라 부등호 방향 그대로).</li>
+      <li><span class="m" data-tex="P = Q(3.0103/4) = Q(0.7526) = 0.2259">P = Q(3.0103/4) = Q(0.7526) = 0.2259</span>.</li>
+      <li>Y &lt; 0.5 ⇔ X &lt; −3.0103 dB: 대칭으로 같은 0.2259.</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: CDF 방법 (각도 → 위치)</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E3.</b> light source가 곧은 벽에서 거리 1에 있고, 무작위 각도 Θ ~ Uniform(−π/2, π/2)로 빛을 쏩니다. 벽에 닿는 위치 Y = tan Θ의 PDF와 P(|Y| ≤ 1)은?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>tan은 증가 함수: <span class="m" data-tex="F_Y(y) = P(\Theta \le \arctan y) = \tfrac12 + \tfrac{\arctan y}{\pi}">F_Y(y) = P(\Theta \le \arctan y) = \tfrac12 + \tfrac{\arctan y}{\pi}</span>.</li>
+      <li><span class="m" data-tex="f_Y(y) = \dfrac{1}{\pi(1 + y^2)}">f_Y(y) = \dfrac{1}{\pi(1 + y^2)}</span> (Cauchy), <span class="m" data-tex="f_Y(0) = 1/\pi = 0.3183">f_Y(0) = 1/\pi = 0.3183</span>.</li>
+      <li><span class="m" data-tex="P(|Y| \le 1) = P(|\Theta| \le \pi/4) = 0.5">P(|Y| \le 1) = P(|\Theta| \le \pi/4) = 0.5</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> '대칭이니 평균은 0'이라고 쓰는 것. Cauchy는 꼬리가 너무 두꺼워 평균의 integral이 유한하지 않습니다 (평균이 없음).</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 신호 + noise의 제곱 detector</span><span class="chip lvl">★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E4.</b> X ~ N(2, 1) (신호 2 + noise)를 제곱 detector에 넣고 threshold 4로 판정합니다. P(Y &gt; 4), E[Y], Var(Y)를 구하고, noise만 있을 때 (m = 0)의 P(Y &gt; 4)와 비교하세요.</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>Y &gt; 4 ⇔ X &gt; 2 또는 X &lt; −2: <span class="m" data-tex="Q(0) + \Phi(-4) = 0.5 + 3.17 \times 10^{-5} = 0.5000">Q(0) + \Phi(-4) = 0.5 + 3.17 \times 10^{-5} = 0.5000</span>.</li>
+      <li><span class="m" data-tex="E[Y] = m^2 + \sigma^2 = 5">E[Y] = m^2 + \sigma^2 = 5</span>, <span class="m" data-tex="\mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4 = 16 + 2 = 18">\mathrm{Var}(Y) = 4m^2\sigma^2 + 2\sigma^4 = 16 + 2 = 18</span>.</li>
+      <li>noise만이면 <span class="m" data-tex="2Q(2) = 0.0455">2Q(2) = 0.0455</span>: 신호가 있으면 threshold를 넘을 확률이 약 11배.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> X &lt; −2 쪽을 빠뜨리는 것. 제곱은 두 branch를 모두 셉니다 (여기서는 아주 작지만).</p></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MGF에서 moment</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
+    <p class="q"><b>E5.</b> <span class="m" data-tex="M(t) = e^{3t + 2t^2}">M(t) = e^{3t + 2t^2}</span>인 RV X의 distribution과 E[X], E[X²], E[X³]는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li><span class="m" data-tex="e^{\mu t + \sigma^2 t^2/2}">e^{\mu t + \sigma^2 t^2/2}</span>와 비교하면 μ = 3, σ² = 4: X ~ N(3, 4).</li>
+      <li>E[X] = 3, E[X²] = μ² + σ² = 13.</li>
+      <li><span class="m" data-tex="M'''(0) = \mu^3 + 3\mu\sigma^2 = 27 + 36 = 63">M'''(0) = \mu^3 + 3\mu\sigma^2 = 27 + 36 = 63</span> = E[X³].</li>
+    </ol></details></div>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: MGF로 합의 distribution</span><span class="chip lvl">★★★</span><span class="chip">약 7분</span></p>
+    <p class="q"><b>E6.</b> photon detector 두 개가 1 μs 동안 independent하게 Poisson(1.5)개와 Poisson(2.5)개의 photon을 셉니다. 합 N의 distribution과 P(N ≥ 2)는?</p>
+    <details><summary>풀이 보기</summary><ol class="stepsol">
+      <li>MGF의 곱: <span class="m" data-tex="e^{1.5(e^t-1)}e^{2.5(e^t-1)} = e^{4(e^t-1)}">e^{1.5(e^t-1)}e^{2.5(e^t-1)} = e^{4(e^t-1)}</span> → N ~ Poisson(4).</li>
+      <li><span class="m" data-tex="P(N \ge 2) = 1 - e^{-4}(1 + 4) = 1 - 5e^{-4} = 0.9084">P(N \ge 2) = 1 - e^{-4}(1 + 4) = 1 - 5e^{-4} = 0.9084</span>.</li>
+    </ol><p class="pitfall"><b>자주 하는 실수</b> MGF를 더하거나 평균을 곱하는 것. independent 합은 MGF를 곱하고, Poisson의 parameter는 더해집니다.</p></details></div>
+</section>
+
+<!-- 11 -->
+<section id="sm">
+  <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy, sympy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch09_numbers.py와 같은 값).</p>
+  <div class="prob"><p class="q"><b>M1.</b> <b class="qt">제곱 detector 출력과 chi-square</b> X ~ N(0, 1)을 제곱한 sample 20만 개의 확률과 구간별 비율을 <span class="m" data-tex="\chi^2_1">\chi^2_1</span>과 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import chi2
+rng = np.random.default_rng(9)
+y = rng.standard_normal(200_000) ** 2      # 제곱 detector 출력
+print(round(float((y &lt;= 1).mean()), 4), round(chi2(1).cdf(1), 4))
+print(round(float((y &gt; 4).mean()), 4), round(chi2(1).sf(4), 4))
+edges = np.array([0, 0.5, 1, 2, 4, 8])
+print(np.round(np.histogram(y, edges)[0] / y.size, 4))
+print(np.round(np.diff(chi2(1).cdf(edges)), 4))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">0.6822 0.6827
+0.0462 0.0455
+[0.5189 0.1633 0.1609 0.1107 0.0415]
+[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>각 줄의 첫 값 (또는 셋째 줄)은 simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 9로 위의 값.</p></details></div>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">sympy로 MGF 미분하기</b> exponential, Gaussian, Poisson의 MGF에서 E[X], E[X²], variance를 기호로 얻습니다.</p>
+    <div class="codebox"><pre>import sympy as sp
+t = sp.symbols("t")
+lam, mu, s = sp.symbols("lambda mu sigma", positive=True)
+for M in (lam / (lam - t), sp.exp(mu * t + s**2 * t**2 / 2), sp.exp(lam * (sp.exp(t) - 1))):
+    m1 = sp.diff(M, t).subs(t, 0)
+    m2 = sp.diff(M, t, 2).subs(t, 0)
+    print(sp.simplify(m1), "|", sp.expand(m2), "|", sp.simplify(m2 - m1**2))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">1/lambda | 2/lambda**2 | lambda**(-2)
+mu | mu**2 + sigma**2 | sigma**2
+lambda | lambda**2 + lambda | lambda</p><p>sympy 1.14로 확인했습니다. 줄마다 E[X] | E[X²] | variance.</p></details></div>
+  <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Poisson + Poisson = Poisson</b> 두 Poisson의 합을 만들어 PMF와 MGF 한 점을 Poisson(5)와 비교합니다.</p>
+    <div class="codebox"><pre>import numpy as np
+from scipy.stats import poisson
+rng = np.random.default_rng(3)
+s = rng.poisson(2, 100_000) + rng.poisson(3, 100_000)
+print([round(float((s == k).mean()), 4) for k in range(5)])
+print([round(float(poisson(5).pmf(k)), 4) for k in range(5)])
+t = 0.3                                    # MGF 한 점: E[e^{tS}]와 e^{5(e^t − 1)}
+print(round(float(np.exp(t * s).mean()), 3), round(float(np.exp(5 * (np.exp(t) - 1))), 3))</pre></div>
+    <details><summary>예상 결과</summary><p class="mlout">[0.0065, 0.0331, 0.0846, 0.1392, 0.1749]
+[0.0067, 0.0337, 0.0842, 0.1404, 0.1755]
+5.767 5.751</p><p>첫 줄과 마지막 줄의 첫 값은 simulation (seed 3, numpy 2.4)이라 조금씩 다릅니다.</p></details></div>
+</section>
+
+<!-- 12 -->
+<section id="s10">
+  <h2 data-short="정리와 기호 사전"><span class="no">12</span>정리와 기호 사전</h2>
+  <div class="tbl"><table>
+    <caption>한눈에</caption>
+    <thead><tr><th class="num">§</th><th>기억할 것</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>이산: <span class="m" data-tex="p_Y(y) = \sum_{g(x) = y} p_X(x)">p_Y(y) = \sum_{g(x) = y} p_X(x)</span>; 평균은 LOTUS로.</td></tr>
+      <tr><td class="num">2</td><td>CDF 방법: <span class="m" data-tex="F_Y(y) = P(g(X) \le y)">F_Y(y) = P(g(X) \le y)</span> = x 집합의 넓이; 이것을 y로 미분하면 <span class="m" data-tex="f_Y">f_Y</span>.</td></tr>
+      <tr><td class="num">3</td><td>monotone: <span class="m" data-tex="f_Y = f_X/|g'|">f_Y = f_X/|g'|</span>; 평평한 곳에 density가 쌓인다.</td></tr>
+      <tr><td class="num">4</td><td><span class="m" data-tex="Y = X^2">Y = X^2</span>: 두 branch의 합; Gaussian noise이면 chi-square.</td></tr>
+      <tr><td class="num">5</td><td><span class="m" data-tex="aX + b">aX + b</span>: 모양 그대로; <span class="m" data-tex="\mathcal N(a\mu + b, a^2\sigma^2)">\mathcal N(a\mu + b, a^2\sigma^2)</span>.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="E[X^k]">E[X^k]</span> = <span class="m" data-tex="x^k f_X">x^k f_X</span>의 넓이; E[X²] = DC² + noise power.</td></tr>
+      <tr><td class="num">7</td><td><span class="m" data-tex="M(t) = E[e^{tX}]">M(t) = E[e^{tX}]</span>, <span class="m" data-tex="M^{(k)}(0) = E[X^k]">M^{(k)}(0) = E[X^k]</span>.</td></tr>
+      <tr><td class="num">8</td><td>independent 합: MGF의 곱 → binomial, Poisson, Gaussian.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <caption>기호 사전</caption>
+    <thead><tr><th>기호·용어</th><th>영어 이름</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>Y = g(X)</td><td>function of a random variable</td><td>X를 함수에 통과시킨 RV</td></tr>
+      <tr><td><span class="m" data-tex="F_Y">F_Y</span>(y)</td><td>CDF of Y</td><td>{g(X) ≤ y}의 확률</td></tr>
+      <tr><td>g⁻¹</td><td>inverse function</td><td>y에서 x로 거꾸로</td></tr>
+      <tr><td>|g′(x)|</td><td>stretch factor (Jacobian)</td><td>띠가 늘어나는 배수</td></tr>
+      <tr><td>LOTUS</td><td>law of the unconscious statistician</td><td>E[g(X)] = Σ g(x) <span class="m" data-tex="p_X">p_X</span>(x)</td></tr>
+      <tr><td>χ²₁</td><td>chi-square, one degree of freedom</td><td>standard normal의 제곱</td></tr>
+      <tr><td>log-normal</td><td>log-normal distribution</td><td>log를 취하면 Gaussian</td></tr>
+      <tr><td>E[X^k]</td><td>k-th moment</td><td>x^k로 무게를 단 평균</td></tr>
+      <tr><td>skewness, kurtosis</td><td>standardized third and fourth central moments</td><td>치우침, 꼬리의 무게</td></tr>
+      <tr><td><span class="m" data-tex="M_X">M_X</span>(t)</td><td>moment generating function (MGF)</td><td><span class="m" data-tex="E[e^{tX}]">E[e^{tX}]</span>: 모든 moment를 담은 함수</td></tr>
+      <tr><td><span class="m" data-tex="M_{X+Y}">M_{X+Y}</span> = <span class="m" data-tex="M_X">M_X</span> <span class="m" data-tex="M_Y">M_Y</span></td><td>MGF of an independent sum</td><td>합이면 곱</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">다음 장: 10장 joint, marginal, conditional distribution. 두 RV를 함께 보는 법 (표와 곡면), 가장자리로 더해 marginal을, 한 줄을 잘라 conditional을 얻는 법을 봅니다.</p>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/plan.js"></script>
+<script src="assets/pr.js"></script>
+<script src="assets/prob.js"></script>
+<script src="ch09.js"></script>
+</body>
+</html>
