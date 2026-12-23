@@ -1,6 +1,6 @@
 /* 10장 joint, marginal, conditional distribution: 그림 code (pr.js, pr3d.js, prob.js 다음에 읽는다)
    Chapter 10, joint, marginal and conditional distributions: figure code (loaded after pr.js, pr3d.js and prob.js)
-   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation = 주황 (c.miss), 지금 구하는 event·slice = 초록 (c.ok), 오류·threshold = 빨강 (c.fa), 평균 = 보라 (c.vio)
+   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation = 주황 (c.miss), 지금 구하는 event·slice = 초록 (c.ok), error·threshold = 빨강 (c.fa), 평균 = 보라 (c.vio)
    참고: pr3d.js의 animation 도구는 anim3d로 이름을 바꿨다 (2026-12-08); 이제 prob.js의 anim({…})과 겹치지 않아 script 순서와 상관없다
    Note: pr3d.js's animation helper was renamed anim3d (2026-12-08), so it no longer clashes with prob.js's anim({…}) and script order does not matter */
 "use strict";
@@ -59,9 +59,9 @@ const ONE6 = ["1", "2", "3", "4", "5", "6"];
 /* ---------- §1 joint PMF: channel과 표 / §1 joint PMF: the channel and its table ---------- */
 const EV1 = {
   x1: (x, y) => x === 1, y3: (x, y) => y === 3, dec1: (x, y) => y >= 2,
-  wrong: (x, y) => (x === 0 && y >= 2) || (x === 1 && y <= 1), cw: (x, y) => (x === 0 && y === 3) || (x === 1 && y === 0)
+  wrong: (x, y) => (x === 0 && y >= 2) || (x === 1 && y <= 1)
 };
-const EVN1 = { x1: ["X = 1 (1을 보냄)", "X = 1 (a 1 was sent)"], y3: ["Y = 3", "Y = 3"], dec1: ["Y ≥ 2 (1로 판정)", "Y ≥ 2 (decide 1)"], wrong: ["판정이 틀림", "wrong decision"], cw: ["자신 있게 틀림", "confidently wrong"] };
+const EVN1 = { x1: ["X = 1 (1을 보냄)", "X = 1 (a 1 was sent)"], y3: ["Y = 3", "Y = 3"], dec1: ["Y ≥ 2 (1로 판정)", "Y ≥ 2 (decide 1)"], wrong: ["판정이 틀림", "wrong decision"] };
 const S1 = { sig: 1, p: 0.5, sel: new Set(), ev: "wrong", cells: [] };
 function setEv1(k) { S1.ev = k; S1.sel = new Set(); for (let x = 0; x < 2; x++) for (let y = 0; y < 4; y++) if (EV1[k](x, y)) S1.sel.add(x * 4 + y); }
 // 왼쪽: 두 곡선을 threshold로 자른 조각 / left: the two curves cut at the thresholds
@@ -106,10 +106,10 @@ const F1 = fig("cv1", w => (side2(w) ? H(w, 0.42, 300, 360) : H(w, 1.25, 560, 68
   S1.cells = g.cells;
   const tot = [...S1.sel].reduce((a, k) => a + J[k >> 2][k & 3], 0), all = J.flat().reduce((a, b) => a + b, 0);
   txt(ctx, tr(`8칸의 합 = ${d4(all)}`, `sum of all 8 cells = ${d4(all)}`), g.tx, g.ty + 2 * g.ch + 20, { color: c.muted, size: 11.5 });
-  txt(ctx, tr(`초록 칸의 합 = ${d4(tot)}`, `sum of the green cells = ${d4(tot)}`), g.tx, g.ty + 2 * g.ch + 40, { color: c.ok, size: 12.5, w: "700" });
+  txt(ctx, tr(`초록 칸의 합 ≈ ${d4(tot)}`, `sum of the green cells ≈ ${d4(tot)}`), g.tx, g.ty + 2 * g.ch + 40, { color: c.ok, size: 12.5, w: "700" });
   const q = J[1][2] / S1.p;
   txt(ctx, tr("칸 = P(X = x) × P(Y = y | X = x)", "cell = P(X = x) × P(Y = y | X = x)"), g.tx, g.ty + 2 * g.ch + 66, { color: c.ink, size: 11.5 });
-  txt(ctx, tr(`예: p(1, 2) = ${fx(S1.p, 2)} × ${d4(q)} = ${d4(J[1][2])}`, `e.g. p(1, 2) = ${fx(S1.p, 2)} × ${d4(q)} = ${d4(J[1][2])}`), g.tx, g.ty + 2 * g.ch + 84, { color: c.muted, size: 11.5, mono: true });
+  txt(ctx, tr(`예: p(1, 2) = ${fx(S1.p, 2)} × ${d4(q)} ≈ ${d4(J[1][2])}`, `e.g. p(1, 2) = ${fx(S1.p, 2)} × ${d4(q)} ≈ ${d4(J[1][2])}`), g.tx, g.ty + 2 * g.ch + 84, { color: c.muted, size: 11.5, mono: true });
 });
 F1.cv.addEventListener("pointerdown", ev => {
   const r = F1.cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
@@ -123,7 +123,7 @@ function upd1() {
   const J = chanTable(S1.sig, S1.p), ks = [...S1.sel].sort((a, b) => a - b), vals = ks.map(k => J[k >> 2][k & 3]);
   const tot = vals.reduce((a, b) => a + b, 0), name = S1.ev ? tr(...EVN1[S1.ev]) : tr("직접 고른 칸", "cells you chose");
   $("r1").textContent = ks.length
-    ? `${name}: P = ${vals.map(d4).join(" + ")} = ${d4(tot)}` + (S1.ev === "wrong" ? tr(`  (= Q(1/σ) = ${d4(Num.Q(1 / S1.sig))}, P(X = 1)과 상관없음)`, `  (= Q(1/σ) = ${d4(Num.Q(1 / S1.sig))}, whatever P(X = 1) is)`) : "")
+    ? `${name}: P = ${vals.map(d4).join(" + ")} ≈ ${d4(tot)}` + (S1.ev === "wrong" ? tr(`  (= Q(1/σ) ≈ ${d4(Num.Q(1 / S1.sig))}, P(X = 1)과 상관없음)`, `  (= Q(1/σ) ≈ ${d4(Num.Q(1 / S1.sig))}, whatever P(X = 1) is)`) : "")
     : tr("고른 칸이 없습니다. 표의 칸을 누르거나 event button을 고르세요.", "No cells chosen. Click cells of the table or pick an event button.");
   F1.repaint();
 }
@@ -251,8 +251,8 @@ function upd3() {
   const J = chanTable(S3.sig, S3.p), isY = S3.sel[0] === "y", k = +S3.sel[1];
   if (isY) {
     const s = J[0][k] + J[1][k], q = J[1][k] / s;
-    $("r3").textContent = tr(`P(X = 1 | Y = ${k}) = ${d4(J[1][k])} / ${d4(s)} = ${d4(q)},  P(X = 0 | Y = ${k}) = ${d4(1 - q)}  → MAP 판정: ${q > 0.5 ? 1 : 0}`,
-      `P(X = 1 | Y = ${k}) = ${d4(J[1][k])} / ${d4(s)} = ${d4(q)},  P(X = 0 | Y = ${k}) = ${d4(1 - q)}  → MAP decision: ${q > 0.5 ? 1 : 0}`);
+    $("r3").textContent = tr(`P(X = 1 | Y = ${k}) ≈ ${J[1][k].toFixed(5)} / ${s.toFixed(5)} ≈ ${d4(q)},  P(X = 0 | Y = ${k}) ≈ ${d4(1 - q)}  → MAP 판정: ${q > 0.5 ? 1 : 0}`,
+      `P(X = 1 | Y = ${k}) ≈ ${J[1][k].toFixed(5)} / ${s.toFixed(5)} ≈ ${d4(q)},  P(X = 0 | Y = ${k}) ≈ ${d4(1 - q)}  → MAP decision: ${q > 0.5 ? 1 : 0}`);
   } else {
     const s = J[k].reduce((a, b) => a + b, 0);
     $("r3").textContent = tr(`P(Y = y | X = ${k}), y = 0…3: ${J[k].map(v => d4(v / s)).join(", ")}  (가로줄 합 p_X(${k}) = ${d4(s)}으로 나눔)`,
@@ -283,10 +283,10 @@ function stripBars(ctx, c, w, h, vals, color, sumLabel, o = {}) {
 fig("d3b", HS, (ctx, w, h, c) => stripBars(ctx, c, w, h, [J0[0][2], J0[1][2]], "ok", d4(J0[0][2] + J0[1][2])));
 fig("d3c", HS, (ctx, w, h, c) => { const s = J0[0][2] + J0[1][2]; stripBars(ctx, c, w, h, [J0[0][2] / s, J0[1][2] / s], "sig", "1"); });
 
-/* ---------- §4 independence: joint, 곱, 차이 / §4 independence: joint, product, difference ---------- */
+/* ---------- §4 independence: joint, p_X p_Y, 차이 / §4 independence: joint, product, difference ---------- */
 const T4 = {
   dice: { P: Array.from({ length: 6 }, () => new Array(6).fill(1 / 36)), rl: ONE6, cl: ONE6, rn: ["첫째", "first"], cn: ["둘째", "second"], fmt: v => fr(v, 36), pfmt: v => fr(v, 36) },
-  par: { P: Array.from({ length: 6 }, () => [1 / 12, 1 / 12]), rl: ONE6, cl: [["짝", "even"], ["홀", "odd"]], rn: ["첫째 눈", "first die"], cn: ["합의 홀짝", "parity of sum"], fmt: v => fr(v, 12), pfmt: v => fr(v, 12) },
+  par: { P: Array.from({ length: 6 }, () => [1 / 12, 1 / 12]), rl: ONE6, cl: [["짝수", "even"], ["홀수", "odd"]], rn: ["첫째 눈", "first die"], cn: ["합의 parity", "parity of sum"], fmt: v => fr(v, 12), pfmt: v => fr(v, 12) },
   mm: { P: MM, rl: ONE6, cl: ONE6, rn: ["min", "min"], cn: ["max", "max"], fmt: v => fr(v, 36, false) },
   ch: { P: chanTable(1, 0.5), rl: ["0", "1"], cl: ["0", "1", "2", "3"], rn: ["X (bit)", "X (bit)"], cn: ["Y (level)", "Y (level)"], fmt: d4 }
 };
@@ -296,7 +296,7 @@ const F4 = fig("cv4", w => (side3(w) ? H(w, 0.36, 290, 330) : H(w, 2.1, 900, 100
   const Pr = J.map((r, i) => r.map((_, j) => px[i] * py[j])), D = J.map((r, i) => r.map((v, j) => v - Pr[i][j]));
   const vmax = Math.max(...J.flat(), ...Pr.flat()), dmax = Math.max(...D.flat().map(Math.abs));
   const Pn = panels(w, h, 3, 16, 252);
-  const titles = [tr("joint p(x, y)", "joint p(x, y)"), tr("곱 p_X(x) p_Y(y)", "product p_X(x) p_Y(y)"), tr("차이 = joint − 곱", "difference = joint − product")];
+  const titles = [tr("joint p(x, y)", "joint p(x, y)"), tr("p_X(x) p_Y(y)", "p_X(x) p_Y(y)"), tr("차이 = joint − p_X p_Y", "difference = joint − p_X p_Y")];
   Pn.forEach((b, k) => {
     txt(ctx, titles[k], b.x + 4, b.y + 15, { color: k === 2 ? c.fa : c.ink, size: 12, w: "600" });
     const hw = 30, hh = 46, cw = Math.min(nc === 2 ? 64 : 58, (b.w - hw - 10) / nc), ch = Math.min(44, (b.h - hh - 28) / nr), cell = nc === 2 ? null : Math.min(cw, ch);
@@ -325,9 +325,9 @@ function upd4() {
   let best = [0, 0, 0], zero = null;
   J.forEach((r, i) => r.forEach((v, j) => { const d = Math.abs(v - px[i] * py[j]); if (d > best[0] + 1e-15) best = [d, i, j]; if (v === 0 && px[i] * py[j] > 0 && !zero) zero = [i, j]; }));
   const [d, i, j] = best, lab = (a, b) => `(${T.rl[a]}, ${Array.isArray(T.cl[b]) ? tr(...T.cl[b]) : T.cl[b]})`;
-  if (d < 1e-12) $("r4").textContent = tr(`모든 칸에서 joint = 곱 (예: ${T.fmt(J[0][0])} = ${T.fmt(px[0])} × ${T.fmt(py[0])}) → independent`, `joint = product in every cell (e.g. ${T.fmt(J[0][0])} = ${T.fmt(px[0])} × ${T.fmt(py[0])}) → independent`);
-  else $("r4").textContent = tr(`가장 큰 차이: 칸 ${lab(i, j)}에서 joint ${d4(J[i][j])}, 곱 ${d4(px[i] * py[j])}`, `largest difference: cell ${lab(i, j)}, joint ${d4(J[i][j])} vs product ${d4(px[i] * py[j])}`) +
-    (zero ? tr(`; 칸 ${lab(...zero)}은 joint = 0인데 곱 = ${d4(px[zero[0]] * py[zero[1]])}`, `; cell ${lab(...zero)} has joint 0 but product ${d4(px[zero[0]] * py[zero[1]])}`) : "") + tr(" → dependent", " → dependent");
+  if (d < 1e-12) $("r4").textContent = tr(`모든 칸에서 joint = p_X p_Y (예: ${T.fmt(J[0][0])} = ${T.fmt(px[0])} × ${T.fmt(py[0])}) → independent`, `joint = p_X p_Y in every cell (e.g. ${T.fmt(J[0][0])} = ${T.fmt(px[0])} × ${T.fmt(py[0])}) → independent`);
+  else $("r4").textContent = tr(`가장 큰 차이: 칸 ${lab(i, j)}에서 joint ${d4(J[i][j])}, p_X p_Y ${d4(px[i] * py[j])}`, `largest difference: cell ${lab(i, j)}, joint ${d4(J[i][j])} vs p_X p_Y ${d4(px[i] * py[j])}`) +
+    (zero ? tr(`; 칸 ${lab(...zero)}은 joint = 0인데 p_X p_Y = ${d4(px[zero[0]] * py[zero[1]])}`, `; cell ${lab(...zero)} has joint 0 but p_X p_Y = ${d4(px[zero[0]] * py[zero[1]])}`) : "") + tr(" → dependent", " → dependent");
   F4.repaint();
 }
 bindSeg("i4t", v => { K4 = v; upd4(); });
@@ -446,7 +446,7 @@ setDens5("tri");
 /* ---------- §6 PDF 자르기: slice, marginal, conditional / §6 slicing a PDF ---------- */
 const R6 = { tri: { x: [0.02, 0.9, 0.01, 0.4], y: [0.1, 0.98, 0.01, 0.8] }, gau: { x: [-2.5, 2.5, 0.05, 1], y: [-3, 3, 0.05, 1.2] }, exp: { x: [0, 3, 0.05, 1], y: [0, 5, 0.05, 1] } };
 const S6 = { d: "tri", w: "x", v: 0.4 };
-function slice6() {   // 자른 단면의 함수들 / functions of the cross-section
+function slice6() {   // 자른 slice의 함수들 / functions of the slice
   const D = D5[S6.d], cutX = S6.w === "x", v = S6.v, r = cutX ? D.yr : D.xr;
   const s = t => (cutX ? D.f(v, t) : D.f(t, v)), A = cutX ? D.fX(v) : D.fY(v), m = cutX ? D.fY : D.fX, [cm, cs] = cutX ? D.cY(v) : D.cX(v);
   return { D, cutX, v, r, s, A, m, cm, cs, cond: t => (A > 0 ? s(t) / A : 0) };
@@ -473,7 +473,7 @@ const F6 = fig("cv6", w => (side2(w, 24) ? H(w, 0.46, 320, 400) : H(w, 1.45, 620
     : [["ok", `slice f(x, ${sv}): ${tr("넓이", "area")} = f_Y(${sv})`], ["sig", `f_{X|Y}(x | ${sv})`], ["muted", `marginal f_X(x)`], ["vio", `E[X | Y = ${sv}]`]];
   const half = (b1.w - 8) / 2;
   items.forEach(([k, s], i) => { const lx = b1.x + 4 + (i % 2) * half, ly = b1.y + 30 + Math.floor(i / 2) * 17; alpha(ctx, 0.85, () => { ctx.fillStyle = c[k]; ctx.fillRect(lx, ly, 12, 10); }); txt(ctx, s, lx + 17, ly + 9, { color: c.ink, size: 11.5 }); });
-  txt(ctx, tr("단면: 넓이로 나누면 conditional", "cross-section: divide by its area for the conditional"), b1.x + 4, b1.y + 16, { color: c.ink, size: 12, w: "600" });
+  txt(ctx, tr("slice: 넓이로 나누면 conditional", "slice: divide by its area for the conditional"), b1.x + 4, b1.y + 16, { color: c.ink, size: 12, w: "600" });
 });
 function upd6() {
   const G = slice6(), sv = fx(G.v, 2);

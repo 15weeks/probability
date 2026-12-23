@@ -1,4 +1,4 @@
-# 9장의 모든 숫자를 다시 계산한다 (이산 함수, CDF 방법, monotone 변환, 제곱 detector, linear 변환, moment, MGF, 합의 MGF)
+# 9장의 모든 숫자를 다시 계산한다 (discrete 함수, CDF 방법, monotone 변환, square-law detector, linear 변환, moment, MGF, 합의 MGF)
 # Recompute every number in chapter 9 (discrete functions, the CDF method, monotone maps, the square-law detector, linear maps, moments, MGFs, MGFs of sums)
 # 실행 / run: python3 tools/ch09_numbers.py   (numpy, scipy)
 from math import sqrt, pi, exp, log, log10, atanh, comb, factorial
@@ -120,3 +120,25 @@ print("  E3: tan of U(-pi/2, pi/2): P(|Y| <= 1) =", 0.5, " f_Y(0) = 1/pi =", rou
 print("  E4: (see m=2 above)")
 print("  E5: N(3,4): E[X^3] = 63, E[X^2] =", 9 + 4)
 print("  E6: Poisson(1.5)+Poisson(2.5) = Poisson(4): P(N >= 2) = 1 - 5 e^-4 =", round(1 - 5 * exp(-4), 4), " P(N=0) =", round(exp(-4), 4))
+
+# ---------- 학습자 검토 뒤 더한 숫자 / numbers added after the learner review ----------
+print("== review additions")
+from math import comb as _comb
+import numpy as np
+from scipy import stats
+pk = [_comb(6, k) for k in range(7)]
+print("  section 1: X = K - 3, counts", pk, " Var(K) = 6/4 =", 6 / 4, " E|X| = (0*20 + 1*30 + 2*12 + 3*2)/64 =", (0 * 20 + 1 * 30 + 2 * 12 + 3 * 2) / 64)
+print("  section 3: 1 - 0.9^2 =", round(1 - 0.9 ** 2, 4), " artanh 0.9 =", round(np.arctanh(0.9), 5), " phi(1.4722)/0.19 =", round(stats.norm.pdf(1.4722) / 0.19, 4))
+t_db = np.log(10) / 10
+print("  section 3/7: t = ln10/10 =", round(t_db, 4), " 64 t^2/2 =", round(64 * t_db ** 2 / 2, 4), " e^(...) =", round(np.exp(64 * t_db ** 2 / 2), 4), " -10/8 =", -10 / 8, " Phi(-1.25) =", round(stats.norm.cdf(-1.25), 4))
+m_, s_ = 2.0, 1.0
+EX4 = m_ ** 4 + 6 * m_ ** 2 * s_ ** 2 + 3 * s_ ** 4
+print("  section 4: E[X^4] (m=2, s=1) =", EX4, " Var(Y) = E[X^4] - (m^2+s^2)^2 =", EX4 - (m_ ** 2 + s_ ** 2) ** 2, " = 4m^2s^2 + 2s^4 =", 4 * m_ ** 2 * s_ ** 2 + 2 * s_ ** 4,
+      " MC E[X^4] =", round(float(np.mean(np.random.default_rng(1).normal(2, 1, 2_000_000) ** 4)), 2))
+print("  section 4: Q(0) + Phi(-4) =", round(stats.norm.sf(0) + stats.norm.cdf(-4), 5))
+print("  section 5: 1.8*25 + 32 =", 1.8 * 25 + 32, " 1.8*0.5 =", 1.8 * 0.5, " (78.8 - 77)/0.9 =", round((78.8 - 77) / 0.9, 6))
+print("  section 7: M(0.5) for Expo(2) = 4/3 =", round(2 / 1.5, 4), " int lam e^{-(lam-t)x} dx at lam=2, t=0.5 =", round(2 / (2 - 0.5), 4))
+print("  section 8: P(S<=1) = 0.9^8 + 0.8*0.9^7 =", round(0.9 ** 8, 4), "+", round(8 * 0.1 * 0.9 ** 7, 4), "=", round(0.9 ** 8 + 8 * 0.1 * 0.9 ** 7, 4),
+      " P(N<=2) = e^-5 (1 + 5 + 12.5) =", round(np.exp(-5) * 18.5, 4))
+mu_, v_ = 3.0, 4.0
+print("  E5: M'''(0) = 3 mu s^2 + mu^3 =", 3 * mu_ * v_ + mu_ ** 3)

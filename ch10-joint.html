@@ -43,6 +43,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>A bit is sent; the receiver turns the noisy value into one of the levels 0–3 with a 2-bit quantizer. How do we write down how the sent bit X and the received level Y take values together? What is the probability of an event such as 'the decision is wrong'?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="p_{X,Y}(x, y)">p_{X,Y}(x, y)</span> (joint PMF)</dt><dd><span class="m" data-tex="P(X = x, Y = y)">P(X = x, Y = y)</span>: the probability that X is x and, at the same time, Y is y. One cell of the table.</dd>
+    <dt>R (received value)</dt><dd>The value the receiver gets: bit 0 is sent as −1, bit 1 as +1, and Gaussian noise <span class="m" data-tex="N \sim \mathcal N(0, \sigma^2)">N \sim \mathcal N(0, \sigma^2)</span> is added: <span class="m" data-tex="R = 2X - 1 + N">R = 2X - 1 + N</span>. Each curve on the left = P(X = x) × (the PDF of R given X = x), i.e. a Gaussian curve with mean −1 or +1 times the probability of that bit.</dd>
     <dt>quantizer</dt><dd>A device that maps a continuous value to a few levels. Here the thresholds −1, 0, 1 split the received value r into the levels 0, 1, 2, 3.</dd>
     <dt>an event of (X, Y)</dt><dd>A set of value pairs (x, y) = a set of cells of the table; its probability = the sum of those cells.</dd>
   </dl></div>
@@ -61,7 +62,6 @@
       <button type="button" data-v="y3" aria-pressed="false">Y = 3</button>
       <button type="button" data-v="dec1" aria-pressed="false">Y ≥ 2 (decide 1)</button>
       <button type="button" data-v="wrong" aria-pressed="true">wrong decision</button>
-      <button type="button" data-v="cw" aria-pressed="false">confidently wrong</button>
     </div></div>
     <canvas id="cv1" aria-label="The two channel curves cut at the thresholds, and the joint PMF table of the sent bit and the level"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
@@ -71,9 +71,8 @@
   <p class="say">In words: knowing two random variables separately is not enough. To compute decisions and errors you need how they take values together, such as 'the sent bit is 1 and the received level is 3'. The joint PMF is the table that holds all of this, and its cells add up to 1. The table is built by multiplying the probability of the sent bit by the channel's conditional probability (the multiplication rule of chapter 2), and any question about (X, Y) becomes 'pick the cells and add them'.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>σ = 1, P(X = 1) = 1/2: the row X = 1 is <span class="m" data-tex="\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)">\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)</span>, and the row X = 0 is its mirror image (0.25, 0.1707, 0.0680, 0.0114). The 8 cells add up to 1.</li>
-      <li>'The bit decided from the level is wrong' (Y ≥ 2 with X = 0, or Y ≤ 1 with X = 1) is four cells: 0.0680 + 0.0114 + 0.0114 + 0.0680 = 0.1587 = <span class="m" data-tex="Q(1)">Q(1)</span>, the BPSK value <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span> at <span class="m" data-tex="E_b/N_0 = 1/2">E_b/N_0 = 1/2</span>.</li>
-      <li>A confident level (0 or 3) occurs with probability 2 × (0.25 + 0.0114) = 0.5228, and only 0.0228 of that is wrong (X = 0, Y = 3 and X = 1, Y = 0). Confident levels are rarely wrong.</li>
+      <li>σ = 1, P(X = 1) = 1/2: given X = 1, <span class="m" data-tex="R \sim \mathcal N(1, 1)">R \sim \mathcal N(1, 1)</span>, so the four levels have probabilities <span class="m" data-tex="P(R \lt -1) = \Phi(-2) \approx 0.0228">P(R \lt -1) = \Phi(-2) \approx 0.0228</span>, <span class="m" data-tex="P(-1 \le R \lt 0) = \Phi(-1) - \Phi(-2) \approx 0.1359">P(-1 \le R \lt 0) = \Phi(-1) - \Phi(-2) \approx 0.1359</span>, <span class="m" data-tex="P(0 \le R \lt 1) = 0.5 - \Phi(-1) \approx 0.3413">P(0 \le R \lt 1) = 0.5 - \Phi(-1) \approx 0.3413</span> and <span class="m" data-tex="P(R \ge 1) = 0.5">P(R \ge 1) = 0.5</span> (chapter 8, section 2). Multiplying by P(X = 1) = 1/2 gives the row X = 1, <span class="m" data-tex="\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) \approx (0.0114, 0.0680, 0.1707, 0.25)">\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) \approx (0.0114, 0.0680, 0.1707, 0.25)</span>, and the row X = 0 is its mirror image (0.25, 0.1707, 0.0680, 0.0114). The 8 cells add up to 1.</li>
+      <li>'The bit decided from the level is wrong' (Y ≥ 2 with X = 0, or Y ≤ 1 with X = 1) is four cells: 0.0680 + 0.0114 + 0.0114 + 0.0680 = 0.1588 (0.1587 before rounding). Deciding from the level is the same as deciding with the single threshold 0 (Y ≥ 2 ⇔ R ≥ 0), so this is the threshold-0 error of chapter 8, section 6: <span class="m" data-tex="Q(1/\sigma) = Q(1) \approx 0.1587">Q(1/\sigma) = Q(1) \approx 0.1587</span>.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (Joint, marginal, and conditional), <b>MIT 6.041SC L6–L7</b> (Joint PMFs; Multiple discrete random variables).</p>
   <p class="key"><b>One line to remember.</b> Joint PMF = a table whose cells add up to 1; a probability about (X, Y) = the sum of its cells.</p>
@@ -111,17 +110,17 @@
       <p class="dt">These cells are disjoint events (different min), so their probabilities add: stacked downward they make 7/36.</p>
       <div class="dm" data-tex="p_Y(4) = \tfrac{2}{36} + \tfrac{2}{36} + \tfrac{2}{36} + \tfrac{1}{36} = \tfrac{7}{36}"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d2c" aria-label="The whole PMF of max collected in the bottom margin"></canvas>
-      <p class="dt">Doing this for every column fills the bottom margin with the whole PMF of Y; it adds up to 1.</p>
+      <p class="dt">Doing this for every column fills the bottom margin with the whole PMF of Y. The column max = y holds one diagonal cell (1/36) and y − 1 cells of 2/36 above it, so <span class="m" data-tex="p_Y(y) = (1 + 2(y - 1))/36 = (2y - 1)/36">p_Y(y) = (1 + 2(y - 1))/36 = (2y - 1)/36</span>. It adds up to 1.</p>
       <div class="dm" data-tex="\Cb{p_Y(y)} = \sum_x p_{X,Y}(x, y) = \frac{2y - 1}{36}"></div></div>
   </div>
-  <p class="derive-cap">Doing the same along rows gives <span class="m" data-tex="p_X(x) = \sum_y p_{X,Y}(x, y) = (13 - 2x)/36">p_X(x) = \sum_y p_{X,Y}(x, y) = (13 - 2x)/36</span>. For the channel table this is the law of total probability: <span class="m" data-tex="P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)">P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)</span>.</p>
+  <p class="derive-cap">Doing the same along rows (the row min = x holds one diagonal cell and 6 − x cells of 2/36) gives <span class="m" data-tex="p_X(x) = \sum_y p_{X,Y}(x, y) = (1 + 2(6 - x))/36 = (13 - 2x)/36">p_X(x) = \sum_y p_{X,Y}(x, y) = (1 + 2(6 - x))/36 = (13 - 2x)/36</span>. For the channel table this is the law of total probability: <span class="m" data-tex="P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)">P(Y = y) = \sum_x P(X = x)\,P(Y = y \mid X = x)</span>.</p>
   <div class="eq" data-tex="\Cb{p_X(x)} = \sum_{y} p_{X,Y}(x, y), \qquad \Cb{p_Y(y)} = \sum_{x} p_{X,Y}(x, y)"></div>
   <p class="say">In words: if you do not care what the other variable was, add over all of its values. In the table this means collecting rows to the right and columns downward. The reverse does not work: the two margins do not determine the inside of the table (many tables share the same margins, section 4).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>max: <span class="m" data-tex="P(Y = 4) = 7/36 \approx 0.1944">P(Y = 4) = 7/36 \approx 0.1944</span>; min: <span class="m" data-tex="P(X = 4) = 5/36">P(X = 4) = 5/36</span>. Means come from the marginal PMFs: <span class="m" data-tex="E[X] = 91/36 \approx 2.5278">E[X] = 91/36 \approx 2.5278</span>, <span class="m" data-tex="E[Y] = 161/36 \approx 4.4722">E[Y] = 161/36 \approx 4.4722</span> (together 7, the mean of the sum of two dice).</li>
+      <li>max: <span class="m" data-tex="P(Y = 4) = 7/36 \approx 0.1944">P(Y = 4) = 7/36 \approx 0.1944</span>; min: <span class="m" data-tex="P(X = 4) = 5/36">P(X = 4) = 5/36</span>. Means come from the marginal PMFs: <span class="m" data-tex="E[X] = 91/36 \approx 2.5278">E[X] = 91/36 \approx 2.5278</span>, <span class="m" data-tex="E[Y] = 161/36 \approx 4.4722">E[Y] = 161/36 \approx 4.4722</span> (min + max is the sum of the two dice, so by linearity (chapter 5, section 3) E[X] + E[Y] = 3.5 + 3.5 = 7).</li>
       <li>Channel (σ = 1, P(X = 1) = 1/2): <span class="m" data-tex="P(Y = 3) = 0.25 + 0.0114 = 0.2614">P(Y = 3) = 0.25 + 0.0114 = 0.2614</span>. The levels 0–3 have probabilities 0.2614, 0.2386, 0.2386, 0.2614.</li>
-      <li>If 1s are rare (P(X = 1) = 0.2), <span class="m" data-tex="P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 = 0.0182 + 0.1 = 0.1182">P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 = 0.0182 + 0.1 = 0.1182</span>, and the levels 0–3 become 0.4046, 0.3003, 0.1770, 0.1182.</li>
+      <li>If 1s are rare (P(X = 1) = 0.2), <span class="m" data-tex="P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 \approx 0.0182 + 0.1 = 0.1182">P(Y = 3) = 0.8 \times 0.0228 + 0.2 \times 0.5 \approx 0.0182 + 0.1 = 0.1182</span>, and the levels 0–3 become 0.4046, 0.3003, 0.1770, 0.1182.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (marginal distributions), <b>MIT 6.041SC L6</b> (Joint PMFs).</p>
   <p class="key"><b>One line to remember.</b> Marginal = sum over the other variable (collect into the margin). The margins alone do not give the inside of the table.</p>
@@ -139,13 +138,13 @@
   <div class="derive" aria-label="Conditional derivation strip: keep one column, find its sum, divide by it">
     <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="The channel table with only the column Y = 2 kept"></canvas>
       <p class="dt">Knowing Y = 2 rules out every cell with Y ≠ 2. Keep only the column Y = 2: 0.0680 (X = 0) and 0.1707 (X = 1).</p>
-      <div class="dm" data-tex="\Cg{p_{X,Y}(x, 2)} = (0.0680,\ 0.1707)"></div></div>
+      <div class="dm" data-tex="\Cg{p_{X,Y}(x, 2)} \approx (0.06795,\ 0.17067)"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="Bars of the two remaining cells and their sum"></canvas>
-      <p class="dt">The remaining cells add up not to 1 but to <span class="m" data-tex="p_Y(2) = 0.2386">p_Y(2) = 0.2386</span>, the probability of the whole, smaller, new sample space.</p>
-      <div class="dm" data-tex="p_Y(2) = 0.0680 + 0.1707 = 0.2386"></div></div>
+      <p class="dt">The remaining cells add up not to 1 but to <span class="m" data-tex="p_Y(2) \approx 0.2386">p_Y(2) \approx 0.2386</span>, the probability of the whole, smaller, new sample space.</p>
+      <div class="dm" data-tex="p_Y(2) \approx 0.06795 + 0.17067 = 0.23862"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="The posterior bars after dividing by the sum, adding up to 1"></canvas>
-      <p class="dt">Dividing by the sum gives a PMF again: the posterior (0.2848, 0.7152). The ratio between the two cells is unchanged.</p>
-      <div class="dm" data-tex="\Cb{p_{X|Y}(x \mid 2)} = \frac{\Cg{p_{X,Y}(x, 2)}}{p_Y(2)} = (0.2848,\ 0.7152)"></div></div>
+      <p class="dt">Dividing by the sum gives a PMF again: the posterior ≈ (0.2848, 0.7152) (from the unrounded values 0.06795/0.23862 and 0.17067/0.23862). The ratio between the two cells is unchanged.</p>
+      <div class="dm" data-tex="\Cb{p_{X|Y}(x \mid 2)} = \frac{\Cg{p_{X,Y}(x, 2)}}{p_Y(2)} \approx (0.2848,\ 0.7152)"></div></div>
   </div>
   <p class="derive-cap">This is Bayes' rule written on a table (chapter 2): <span class="m" data-tex="P(X = 1 \mid Y = 2) = \frac{P(X = 1)\,P(Y = 2 \mid X = 1)}{\sum_x P(X = x)\,P(Y = 2 \mid X = x)}">P(X = 1 \mid Y = 2) = \frac{P(X = 1)\,P(Y = 2 \mid X = 1)}{\sum_x P(X = x)\,P(Y = 2 \mid X = x)}</span>. The numerator is one cell, the denominator the column sum (a marginal).</p>
   <div class="stage">
@@ -175,9 +174,9 @@
   <p class="say">In words: knowing the condition means keeping one line of the table. Keep the ratios of the remaining cells and only rescale them to add up to 1 (chapter 2's 'conditioning shrinks the sample space', for random variables). Slicing the same table across gives the channel (<span class="m" data-tex="P(Y \mid X)">P(Y \mid X)</span>, cause → effect); slicing it down gives the posterior (<span class="m" data-tex="P(X \mid Y)">P(X \mid Y)</span>, effect → cause).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>σ = 1, P(X = 1) = 1/2: <span class="m" data-tex="P(X = 1 \mid Y = y)">P(X = 1 \mid Y = y)</span> = 0.0435, 0.2848, 0.7152, 0.9565 (y = 0, 1, 2, 3). Level 3 means 'almost surely 1', level 2 'probably 1'.</li>
-      <li>P(X = 1) = 0.2: the posteriors are 0.0112, 0.0905, 0.3857, 0.8460, so the MAP decision is 1 only at level 3: at Y = 2 the numerator 0.2 × 0.3413 = 0.0683 is smaller than 0.8 × 0.1359 = 0.1087.</li>
-      <li>Dice min and max: the row min = 2 is (1/36, 2/36, 2/36, 2/36, 2/36), with sum 9/36. Dividing gives <span class="m" data-tex="P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9">P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9</span> (y = 2, …, 6), and <span class="m" data-tex="E[Y \mid X = 2] = 38/9 \approx 4.2222">E[Y \mid X = 2] = 38/9 \approx 4.2222</span>.</li>
+      <li>σ = 1, P(X = 1) = 1/2: <span class="m" data-tex="P(X = 1 \mid Y = y)">P(X = 1 \mid Y = y)</span> ≈ 0.0435, 0.2848, 0.7152, 0.9565 (y = 0, 1, 2, 3). Level 3 means 'almost surely 1', level 2 'probably 1'.</li>
+      <li>P(X = 1) = 0.2: the posteriors are 0.0112, 0.0905, 0.3857, 0.8460, so the MAP decision is 1 only at level 3: in the column Y = 2 the cell for X = 1 is 0.2 × 0.3413 ≈ 0.0683 and the cell for X = 0 is 0.8 × 0.1359 ≈ 0.1087; both posteriors divide by the same <span class="m" data-tex="p_Y(2)">p_Y(2)</span>, so the smaller cell, X = 1, gets less than 0.5.</li>
+      <li>Dice min and max: the row min = 2 is (1/36, 2/36, 2/36, 2/36, 2/36), with sum 9/36. Dividing gives <span class="m" data-tex="P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9">P(Y = y \mid X = 2) = 1/9, 2/9, 2/9, 2/9, 2/9</span> (y = 2, …, 6), and <span class="m" data-tex="E[Y \mid X = 2] = (2 \cdot 1 + 3 \cdot 2 + 4 \cdot 2 + 5 \cdot 2 + 6 \cdot 2)/9 = 38/9 \approx 4.2222">E[Y \mid X = 2] = (2 \cdot 1 + 3 \cdot 2 + 4 \cdot 2 + 5 \cdot 2 + 6 \cdot 2)/9 = 38/9 \approx 4.2222</span>.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (conditional distributions), <b>B&amp;H 2.3</b> (Bayes' rule), <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
   <p class="key"><b>One line to remember.</b> Conditional = slice one line and divide by its sum. Across: the channel; down: the posterior.</p>
@@ -189,12 +188,12 @@
   <div class="ask"><p class="tag">QUESTION</p><p>When can we say that learning X tells nothing new about Y? Can we see it directly in the table?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>independent RVs</dt><dd><span class="m" data-tex="p_{X,Y}(x, y) = p_X(x)\,p_Y(y)">p_{X,Y}(x, y) = p_X(x)\,p_Y(y)</span> for every x and y: the events {X = x} and {Y = y} are independent for all values.</dd>
-    <dt>product table</dt><dd>The table built from the two margins alone, <span class="m" data-tex="p_X(x)\,p_Y(y)">p_X(x)\,p_Y(y)</span>; if X and Y are independent, the joint table is exactly this.</dd>
-    <dt>parity</dt><dd>Whether the sum is even (0) or odd (1); the same as the XOR of two bits.</dd>
+    <dt>the <span class="m" data-tex="p_X\,p_Y">p_X\,p_Y</span> table (product of marginals)</dt><dd>The table built from the two margins alone, <span class="m" data-tex="p_X(x)\,p_Y(y)">p_X(x)\,p_Y(y)</span>; if X and Y are independent, the joint table is exactly this.</dd>
+    <dt>parity</dt><dd>Whether the sum is even (0) or odd (1); the same as the parity bit of chapter 3, section 2 (the XOR of two bits).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
-      <li>Choose the four pairs in turn. Left: the joint table; middle: the product table built from the margins only; right: their difference (red = joint larger, blue = joint smaller).</li>
+      <li>Choose the four pairs in turn. Left: the joint table; middle: the <span class="m" data-tex="p_X\,p_Y">p_X\,p_Y</span> table built from the margins only; right: their difference (red = joint larger, blue = joint smaller).</li>
       <li>Two dice (first, second) give zero difference everywhere: independent. min and max have cells such as (6, 1) where the joint is 0 but the product is not, so they are clearly dependent.</li>
       <li>'First die and parity of the sum' gives zero difference even though the sum contains the first die: whatever the first die shows, the sum is even with probability 1/2.</li>
     </ol></div>
@@ -210,15 +209,15 @@
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="X, Y \text{ independent} \iff p_{X,Y}(x, y) = p_X(x)\,p_Y(y) \ \text{for all } x, y \iff p_{Y|X}(y \mid x) = p_Y(y) \ \text{whenever } p_X(x) \gt 0"></div>
-  <p class="say">In words: with independence every row of the table has the same shape (the rows are proportional), so the two margins rebuild the whole table. A quick test: if some cell is 0 while both of its margins are positive (the support is not a rectangle), the variables are dependent. Conversely, being tied together by a formula (the sum contains the first die) does not by itself make them dependent.</p>
+  <p class="say">In words: with independence every row of the table has the same shape (the rows are proportional), so the two margins rebuild the whole table. A quick test: if some cell is 0 while both of its margins are positive, the variables are dependent. Conversely, being tied together by a formula (the sum contains the first die) does not by itself make them dependent.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Two dice: every cell is 1/36 = (1/6)(1/6), so they are independent. min and max: <span class="m" data-tex="p(1, 1) = 1/36">p(1, 1) = 1/36</span> but <span class="m" data-tex="p_X(1)\,p_Y(1) = (11/36)(1/36) = 11/1296">p_X(1)\,p_Y(1) = (11/36)(1/36) = 11/1296</span>, so they are dependent.</li>
-      <li>First die and parity of the sum: all 12 cells are 1/12 = (1/6)(1/2), so they are independent. For the same reason the XOR <span class="m" data-tex="M \oplus K">M \oplus K</span> of a message bit M with a uniformly random key bit K is independent of M (the one-time pad).</li>
-      <li>Two links fail with probabilities 0.1 and 0.2. If independent, both fail with probability 0.02. With a common cause such as shared weather that cell may be 0.08: the table becomes (0.78, 0.12; 0.02, 0.08), B fails given that A failed with probability 0.08/0.1 = 0.8, and the probability that at least one link works drops from 0.98 to 0.92.</li>
+      <li>First die and parity of the sum: all 12 cells are 1/12 = (1/6)(1/2), so they are independent.</li>
+      <li>Links A and B fail with probabilities 0.1 and 0.2. The rows of the table are A (up, down) and the columns B (up, down). If they are independent, each cell is the product of its margins: (0.9 × 0.8, 0.9 × 0.2; 0.1 × 0.8, 0.1 × 0.2) = (0.72, 0.18; 0.08, 0.02), and both fail with probability 0.02. With a common cause such as shared weather the both-down cell may be 0.08; keeping the margins (A down 0.1, B down 0.2) fixes the other cells: only A down 0.1 − 0.08 = 0.02, only B down 0.2 − 0.08 = 0.12, both up 1 − 0.08 − 0.02 − 0.12 = 0.78. The table is (0.78, 0.12; 0.02, 0.08), B fails given that A failed with probability 0.08/0.1 = 0.8, and the probability that at least one link works drops from 1 − 0.02 = 0.98 to 1 − 0.08 = 0.92.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 3.8</b> (Independence of rvs), <b>B&amp;H 7.1</b>, <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
-  <p class="key"><b>One line to remember.</b> Independence = the table is the product of its margins = all rows have the same shape. A zero cell that breaks the rectangle means dependence.</p>
+  <p class="key"><b>One line to remember.</b> Independence = the table is the product of its margins = all rows have the same shape. A zero cell whose margins are both positive means dependence.</p>
 </section>
 
 <!-- 5 -->
@@ -228,7 +227,7 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="f_{X,Y}(x, y)">f_{X,Y}(x, y)</span> (joint PDF)</dt><dd>A density over the plane. The volume over a region A, <span class="m" data-tex="\iint_A f_{X,Y}\,dx\,dy">\iint_A f_{X,Y}\,dx\,dy</span>, is the probability; the total volume is 1.</dd>
     <dt><span class="m" data-tex="F_{X,Y}(a, b)">F_{X,Y}(a, b)</span> (joint CDF)</dt><dd><span class="m" data-tex="P(X \le a, Y \le b)">P(X \le a, Y \le b)</span>: the volume over the region to the lower left of the point (a, b).</dd>
-    <dt>three examples</dt><dd>The triangle (min X and max Y of two arrival times: <span class="m" data-tex="f = 2">f = 2</span> on <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>), a Gaussian signal plus noise (<span class="m" data-tex="X \sim \mathcal N(0, 1)">X \sim \mathcal N(0, 1)</span>, Y = X + noise, noise <span class="m" data-tex="\sim \mathcal N(0, 1)">\sim \mathcal N(0, 1)</span>), and the exponential lifetimes of two parts (<span class="m" data-tex="X \sim \mathrm{Exp}(1)">X \sim \mathrm{Exp}(1)</span>, <span class="m" data-tex="Y \sim \mathrm{Exp}(1/2)">Y \sim \mathrm{Exp}(1/2)</span>, independent).</dd>
+    <dt>three examples</dt><dd>The triangle (min X and max Y of two arrival times: <span class="m" data-tex="f = 2">f = 2</span> on <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>. The two times <span class="m" data-tex="U_1">U_1</span>, <span class="m" data-tex="U_2">U_2</span> are independent uniforms with density 1 on the square; taking (min, max) folds the half below the diagonal onto the half above, so the triangle of area 1/2 has density 2), a Gaussian signal plus noise (<span class="m" data-tex="X \sim \mathcal N(0, 1)">X \sim \mathcal N(0, 1)</span>, Y = X + noise, noise <span class="m" data-tex="\sim \mathcal N(0, 1)">\sim \mathcal N(0, 1)</span>), and the exponential lifetimes of two parts (<span class="m" data-tex="X \sim \mathrm{Expo}(1)">X \sim \mathrm{Expo}(1)</span>, <span class="m" data-tex="Y \sim \mathrm{Expo}(1/2)">Y \sim \mathrm{Expo}(1/2)</span> (rate 1/2, mean 2), independent; chapter 6, section 4).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -258,9 +257,9 @@
   <p class="say">In words: where one variable had probability as area under the PDF, two variables have it as volume under the joint PDF surface. Instead of table cells, tiny rectangles <span class="m" data-tex="dx\,dy">dx\,dy</span> carry probability <span class="m" data-tex="f\,dx\,dy">f\,dx\,dy</span>, and the sum Σ becomes the integral ∬. A density value is not itself a probability and can exceed 1 (the triangle has height 2).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>Triangle: height 2 × area 1/2 = volume 1. Both arrive in the first half of the slot with <span class="m" data-tex="P(Y \le 0.5) = 0.25">P(Y \le 0.5) = 0.25</span> (= (1/2)²), and <span class="m" data-tex="F(0.3, 0.6) = 2(0.3)(0.6) - 0.3^2 = 0.27">F(0.3, 0.6) = 2(0.3)(0.6) - 0.3^2 = 0.27</span>.</li>
+      <li>Triangle: height 2 × area 1/2 = volume 1. Both arrive in the first half of the slot with <span class="m" data-tex="P(Y \le 0.5) = 0.25">P(Y \le 0.5) = 0.25</span> (= (1/2)²), and for a ≤ b the part of the region {x ≤ a, y ≤ b} inside the triangle has area <span class="m" data-tex="b^2/2 - (b - a)^2/2">b^2/2 - (b - a)^2/2</span> (the big triangle minus the small one with x &gt; a); times the height 2 this gives <span class="m" data-tex="F(a, b) = b^2 - (b - a)^2 = 2ab - a^2">F(a, b) = b^2 - (b - a)^2 = 2ab - a^2</span>, e.g. <span class="m" data-tex="F(0.3, 0.6) = 0.36 - 0.09 = 0.27">F(0.3, 0.6) = 0.36 - 0.09 = 0.27</span>.</li>
       <li>The gap between the arrivals exceeds half a slot with <span class="m" data-tex="P(Y - X &gt; 1/2)">P(Y - X &gt; 1/2)</span> = the small corner triangle (area 1/8) × height 2 = 0.25.</li>
-      <li>Exponential lifetimes: the density is the product <span class="m" data-tex="e^{-x} \cdot \tfrac12 e^{-y/2}">e^{-x} \cdot \tfrac12 e^{-y/2}</span>, so <span class="m" data-tex="F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) = 0.6321 \times 0.3935 = 0.2487">F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) = 0.6321 \times 0.3935 = 0.2487</span>. Gaussian signal and noise: both are negative with probability <span class="m" data-tex="F(0, 0) = 3/8 = 0.375">F(0, 0) = 3/8 = 0.375</span>.</li>
+      <li>Exponential lifetimes: the density is the product <span class="m" data-tex="e^{-x} \cdot \tfrac12 e^{-y/2}">e^{-x} \cdot \tfrac12 e^{-y/2}</span>, so <span class="m" data-tex="F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) \approx 0.6321 \times 0.3935 \approx 0.2487">F(1, 1) = (1 - e^{-1})(1 - e^{-1/2}) \approx 0.6321 \times 0.3935 \approx 0.2487</span>. Gaussian signal and noise: the density is <span class="m" data-tex="\varphi(x)\,\varphi(y - x)">\varphi(x)\,\varphi(y - x)</span> (given X = x, Y is Gaussian around x with standard deviation 1), and its peak height is <span class="m" data-tex="f(0, 0) = \varphi(0)^2 = 1/(2\pi) \approx 0.1592">f(0, 0) = \varphi(0)^2 = 1/(2\pi) \approx 0.1592</span>.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (continuous joint distributions), <b>MIT 6.041SC L9</b> (Multiple continuous random variables).</p>
   <p class="key"><b>One line to remember.</b> Joint PDF: probability = volume under the surface, Σ → ∬. Density values can exceed 1.</p>
@@ -309,15 +308,15 @@
     <div class="read" id="r6" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="\Cb{f_X(x)} = \int_{-\infty}^{\infty} f_{X,Y}(x, y)\,dy, \qquad \Cb{f_{Y|X}(y \mid x)} = \frac{f_{X,Y}(x, y)}{f_X(x)}, \qquad f_{X,Y}(x, y) = f_X(x)\,f_{Y|X}(y \mid x)"></div>
-  <p class="say">In words: a marginal is 'add along the other axis', a conditional is 'take the cross-section along one line and scale it to area 1'. If the shape of the cross-section changes with the condition, the variables are dependent; if it never changes, they are independent. For the Gaussian signal + noise, the cross-section at Y = y is again Gaussian, centred at y/2: the starting point for estimating a signal in noise (chapter 12).</p>
+  <p class="say">In words: a marginal is 'add along the other axis', a conditional is 'take the slice along one line and scale it to area 1'. If the shape of the slice changes with the condition, the variables are dependent; if it never changes, they are independent. For the Gaussian signal + noise, the slice at Y = y is again Gaussian, centred at y/2: the starting point for estimating a signal in noise (chapter 12).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Triangle: <span class="m" data-tex="f_X(x) = 2(1 - x)">f_X(x) = 2(1 - x)</span>, <span class="m" data-tex="f_Y(y) = 2y">f_Y(y) = 2y</span>. Cutting at Y = 0.8, X is uniform on [0, 0.8] (height 1.25), so <span class="m" data-tex="P(X \lt 0.2 \mid Y = 0.8) = 0.25">P(X \lt 0.2 \mid Y = 0.8) = 0.25</span> and <span class="m" data-tex="E[X \mid Y = 0.8] = 0.4">E[X \mid Y = 0.8] = 0.4</span>.</li>
-      <li>Signal + noise: receiving Y = 1.2 gives <span class="m" data-tex="X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)">X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)</span> and <span class="m" data-tex="P(X &gt; 0 \mid Y = 1.2) = 0.8019">P(X &gt; 0 \mid Y = 1.2) = 0.8019</span>. The marginal is <span class="m" data-tex="Y \sim \mathcal N(0, 2)">Y \sim \mathcal N(0, 2)</span>, with <span class="m" data-tex="f_Y(1.2) = 0.1968">f_Y(1.2) = 0.1968</span>.</li>
+      <li>Signal + noise: receiving Y = 1.2 gives <span class="m" data-tex="X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)">X \mid Y = 1.2 \sim \mathcal N(0.6, 1/2)</span> (fixing y, <span class="m" data-tex="f(x, y) \propto e^{-[x^2 + (y - x)^2]/2} = e^{-(x - y/2)^2 - y^2/4}">f(x, y) \propto e^{-[x^2 + (y - x)^2]/2} = e^{-(x - y/2)^2 - y^2/4}</span>, a Gaussian with mean y/2 and variance 1/2; chapter 12, section 7 returns to it) and <span class="m" data-tex="P(X &gt; 0 \mid Y = 1.2) \approx 0.8019">P(X &gt; 0 \mid Y = 1.2) \approx 0.8019</span>. The marginal is <span class="m" data-tex="Y \sim \mathcal N(0, 2)">Y \sim \mathcal N(0, 2)</span>, with <span class="m" data-tex="f_Y(1.2) \approx 0.1968">f_Y(1.2) \approx 0.1968</span>.</li>
       <li>Exponential lifetimes: <span class="m" data-tex="f_{Y|X}(y \mid x) = \tfrac12 e^{-y/2} = f_Y(y)">f_{Y|X}(y \mid x) = \tfrac12 e^{-y/2} = f_Y(y)</span> for every x. Whenever the first part failed, the second still has mean lifetime 2.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (marginal and conditional PDFs), <b>MIT 6.041SC L9</b> (Multiple continuous random variables), <b>L10</b> (Continuous Bayes' rule).</p>
-  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span> (add), <span class="m" data-tex="f_{Y|X} = f / f_X">f_{Y|X} = f / f_X</span> (slice and divide). If the cross-sections all have the same shape, independent.</p>
+  <p class="key"><b>One line to remember.</b> <span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span> (add), <span class="m" data-tex="f_{Y|X} = f / f_X">f_{Y|X} = f / f_X</span> (slice and divide). If the slices all have the same shape, independent.</p>
 </section>
 
 <!-- 7 -->
@@ -351,7 +350,7 @@
   <p class="say">In words: compute the quantity g(X, Y) you want to average in every cell, then take the average weighted by the cell probabilities: chapter 5's LOTUS extended to the whole table. If g is linear, E[X] and E[Y] are enough (linearity needs no independence); for nonlinear g, such as XY or a square, you need the joint distribution.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li><span class="m" data-tex="E[XY] = 49/4 = 12.25">E[XY] = 49/4 = 12.25</span>, but <span class="m" data-tex="E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048">E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048</span>. The difference <span class="m" data-tex="1225/1296 \approx 0.9452">1225/1296 \approx 0.9452</span> is the covariance of chapter 11. (min × max is the product of the two faces, so E[XY] equals 3.5².)</li>
+      <li><span class="m" data-tex="E[XY] = 49/4 = 12.25">E[XY] = 49/4 = 12.25</span>, but <span class="m" data-tex="E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048">E[X]\,E[Y] = (91/36)(161/36) = 14651/1296 \approx 11.3048</span>. The difference <span class="m" data-tex="1225/1296 \approx 0.9452">1225/1296 \approx 0.9452</span> is the covariance of chapter 11. (min × max is the product of the two faces. For independent RVs the joint is <span class="m" data-tex="p_X\,p_Y">p_X\,p_Y</span>, so the double sum splits into a product of two sums and <span class="m" data-tex="E[XY] = E[X]\,E[Y]">E[XY] = E[X]\,E[Y]</span>; the mean product of two dice is 3.5 × 3.5 = 12.25.)</li>
       <li><span class="m" data-tex="E[Y - X] = 35/18 \approx 1.9444 = E[Y] - E[X]">E[Y - X] = 35/18 \approx 1.9444 = E[Y] - E[X]</span> (linearity). But <span class="m" data-tex="E[(Y - X)^2] = 35/6 \approx 5.8333 \ne (35/18)^2 \approx 3.7809">E[(Y - X)^2] = 35/6 \approx 5.8333 \ne (35/18)^2 \approx 3.7809</span>.</li>
       <li>Indicator: <span class="m" data-tex="E[\mathbf 1\{Y - X \ge 3\}] = P(Y - X \ge 3) = 12/36 = 1/3">E[\mathbf 1\{Y - X \ge 3\}] = P(Y - X \ge 3) = 12/36 = 1/3</span>. In the continuous case, for the two arrival times of the triangle: <span class="m" data-tex="E[XY] = \iint 2xy\,dx\,dy = 1/4">E[XY] = \iint 2xy\,dx\,dy = 1/4</span> and the mean gap is <span class="m" data-tex="E[Y - X] = 1/3">E[Y - X] = 1/3</span>.</li>
     </ol></div>
@@ -365,7 +364,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>Before the quantizer of section 1, the received value R is continuous. How do we write the joint distribution of the sent bit X (discrete) and R (continuous)? Having received R = r, what is the probability that X = 1, and what is the best threshold?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>R = 2X − 1 + N</dt><dd>The received value: bit 0 is sent as −1, bit 1 as +1, and Gaussian noise <span class="m" data-tex="N \sim \mathcal N(0, \sigma^2)">N \sim \mathcal N(0, \sigma^2)</span> is added. p = P(X = 1).</dd>
-    <dt>discrete and continuous together</dt><dd><span class="m" data-tex="P(X = x, R \in dr) = p_X(x)\,f_{R|X}(r \mid x)\,dr">P(X = x, R \in dr) = p_X(x)\,f_{R|X}(r \mid x)\,dr</span>: a probability in X, a density in R.</dd>
+    <dt>discrete and continuous together</dt><dd>For small Δr, <span class="m" data-tex="P(X = x,\ r \le R \lt r + \Delta r) \approx p_X(x)\,f_{R|X}(r \mid x)\,\Delta r">P(X = x,\ r \le R \lt r + \Delta r) \approx p_X(x)\,f_{R|X}(r \mid x)\,\Delta r</span>: a probability in X, a density in R.</dd>
     <dt><span class="m" data-tex="r^*">r^*</span> (threshold)</dt><dd>The r at which the posterior equals 1/2. The MAP decision says 1 when r > r*, 0 otherwise.</dd>
   </dl></div>
   <div class="stage">
@@ -384,15 +383,16 @@
   </div>
   <div class="eq" data-tex="P(X = 1 \mid R = r) = \frac{p\,f_{R|X}(r \mid 1)}{(1-p)\,f_{R|X}(r \mid 0) + p\,f_{R|X}(r \mid 1)} = \frac{1}{1 + \frac{1-p}{p}\,e^{-2r/\sigma^2}}"></div>
   <div class="eq" data-tex="\Cr{r^*} = \frac{\sigma^2}{2}\ln\frac{1-p}{p}, \qquad \Cr{P_e} = (1-p)\,Q\Big(\frac{1 + r^*}{\sigma}\Big) + p\,Q\Big(\frac{1 - r^*}{\sigma}\Big)"></div>
-  <p class="say">In words: the joint of a discrete X and a continuous R is 'a table with only two rows, each row a curve'. Cutting vertically at the received r gives two heights, and their ratio is the posterior (the same move as section 3). The r where the two curves have equal height is the MAP threshold; a lopsided prior pushes the threshold towards the rarer bit.</p>
+  <p>This is the MAP calculation of chapter 8, section 8. The two Gaussian curves have the height ratio <span class="m" data-tex="\frac{f_{R|X}(r \mid 1)}{f_{R|X}(r \mid 0)} = e^{[(r+1)^2 - (r-1)^2]/(2\sigma^2)} = e^{4r/(2\sigma^2)} = e^{2r/\sigma^2}">\frac{f_{R|X}(r \mid 1)}{f_{R|X}(r \mid 0)} = e^{[(r+1)^2 - (r-1)^2]/(2\sigma^2)} = e^{4r/(2\sigma^2)} = e^{2r/\sigma^2}</span>, so dividing the numerator and denominator of the first formula by <span class="m" data-tex="p\,f_{R|X}(r \mid 1)">p\,f_{R|X}(r \mid 1)</span> gives the right-hand form. The posterior equals 1/2 where <span class="m" data-tex="\frac{1-p}{p}\,e^{-2r/\sigma^2} = 1">\frac{1-p}{p}\,e^{-2r/\sigma^2} = 1</span>, which is <span class="m" data-tex="r^*">r^*</span>. The first term of <span class="m" data-tex="P_e">P_e</span> is: 0 was sent (probability 1 − p) and <span class="m" data-tex="R \sim \mathcal N(-1, \sigma^2)">R \sim \mathcal N(-1, \sigma^2)</span> lands above <span class="m" data-tex="r^*">r^*</span>; the second: 1 was sent (probability p) and <span class="m" data-tex="R \sim \mathcal N(1, \sigma^2)">R \sim \mathcal N(1, \sigma^2)</span> lands below <span class="m" data-tex="r^*">r^*</span>.</p>
+  <p class="say">In words: the joint of a discrete X and a continuous R is 'a table with only two rows, each row a curve'. Cutting vertically at the received r gives two heights, and one height divided by the sum of both is the posterior (the same move as dividing a cell by its column sum in section 3). The r where the two curves have equal height is the MAP threshold; a lopsided prior pushes the threshold towards the rarer bit.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>σ = 1, p = 1/2: <span class="m" data-tex="P(X = 1 \mid R = r) = 1/(1 + e^{-2r})">P(X = 1 \mid R = r) = 1/(1 + e^{-2r})</span>. r = 0.5 → 0.7311, r = 1 → 0.8808, r = 2 → 0.9820.</li>
-      <li>With p = 1/2, <span class="m" data-tex="r^* = 0">r^* = 0</span> and <span class="m" data-tex="P_e = Q(1) = 0.1587">P_e = Q(1) = 0.1587</span>, the same as the level decision of section 1. With σ = 0.5 it is <span class="m" data-tex="Q(2) = 0.0228">Q(2) = 0.0228</span>.</li>
-      <li>p = 0.2, σ = 1: <span class="m" data-tex="r^* = \tfrac12 \ln 4 = 0.6931">r^* = \tfrac12 \ln 4 = 0.6931</span> and <span class="m" data-tex="P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.0362 + 0.0759 = 0.1121">P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.0362 + 0.0759 = 0.1121</span>. Leaving the threshold at 0 gives 0.1587.</li>
+      <li>With p = 1/2, <span class="m" data-tex="r^* = 0">r^* = 0</span> and <span class="m" data-tex="P_e = Q(1) \approx 0.1587">P_e = Q(1) \approx 0.1587</span>, the same as the level decision of section 1. With σ = 0.5 it is <span class="m" data-tex="Q(2) \approx 0.0228">Q(2) \approx 0.0228</span>.</li>
+      <li>p = 0.2, σ = 1: <span class="m" data-tex="r^* = \tfrac12 \ln 4 \approx 0.6931">r^* = \tfrac12 \ln 4 \approx 0.6931</span> and <span class="m" data-tex="P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) \approx 0.0362 + 0.0759 \approx 0.1121">P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) \approx 0.0362 + 0.0759 \approx 0.1121</span>. Leaving the threshold at 0 gives 0.1587.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 7.1</b> (Joint, marginal, and conditional), <b>MIT 6.041SC L10</b> (Continuous Bayes' rule).</p>
-  <p class="key"><b>One line to remember.</b> Discrete X and continuous R: each row is a curve <span class="m" data-tex="p_X(x)\,f_{R|X}(r \mid x)">p_X(x)\,f_{R|X}(r \mid x)</span>. The ratio of the two heights at r = the posterior; equal heights = the threshold.</p>
+  <p class="key"><b>One line to remember.</b> Discrete X and continuous R: each row is a curve <span class="m" data-tex="p_X(x)\,f_{R|X}(r \mid x)">p_X(x)\,f_{R|X}(r \mid x)</span>. One height at r ÷ the sum of both heights = the posterior; equal heights = the threshold.</p>
 </section>
 
 <!-- 9 -->
@@ -416,22 +416,22 @@
   <div class="prob"><p class="q"><b>P4.</b> <span class="m" data-tex="X_1">X_1</span> and <span class="m" data-tex="X_2">X_2</span> are independent bits, each 0 or 1 with probability 1/2, and <span class="m" data-tex="Y = X_1 \oplus X_2">Y = X_1 \oplus X_2</span> (XOR). Are Y and <span class="m" data-tex="X_1">X_1</span> independent? Are all three independent together?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>The four cells of <span class="m" data-tex="(X_1, Y)">(X_1, Y)</span> are all 1/4 = (1/2)(1/2), so Y and <span class="m" data-tex="X_1">X_1</span> are independent (and so are Y and <span class="m" data-tex="X_2">X_2</span>).</li>
-      <li>But <span class="m" data-tex="P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8">P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8</span>: any two determine the third, so the three are not independent together (only pairwise).</li>
+      <li>But <span class="m" data-tex="P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8">P(X_1 = 1, X_2 = 1, Y = 1) = 0 \ne 1/8</span>: any two determine the third, so the three are not independent together (only pairwise). Independence of all three needs <span class="m" data-tex="P(X_1 = a, X_2 = b, Y = c) = P(X_1 = a)\,P(X_2 = b)\,P(Y = c)">P(X_1 = a, X_2 = b, Y = c) = P(X_1 = a)\,P(X_2 = b)\,P(Y = c)</span> for every value (mutual independence, chapter 3, section 2).</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P5.</b> <span class="m" data-tex="f_{X,Y}(x, y) = 6x">f_{X,Y}(x, y) = 6x</span> on <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>. Find <span class="m" data-tex="f_X">f_X</span>, <span class="m" data-tex="f_Y">f_Y</span>, <span class="m" data-tex="f_{X|Y}">f_{X|Y}</span> and <span class="m" data-tex="E[X \mid Y = 0.9]">E[X \mid Y = 0.9]</span>.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="f_Y(y) = \int_0^y 6x\,dx = 3y^2">f_Y(y) = \int_0^y 6x\,dx = 3y^2</span> and <span class="m" data-tex="f_X(x) = \int_x^1 6x\,dy = 6x(1 - x)">f_X(x) = \int_x^1 6x\,dy = 6x(1 - x)</span>.</li>
       <li><span class="m" data-tex="f_{X|Y}(x \mid y) = 6x/(3y^2) = 2x/y^2">f_{X|Y}(x \mid y) = 6x/(3y^2) = 2x/y^2</span> on [0, y], and <span class="m" data-tex="E[X \mid Y = y] = \int_0^y x \cdot 2x/y^2\,dx = 2y/3">E[X \mid Y = y] = \int_0^y x \cdot 2x/y^2\,dx = 2y/3</span>, which is 0.6 at y = 0.9.</li>
     </ol></details></div>
-  <div class="prob"><p class="q"><b>P6.</b> Two parts have lifetimes <span class="m" data-tex="X \sim \mathrm{Exp}(1)">X \sim \mathrm{Exp}(1)</span> and <span class="m" data-tex="Y \sim \mathrm{Exp}(1/2)">Y \sim \mathrm{Exp}(1/2)</span> (in years, independent). What is the probability that the first fails first, and that both still work after 1 year?</p>
+  <div class="prob"><p class="q"><b>P6.</b> Two parts have lifetimes <span class="m" data-tex="X \sim \mathrm{Expo}(1)">X \sim \mathrm{Expo}(1)</span> and <span class="m" data-tex="Y \sim \mathrm{Expo}(1/2)">Y \sim \mathrm{Expo}(1/2)</span> (in years, independent). What is the probability that the first fails first, and that both still work after 1 year?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li><span class="m" data-tex="P(X \lt Y) = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3">P(X \lt Y) = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3</span>.</li>
-      <li>By independence <span class="m" data-tex="P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} = 0.2231">P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} = 0.2231</span>.</li>
+      <li>Given X = x, Y &gt; x has probability <span class="m" data-tex="e^{-x/2}">e^{-x/2}</span> (by independence the value of X does not change Y), so <span class="m" data-tex="P(X \lt Y) = \int_0^\infty f_X(x)\,P(Y &gt; x)\,dx = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3">P(X \lt Y) = \int_0^\infty f_X(x)\,P(Y &gt; x)\,dx = \int_0^\infty e^{-x}\,e^{-x/2}\,dx = 1/1.5 = 2/3</span>.</li>
+      <li>By independence <span class="m" data-tex="P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} \approx 0.2231">P(X &gt; 1, Y &gt; 1) = e^{-1}\,e^{-1/2} = e^{-1.5} \approx 0.2231</span>.</li>
     </ol></details></div>
-  <div class="prob"><p class="q"><b>P7.</b> For the triangle (min X and max Y of two arrival times, f = 2), find E[XY] and E[Y − X] with 2D LOTUS.</p>
+  <div class="prob"><p class="q"><b>P7.</b> For the triangle (min X and max Y of two arrival times, f = 2), find the mean squared gap <span class="m" data-tex="E[(Y - X)^2]">E[(Y - X)^2]</span> with 2D LOTUS, then Var(Y − X) using <span class="m" data-tex="E[Y - X] = 1/3">E[Y - X] = 1/3</span> (section 7).</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li><span class="m" data-tex="E[XY] = \int_0^1\!\int_x^1 2xy\,dy\,dx = \int_0^1 x(1 - x^2)\,dx = 1/4">E[XY] = \int_0^1\!\int_x^1 2xy\,dy\,dx = \int_0^1 x(1 - x^2)\,dx = 1/4</span>.</li>
-      <li><span class="m" data-tex="E[Y - X] = E[Y] - E[X] = 2/3 - 1/3 = 1/3">E[Y - X] = E[Y] - E[X] = 2/3 - 1/3 = 1/3</span> (from the marginals <span class="m" data-tex="2y">2y</span> and <span class="m" data-tex="2(1 - x)">2(1 - x)</span>).</li>
+      <li>Inner integral: <span class="m" data-tex="\int_x^1 2(y - x)^2\,dy = \tfrac23 (1 - x)^3">\int_x^1 2(y - x)^2\,dy = \tfrac23 (1 - x)^3</span>. So <span class="m" data-tex="E[(Y - X)^2] = \int_0^1 \tfrac23 (1 - x)^3\,dx = \tfrac23 \cdot \tfrac14 = 1/6">E[(Y - X)^2] = \int_0^1 \tfrac23 (1 - x)^3\,dx = \tfrac23 \cdot \tfrac14 = 1/6</span>.</li>
+      <li><span class="m" data-tex="\mathrm{Var}(Y - X) = E[(Y - X)^2] - (E[Y - X])^2 = 1/6 - 1/9 = 1/18">\mathrm{Var}(Y - X) = E[(Y - X)^2] - (E[Y - X])^2 = 1/6 - 1/9 = 1/18</span>. (Y − X is the distance <span class="m" data-tex="|U_1 - U_2|">|U_1 - U_2|</span> between the two points, so E6 gets the same 1/6.)</li>
     </ol></details></div>
 </section>
 
@@ -443,7 +443,7 @@
     <p class="q"><b>E1.</b> A binary symmetric channel flips a bit with probability 0.1, and P(X = 1) = 0.3. Find P(Y = 1), <span class="m" data-tex="P(X = 1 \mid Y = 1)">P(X = 1 \mid Y = 1)</span> and <span class="m" data-tex="P(X = 1 \mid Y = 0)">P(X = 1 \mid Y = 0)</span>.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>Cells: (1, 1) = 0.3 × 0.9 = 0.27, (0, 1) = 0.7 × 0.1 = 0.07, (1, 0) = 0.03, (0, 0) = 0.63. P(Y = 1) = 0.27 + 0.07 = 0.34.</li>
-      <li><span class="m" data-tex="P(X = 1 \mid Y = 1) = 0.27/0.34 = 0.7941">P(X = 1 \mid Y = 1) = 0.27/0.34 = 0.7941</span> and <span class="m" data-tex="P(X = 1 \mid Y = 0) = 0.03/0.66 = 0.0455">P(X = 1 \mid Y = 0) = 0.03/0.66 = 0.0455</span>.</li>
+      <li><span class="m" data-tex="P(X = 1 \mid Y = 1) = 0.27/0.34 \approx 0.7941">P(X = 1 \mid Y = 1) = 0.27/0.34 \approx 0.7941</span> and <span class="m" data-tex="P(X = 1 \mid Y = 0) = 0.03/0.66 \approx 0.0455">P(X = 1 \mid Y = 0) = 0.03/0.66 \approx 0.0455</span>.</li>
     </ol><p class="pitfall"><b>Common mistake</b> Answering 0.9, the channel value: that is <span class="m" data-tex="P(Y = 1 \mid X = 1)">P(Y = 1 \mid X = 1)</span>, the slice across.</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: working with a joint PDF</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
     <p class="q"><b>E2.</b> (X, Y) is uniform on the triangle {x ≥ 0, y ≥ 0, x + y ≤ 2}. Find the density value c, <span class="m" data-tex="f_X(x)">f_X(x)</span>, P(X &gt; 1) and E[X].</p>
@@ -458,23 +458,23 @@
       <li><span class="m" data-tex="p(1, 0) = 0.6 \times 0.3 = 0.18">p(1, 0) = 0.6 \times 0.3 = 0.18</span> and <span class="m" data-tex="p(1, 1) = 0.6 \times 0.7 = 0.42">p(1, 1) = 0.6 \times 0.7 = 0.42</span>. Check: 0.12 + 0.28 + 0.18 + 0.42 = 1.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a conditional PDF</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
-    <p class="q"><b>E4.</b> Two packets arrive at independent uniform times in [0, 1]. Given that the later arrival is at Y = 0.8, what is the probability that the earlier one came before 0.2, and what is its conditional mean?</p>
+    <p class="q"><b>E4.</b> Two packets arrive at independent uniform times in [0, 1]. Given that the later arrival is at Y = 0.5, what is the probability that the earlier one came before 0.1, and what is its conditional mean?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>(X, Y) = (min, max) has f = 2 on <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>. Cutting at Y = 0.8, the slice has height 2 for x ∈ [0, 0.8] and area 1.6 = <span class="m" data-tex="f_Y(0.8)">f_Y(0.8)</span>.</li>
-      <li>The conditional is uniform on [0, 0.8]: <span class="m" data-tex="P(X \lt 0.2 \mid Y = 0.8) = 0.2/0.8 = 0.25">P(X \lt 0.2 \mid Y = 0.8) = 0.2/0.8 = 0.25</span> and <span class="m" data-tex="E[X \mid Y = 0.8] = 0.4">E[X \mid Y = 0.8] = 0.4</span>.</li>
+      <li>(X, Y) = (min, max) has f = 2 on <span class="m" data-tex="0 \le x \le y \le 1">0 \le x \le y \le 1</span>. Cutting at Y = 0.5, the slice has height 2 for x ∈ [0, 0.5] and area 1 = <span class="m" data-tex="f_Y(0.5) = 2 \times 0.5">f_Y(0.5) = 2 \times 0.5</span>.</li>
+      <li>The conditional is uniform on [0, 0.5] (height 2/1 = 2): <span class="m" data-tex="P(X \lt 0.1 \mid Y = 0.5) = 0.1/0.5 = 0.2">P(X \lt 0.1 \mid Y = 0.5) = 0.1/0.5 = 0.2</span> and <span class="m" data-tex="E[X \mid Y = 0.5] = 0.25">E[X \mid Y = 0.5] = 0.25</span>.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: MAP threshold and error</span><span class="chip lvl">★★★</span><span class="chip">about 10 min</span></p>
-    <p class="q"><b>E5.</b> 1s are rare: P(X = 1) = 0.2. Bits are sent as ±1 and <span class="m" data-tex="\mathcal N(0, 1)">\mathcal N(0, 1)</span> noise is added. Find the MAP threshold and its error probability, and compare with threshold 0.</p>
+    <p class="q"><b>E5.</b> 1s are less common: P(X = 1) = 0.3. Bits are sent as ±1 and <span class="m" data-tex="\mathcal N(0, 1)">\mathcal N(0, 1)</span> noise is added. Find the MAP threshold and its error probability, and compare with threshold 0.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Equal heights: <span class="m" data-tex="0.8\,\varphi(r + 1) = 0.2\,\varphi(r - 1)">0.8\,\varphi(r + 1) = 0.2\,\varphi(r - 1)</span> → <span class="m" data-tex="e^{2r} = 4">e^{2r} = 4</span> → <span class="m" data-tex="r^* = \tfrac12 \ln 4 = 0.6931">r^* = \tfrac12 \ln 4 = 0.6931</span>.</li>
-      <li><span class="m" data-tex="P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.8 \times 0.0452 + 0.2 \times 0.3795 = 0.1121">P_e = 0.8\,Q(1.6931) + 0.2\,Q(0.3069) = 0.8 \times 0.0452 + 0.2 \times 0.3795 = 0.1121</span>.</li>
-      <li>With threshold 0 both bits have error Q(1), so <span class="m" data-tex="P_e = Q(1) = 0.1587">P_e = Q(1) = 0.1587</span>; MAP is better.</li>
-    </ol><p class="pitfall"><b>Common mistake</b> Moving the threshold towards the common bit (negative) instead of the rare one. The common bit 0 should get the larger region.</p></details></div>
+      <li>Equal heights: <span class="m" data-tex="0.7\,\varphi(r + 1) = 0.3\,\varphi(r - 1)">0.7\,\varphi(r + 1) = 0.3\,\varphi(r - 1)</span> → <span class="m" data-tex="e^{2r} = \varphi(r - 1)/\varphi(r + 1) = 7/3">e^{2r} = \varphi(r - 1)/\varphi(r + 1) = 7/3</span> → <span class="m" data-tex="r^* = \tfrac12 \ln(7/3) \approx 0.4236">r^* = \tfrac12 \ln(7/3) \approx 0.4236</span>.</li>
+      <li><span class="m" data-tex="P_e = 0.7\,Q(1 + r^*) + 0.3\,Q(1 - r^*) \approx 0.7\,Q(1.4236) + 0.3\,Q(0.5764) \approx 0.7 \times 0.07727 + 0.3 \times 0.28219 \approx 0.05409 + 0.08466 \approx 0.1387">P_e = 0.7\,Q(1 + r^*) + 0.3\,Q(1 - r^*) \approx 0.7\,Q(1.4236) + 0.3\,Q(0.5764) \approx 0.7 \times 0.07727 + 0.3 \times 0.28219 \approx 0.05409 + 0.08466 \approx 0.1387</span>.</li>
+      <li>With threshold 0 both bits have error Q(1), so <span class="m" data-tex="P_e = Q(1) \approx 0.1587">P_e = Q(1) \approx 0.1587</span>; MAP, at 0.1387, errs about 13% less (from the unrounded values, <span class="m" data-tex="1 - 0.13875/0.15866 \approx 0.125">1 - 0.13875/0.15866 \approx 0.125</span>).</li>
+    </ol><p class="pitfall"><b>Common mistake</b> Moving the threshold towards the common bit 0 (negative). The common 0 should get the wider range (<span class="m" data-tex="r \lt r^*">r \lt r^*</span>), so the threshold moves towards the less common bit 1 (positive).</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: 2D LOTUS</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
     <p class="q"><b>E6.</b> Two points on a 1 m cable are chosen independently and uniformly. What are the mean distance between them and the mean squared distance?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="E|U_1 - U_2| = \int_0^1\!\int_0^1 |u - v|\,du\,dv = 2\int_0^1\!\int_0^u (u - v)\,dv\,du = 2\int_0^1 u^2/2\,du = 1/3">E|U_1 - U_2| = \int_0^1\!\int_0^1 |u - v|\,du\,dv = 2\int_0^1\!\int_0^u (u - v)\,dv\,du = 2\int_0^1 u^2/2\,du = 1/3</span> m.</li>
-      <li><span class="m" data-tex="E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6">E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6</span> m².</li>
+      <li><span class="m" data-tex="E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6">E[(U_1 - U_2)^2] = E[U_1^2] - 2E[U_1]E[U_2] + E[U_2^2] = 1/3 - 1/2 + 1/3 = 1/6</span> m² (independence gives <span class="m" data-tex="E[U_1U_2] = E[U_1]\,E[U_2]">E[U_1U_2] = E[U_1]\,E[U_2]</span>, section 7).</li>
     </ol><p class="pitfall"><b>Common mistake</b> Answering <span class="m" data-tex="|E[U_1] - E[U_2]| = 0">|E[U_1] - E[U_2]| = 0</span>: the absolute value is nonlinear, so E cannot be moved inside.</p></details></div>
 </section>
 
@@ -541,9 +541,9 @@ print(round(Y[near].mean(), 3))           # E[Y | X = 0.4] = 0.7</pre></div>
       <tr><td class="num">3</td><td>Conditional = one line ÷ its sum: <span class="m" data-tex="p_{X|Y}(x \mid y) = p_{X,Y}(x, y)/p_Y(y)">p_{X|Y}(x \mid y) = p_{X,Y}(x, y)/p_Y(y)</span> (Bayes on a table).</td></tr>
       <tr><td class="num">4</td><td>Independence = the joint is the product of the margins = all rows have the same shape.</td></tr>
       <tr><td class="num">5</td><td>Joint PDF: probability = volume under the surface; <span class="m" data-tex="F_{X,Y}(a, b) = P(X \le a, Y \le b)">F_{X,Y}(a, b) = P(X \le a, Y \le b)</span>.</td></tr>
-      <tr><td class="num">6</td><td><span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span>, <span class="m" data-tex="f_{Y|X} = f/f_X">f_{Y|X} = f/f_X</span>; equal cross-section shapes mean independence.</td></tr>
+      <tr><td class="num">6</td><td><span class="m" data-tex="f_X = \int f\,dy">f_X = \int f\,dy</span>, <span class="m" data-tex="f_{Y|X} = f/f_X">f_{Y|X} = f/f_X</span>; equal slice shapes mean independence.</td></tr>
       <tr><td class="num">7</td><td><span class="m" data-tex="E[g(X, Y)] = \sum\sum g\,p">E[g(X, Y)] = \sum\sum g\,p</span> or <span class="m" data-tex="\iint g\,f">\iint g\,f</span>; only linear g needs just E[X], E[Y].</td></tr>
-      <tr><td class="num">8</td><td>Posterior = the ratio of the two curves cut at r; MAP threshold <span class="m" data-tex="r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}">r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}</span>.</td></tr>
+      <tr><td class="num">8</td><td>Posterior = one curve's height at r ÷ the sum of both heights; MAP threshold <span class="m" data-tex="r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}">r^* = \frac{\sigma^2}{2}\ln\frac{1-p}{p}</span>.</td></tr>
     </tbody>
   </table></div>
   <div class="tbl"><table>
@@ -560,7 +560,6 @@ print(round(Y[near].mean(), 3))           # E[Y | X = 0.4] = 0.7</pre></div>
       <tr><td>2D LOTUS</td><td>law of the unconscious statistician (two variables)</td><td>E[g(X, Y)] straight from the joint</td></tr>
       <tr><td>prior, posterior</td><td>prior / posterior probability</td><td>probability before / after observing</td></tr>
       <tr><td>MAP</td><td>maximum a posteriori decision</td><td>decide for the largest posterior</td></tr>
-      <tr><td>support</td><td>support</td><td>where the probability (or density) is not zero</td></tr>
     </tbody>
   </table></div>
   <p class="note">Next: chapter 11, covariance, correlation and Gaussian vectors. The E[XY] − E[X]E[Y] of section 7 is the covariance; we see how two random variables move together as one number and as an ellipse.</p>

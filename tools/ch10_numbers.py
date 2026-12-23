@@ -175,3 +175,23 @@ print("  E3: p(1,0) = 0.6*0.3 =", round(0.6 * 0.3, 2), " p(1,1) =", round(0.6 * 
 print("  E4: P(X<0.2|Y=0.8) =", 0.2 / 0.8, " E[X|Y=0.8] =", 0.4)
 print("  E5: r* =", r4(thr(1, 0.2)), " Pe =", r4(pe(1, 0.2)))
 print("  E6: E|U1-U2| = 1/3 m for a 1 m cable; E[(U1-U2)^2] = 1/6")
+
+# ---------- 학습자 검토 뒤 더한 숫자 (2절 칸 수, 3절 반올림 전 값, 4절 link 표, 5절 F(a, b), 6절 완전제곱, 8절 비, 새 E4·E5·P7) ----------
+# ---------- numbers added after the learner review (cell counts, unrounded values, link table, F(a, b), completing the square, the ratio, new E4/E5/P7) ----------
+print("== review additions")
+print("  section 1: four cells sum (4 decimals) =", round(0.0680 + 0.0114 + 0.0114 + 0.0680, 4), " unrounded =", f"{wrong:.5f}", " Q(1) =", f"{Q(1):.5f}")
+print("  section 2: p_Y(y) = (1 + 2(y-1))/36 =", [F(1 + 2 * (y - 1), 36) for y in range(1, 7)], " p_X(x) = (1 + 2(6-x))/36 =", [F(1 + 2 * (6 - x), 36) for x in range(1, 7)])
+print("  section 3: column Y=2 cells =", f"{J[0,2]:.5f}", f"{J[1,2]:.5f}", " sum =", f"{J[0,2] + J[1,2]:.5f}", " posterior =", r4(J[0,2] / (J[0,2] + J[1,2])), r4(J[1,2] / (J[0,2] + J[1,2])))
+print("  section 3: E[Y|X=2] = (2*1 + 3*2 + 4*2 + 5*2 + 6*2)/9 =", F(2 * 1 + 3 * 2 + 4 * 2 + 5 * 2 + 6 * 2, 9))
+Jl = np.array([[0.9 * 0.8, 0.9 * 0.2], [0.1 * 0.8, 0.1 * 0.2]])
+print("  section 4: independent link table =", np.round(Jl, 2).tolist(), " dependent = [[0.78, 0.12], [0.02, 0.08]] margins A down", round(0.02 + 0.08, 2), " B down", round(0.12 + 0.08, 2))
+a, b = 0.3, 0.6
+print("  section 5: F(a,b) = b^2 - (b-a)^2 =", round(b * b - (b - a) ** 2, 4), " = 2ab - a^2 =", round(2 * a * b - a * a, 4), " f(0,0) = 1/(2 pi) =", r4(1 / (2 * pi)))
+xs = np.linspace(-3, 3, 7); yv = 1.2
+print("  section 6: x^2 + (y-x)^2 - [2(x - y/2)^2 + y^2/2] max abs =", float(np.max(np.abs(xs ** 2 + (yv - xs) ** 2 - (2 * (xs - yv / 2) ** 2 + yv ** 2 / 2)))))
+print("  section 8: f(r|1)/f(r|0) at r = 0.3, sigma = 0.8 =", r4(stats.norm.pdf(0.3, 1, 0.8) / stats.norm.pdf(0.3, -1, 0.8)), " e^{2r/sigma^2} =", r4(exp(2 * 0.3 / 0.64)))
+print("  P6: int f_X(x) P(Y > x) dx =", r4(integrate.quad(lambda x: exp(-x) * exp(-x / 2), 0, np.inf)[0]))
+print("  P7 (new): E[(Y-X)^2] =", r4(integrate.dblquad(lambda y, x: 2 * (y - x) ** 2, 0, 1, lambda x: x, lambda x: 1)[0]), " Var(Y-X) = 1/6 - 1/9 =", F(1, 6) - F(1, 9))
+print("  E4 (new): f_Y(0.5) =", 2 * 0.5, " P(X<0.1|Y=0.5) =", 0.1 / 0.5, " E[X|Y=0.5] =", 0.25)
+r5 = thr(1, 0.3)
+print("  E5 (new): r* = ln(7/3)/2 =", r4(r5), " Q(1+r*) =", f"{Q(1 + r5):.5f}", " Q(1-r*) =", f"{Q(1 - r5):.5f}", " Pe =", r4(pe(1, 0.3)), " vs Q(1) =", r4(Q(1)), " 1 - Pe/Q(1) =", round(1 - pe(1, 0.3) / Q(1), 3))

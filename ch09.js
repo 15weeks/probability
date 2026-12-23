@@ -62,7 +62,7 @@ function dragArea(f, inside, move) {
   cv.style.touchAction = "pan-y";
 }
 
-/* ---------- §1 이산 Y = g(X): y마다 확률 모으기 / discrete Y = g(X): collecting probabilities per y ---------- */
+/* ---------- §1 discrete Y = g(X): y마다 확률 모으기 / discrete Y = g(X): collecting probabilities per y ---------- */
 const PX1 = [1, 6, 15, 20, 15, 6, 1], XS1 = [-3, -2, -1, 0, 1, 2, 3];   // p_X(x) × 64, x = −3 … 3
 const G1 = {
   sq: { g: x => x * x, ys: [0, 1, 4, 9], yr: [-0.9, 9.9], y0: 1, lab: "X²" },
@@ -102,11 +102,13 @@ const F1 = fig("cv1", w => H(w, 0.6, 360, 450), (ctx, w, h, c) => {
   });
   txt(ctx, tr(`Y = ${G.lab}의 PMF p_Y(y) (막대를 누르세요)`, `PMF of Y = ${G.lab}, p_Y(y) (click a bar)`), 46, B.Y(0) + 34, { color: c.ink, size: 12.5, w: "600" });
 });
+// 넷째 자리에서 정확하면 '=', 아니면 '≈' / '=' when exact at 4 decimals, otherwise '≈'
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");
 function read1() {
   const G = G1[S1.g], feeds = XS1.filter(x => G.g(x) === S1.y), k = pY1(S1.y), ey = XS1.reduce((a, x, i) => a + G.g(x) * PX1[i], 0);
   const sumP = feeds.map(x => `P(X = ${fx(x, 0)})`).join(" + "), sumV = feeds.map(x => `${PX1[x + 3]}/64`).join(" + ");
-  $("r1").textContent = tr(`y = ${fx(S1.y, 0)}로 가는 x: {${feeds.map(x => fx(x, 0)).join(", ")}} → P(Y = ${fx(S1.y, 0)}) = ${sumP} = ${sumV} = ${k}/64 = ${fx(k / 64, 4)} · E[Y] = Σ g(x) p_X(x) = ${ey}/64 = ${fx(ey / 64, 4)}`,
-    `x landing on y = ${fx(S1.y, 0)}: {${feeds.map(x => fx(x, 0)).join(", ")}} → P(Y = ${fx(S1.y, 0)}) = ${sumP} = ${sumV} = ${k}/64 = ${fx(k / 64, 4)} · E[Y] = Σ g(x) p_X(x) = ${ey}/64 = ${fx(ey / 64, 4)}`);
+  $("r1").textContent = tr(`y = ${fx(S1.y, 0)}로 가는 x: {${feeds.map(x => fx(x, 0)).join(", ")}} → P(Y = ${fx(S1.y, 0)}) = ${sumP} = ${sumV} = ${k}/64 ${eqs(k / 64)} ${fx(k / 64, 4)} · E[Y] = Σ g(x) p_X(x) = ${ey}/64 ${eqs(ey / 64)} ${fx(ey / 64, 4)}`,
+    `x landing on y = ${fx(S1.y, 0)}: {${feeds.map(x => fx(x, 0)).join(", ")}} → P(Y = ${fx(S1.y, 0)}) = ${sumP} = ${sumV} = ${k}/64 ${eqs(k / 64)} ${fx(k / 64, 4)} · E[Y] = Σ g(x) p_X(x) = ${ey}/64 ${eqs(ey / 64)} ${fx(ey / 64, 4)}`);
 }
 F1.cv.addEventListener("pointerdown", ev => {
   const B = S1.B; if (!B) return;
@@ -262,8 +264,8 @@ const F3 = fig("cv3", w => H(w, 0.62, 400, 500), (ctx, w, h, c) => {
 });
 function read3() {
   const G = G3[S3.g], x0 = S3.x0, y0 = G.g(x0), d = Math.abs(G.dg(x0)), fv = gpdf(x0, 0, S3.s);
-  $("r3").textContent = tr(`x₀ = ${fx(x0, 2)} → y₀ = g(x₀) = ${fx(y0, 3)} · |g′(x₀)| = ${fx(d, 4)} · f_Y(y₀) = f_X(x₀)/|g′(x₀)| = ${fx(fv, 4)}/${fx(d, 4)} = ${fx(fv / d, 4)} · Y의 sample ${S3.Ny.toLocaleString()}개`,
-    `x₀ = ${fx(x0, 2)} → y₀ = g(x₀) = ${fx(y0, 3)} · |g′(x₀)| = ${fx(d, 4)} · f_Y(y₀) = f_X(x₀)/|g′(x₀)| = ${fx(fv, 4)}/${fx(d, 4)} = ${fx(fv / d, 4)} · ${S3.Ny.toLocaleString()} samples of Y`);
+  $("r3").textContent = tr(`x₀ = ${fx(x0, 2)} → y₀ = g(x₀) = ${fx(y0, 3)} · |g′(x₀)| = ${fx(d, 4)} · f_Y(y₀) = f_X(x₀)/|g′(x₀)| ≈ ${fx(fv, 4)}/${fx(d, 4)} ≈ ${fx(fv / d, 4)} · Y의 sample ${S3.Ny.toLocaleString()}개`,
+    `x₀ = ${fx(x0, 2)} → y₀ = g(x₀) = ${fx(y0, 3)} · |g′(x₀)| = ${fx(d, 4)} · f_Y(y₀) = f_X(x₀)/|g′(x₀)| ≈ ${fx(fv, 4)}/${fx(d, 4)} ≈ ${fx(fv / d, 4)} · ${S3.Ny.toLocaleString()} samples of Y`);
 }
 bindSeg("i3g", v => { S3.g = v; reset3(); read3(); F3.repaint(); });
 bindRange("i3s", "o3s", v => fx(v, 2), v => { S3.s = v; reset3(); read3(); F3.repaint(); });
@@ -280,7 +282,7 @@ anim({ play: "b3p", once: "b3o", reset: "b3r", target: "cv3",
   onReset: () => { S3.R.reseed(33); reset3(); read3(); }, draw: () => F3.repaint() });
 read3();
 
-/* ---------- §4 제곱 detector Y = X²: 두 branch와 histogram (움직임) / square-law detector Y = X²: two branches and the histogram (animated) ---------- */
+/* ---------- §4 square-law detector Y = X²: 두 branch와 histogram (움직임) / square-law detector Y = X²: two branches and the histogram (animated) ---------- */
 const BW4 = 0.25, NB4 = 40, YM4 = NB4 * BW4;
 const S4 = { s: 1, m: 0, y0: 1, R: rng(44), cnt: new Float64Array(NB4), N: 0, sum: 0 };
 const fX4 = x => gpdf(x, S4.m, S4.s);
@@ -291,7 +293,7 @@ function sample4(k) { for (let i = 0; i < k; i++) { const x = S4.m + S4.s * S4.R
 function reset4() { S4.cnt.fill(0); S4.N = 0; S4.sum = 0; }
 const F4 = fig("cv4", w => (w >= 640 ? H(w, 0.44, 310, 390) : H(w, 1.15, 580, 720)), (ctx, w, h, c) => {
   const Pn = panels(w, h, 2, 24, 300), r0 = Math.sqrt(S4.y0);
-  // 왼쪽: 포물선 / left: the parabola
+  // 왼쪽: parabola / left: the parabola
   const b0 = Pn[0], L = new Plot(ctx, c, { l: b0.x + 40, t: b0.y + 28, w: b0.w - 50, h: b0.h - 70 }, [-3.5, 3.5], [0, 10]);
   L.axes({ xt: [-3, -2, -1, 0, 1, 2, 3], yt: [0, 2, 4, 6, 8, 10], xlabel: "x" });
   txt(ctx, tr("y = x²: +x와 −x가 같은 y로", "y = x²: +x and −x land on the same y"), b0.x + 6, b0.y + 16, { color: c.ink, size: 12.5, w: "600" });
@@ -320,8 +322,8 @@ const F4 = fig("cv4", w => (w >= 640 ? H(w, 0.44, 310, 390) : H(w, 1.15, 580, 72
 function read4() {
   const b = br4(S4.y0), em = S4.m * S4.m + S4.s * S4.s;
   const sim = S4.N ? tr(` · simulation ${S4.N.toLocaleString()}개: 평균 ${fx(S4.sum / S4.N, 3)}`, ` · simulation, ${S4.N.toLocaleString()} samples: mean ${fx(S4.sum / S4.N, 3)}`) : "";
-  $("r4").textContent = tr(`y₀ = ${fx(S4.y0, 2)}: +√y₀ 쪽 ${fx(b[0], 4)} + −√y₀ 쪽 ${fx(b[1], 4)} = f_Y(y₀) = ${fx(b[0] + b[1], 4)} · E[Y] = m² + σ² = ${fx(em, 3)}`,
-    `y₀ = ${fx(S4.y0, 2)}: +√y₀ branch ${fx(b[0], 4)} + −√y₀ branch ${fx(b[1], 4)} = f_Y(y₀) = ${fx(b[0] + b[1], 4)} · E[Y] = m² + σ² = ${fx(em, 3)}`) + sim;
+  $("r4").textContent = tr(`y₀ = ${fx(S4.y0, 2)}: +√y₀ 쪽 ${fx(b[0], 4)} + −√y₀ 쪽 ${fx(b[1], 4)} ≈ f_Y(y₀) ≈ ${fx(b[0] + b[1], 4)} · E[Y] = m² + σ² = ${fx(em, 3)}`,
+    `y₀ = ${fx(S4.y0, 2)}: +√y₀ branch ${fx(b[0], 4)} + −√y₀ branch ${fx(b[1], 4)} ≈ f_Y(y₀) ≈ ${fx(b[0] + b[1], 4)} · E[Y] = m² + σ² = ${fx(em, 3)}`) + sim;
 }
 bindRange("i4s", "o4s", v => fx(v, 2), v => { S4.s = v; reset4(); read4(); F4.repaint(); });
 bindRange("i4m", "o4m", v => fx(v, 2), v => { S4.m = v; reset4(); read4(); F4.repaint(); });
@@ -351,7 +353,7 @@ strip("d4b", [-2.6, 2.6], [0, 6.6], (P, ctx, w, h, c) => {
   });
   stripAxis(P, ctx, c, [[-RT2, "−√y"], [RT2, "√y"]]);
   P.curve(SQ, -2.6, 2.6, { color: "sig", lw: 2.2 });
-  P.label(0, 2.4, tr("두 띠 → 한 띠", "two bands → one"), { color: "ok", align: "center", size: 11, w: "700" });
+  P.label(0, 2.4, tr("두 strip → 한 strip", "two strips → one"), { color: "ok", align: "center", size: 11, w: "700" });
 });
 strip("d4c", [0, 6], [0, 1.25], (P, ctx, w, h, c) => {
   const chi = y => Math.exp(-y / 2) / Math.sqrt(2 * Math.PI * y);
@@ -366,7 +368,7 @@ strip("d4c", [0, 6], [0, 1.25], (P, ctx, w, h, c) => {
 const D5 = {
   norm: { pdf: x => gpdf(x, 1, 1), q: p => 1 + Num.PhiInv(p), top: 0.45, lab: "N(1, 1)" },
   unif: { pdf: x => (x >= 1 - R3 && x <= 1 + R3 ? 1 / (2 * R3) : 0), q: p => 1 - R3 + 2 * R3 * p, top: 0.36, lab: "Uniform(1 − √3, 1 + √3)" },
-  expo: { pdf: x => (x >= 0 ? Math.exp(-x) : 0), q: p => -Math.log(1 - p), top: 1.05, lab: "Exp(1)" }
+  expo: { pdf: x => (x >= 0 ? Math.exp(-x) : 0), q: p => -Math.log(1 - p), top: 1.05, lab: "Expo(1)" }
 };
 const QS5 = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95], XR5 = [-10, 10];
 const S5 = { d: "norm", a: 2, b: 1 };
@@ -419,7 +421,7 @@ const D6 = {
   n0: { pdf: phi, xr: [-4.5, 4.5], ir: [-12, 12], mu: 0, sd: 1, raw: [0, 1, 0, 3], cen: [0, 1, 0, 3], lab: "N(0, 1)" },
   n1: { pdf: x => gpdf(x, 1, 1), xr: [-3.5, 5.5], ir: [-11, 13], mu: 1, sd: 1, raw: [1, 2, 4, 10], cen: [0, 1, 0, 3], lab: "N(1, 1)" },
   unif: { pdf: x => (x >= 0 && x <= 1 ? 1 : 0), xr: [-0.4, 1.4], ir: [0, 1], mu: 0.5, sd: Math.sqrt(1 / 12), raw: [1 / 2, 1 / 3, 1 / 4, 1 / 5], cen: [0, 1 / 12, 0, 1 / 80], lab: "Uniform(0, 1)" },
-  expo: { pdf: x => (x >= 0 ? Math.exp(-x) : 0), xr: [-0.5, 10], ir: [0, 60], mu: 1, sd: 1, raw: [1, 2, 6, 24], cen: [0, 1, 2, 9], lab: "Exp(1)" }
+  expo: { pdf: x => (x >= 0 ? Math.exp(-x) : 0), xr: [-0.5, 10], ir: [0, 60], mu: 1, sd: 1, raw: [1, 2, 6, 24], cen: [0, 1, 2, 9], lab: "Expo(1)" }
 };
 const S6 = { d: "n0", c: "raw", k: 2 };
 const h6 = x => { const D = D6[S6.d], u = S6.c === "cen" ? x - D.mu : x; return Math.pow(u, S6.k) * D.pdf(x); };
@@ -444,8 +446,6 @@ function read6() {
   const name = cen ? `E[(X − μ)${sup(k)}]` : `E[X${sup(k)}]`;
   let s = tr(`${name} = 넓이 = ${fx(num, 4)} (정확한 값 ${fx(ex, 4)})`, `${name} = area = ${fx(num, 4)} (exact ${fx(ex, 4)})`);
   if (cen && k === 2) s += tr(` = variance, standard deviation ${fx(D.sd, 4)}`, ` = the variance, standard deviation ${fx(D.sd, 4)}`);
-  if (cen && k === 3) s += ` → skewness = ${fx(ex / D.sd ** 3, 3)}`;
-  if (cen && k === 4) s += ` → kurtosis = ${fx(ex / D.sd ** 4, 3)}`;
   if (!cen && k === 2) s += tr(` → Var = E[X²] − (E[X])² = ${fx(D.raw[1] - D.raw[0] ** 2, 4)}`, ` → Var = E[X²] − (E[X])² = ${fx(D.raw[1] - D.raw[0] ** 2, 4)}`);
   $("r6").textContent = s;
 }
@@ -458,7 +458,7 @@ read6();
 const POIS1 = Array.from({ length: 9 }, (_, k) => Math.exp(-1) / Num.fact(k));
 const D7 = {
   bern: { kind: "d", xs: [0, 1], ps: [0.7, 0.3], xr: [-0.6, 1.6], M: t => 0.7 + 0.3 * Math.exp(t), m1: 0.3, m2: 0.3, lab: "Bernoulli(0.3)" },
-  expo: { kind: "c", pdf: x => (x >= 0 ? 2 * Math.exp(-2 * x) : 0), xr: [-0.3, 4], M: t => 2 / (2 - t), m1: 0.5, m2: 0.5, lab: "Exp(2)" },
+  expo: { kind: "c", pdf: x => (x >= 0 ? 2 * Math.exp(-2 * x) : 0), xr: [-0.3, 4], M: t => 2 / (2 - t), m1: 0.5, m2: 0.5, lab: "Expo(2)" },
   norm: { kind: "c", pdf: x => gpdf(x, 1, 0.5), xr: [-1, 3], M: t => Math.exp(t + 0.125 * t * t), m1: 1, m2: 1.25, lab: "N(1, 0.5²)" },
   pois: { kind: "d", xs: POIS1.map((_, k) => k), ps: POIS1, xr: [-0.6, 8.6], M: t => Math.exp(Math.exp(t) - 1), m1: 1, m2: 2, lab: "Poisson(1)" }
 };
@@ -504,7 +504,7 @@ bindSeg("i7d", v => { S7.d = v; read7(); F7.repaint(); });
 bindRange("i7t", "o7t", v => fx(v, 2), v => { S7.t = v; read7(); F7.repaint(); });
 read7();
 
-/* §7 유도 띠: power series, Exp(2)의 처음 세 항, t = 0의 기울기 / derivation strip: power series, the first three terms for Exp(2), the slope at t = 0 */
+/* §7 유도 띠: Taylor series, Expo(2)의 처음 세 항, t = 0의 기울기 / derivation strip: Taylor series, the first three terms for Expo(2), the slope at t = 0 */
 const MX7 = t => 2 / (2 - t);
 strip("d7a", [-2, 2], [-1, 7.6], (P, ctx, w, h, c) => {
   stripAxis(P, ctx, c, [[-2, "−2"], [0, "0"], [2, "2 = u"]]);
