@@ -68,12 +68,12 @@
     <div class="read tex" id="r1" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="E[X] = \sum_x x\, p_X(x), \qquad \sum_x \big(x - \Cv{E[X]}\big)\, p_X(x) = 0 \quad (\text{balance})"></div>
-  <p class="say">In words: the expected value is the average weighted by probability, and physically it is the centre of mass of the bars. With the fulcrum at c, each bar on the right turns the plank one way by (x − c)p(x) and each bar on the left turns it the other way; the total Σ (x − c)p(x) = E[X] − c vanishes exactly at c = E[X]. Two cautions: E[X] may be a value that can never occur (a die gives 3.5), and it differs from the most common value, the mode (delay: 2.1 against 1).</p>
+  <p class="say">In words: the expected value is the average weighted by probability, and physically it is the centre of mass of the bars. With the fulcrum at c, each bar on the right turns the plank one way by (x − c)p(x) and each bar on the left turns it the other way; the total Σ (x − c)p(x) = Σ x p(x) − c Σ p(x) = E[X] − c (the probabilities add to 1) vanishes exactly at c = E[X]. Two cautions: E[X] may be a value that can never occur (a die gives 3.5), and it differs from the most common value, the mode (delay: 2.1 against 1).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>A die: E[X] = (1 + 2 + ⋯ + 6)/6 = 21/6 = 3.5.</li>
       <li>Errors in 3 bits (chapter 4, section 1, p = 0.1): E[X] = 0 × 0.729 + 1 × 0.243 + 2 × 0.027 + 3 × 0.001 = 0.3.</li>
-      <li>A packet delay D of 1 ms (0.7), 2 ms (0.2) or 10 ms (0.1) has E[D] = 0.7 + 0.4 + 1.0 = 2.1 ms. The most common value is 1 ms, but the rare 10 ms pulls the mean up.</li>
+      <li>A packet delay D of 1 ms (0.7), 2 ms (0.2) or 10 ms (0.1) has E[D] = 1 ms × 0.7 + 2 ms × 0.2 + 10 ms × 0.1 = 0.7 ms + 0.4 ms + 1.0 ms = 2.1 ms. The most common value is 1 ms, but the rare 10 ms pulls the mean up.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.1</b> (Definition of expectation), <b>MIT 6.041SC L5</b> (Discrete random variables; PMFs; Expectations).</p>
   <p class="key"><b>One line to remember.</b> E[X] = Σ x p(x) = the balance point of the PMF bars.</p>
@@ -86,10 +86,11 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="\bar X_n">\bar X_n</span></dt><dd>The running average (sample mean) of the first n values, <span class="m" data-tex="(X_1 + \cdots + X_n)/n">(X_1 + \cdots + X_n)/n</span>.</dd>
     <dt>relative frequency</dt><dd>The number of times the value x occurred ÷ n; for large n it approaches <span class="m" data-tex="p_X(x)">p_X(x)</span> (chapter 1, section 3).</dd>
+    <dt><span class="m" data-tex="\#\{i \le n : X_i = x\}">\#\{i \le n : X_i = x\}</span></dt><dd>The number of times the value x came up in the first n tries (# = 'the number of').</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
-      <li>'▶ Play' repeats the same experiment in 5 separate runs and draws their running averages (5 orange lines). The violet dashed line is E[X]; the horizontal axis is logarithmic (1, 10, 100, …).</li>
+      <li>'▶ Play' repeats the same experiment in 5 independent runs and draws their running averages (5 orange lines). The violet dashed line is E[X]; the horizontal axis is logarithmic (1, 10, 100, …).</li>
       <li>The lines swing widely at first and gather near E[X] as n grows. The size of the wobble shrinks roughly like 1/√n (chapter 13).</li>
       <li>Switch the distribution. When rare large values occur, as for the geometric or the 'delay', the average settles more slowly.</li>
     </ol></div>
@@ -122,22 +123,22 @@
   <h2 data-short="Linearity"><span class="no">3</span>Linearity of expectation</h2>
   <div class="ask"><p class="tag">QUESTION</p><p>To find E[X + Y], do we first need the distribution of X + Y? Does E[X + Y] = E[X] + E[Y] hold even when X and Y affect each other (are not independent)?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
-    <dt><span class="m" data-tex="E[aX + b]">E[aX + b]</span></dt><dd>= aE[X] + b. Rescaling (°C → V) or shifting carries the mean along.</dd>
+    <dt><span class="m" data-tex="E[aX + b]">E[aX + b]</span></dt><dd>= aE[X] + b. Changing units (°C → °F) or a straight-line conversion like a sensor's (example 2) carries the mean along.</dd>
     <dt><span class="m" data-tex="E[X + Y]">E[X + Y]</span></dt><dd>= E[X] + E[Y]. No independence is needed.</dd>
-    <dt>Pebble World</dt><dd>The picture of outcomes as pebbles of weight P(ω) (B&H); a random variable is a number written on each pebble.</dd>
+    <dt><span class="m" data-tex="P(\omega)">P(\omega)</span></dt><dd>As in chapter 1, each outcome ω has a probability P(ω), and a random variable is a number written on each outcome.</dd>
   </dl></div>
-  <div class="derive" aria-label="Linearity derivation strip: two numbers per pebble, the mean of the sum, splitting into two rows">
-    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="The 8 three-bit error patterns with each pebble's X and Y"></canvas>
-      <p class="dt">Write two numbers on each of the 8 three-bit error patterns (weight 1/8 each): X = errors in bits 1–2 and Y = errors in bits 2–3. They share bit 2, so X and Y are not independent.</p>
+  <div class="derive" aria-label="Linearity derivation strip: two numbers per outcome, the mean of the sum, splitting into two rows">
+    <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="The 8 three-bit error patterns with each outcome's X and Y"></canvas>
+      <p class="dt">Write two numbers on each of the 8 three-bit error patterns (p = 1/2, so each has probability 1/8): X = errors in bits 1–2 and Y = errors in bits 2–3. They share bit 2, so X and Y are not independent.</p>
       <div class="dm" data-tex="P(\omega) = \tfrac18:\quad \Co{X}(\omega),\ \Cg{Y}(\omega)"></div></div>
-    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="A stacked bar of X and Y for each pebble"></canvas>
-      <p class="dt">E[X + Y] multiplies each pebble's (X + Y) by its weight and adds. All the bars together are 16; times the weight 1/8 gives 2.</p>
+    <div class="dstep"><span class="dn">2</span><canvas id="d3b" aria-label="A stacked bar of X and Y for each outcome"></canvas>
+      <p class="dt">E[X + Y] multiplies each outcome's (X + Y) by its probability and adds. All the bars together are 16; times the probability 1/8 gives 2.</p>
       <div class="dm" data-tex="E[X+Y] = \sum_\omega (\Co{X} + \Cg{Y})(\omega)\,P(\omega)"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d3c" aria-label="The X parts and the Y parts collected in two separate rows"></canvas>
       <p class="dt">Split the sum into two rows; each row is E[X] or E[Y]: 8/8 + 8/8 = 1 + 1. Independence was never used.</p>
       <div class="dm" data-tex="= \Co{E[X]} + \Cg{E[Y]} = 1 + 1"></div></div>
   </div>
-  <p class="derive-cap">The same method gives <span class="m" data-tex="E[aX + b] = aE[X] + b">E[aX + b] = aE[X] + b</span> (write aX + b on each pebble and split the sum) and, for many terms, <span class="m" data-tex="E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]">E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]</span>.</p>
+  <p class="derive-cap">The same method gives <span class="m" data-tex="E[aX + b] = aE[X] + b">E[aX + b] = aE[X] + b</span> (write aX + b on each outcome and split the sum) and, for many terms, <span class="m" data-tex="E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]">E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]</span>.</p>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>'aX + b' view: top, the PMF of a die X (blue); bottom, the PMF of Y = aX + b (green). Slider a stretches (and flips when negative), b shifts. The fulcrum (violet) moves along to aE[X] + b.</li>
@@ -157,11 +158,11 @@
     <div class="read tex" id="r3" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="E[aX + b] = a\,E[X] + b, \qquad E[X + Y] = E[X] + E[Y], \qquad E\Big[\sum_i a_i X_i\Big] = \sum_i a_i\, E[X_i]"></div>
-  <p class="say">In words: an expected value is a weighted sum, so adding before or after weighting gives the same answer. That is why means add even when X and Y are tangled together. Thanks to this, the mean of a complicated quantity (an error count, a collision count, a total delay) splits into the means of simple pieces. Variances, however, do not simply add like this (sections 6 and 7).</p>
+  <p class="say">In words: an expected value is a weighted sum, so adding before or after weighting gives the same answer. That is why means add even when X and Y are tangled together. Thanks to this, the mean of a complicated quantity (an error count, a collision count, a total delay) splits into the means of simple pieces. Variances, however, do not simply add like this (section 7, chapter 11).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>The sum of two dice: E = 3.5 + 3.5 = 7, with no need to count 36 cells.</li>
-      <li>A temperature sensor outputs V = 0.01 T + 0.5 (V in volts, T in °C); with E[T] = 25, E[V] = 0.01 × 25 + 0.5 = 0.75 V.</li>
+      <li>A temperature sensor outputs V = 0.01 T + 0.5 (V in volts, T in °C); with E[T] = 25, E[V] = 0.01 V/°C × 25 °C + 0.5 V = 0.75 V.</li>
       <li>The X and Y above with p = 0.1: X + Y has PMF 0.729, 0.162, 0.09, 0.018, 0.001 (values 0–4), and its mean 0.162 + 0.18 + 0.054 + 0.004 = 0.4 = E[X] + E[Y] = 0.2 + 0.2.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.2</b> (Linearity of expectation), <b>MIT 6.041SC L7</b> (Multiple discrete random variables).</p>
@@ -174,8 +175,8 @@
   <div class="ask"><p class="tag">QUESTION</p><p>Can we get the mean number of errors in an n-bit packet in one line, without the binomial PMF? If n packets are delivered to n addresses in random order (a random permutation), how many land at their own address on average?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="I_A">I_A</span></dt><dd>Indicator: a random variable equal to 1 if the event A occurs and 0 otherwise.</dd>
-    <dt>fundamental bridge</dt><dd><span class="m" data-tex="E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)">E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)</span>: the bridge between probability and expected value (B&amp;H's name).</dd>
-    <dt>fixed point</dt><dd>A position with σ(i) = i in a permutation σ: a packet delivered to its own address.</dd>
+    <dt><span class="m" data-tex="E[I_A]">E[I_A]</span></dt><dd><span class="m" data-tex="E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)">E[I_A] = 1 \cdot P(A) + 0 \cdot P(A^c) = P(A)</span>: the mean of an indicator is the probability of its event.</dd>
+    <dt>fixed point</dt><dd>Deliver n packets to n addresses, one each, at random (a random permutation); π(i) = the address packet i goes to. A packet with π(i) = i, one delivered to its own address, is a fixed point.</dd>
   </dl></div>
   <div class="derive" aria-label="Indicator derivation strip: one indicator per bit, the mean of one indicator, adding up">
     <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="An 8-bit packet with the indicator of each bit"></canvas>
@@ -185,15 +186,15 @@
       <p class="dt">One indicator takes only 0 (probability 1 − p) and 1 (probability p), so its balance point is p: <span class="m" data-tex="E[I_j] = p">E[I_j] = p</span>.</p>
       <div class="dm" data-tex="E[I_j] = P(\text{bit } j \text{ wrong}) = \Cr{p}"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="The Bin(8, 0.1) PMF with its fulcrum at 8p"></canvas>
-      <p class="dt">By linearity E[X] = 8p (0.8 for p = 0.1): the balance point of the Bin(8, 0.1) PMF, found without using the PMF.</p>
+      <p class="dt">Adding p n times by linearity (here n = 8) gives E[X] = np = 8p (0.8 for p = 0.1): the balance point of the Bin(8, 0.1) PMF, found without using the PMF.</p>
       <div class="dm" data-tex="E[X] = \underbrace{p + \cdots + p}_{n} = \Cv{np}"></div></div>
   </div>
   <p class="derive-cap">The bit errors need not even be independent: even if errors come in bursts, the mean is np as long as each bit is wrong with probability p. If the probabilities differ by bit, <span class="m" data-tex="E[X] = p_1 + \cdots + p_n">E[X] = p_1 + \cdots + p_n</span>.</p>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>'▶ Play' delivers n packets to n addresses in random order (a random permutation). Packets that reach their own address (fixed points) are green vertical lines, and their indicators are 1.</li>
-      <li>Below, the orange bars are the fractions of rounds with each number of fixed points, the blue dots the exact PMF, the violet line E[N] = 1 and the orange dashed line the running mean.</li>
-      <li>Change n from 2 to 12. The mean is 1 whatever n is, and the chance of no fixed point approaches 1/e ≈ 0.3679 as n grows.</li>
+      <li>Below, the orange bars are the fractions of the rounds so far with 0, 1, 2, … fixed points (relative frequency), the blue dots the exact PMF, the violet line E[N] = 1 and the orange dashed line the running mean.</li>
+      <li>Change n from 2 to 12. The mean is 1 whatever n is.</li>
     </ol></div>
     <div class="ctl">
       <label>n <input type="range" id="i4n" min="2" max="12" step="1" value="8"><output id="o4n"></output></label>
@@ -202,13 +203,13 @@
     <canvas id="cv4" aria-label="Random delivery of n packets with the fixed points, and the histogram and mean of their number"></canvas>
     <div class="read" id="r4" aria-live="polite"></div>
   </div>
-  <div class="eq" data-tex="N = \sum_{i=1}^{n} I_i,\ \ I_i = 1\{\sigma(i) = i\}, \qquad E[I_i] = P(\sigma(i) = i) = \frac{1}{n} \;\Rightarrow\; E[N] = n \cdot \frac{1}{n} = \Cv{1}"></div>
-  <p class="say">In words: a 'how many' quantity can be written as the sum over items of 'does this one count (1) or not (0)'. Each indicator's mean is the probability of its event, and linearity adds them up. The fixed-point indicators are tangled (one packet at home changes the chances for the others), but linearity does not care, so 'mean 1' holds for n = 3 and for n = a million alike.</p>
+  <div class="eq" data-tex="N = \sum_{i=1}^{n} I_i,\ \ I_i = \begin{cases} 1 & \pi(i) = i \\ 0 & \text{otherwise} \end{cases}, \qquad E[I_i] = P(\pi(i) = i) = \frac{1}{n} \;\Rightarrow\; E[N] = n \cdot \frac{1}{n} = \Cv{1}"></div>
+  <p class="say">In words: a 'how many' quantity can be written as the sum over items of 'does this one count (1) or not (0)'. Each indicator's mean is the probability of its event, and linearity adds them up. The fixed-point indicators are tangled (one packet at home changes the chances for the others), but linearity does not care, so 'mean 1' holds for n = 3 and for n = a million alike. Why <span class="m" data-tex="P(\pi(i) = i) = 1/n">P(\pi(i) = i) = 1/n</span>: packet i is equally likely to go to any of the n addresses, so it reaches its own with probability 1/n.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>A 1500-byte packet = 12,000 bits, p = <span class="m" data-tex="10^{-5}">10^{-5}</span>: mean number of errors = 12,000 × <span class="m" data-tex="10^{-5}">10^{-5}</span> = 0.12.</li>
-      <li>The 6 permutations of n = 3 have 3, 1, 1, 0, 0, 1 fixed points: mean 6/6 = 1. For n = 10, no fixed point has probability 1,334,961 / 3,628,800 = 0.3679 ≈ 1/e.</li>
-      <li>With 10 devices each picking one of 8 slots uniformly, the mean number of empty slots is 8 × <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> = 2.1046 (one indicator per slot, 'nobody picked it', probability <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> = 0.2631).</li>
+      <li>The 6 permutations of n = 3 have 3, 1, 1, 0, 0, 1 fixed points: mean 6/6 = 1.</li>
+      <li>With 10 devices each picking one of 8 slots uniformly and independently, the mean number of empty slots is 8 × <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> ≈ 2.1046 (one indicator per slot, 'nobody picked it', probability <span class="m" data-tex="(7/8)^{10}">(7/8)^{10}</span> ≈ 0.2631).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.4</b> (Indicator rvs and the fundamental bridge), <b>MIT 6.041SC L7</b>.</p>
   <p class="key"><b>One line to remember.</b> A count = a sum of indicators → the mean count = the sum of probabilities, independence or not.</p>
@@ -221,13 +222,13 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>LOTUS</dt><dd>The law of the unconscious statistician: <span class="m" data-tex="E[g(X)] = \sum_x g(x)\,p_X(x)">E[g(X)] = \sum_x g(x)\,p_X(x)</span>; no need to find the PMF of g(X) first.</dd>
     <dt><span class="m" data-tex="g(E[X])">g(E[X])</span></dt><dd>The function applied to the mean; unless g is a straight line it usually differs from E[g(X)].</dd>
-    <dt>power into 1 Ω</dt><dd>The power of a voltage v across 1 Ω, v² (W): a common normalization in signal processing.</dd>
+    <dt>power into 1 Ω</dt><dd>A voltage v across a resistor R gives power v²/R. With R = 1 Ω the number of watts equals the number of V², so signal processing simply calls E[V²] the average power.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>The top axis shows the PMF of V (blue, fulcrum at E[V]); arrows send each value v to g(v) on the lower axis. The green bars below are the PMF of g(V), and the violet fulcrum is E[g(V)].</li>
       <li>With g = V², −1 and 1 both go to 1 and −3 and 3 both go to 9. Probability just rides along the arrows and merges, with nothing new to compute: that is LOTUS.</li>
-      <li>The red mark is g(E[V]). With E[V] = 0, g(E[V]) = 0, but the average power E[V²] is 5 (equal probabilities).</li>
+      <li>The red mark is g(E[V]). With E[V] = 0, g(E[V]) = 0, but the average power E[V²] is 5 V² (equal probabilities).</li>
     </ol></div>
     <div class="ctl">
       <div class="seg" id="i5g"><span>g</span>
@@ -247,9 +248,9 @@
   <p class="say">In words: apply g to each value of X, carry its probability along, and average. No separate PMF of g(X) is needed (values that land together merge on their own). But 'the function of the mean' and 'the mean of the function' differ: a zero mean voltage does not mean zero average power, and the same goes for a rectifier's mean output E[|V|].</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>PAM-4 with equal probabilities: E[V²] = (9 + 1 + 1 + 9)/4 = 5 (5 W into 1 Ω), E[|V|] = 2, E[max(V, 0)] = (1 + 3)/4 = 1.</li>
-      <li>With 0.4 on each inner level and 0.1 on each outer one, E[V²] = 2 × 0.1 × 9 + 2 × 0.4 × 1 = 2.6: the same 4 levels at 0.52 times the power. E[|V|] = 1.4, E[max(V, 0)] = 0.7.</li>
-      <li>A die: E[X²] = 91/6 ≈ 15.1667 but <span class="m" data-tex="(E[X])^2">(E[X])^2</span> = 12.25; E[1/X] = 0.4083 but 1/E[X] = 0.2857. The gap 91/6 − 49/4 = 35/12 is the variance of section 6.</li>
+      <li>PAM-4 with equal probabilities: E[V²] = (9 + 1 + 1 + 9)/4 V² = 5 V² (5 W into 1 Ω), E[|V|] = 2 V, E[max(V, 0)] = (1 + 3)/4 V = 1 V.</li>
+      <li>With 0.4 on each inner level and 0.1 on each outer one, E[V²] = 2 × 0.1 × 9 V² + 2 × 0.4 × 1 V² = 2.6 V²: the same 4 levels at 0.52 times the power. E[|V|] = 1.4 V, E[max(V, 0)] = 0.7 V.</li>
+      <li>A die: E[X²] = 91/6 ≈ 15.1667 but <span class="m" data-tex="(E[X])^2">(E[X])^2</span> = 12.25; E[1/X] ≈ 0.4083 but 1/E[X] ≈ 0.2857. The gap 91/6 − 49/4 = 35/12 is the variance of section 6.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.5</b> (LOTUS), <b>MIT 6.041SC L5</b>.</p>
   <p class="key"><b>One line to remember.</b> E[g(X)] = Σ g(x) p(x); average power E[V²] ≠ (average voltage)².</p>
@@ -262,12 +263,12 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="\mathrm{Var}(X)">\mathrm{Var}(X)</span></dt><dd>The variance: the mean squared distance from the mean, <span class="m" data-tex="E[(X - \mu)^2]">E[(X - \mu)^2]</span>.</dd>
     <dt>σ</dt><dd>The standard deviation <span class="m" data-tex="\sqrt{\mathrm{Var}(X)}">\sqrt{\mathrm{Var}(X)}</span>, in the same units as X (V, ms).</dd>
-    <dt><span class="m" data-tex="\mathrm{Var}(aX + b)">\mathrm{Var}(aX + b)</span></dt><dd>= a² Var(X): a shift changes nothing, stretching by a multiplies it by a².</dd>
+    <dt><span class="m" data-tex="\mathrm{Var}(aX + b)">\mathrm{Var}(aX + b)</span></dt><dd>= a² Var(X): a shift changes nothing, stretching by a multiplies it by a². Reason: aX + b − (aμ + b) = a(X − μ), whose square is a²(X − μ)²; its mean is a² Var(X).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>A 3-level signal: μ − d, μ, μ + d with probabilities q/2, 1 − q, q/2. Raising d pushes the outer levels away; raising q moves probability onto them.</li>
-      <li>Red arrows are the distances x − μ from the mean; the red bars below are (x − μ)² p(x), and their total is the variance q d². The violet band is μ ± σ.</li>
+      <li>Red arrows are the deviations x − μ from the mean (signed); the red bars below are (x − μ)² p(x), and their total is the variance: <span class="m" data-tex="(-d)^2 \cdot q/2 + 0 \cdot (1 - q) + d^2 \cdot q/2 = q d^2">(-d)^2 \cdot q/2 + 0 \cdot (1 - q) + d^2 \cdot q/2 = q d^2</span>. The violet band is μ ± σ.</li>
       <li>Shift everything with the slider μ: the mean follows, the variance stays.</li>
     </ol></div>
     <div class="ctl">
@@ -280,7 +281,7 @@
   </div>
   <div class="derive" aria-label="Derivation strip for Var = E[X²] − μ²: splitting a square, the middle term cancels, what remains">
     <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="A square of side x split into μ², (x − μ)² and two rectangles"></canvas>
-      <p class="dt">For one value x: the square of side x splits into μ² (violet), (x − μ)² (red) and two rectangles μ(x − μ) (orange).</p>
+      <p class="dt">For one value x: the square of side x (x = μ + (x − μ)) splits into μ² (violet), (x − μ)² (red) and two rectangles μ(x − μ) (orange).</p>
       <div class="dm" data-tex="x^2 = \Cv{\mu^2} + \Co{2\mu(x - \mu)} + \Cr{(x-\mu)^2}"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="The bars (x − μ)p(x) of a die cancelling out"></canvas>
       <p class="dt">Averaging removes the rectangles: the (x − μ)p(x) add up to 0 (the balance of section 1). For a die, −5/12, …, 5/12 cancel.</p>
@@ -291,12 +292,12 @@
   </div>
   <p class="derive-cap">This form is the handy one for computing: only E[X²] and E[X] are needed. Read backwards, the same identity is section 8's 'AC power + DC power'.</p>
   <div class="eq" data-tex="\mathrm{Var}(X) = E\big[(X - \Cv{\mu})^2\big] = \sum_x \Cr{(x - \mu)^2}\, p_X(x), \qquad \sigma = \sqrt{\mathrm{Var}(X)}, \qquad \mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)"></div>
-  <p class="say">In words: the variance is the average of 'how far from the mean'. Averaging the plain distance x − μ always gives 0 (the balance of section 1) because the two sides cancel, so we square to make everything positive. Squaring also makes far values count heavily. Since its units are squared (V², ms²), we also use σ, back in the original units. Adding a constant leaves the spread alone; multiplying by a multiplies σ by |a|.</p>
+  <p class="say">In words: the variance is the average of 'how far from the mean'. Averaging the plain deviation x − μ always gives 0 (the balance of section 1) because the two sides cancel, so we square to make everything positive. Squaring also makes far values count heavily. Since its units are squared (V², ms²), we also use σ, back in the original units. Adding a constant leaves the spread alone; multiplying by a multiplies σ by |a|.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>A die: E[X²] = 91/6, μ = 7/2 → Var = 91/6 − 49/4 = 35/12 ≈ 2.9167, σ ≈ 1.7078.</li>
       <li>Errors in 3 bits (p = 0.1): E[X²] = 0.243 + 4 × 0.027 + 9 × 0.001 = 0.36, Var = 0.36 − <span class="m" data-tex="0.3^2">0.3^2</span> = 0.27 (= 3 × 0.1 × 0.9, section 7).</li>
-      <li>A 3-level signal of ±1 V and 0 V with q = 0.5: Var = 0.5 V², σ = 0.7071 V. Doubled to ±2 V: Var = 4 × 0.5 = 2.</li>
+      <li>A 3-level signal of −1, 0, 1 V with probabilities 0.25, 0.5, 0.25 (d = 1 V, q = 0.5): Var = q d² = 0.5 × (1 V)² = 0.5 V², σ ≈ 0.7071 V. Doubled to ±2 V: Var = 4 × 0.5 V² = 2 V².</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.6</b> (Variance), <b>MIT 6.041SC L5–L6</b>.</p>
   <p class="key"><b>One line to remember.</b> Var = E[(X − μ)²] = E[X²] − μ², σ = √Var, Var(aX + b) = a² Var(X).</p>
@@ -308,7 +309,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>Where do the binomial's mean np and variance np(1 − p), and the geometric's mean 1/p and variance (1 − p)/p², come from? If each transmission succeeds with probability 0.25, how many must be sent on average?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>Bin(n, p)</dt><dd>E = np, Var = np(1 − p), since it is a sum of n indicators (section 4).</dd>
-    <dt>Geom(p)</dt><dd>Transmissions: E = 1/p, Var = (1 − p)/p². B&H's failure count X − 1 has E = (1 − p)/p and the same variance.</dd>
+    <dt>Geom(p)</dt><dd>Transmissions: E = 1/p, Var = (1 − p)/p².</dd>
     <dt>first-step analysis</dt><dd>Setting up an equation by splitting on the first attempt; by memorylessness, after a failure the same problem starts over.</dd>
     <dt>adding variances</dt><dd>If X and Y are independent, Var(X + Y) = Var(X) + Var(Y) (proved with covariance in chapter 11).</dd>
   </dl></div>
@@ -317,18 +318,24 @@
       <p class="dt">Split on the first transmission: success (p) ends with X = 1; failure (1 − p) has used one try and restarts the same problem (X = 1 + X′, with X′ distributed like X).</p>
       <div class="dm" data-tex="X = \begin{cases} 1 & \Cg{p} \\ 1 + X' & \Cr{1-p} \end{cases}"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d7b" aria-label="The curve E[X] = 1/p with the point at p = 0.25"></canvas>
-      <p class="dt">Taking means: E[X] = p · 1 + (1 − p)(1 + E[X]) = 1 + (1 − p)E[X]. Solving gives E[X] = 1/p: 4 transmissions for p = 0.25.</p>
+      <p class="dt">Weight each case's mean by its probability: 1 after a success, 1 + E[X′] = 1 + E[X] after a failure (X′ has the same distribution as X). So E[X] = p · 1 + (1 − p)(1 + E[X]) = 1 + (1 − p)E[X]. Solving gives E[X] = 1/p: 4 transmissions for p = 0.25.</p>
       <div class="dm" data-tex="E[X] = 1 + (1-p)E[X] \Rightarrow \Cv{E[X] = \tfrac1p}"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d7c" aria-label="The Geom(0.25) PMF with the μ ± σ band"></canvas>
-      <p class="dt">E[X²] by the same method: from E[X²] = p + (1 − p)E[(1 + X)²], E[X²] = (2 − p)/p². For p = 0.25: E[X²] = 28, Var = 28 − 16 = 12, σ = 3.4641.</p>
+      <p class="dt">E[X²] by the same method is (2 − p)/p² (worked below). For p = 0.25: E[X²] = 28, Var = 28 − 16 = 12, σ ≈ 3.4641.</p>
       <div class="dm" data-tex="\mathrm{Var}(X) = \frac{2-p}{p^2} - \frac{1}{p^2} = \frac{1-p}{p^2}"></div></div>
   </div>
   <p class="derive-cap">The binomial reuses section 4's indicators: X = <span class="m" data-tex="I_1 + \cdots + I_n">I_1 + \cdots + I_n</span> and <span class="m" data-tex="\mathrm{Var}(I_j) = E[I_j^2] - p^2 = p - p^2 = p(1-p)">\mathrm{Var}(I_j) = E[I_j^2] - p^2 = p - p^2 = p(1-p)</span> (since <span class="m" data-tex="I_j^2 = I_j">I_j^2 = I_j</span>). The indicators are independent, so the variances add to np(1 − p).</p>
+  <p>Step 3, one line at a time:</p>
+  <ol>
+    <li><span class="m" data-tex="E[X^2] = p \cdot 1^2 + (1 - p)\,E[(1 + X')^2]">E[X^2] = p \cdot 1^2 + (1 - p)\,E[(1 + X')^2]</span>: split into the two cases as in step 2.</li>
+    <li><span class="m" data-tex="E[(1 + X')^2] = 1 + 2E[X] + E[X^2] = 1 + 2/p + E[X^2]">E[(1 + X')^2] = 1 + 2E[X] + E[X^2] = 1 + 2/p + E[X^2]</span>: expand and use linearity.</li>
+    <li>Substitute and collect <span class="m" data-tex="E[X^2]">E[X^2]</span> on the left: <span class="m" data-tex="p\,E[X^2] = p + (1 - p)(1 + 2/p) = (2 - p)/p">p\,E[X^2] = p + (1 - p)(1 + 2/p) = (2 - p)/p</span>, so <span class="m" data-tex="E[X^2] = (2 - p)/p^2">E[X^2] = (2 - p)/p^2</span>.</li>
+  </ol>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>Binomial view: change n and p and the PMF (blue), the mean np (violet line) and the band μ ± σ (violet) follow. Bars inside the band are green.</li>
       <li>p(1 − p) is largest at p = 1/2 (0.25); near p = 0 or 1 the spread is small.</li>
-      <li>Geometric view: as p falls, σ = √(1 − p)/p grows almost as fast as the mean 1/p, so long waits become common.</li>
+      <li>Geometric view: as p falls, σ = <span class="m" data-tex="\sqrt{1 - p}/p">\sqrt{1 - p}/p</span> grows almost as fast as the mean 1/p, so long waits become common.</li>
     </ol></div>
     <div class="ctl">
       <div class="seg" id="i7v"><span>View</span>
@@ -345,8 +352,8 @@
   <p class="say">In words: a binomial is a sum of n Bernoullis, so its mean and variance are n times a single Bernoulli's (p and p(1 − p)). The geometric's structure, 'try once, and on failure start over', solves it in one line: E[X] = 1 + (1 − p)E[X]. With success probability p the mean is 1/p transmissions, so the efficiency of ARQ (delivered packets per transmission) is p.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>A 100-bit packet with p = 0.01: E[X] = 1, Var = 0.99, σ = 0.995.</li>
-      <li>Geom(0.25): E[X] = 4 transmissions, Var = 12, σ = 3.4641. As B&H's failure count: mean 3, variance 12.</li>
+      <li>The error count of a 100-bit packet, X ~ Bin(100, 0.01): E[X] = 1, Var = 0.99, σ ≈ 0.995.</li>
+      <li>Geom(0.25): E[X] = 4 transmissions, Var = 12, σ ≈ 3.4641.</li>
       <li>ARQ with p = 0.8: on average 1/p = 1.25 transmissions per delivered packet, an efficiency of 0.8.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.2–4.4, 4.6</b>, <b>MIT 6.041SC L6</b> (the mean of the geometric).</p>
@@ -377,12 +384,12 @@
     <div class="read tex" id="r8" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="\underbrace{E[V^2]}_{\text{total}} = \underbrace{\Cv{(E[V])^2}}_{\text{DC}} + \underbrace{\Cb{\mathrm{Var}(V)}}_{\text{AC}}, \qquad V_{\text{rms}} = \sqrt{\mu^2 + \sigma^2}"></div>
-  <p class="say">In words: rearranging section 6's Var = E[X²] − μ² gives E[X²] = μ² + Var. Read as a signal: total average power = power of the DC part + power of the fluctuating part. That is why a true-RMS meter that includes DC shows √(μ² + σ²), while an AC-coupled meter (DC blocked) shows σ. 'Noise power' usually means the AC part, σ².</p>
+  <p class="say">In words: rearranging section 6's Var = E[X²] − μ² gives E[X²] = μ² + Var. Read as a signal: total average power = power of the DC part + power of the fluctuating part. That is why a measurement that includes DC (DC-coupled, AC+DC RMS) shows √(μ² + σ²), while one that blocks DC (AC-coupled) shows σ. 'Noise power' usually means the AC part, σ².</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>μ = 2 V, σ = 1 V: E[V²] = 4 + 1 = 5 (W into 1 Ω), RMS = √5 = 2.2361 V, and AC is 20% of the total power.</li>
-      <li>A sensor output with a 0.5 V DC offset and noise σ = 0.1 V: DC power 0.25, AC power 0.01, total 0.26, RMS = 0.5099 V. The noise is 3.85% of the power.</li>
-      <li>PAM-4 (−3, −1, 1, 3 V, equally likely) with a 1 V offset: levels −2, 0, 2, 4 → by LOTUS E[V²] = (4 + 0 + 4 + 16)/4 = 6 = 1 (DC) + 5 (AC).</li>
+      <li>μ = 2 V, σ = 1 V: E[V²] = 4 V² + 1 V² = 5 V² (5 W into 1 Ω), RMS = √5 V ≈ 2.2361 V, and AC is 20% of the total power.</li>
+      <li>A sensor output with a 0.5 V DC offset and noise σ = 0.1 V: DC power 0.25 V², AC power 0.01 V², total 0.26 V² (W into 1 Ω), RMS = √0.26 V ≈ 0.5099 V. The noise is about 3.85% of the power (0.01/0.26).</li>
+      <li>PAM-4 (−3, −1, 1, 3 V, equally likely) with a 1 V offset: levels −2, 0, 2, 4 → by LOTUS E[V²] = (4 + 0 + 4 + 16)/4 V² = 6 V² = 1 V² (DC) + 5 V² (AC).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 4.6</b> (Variance).</p>
   <p class="key"><b>One line to remember.</b> E[X²] = μ² + σ²: total power = DC power + AC power.</p>
@@ -394,12 +401,12 @@
   <div class="prob"><p class="q"><b>P1.</b> The PMF of X is p(0) = 0.5, p(1) = 0.3, p(2) = 0.2. Find E[X], E[X²], Var(X) and σ.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>E[X] = 0.3 + 2 × 0.2 = 0.7, E[X²] = 0.3 + 4 × 0.2 = 1.1.</li>
-      <li>Var = 1.1 − <span class="m" data-tex="0.7^2">0.7^2</span> = 0.61, σ = 0.781.</li>
+      <li>Var = 1.1 − <span class="m" data-tex="0.7^2">0.7^2</span> = 0.61, σ ≈ 0.781.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P2.</b> Given E[X] = 4 and Var(X) = 2, find the mean, variance and standard deviation of Y = 3X − 2.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>E[Y] = 3 × 4 − 2 = 10.</li>
-      <li>Var(Y) = 9 × 2 = 18, σ = √18 = 4.2426.</li>
+      <li>Var(Y) = 9 × 2 = 18, σ = √18 ≈ 4.2426.</li>
     </ol><p class="pitfall"><b>Common mistake</b> Computing Var(3X − 2) = 3 Var(X) − 2. A constant does not change the spread, and a multiplier enters squared.</p></details></div>
   <div class="prob"><p class="q"><b>P3.</b> Each of 5 links is up with probability 0.9 (we do not know whether they are independent). What is the mean number of links that are up?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
@@ -409,20 +416,20 @@
   <div class="prob"><p class="q"><b>P4.</b> For a die X, compute E[(X − 3)²] by LOTUS and compare it with Var(X) + (3.5 − 3)².</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>(k − 3)² for k = 1, …, 6 is 4, 1, 0, 1, 4, 9: E = 19/6 ≈ 3.1667.</li>
-      <li>35/12 + 1/4 = 19/6. Measured from a point c other than the mean, the mean squared distance exceeds Var by (μ − c)².</li>
+      <li>35/12 + 1/4 = 19/6. Measured from a point c other than the mean, the mean squared distance exceeds Var by (μ − c)². In general: square X − c = (X − μ) + (μ − c) and take the mean; the middle term 2(μ − c)E[X − μ] is 0, so E[(X − c)²] = Var(X) + (μ − c)².</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P5.</b> Find the mean, variance and standard deviation of Bin(50, 0.2).</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>np = 10, np(1 − p) = 8, σ = √8 = 2.8284.</li>
+      <li>np = 10, np(1 − p) = 8, σ = √8 ≈ 2.8284.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P6.</b> Waking a sensor succeeds with p = 0.4 each time, independently. Find the mean, variance and σ of the number of attempts.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Geometric: E = 1/0.4 = 2.5, Var = 0.6/0.16 = 3.75, σ = 1.9365.</li>
+      <li>Geometric: E = 1/0.4 = 2.5, Var = 0.6/0.16 = 3.75, σ ≈ 1.9365.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P7.</b> A voltage V has E[V] = 1.5 V and E[V²] = 3.25 V². Find the AC power, the AC RMS and the total RMS.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>AC power = Var = 3.25 − 2.25 = 1, AC RMS = 1 V.</li>
-      <li>Total RMS = √3.25 = 1.8028 V.</li>
+      <li>AC power = Var = 3.25 V² − 2.25 V² = 1 V², AC RMS = 1 V.</li>
+      <li>Total RMS = √3.25 V ≈ 1.8028 V.</li>
     </ol></details></div>
 </section>
 
@@ -433,42 +440,42 @@
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: computing a mean and variance</span><span class="chip lvl">★</span><span class="chip">about 6 min</span></p>
     <p class="q"><b>E1.</b> A packet delay D is 1 ms (probability 0.7), 2 ms (0.2) or 10 ms (0.1). Find E[D], Var(D) and σ.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>E[D] = 0.7 + 0.4 + 1.0 = 2.1 ms.</li>
-      <li>E[D²] = 0.7 × 1 + 0.2 × 4 + 0.1 × 100 = 11.5, Var = 11.5 − <span class="m" data-tex="2.1^2">2.1^2</span> = 11.5 − 4.41 = 7.09 ms², σ = 2.6627 ms.</li>
+      <li>E[D] = 1 ms × 0.7 + 2 ms × 0.2 + 10 ms × 0.1 = 0.7 ms + 0.4 ms + 1.0 ms = 2.1 ms.</li>
+      <li>E[D²] = 0.7 × 1 + 0.2 × 4 + 0.1 × 100 = 11.5 ms², Var = 11.5 ms² − (2.1 ms)² = 11.5 ms² − 4.41 ms² = 7.09 ms², σ ≈ 2.6627 ms.</li>
     </ol><p class="pitfall"><b>Common mistake</b> Writing Var = E[D²] − E[D] and forgetting the square: it is the square of the mean that is subtracted.</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: mean counts with indicators</span><span class="chip lvl">★★</span><span class="chip">about 8 min</span></p>
     <p class="q"><b>E2.</b> Twenty devices each pick one of 10 channels uniformly and independently. Find the mean numbers of idle channels, channels used by exactly one device, and collided channels (two or more devices).</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Channel j is idle with probability <span class="m" data-tex="0.9^{20}">0.9^{20}</span> = 0.1216 → mean 10 × 0.1216 = 1.2158.</li>
-      <li>Exactly one device: 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 2 × 0.1351 → mean 10 × 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> = 2.7017.</li>
-      <li>Collided channels = 10 − 1.2158 − 2.7017 = 6.0825 (the three indicators of a channel add to 1).</li>
+      <li>The number of devices that pick channel j is K ~ Bin(20, 0.1) (chapter 4, section 3). Channel j is idle with probability P(K = 0) = <span class="m" data-tex="0.9^{20}">0.9^{20}</span> ≈ 0.12158 → mean 10 × <span class="m" data-tex="0.9^{20}">0.9^{20}</span> ≈ 1.2158.</li>
+      <li>Exactly one device: P(K = 1) = 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> ≈ 0.27017 → mean 10 × 20 × 0.1 × <span class="m" data-tex="0.9^{19}">0.9^{19}</span> ≈ 2.7017.</li>
+      <li>Mean collided channels ≈ 10 − 1.2158 − 2.7017 = 6.0825: each channel is exactly one of 'idle, one device, collision', so its three indicators add to 1 and the three means add to 10.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: discrete uniform and a change of units</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
-    <p class="q"><b>E3.</b> A 3-bit ADC code X is uniform on 0–7. Find E[X] and Var(X), and with 1 LSB = 0.25 V, the mean and σ of the voltage V = 0.25 X.</p>
+    <p class="q"><b>E3.</b> A 3-bit ADC code X is uniform on 0–7. Find E[X] and Var(X), and with one code step (1 LSB, least significant bit) = 0.25 V, the mean and σ of the voltage V = 0.25 X.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>E[X] = 3.5, E[X²] = (0 + 1 + 4 + ⋯ + 49)/8 = 140/8 = 17.5 → Var = 17.5 − 12.25 = 5.25 (= (8² − 1)/12).</li>
-      <li>E[V] = 0.25 × 3.5 = 0.875 V, Var(V) = 0.0625 × 5.25 = 0.328125 V², σ = 0.5728 V.</li>
+      <li>E[X] = 3.5, E[X²] = (0 + 1 + 4 + ⋯ + 49)/8 = 140/8 = 17.5 → Var = 17.5 − 12.25 = 5.25.</li>
+      <li>E[V] = 0.25 × 3.5 = 0.875 V, Var(V) = 0.0625 × 5.25 = 0.328125 V², σ ≈ 0.5728 V.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a capped number of transmissions</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
     <p class="q"><b>E4.</b> Each transmission succeeds with p = 0.5, and at most 3 are sent. Find the mean and variance of the number of transmissions used, T = min(X, 3).</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>P(T = 1) = 0.5, P(T = 2) = 0.25, P(T = 3) = 0.25 (the third is the last, success or not).</li>
-      <li>E[T] = 0.5 + 0.5 + 0.75 = 1.75. By the tail sum too: P(T ≥ 1) + P(T ≥ 2) + P(T ≥ 3) = 1 + 0.5 + 0.25 = 1.75.</li>
+      <li>E[T] = 0.5 + 0.5 + 0.75 = 1.75.</li>
       <li>E[T²] = 0.5 + 1 + 2.25 = 3.75 → Var = 3.75 − <span class="m" data-tex="1.75^2">1.75^2</span> = 0.6875.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a variance with indicators</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
     <p class="q"><b>E5.</b> Find the variance of the number N of fixed points of a random permutation (n ≥ 2) with indicators.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="N^2 = \sum_i I_i + \sum_{i \ne j} I_i I_j">N^2 = \sum_i I_i + \sum_{i \ne j} I_i I_j</span> (since <span class="m" data-tex="I_i^2 = I_i">I_i^2 = I_i</span>).</li>
-      <li><span class="m" data-tex="E[I_i I_j] = P(\sigma(i) = i,\ \sigma(j) = j) = \frac{1}{n(n-1)}">E[I_i I_j] = P(\sigma(i) = i,\ \sigma(j) = j) = \frac{1}{n(n-1)}</span>, and there are n(n − 1) such ordered pairs → E[N²] = 1 + 1 = 2.</li>
+      <li><span class="m" data-tex="E[I_i I_j] = P(\pi(i) = i,\ \pi(j) = j) = \frac{1}{n} \cdot \frac{1}{n-1}">E[I_i I_j] = P(\pi(i) = i,\ \pi(j) = j) = \frac{1}{n} \cdot \frac{1}{n-1}</span>: i lands on its own address with probability 1/n, then j on its own among the n − 1 addresses left with probability 1/(n − 1). There are n(n − 1) ordered pairs (i, j) with i ≠ j, so the second sum has mean <span class="m" data-tex="n(n-1) \cdot \frac{1}{n(n-1)} = 1">n(n-1) \cdot \frac{1}{n(n-1)} = 1</span>; the first sum has mean E[N] = 1 → E[N²] = 1 + 1 = 2.</li>
       <li>Var(N) = 2 − <span class="m" data-tex="1^2">1^2</span> = 1. Both the mean and the variance are 1 whatever n is.</li>
     </ol><p class="pitfall"><b>Common mistake</b> Adding the indicators' variances to get n × (1/n)(1 − 1/n) = 1 − 1/n. The fixed points are not independent, so their variances do not simply add.</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: splitting AC and DC power</span><span class="chip lvl">★★★</span><span class="chip">about 7 min</span></p>
-    <p class="q"><b>E6.</b> A PAM-4 symbol S (−3, −1, 1, 3 V, equally likely) gets an unknown DC offset μ: V = μ + S. If the average power is measured as E[V²] = 9 (into 1 Ω), what is μ? What are the total RMS and the AC RMS?</p>
+    <p class="q"><b>E6.</b> A PAM-4 symbol S (−3, −1, 1, 3 V, equally likely) gets an unknown DC offset μ: V = μ + S. If the average power is measured as E[V²] = 9 V², what is μ? What are the total RMS and the AC RMS?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Var(V) = Var(S) = E[S²] = 5 (section 5), E[V] = μ.</li>
-      <li>E[V²] = μ² + 5 = 9 → μ² = 4, μ = ±2 V (power cannot tell the sign).</li>
-      <li>Total RMS = √9 = 3 V, AC RMS = √5 = 2.2361 V.</li>
+      <li>Adding μ leaves the variance alone (section 6): Var(V) = Var(S). E[S] = 0, so Var(S) = E[S²] − 0² = 5 V² (section 5). And E[V] = μ.</li>
+      <li>E[V²] = μ² + 5 V² = 9 V² → μ² = 4 V², μ = ±2 V (power cannot tell the sign).</li>
+      <li>Total RMS = √9 = 3 V, AC RMS = √5 V ≈ 2.2361 V.</li>
     </ol></details></div>
 </section>
 
@@ -504,9 +511,9 @@ n, runs = 10, 100_000
 perm = np.argsort(rng.random((runs, n)), axis=1)     # 100,000 random permutations of 0..9
 N = (perm == np.arange(n)).sum(axis=1)               # fixed points = sum of indicators
 print(N.mean(), round(N.var(), 4))                   # E[N] = 1, Var(N) = 1
-print((N == 0).mean())                               # P(no fixed point), about 1/e</pre></div>
+print((N == 0).mean())                               # P(no fixed point)</pre></div>
     <details><summary>Expected results</summary><p class="mlout">1.00159 1.0049
-0.36884</p><p>The theoretical values are mean 1, variance 1 and P(N = 0) = 0.3679; with numpy 2.4 seed 7 gives the values above.</p></details></div>
+0.36884</p><p>The theoretical values are mean 1, variance 1 and P(N = 0) ≈ 0.3679; with numpy 2.4 seed 7 gives the values above.</p></details></div>
 </section>
 
 <!-- 12 -->
@@ -516,7 +523,7 @@ print((N == 0).mean())                               # P(no fixed point), about 
     <caption>At a glance</caption>
     <thead><tr><th class="num">§</th><th>What to remember</th></tr></thead>
     <tbody>
-      <tr><td class="num">1</td><td>E[X] = Σ x p(x) = the PMF's balance point; the torque about c is E[X] − c.</td></tr>
+      <tr><td class="num">1</td><td>E[X] = Σ x p(x) = the PMF's balance point; the torque about a fulcrum c is Σ (x − c)p(x) = E[X] − c.</td></tr>
       <tr><td class="num">2</td><td>The running average <span class="m" data-tex="\bar X_n">\bar X_n</span> settles at E[X] (chapter 13's law of large numbers).</td></tr>
       <tr><td class="num">3</td><td>E[aX + b] = aE[X] + b, E[X + Y] = E[X] + E[Y] (no independence needed).</td></tr>
       <tr><td class="num">4</td><td>A count = a sum of indicators, <span class="m" data-tex="E[I_A] = P(A)">E[I_A] = P(A)</span>: errors np, fixed points 1.</td></tr>
@@ -533,13 +540,13 @@ print((N == 0).mean())                               # P(no fixed point), about 
       <tr><td>E[X], μ</td><td>expected value (mean)</td><td>the probability-weighted average, the balance point</td></tr>
       <tr><td><span class="m" data-tex="\bar X_n">\bar X_n</span></td><td>sample mean (running average)</td><td>the average of the first n values</td></tr>
       <tr><td><span class="m" data-tex="I_A">I_A</span></td><td>indicator random variable</td><td>1 if A occurs, else 0</td></tr>
-      <tr><td><span class="m" data-tex="E[I_A] = P(A)">E[I_A] = P(A)</span></td><td>fundamental bridge</td><td>the mean of an indicator = a probability</td></tr>
+      <tr><td><span class="m" data-tex="E[I_A] = P(A)">E[I_A] = P(A)</span></td><td>mean of an indicator</td><td>the mean of an indicator = a probability</td></tr>
       <tr><td>LOTUS</td><td>law of the unconscious statistician</td><td>E[g(X)] = Σ g(x) p(x)</td></tr>
       <tr><td>Var(X)</td><td>variance</td><td>the mean squared distance from the mean</td></tr>
       <tr><td>σ</td><td>standard deviation</td><td>√Var, in the units of X</td></tr>
       <tr><td>RMS</td><td>root mean square</td><td><span class="m" data-tex="\sqrt{E[V^2]}">\sqrt{E[V^2]}</span>; AC RMS = σ</td></tr>
       <tr><td>DC, AC power</td><td>DC power, AC power</td><td>μ² and σ²</td></tr>
-      <tr><td>fixed point</td><td>fixed point of a permutation</td><td>a position with σ(i) = i</td></tr>
+      <tr><td>fixed point</td><td>fixed point of a permutation</td><td>π(i) = i, a packet at its own address</td></tr>
       <tr><td>first-step analysis</td><td>first-step analysis</td><td>splitting on the first attempt</td></tr>
       <tr><td>PAM-4</td><td>4-level pulse amplitude modulation</td><td>a signal sending 2 bits with 4 voltage levels</td></tr>
     </tbody>

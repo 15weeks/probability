@@ -1,7 +1,7 @@
 /* 6장 Poisson distribution과 Poisson process: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 6, the Poisson distribution and the Poisson process: figure code (loaded after pr.js and prob.js)
    색 약속 / colour code: 이론 = 파랑 (c.sig), simulation·도착 = 주황 (c.miss), 지금 구하는 event = 초록 (c.ok),
-   꼬리·넘침·차이·threshold = 빨강 (c.fa), 평균 = 보라 (c.vio) / theory blue, simulation and arrivals orange, the event green, tails/overflow/gaps/thresholds red, means violet */
+   tail·넘침·차이·threshold = 빨강 (c.fa), 평균 = 보라 (c.vio) / theory blue, simulation and arrivals orange, the event green, tails/overflow/gaps/thresholds red, means violet */
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -166,7 +166,7 @@ function drawWindows(ctx, c, L, R, y, t0, span, tau, now, arr, wins, cur, tickCo
 }
 const F3 = fig("cv3", w => H(w, 0.66, 370, 470), (ctx, w, h, c) => {
   const L = 66, R = w - 24, yA = 66, span = 10 * S3.tau, now = S3.slot * DT, t0 = Math.max(0, now - span);
-  txt(ctx, tr(`시간 축 (최근 10칸, 칸 길이 τ = ${S3.tau} ms)`, `time axis (last 10 windows, τ = ${S3.tau} ms each)`), 12, 14, { color: c.ink, size: 12, w: "600" });
+  txt(ctx, tr(`시간 축 (최근 구간 10개, 구간 길이 τ = ${S3.tau} ms)`, `time axis (last 10 windows, τ = ${S3.tau} ms each)`), 12, 14, { color: c.ink, size: 12, w: "600" });
   const X = drawWindows(ctx, c, L, R, yA, t0, span, S3.tau, now, S3.arr, S3.wins, S3.cur, c.miss);
   txt(ctx, fx(t0, 1), L, yA + 16, { color: c.muted, size: 10.5, mono: true, align: "center" });
   txt(ctx, `${fx(t0 + span, 1)} ms`, R, yA + 16, { color: c.muted, size: 10.5, mono: true, align: "right" });
@@ -175,16 +175,16 @@ const F3 = fig("cv3", w => H(w, 0.66, 370, 470), (ctx, w, h, c) => {
   const xs = range(0, kmax), pp = xs.map(k => D.pmf(k)), obs = xs.map(k => (S3.nW ? (S3.hist[k] || 0) / S3.nW : 0));
   const ymax = Math.max(...pp, ...obs) * 1.22, top = yA + 50;
   const P = new Plot(ctx, c, { l: 58, t: top, w: w - 58 - 16, h: h - top - 42 }, [-0.7, kmax + 0.7], [0, ymax]);
-  P.axes({ xt: iTicks(0, kmax, 12), yt: niceTicks(0, ymax, 4), xlabel: tr("칸 하나의 개수 k", "count in one window, k"), ylabel: tr("상대 빈도 / 확률", "relative frequency / probability") });
+  P.axes({ xt: iTicks(0, kmax, 12), yt: niceTicks(0, ymax, 4), xlabel: tr("구간 하나의 개수 k", "count in one window, k"), ylabel: tr("상대 빈도 / 확률", "relative frequency / probability") });
   P.bars(xs, obs, { color: "miss", w: 0.62, alpha: 0.7 });
   xs.forEach((k, i) => dot(ctx, P.X(k), P.Y(pp[i]), 4.5, c.sig));
-  P.legend([["sig", `Poisson(λτ = ${fx(lt, 2)})`], ["miss", tr(`simulation (${nfmt(S3.nW)}칸)`, `simulation (${nfmt(S3.nW)} windows)`)]], { w: 214 });
+  P.legend([["sig", `Poisson(λτ = ${fx(lt, 2)})`], ["miss", tr(`simulation (구간 ${nfmt(S3.nW)}개)`, `simulation (${nfmt(S3.nW)} windows)`)]], { w: 214 });
 });
 function read3() {
   const lt = S3.lam * S3.tau;
-  if (!S3.nW) { $("r3").textContent = tr("아직 끝난 칸이 없습니다. '▶ 재생'을 누르세요.", "No finished windows yet. Press '▶ Play'."); return; }
+  if (!S3.nW) { $("r3").textContent = tr("아직 끝난 구간이 없습니다. '▶ 재생'을 누르세요.", "No finished windows yet. Press '▶ Play'."); return; }
   const m = S3.sum / S3.nW, v = S3.nW > 1 ? (S3.sq - S3.nW * m * m) / (S3.nW - 1) : 0;
-  readMix("r3", [tr(`${nfmt(S3.nW)}칸: 평균 개수 ${fx(m, 3)} (이론 λτ = ${fx(lt, 2)}), sample variance ${fx(v, 3)} (이론 ${fx(lt, 2)}), 빈 칸 비율 ${fx(S3.zero / S3.nW, 4)} `,
+  readMix("r3", [tr(`구간 ${nfmt(S3.nW)}개: 평균 개수 ${fx(m, 3)} (이론 λτ = ${fx(lt, 2)}), sample variance ${fx(v, 3)} (이론 ${fx(lt, 2)}), 빈 구간 비율 ${fx(S3.zero / S3.nW, 4)} `,
     `${nfmt(S3.nW)} windows: mean count ${fx(m, 3)} (theory λτ = ${fx(lt, 2)}), sample variance ${fx(v, 3)} (theory ${fx(lt, 2)}), fraction of empty windows ${fx(S3.zero / S3.nW, 4)} `), { tex: `(e^{-\\lambda\\tau} = ${fxT(Math.exp(-lt), 4)})` }]);
 }
 bindRange("i3l", "o3l", v => fx(v, 1), v => { S3.lam = v; reset3(); read3(); F3.repaint(); });
@@ -321,7 +321,7 @@ fig("d5c", HS, (ctx, w, h, c) => {
   txt(ctx, "Pois(pλ = 3)", P.b.l + P.b.w, P.b.t + 18, { color: c.ok, size: 11, align: "right", w: "700" });
 });
 
-/* ---------- §5 합치기와 걸러내기 (움직임) / superposition and thinning (animated) ---------- */
+/* ---------- §5 superposition과 thinning (움직임) / superposition and thinning (animated) ---------- */
 const S5 = { mode: "merge", l1: 3, l2: 5, p: 0.9, R: rng(5) };
 function reset5() { Object.assign(S5, { slot: 0, a1: [], a2: [], kept: [], drop: [], wins: [], cur: 0, hist: [], nW: 0, sum: 0, sq: 0, n1: 0, nAll: 0, dsum: 0, dcur: 0, play: 0, acc: 0 }); S5.R.reseed(5); }
 reset5();
@@ -418,7 +418,7 @@ const F6 = fig("cv6", w => (w >= 640 ? H(w, 0.42, 300, 360) : H(w, 1.15, 520, 64
   const b0 = Pn[0], ymax = Math.max(lam + 4 * sd + 1, ...S6.bins) * 1.08;
   const P = new Plot(ctx, c, { l: b0.x + 58, t: b0.y + 26, w: b0.w - 70, h: b0.h - 66 }, [0.3, 40.7], [0, ymax]);
   alpha(ctx, 1, () => { ctx.fillStyle = c.sigwash; ctx.fillRect(P.b.l, P.Y(lam + sd), P.b.w, P.Y(Math.max(0, lam - sd)) - P.Y(lam + sd)); });
-  P.axes({ xt: [1, 10, 20, 30, 40], yt: niceTicks(0, ymax, 4), xlabel: tr("칸 (시간 순서)", "bin (in time order)"), ylabel: tr("센 photon 수", "photons counted") });
+  P.axes({ xt: [1, 10, 20, 30, 40], yt: niceTicks(0, ymax, 4), xlabel: tr("gate (시간 순서)", "gate (in time order)"), ylabel: tr("센 photon 수", "photons counted") });
   P.bars(range(1, 40), S6.bins, { color: "miss", w: 0.7, alpha: 0.75 });
   P.hline(lam + sd, { color: "sig", dash: [4, 3], lw: 1.2 }); P.hline(Math.max(0, lam - sd), { color: "sig", dash: [4, 3], lw: 1.2 });
   P.hline(lam, { color: "vio", dash: [], lw: 2 });
@@ -436,7 +436,7 @@ function read6() {
   const lam = lam6(), sd = Math.sqrt(lam), m = S6.s / S6.n, s2 = S6.n > 1 ? (S6.q - S6.n * m * m) / (S6.n - 1) : 0;
   const sh = Math.sqrt(Math.max(0, s2));
   readMix("r6", [{ tex: `\\lambda = ${texNum(lamStr(lam))}` }, `: σ = √λ = ${lamStr(sd)}, σ/μ = 1/√λ = ${fx(1 / sd, 4)} (${fx(100 / sd, 2)}%), SNR = λ = ${lamStr(lam)} (${fx(10 * S6.v, 1)} dB)`, { br: true },
-    tr(`simulation ${nfmt(S6.n)}칸: 평균 ${lamStr(m)}, σ̂ = ${lamStr(sh)}, σ̂/μ̂ = ${fx(sh / m, 4)}`, `simulation, ${nfmt(S6.n)} bins: mean ${lamStr(m)}, σ̂ = ${lamStr(sh)}, σ̂/μ̂ = ${fx(sh / m, 4)}`)]);
+    tr(`simulation, gate ${nfmt(S6.n)}개: 평균 ${lamStr(m)}, σ̂ = ${lamStr(sh)}, σ̂/μ̂ = ${fx(sh / m, 4)}`, `simulation, ${nfmt(S6.n)} gates: mean ${lamStr(m)}, σ̂ = ${lamStr(sh)}, σ̂/μ̂ = ${fx(sh / m, 4)}`)]);
 }
 bindRange("i6l", "o6l", v => lamStr(Math.pow(10, v)), v => { S6.v = v; fill6(); read6(); F6.repaint(); });
 anim({ play: "b6p", reset: "b6r", target: "cv6",
@@ -444,7 +444,7 @@ anim({ play: "b6p", reset: "b6r", target: "cv6",
   onReset: () => { fill6(); read6(); }, draw: () => F6.repaint() });
 fill6(); read6();
 
-/* ---------- §7 router 용량: Poisson 꼬리 / router capacity: the Poisson tail ---------- */
+/* ---------- §7 router 용량: Poisson tail / router capacity: the Poisson tail ---------- */
 const S7 = { lam: 5, c: 10 };
 const tail7 = (c, lam) => (c < 0 ? 1 : Num.gammaP(c + 1, lam));     // P(N > c) = P(c + 1, λ) (불완전 감마 / incomplete gamma)
 function cstar7(lam) { let c = 0; while (tail7(c, lam) > 1e-3) c++; return c; }
@@ -458,7 +458,7 @@ const F7 = fig("cv7", w => (w >= 640 ? H(w, 0.42, 300, 360) : H(w, 1.15, 520, 64
   P.vline(S7.c + 0.5, { color: "fa", dash: [5, 4] });
   txt(ctx, ` c = ${S7.c}`, P.X(S7.c + 0.5) + 2, P.Y(ymax * 0.62), { color: c.fa, size: 12, w: "700", halo: c.bg });
   P.legend([["sig", tr("받음 (k ≤ c)", "accepted (k ≤ c)")], ["fa", tr("넘침 (k > c)", "overflow (k > c)")]], { w: 150 });
-  // 오른쪽: log 눈금의 꼬리 / right: the tail on a log scale
+  // 오른쪽: log 눈금의 tail / right: the tail on a log scale
   const b1 = Pn[1], Q = new Plot(ctx, c, { l: b1.x + 58, t: b1.y + 26, w: b1.w - 72, h: b1.h - 66 }, [lo - 0.5, hi + 0.5], [-8.2, 0.3]);
   Q.axes({ xt: iTicks(lo, hi, 6), yt: [[0, "1"], [-2, "10⁻²"], [-4, "10⁻⁴"], [-6, "10⁻⁶"], [-8, "10⁻⁸"]], xlabel: "c", ylabel: "P(N > c)" });
   Q.hline(-3, { color: "fa", dash: [6, 4], lw: 1.4 }); Q.label(hi, -3, "10⁻³ ", { color: "fa", size: 11, align: "right", dy: -5 });

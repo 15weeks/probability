@@ -1,7 +1,7 @@
 /* 5장 expected value와 variance: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 5, expected value and variance: figure code (loaded after pr.js and prob.js)
    색 약속 / colour code: 이론 (PMF) = 파랑 (c.sig), simulation = 주황 (c.miss), 구하는 event·g(X) = 초록 (c.ok),
-   평균에서의 거리·g(E[X]) = 빨강 (c.fa), 평균·받침점 = 보라 (c.vio); 두 random variable은 X = 주황, Y = 초록
+   평균에서의 거리·g(E[X]) = 빨강 (c.fa), 평균·fulcrum = 보라 (c.vio); 두 random variable은 X = 주황, Y = 초록
    theory blue, simulation orange, the event or g(X) green, distances from the mean and g(E[X]) red, means and fulcrums violet; two variables: X orange, Y green
    이 파일에서 새로 만든 도구 (공용 library가 아님) / helpers defined here (not in the shared library): pbox, range, legend, fulcrum, plankPMF, EVp */
 "use strict";
@@ -18,9 +18,9 @@ const stripBox = (w, h) => ({ l: 14, t: 40, w: w - 24, h: h - 66 });   // 위 �
 function legend(ctx, c, x, y, items) {
   items.forEach(([cl, s], i) => { alpha(ctx, 0.85, () => { ctx.fillStyle = cl; ctx.fillRect(x, y + i * 17, 12, 10); }); txt(ctx, s, x + 17, y + i * 17 + 9.5, { color: c.ink, size: 11.5 }); });
 }
-// 받침점 삼각형: 끝이 (x, y), 아래로 넓어짐 / fulcrum triangle with its tip at (x, y), widening downwards
+// fulcrum 삼각형: 끝이 (x, y), 아래로 넓어짐 / fulcrum triangle with its tip at (x, y), widening downwards
 function fulcrum(ctx, x, y, s, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s, y + s * 1.5); ctx.lineTo(x + s, y + s * 1.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
-// 판자 위 PMF: 막대, 판자 (가로축), 평균에 선 받침점, 눈금 글자 / a PMF on a plank: bars, the plank (axis), a fulcrum at the mean, tick labels
+// 판자 위 PMF: 막대, 판자 (가로축), 평균에 선 fulcrum, 눈금 글자 / a PMF on a plank: bars, the plank (axis), a fulcrum at the mean, tick labels
 function plankPMF(ctx, c, B, xr, xs, ps, color, mu, o = {}) {
   const ymax = o.ymax || Math.max(1e-9, ...ps) * 1.28, Q = new Plot(ctx, c, B, xr, [0, ymax]), y0 = Q.Y(0);
   Q.bars(xs, ps, { color, w: o.bw || 0.62, alpha: 0.85 });
@@ -36,7 +36,7 @@ function plankPMF(ctx, c, B, xr, xs, ps, color, mu, o = {}) {
   return Q;
 }
 
-/* ---------- §1 받침점 위의 PMF: 막대 끌기, 받침점 옮기기 / a PMF on a fulcrum: drag bars, move the fulcrum ---------- */
+/* ---------- §1 fulcrum 위의 PMF: 막대 끌기, fulcrum 옮기기 / a PMF on a fulcrum: drag bars, move the fulcrum ---------- */
 const XS1 = range(0, 10), YMAX1 = 0.8;
 const PRE1 = {
   die: [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
@@ -55,10 +55,10 @@ const F1 = fig("cv1", w => H(w, 0.5, 330, 400), (ctx, w, h, c) => {
   const far = Math.max(Q.X(cp) - Q.X(-0.6), Q.X(10.6) - Q.X(cp), 1), amax = Math.atan(22 / far);
   const ang = S1.mode === "auto" ? 0 : clamp((m - cp) * 0.05, -amax, amax);
   [0.2, 0.4, 0.6, 0.8].forEach(v => { alpha(ctx, 0.5, () => line(ctx, [[B.l, Q.Y(v)], [B.l + B.w, Q.Y(v)]], c.line, 1)); txt(ctx, fx(v, 1), B.l - 6, Q.Y(v) + 4, { color: c.muted, size: 10.5, align: "right", mono: true }); });
-  txt(ctx, S1.mode === "auto" ? tr("막대 높이 = 확률 (막대 위쪽을 끌어 바꾸기)", "bar height = probability (drag the top of a bar)") : tr("받침점 (검은 삼각형)을 좌우로 끌기", "drag the fulcrum (black triangle) sideways"), B.l, 18, { color: c.ink, size: 12.5, w: "600" });
+  txt(ctx, S1.mode === "auto" ? tr("막대 높이 = 확률 (막대 위쪽을 끌어 바꾸기)", "bar height = probability (drag the top of a bar)") : tr("fulcrum (검은 삼각형)을 좌우로 끌기", "drag the fulcrum (black triangle) sideways"), B.l, 18, { color: c.ink, size: 12.5, w: "600" });
   const px = Q.X(cp), bw = (Q.X(1) - Q.X(0)) * 0.6;
   if (S1.mode === "move") line(ctx, [[Q.X(m), B.t], [Q.X(m), base + 26]], c.vio, 1.6, [5, 4]);   // 막대 밑에 깔리게 먼저 / first, so it stays under the bars
-  ctx.save(); ctx.translate(px, base); ctx.rotate(ang);                 // 판자와 막대는 받침점을 중심으로 기운다 / plank and bars tilt about the fulcrum
+  ctx.save(); ctx.translate(px, base); ctx.rotate(ang);                 // 판자와 막대는 fulcrum을 중심으로 기운다 / plank and bars tilt about the fulcrum
   ctx.fillStyle = c.muted; ctx.fillRect(Q.X(-0.6) - px, 0, Q.X(10.6) - Q.X(-0.6), 6);
   XS1.forEach((x, i) => {
     const v = S1.p[i]; if (!(v > 0)) return; const hh = B.h * v / YMAX1, xl = Q.X(x) - px;
@@ -97,7 +97,7 @@ function upd1() {
   if (modes.length === 1) parts.push(tr(`   가장 흔한 값 (mode) = ${modes[0]}`, `   most common value (mode) = ${modes[0]}`));
   if (S1.mode === "move") {
     const tq = m - S1.c;
-    parts.push({ br: true }, tr("받침점 c = ", "fulcrum c = "), { tex: `${fx(S1.c, 2)}:\\ \\sum_x (x - c)\\,p(x) = E[X] - c = ${fx(tq, 3)}` },
+    parts.push({ br: true }, tr("fulcrum c = ", "fulcrum c = "), { tex: `${fx(S1.c, 2)}:\\ \\sum_x (x - c)\\,p(x) = E[X] - c = ${fx(tq, 3)}` },
       tr(Math.abs(tq) < 0.005 ? "  → 수평" : tq > 0 ? "  → 오른쪽이 내려감" : "  → 왼쪽이 내려감", Math.abs(tq) < 0.005 ? "  → level" : tq > 0 ? "  → right side goes down" : "  → left side goes down"));
   }
   readMix("r1", parts); F1.repaint();
@@ -161,8 +161,8 @@ const F3 = fig("cv3", w => (S3.v === "lin" ? H(w, 0.6, 380, 460) : (w >= 636 ? H
     // 두 그림이 같은 x 눈금을 쓰고, 범위는 X와 Y를 모두 담는다 / both plots share one x scale wide enough for X and Y
     const ends = [1, 6, S3.a + S3.b, 6 * S3.a + S3.b], xr = [Math.min(...ends) - 1.5, Math.max(...ends) + 1.5], xt = niceTicks(xr[0] + 0.5, xr[1] - 0.5, 10);
     const yv = [...ys.keys()].sort((p, q) => p - q), yp = yv.map(y => ys.get(y)), bw = S3.a === 0 ? 0.7 : Math.min(0.7, Math.abs(S3.a) * 0.7);
-    plankPMF(ctx, c, Bt, xr, range(1, 6), range(1, 6).map(() => 1 / 6), c.sig, mX, { ymax: 1.35 / 6, bw: 0.7, xt, labels: true, title: tr("X = 주사위 (파랑), 받침점 E[X] = 3.5", "X = a die (blue), fulcrum E[X] = 3.5") });
-    plankPMF(ctx, c, Bb, xr, yv, yp, c.ok, mY, { ymax: Math.max(...yp) * 1.35, bw, xt, labels: true, title: tr(`Y = aX + b = ${fx(S3.a, 1)}X ${S3.b < 0 ? "−" : "+"} ${Math.abs(S3.b)} (초록), 받침점 aE[X] + b = ${fx(mY, 2)}`, `Y = aX + b = ${fx(S3.a, 1)}X ${S3.b < 0 ? "−" : "+"} ${Math.abs(S3.b)} (green), fulcrum aE[X] + b = ${fx(mY, 2)}`) });
+    plankPMF(ctx, c, Bt, xr, range(1, 6), range(1, 6).map(() => 1 / 6), c.sig, mX, { ymax: 1.35 / 6, bw: 0.7, xt, labels: true, title: tr("X = 주사위 (파랑), fulcrum E[X] = 3.5", "X = a die (blue), fulcrum E[X] = 3.5") });
+    plankPMF(ctx, c, Bb, xr, yv, yp, c.ok, mY, { ymax: Math.max(...yp) * 1.35, bw, xt, labels: true, title: tr(`Y = aX + b = ${fx(S3.a, 1)}X ${S3.b < 0 ? "−" : "+"} ${Math.abs(S3.b)} (초록), fulcrum aE[X] + b = ${fx(mY, 2)}`, `Y = aX + b = ${fx(S3.a, 1)}X ${S3.b < 0 ? "−" : "+"} ${Math.abs(S3.b)} (green), fulcrum aE[X] + b = ${fx(mY, 2)}`) });
   } else {
     const p = S3.p, P = panels(w, h, 3, 18, 200), px = pmfX3(p), ps = pmfS3(p);
     plankPMF(ctx, c, pbox(P[0], { l: 16, t: 30, b: 46, r: 10 }), [-0.6, 2.6], [0, 1, 2], px, c.miss, 2 * p, { ymax: 1.12, labels: true, title: tr("X: 1, 2번째 bit의 오류 수", "X: errors in bits 1–2") });
@@ -180,7 +180,7 @@ bindRange("i3a", "o3a", v => fx(v, 1), v => { S3.a = v; upd3(); });
 bindRange("i3b", "o3b", String, v => { S3.b = v; upd3(); });
 bindRange("i3p", "o3p", v => fx(v, 2), v => { S3.p = v; upd3(); });
 upd3();
-// 유도 띠: 조약돌 8개의 X, Y / derivation strip: X and Y on 8 pebbles
+// 유도 띠: outcome 8개의 X, Y / derivation strip: X and Y on 8 outcomes
 const PEB3 = ["000", "001", "010", "011", "100", "101", "110", "111"], pX3 = s => +s[0] + +s[1], pY3 = s => +s[1] + +s[2];
 fig("d3a", HS, (ctx, w, h, c) => {
   const cw = (w - 20) / 4, r = Math.min(17, cw * 0.36, (h - 110) / 4), y1 = 44 + r, ys = [y1, y1 + 2 * r + 24];
@@ -255,13 +255,13 @@ const F4 = fig("cv4", w => H(w, 0.72, 430, 540), (ctx, w, h, c) => {
   xs.forEach((k, i) => dot(ctx, Q.X(k), Q.Y(ex[i]), 4.5, c.sig));
   Q.vline(1, { color: "vio", dash: null, lw: 2.2 });
   if (S4.rounds) Q.vline(S4.sum / S4.rounds, { color: "miss", dash: [5, 4], lw: 1.8 });
-  Q.legend([["sig", tr("정확한 PMF", "exact PMF")], ["miss", tr(`simulation ${S4.rounds.toLocaleString()}판`, `simulation, ${S4.rounds.toLocaleString()} rounds`)], ["vio", "E[N] = 1"]], { w: 170 });
+  Q.legend([["sig", tr("정확한 PMF", "exact PMF")], ["miss", tr(`simulation ${S4.rounds.toLocaleString()}번`, `simulation, ${S4.rounds.toLocaleString()} rounds`)], ["vio", "E[N] = 1"]], { w: 170 });
 });
 function read4() {
   const n = S4.n, p0 = pmfN4(n, 0);
   if (!S4.rounds) { $("r4").textContent = tr(`n = ${n}: E[N] = n · (1/n) = 1, P(N = 0) = ${fx(p0, 4)}. '▶ 재생'을 누르세요.`, `n = ${n}: E[N] = n · (1/n) = 1, P(N = 0) = ${fx(p0, 4)}. Press '▶ Play'.`); return; }
-  $("r4").textContent = tr(`${S4.rounds.toLocaleString()}판: 평균 fixed point ${fx(S4.sum / S4.rounds, 3)}개 (이론 1), fixed point가 없던 비율 ${fx(S4.zero / S4.rounds, 4)} (정확한 값 ${fx(p0, 4)}, 1/e = 0.3679)`,
-    `${S4.rounds.toLocaleString()} rounds: mean ${fx(S4.sum / S4.rounds, 3)} fixed points (theory 1); fraction with none ${fx(S4.zero / S4.rounds, 4)} (exact ${fx(p0, 4)}, 1/e = 0.3679)`);
+  $("r4").textContent = tr(`${S4.rounds.toLocaleString()}번: 평균 fixed point ${fx(S4.sum / S4.rounds, 3)}개 (이론 1), fixed point가 없던 비율 ${fx(S4.zero / S4.rounds, 4)} (정확한 값 ${fx(p0, 4)})`,
+    `${S4.rounds.toLocaleString()} rounds: mean ${fx(S4.sum / S4.rounds, 3)} fixed points (theory 1); fraction with none ${fx(S4.zero / S4.rounds, 4)} (exact ${fx(p0, 4)})`);
 }
 bindRange("i4n", "o4n", String, v => { S4.n = v; reset4(); read4(); F4.repaint(); });
 anim({ play: "b4p", once: "b4o", reset: "b4r", target: "cv4",
@@ -308,8 +308,8 @@ const F5 = fig("cv5", w => H(w, 0.62, 380, 460), (ctx, w, h, c) => {
   LV5.forEach((v, i) => gm.set(G.f(v), (gm.get(G.f(v)) || 0) + ps[i]));
   const gv = [...gm.keys()].sort((a, b) => a - b), gp = gv.map(v => gm.get(v)), Eg = EVp(gv, gp);
   const Ht = Math.max(70, (h - 200) / 2), Bt = { l: 40, t: 32, w: w - 60, h: Ht }, Bb = { l: 40, t: 32 + Ht + 112, w: w - 60, h: Ht }, g0 = G.f(EV);
-  const Qt = plankPMF(ctx, c, Bt, [-4, 4], LV5, ps, c.sig, EV, { ymax: 0.55, bw: 0.7, labels: true, title: tr(`V의 PMF (받침점 E[V] = ${fx(EV, 2)})`, `PMF of V (fulcrum E[V] = ${fx(EV, 2)})`), xt: LV5.map(v => [v, (v > 0 ? "" : "−") + Math.abs(v)]) });
-  const Qb = plankPMF(ctx, c, Bb, G.xr, gv, gp, c.ok, Eg, { ymax: 1.15, bw: 0.5, labels: true, title: tr(`g(V) = ${G.lab}의 PMF (받침점 E[g(V)] = ${fx(Eg, 2)}); 빨간 ◆ = g(E[V]) = ${fx(g0, 2)}`, `PMF of g(V) = ${G.lab} (fulcrum E[g(V)] = ${fx(Eg, 2)}); red ◆ = g(E[V]) = ${fx(g0, 2)}`), xt: G.xt });
+  const Qt = plankPMF(ctx, c, Bt, [-4, 4], LV5, ps, c.sig, EV, { ymax: 0.55, bw: 0.7, labels: true, title: tr(`V의 PMF (fulcrum E[V] = ${fx(EV, 2)})`, `PMF of V (fulcrum E[V] = ${fx(EV, 2)})`), xt: LV5.map(v => [v, (v > 0 ? "" : "−") + Math.abs(v)]) });
+  const Qb = plankPMF(ctx, c, Bb, G.xr, gv, gp, c.ok, Eg, { ymax: 1.15, bw: 0.5, labels: true, title: tr(`g(V) = ${G.lab}의 PMF (fulcrum E[g(V)] = ${fx(Eg, 2)}); 빨간 ◆ = g(E[V]) = ${fx(g0, 2)}`, `PMF of g(V) = ${G.lab} (fulcrum E[g(V)] = ${fx(Eg, 2)}); red ◆ = g(E[V]) = ${fx(g0, 2)}`), xt: G.xt });
   LV5.forEach(v => arrow(ctx, Qt.X(v), Qt.Y(0) + 38, Qb.X(G.f(v)), Bb.t - 27, c.muted, 1.3, 8));
   const xg = Qb.X(g0);
   const yd = Qb.Y(0) + 13;   // 판자 바로 아래 (막대에 가리지 않게) / just below the plank, so a bar cannot hide it

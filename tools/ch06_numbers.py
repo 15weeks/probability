@@ -126,3 +126,19 @@ print(f"  E5 I=10 uA, B=10 MHz: sigma = {s5:.4e} A, SNR = {snr5:.4e} = {10 * log
 print("  E6 lam=2/s, k=4, t=3: P(T4>3) = P(N(3)<=3) = 61e^-6 =", P4(61 * exp(-6)), " check", P4(pois.cdf(3, 6)), " E[T4] =", 4 / 2)
 
 print("== python practice (run the page code itself, see below)")
+
+# 검토 뒤 본문에 새로 쓴 값 / values added to the text after the learner review (2026-12-22)
+print("== added after the learner review")
+from math import comb as _comb, exp as _exp, log as _log, sqrt as _sqrt
+_b = _comb(200, 2) * 0.01 ** 2 * 0.99 ** 198; _p = 2 * _exp(-2)
+_v = {"E2 binomial": _b, "E2 Poisson": _p, "E2 relative error": abs(_p - _b) / _b, "median ln2/4": _log(2) / 4,
+      "(13-5)/sqrt5": 8 / _sqrt(5), "(571-500)/sqrt500": 71 / _sqrt(500), "(e^-2)^2": _exp(-2) ** 2}
+for k, v in _v.items():
+    print(" ", k, "=", round(v, 6))
+_lam, _t, _h = 2.0, 0.7, 1e-6
+_F = lambda t: 1 - _exp(-_lam * t) * (1 + _lam * t)
+assert abs((_F(_t + _h) - _F(_t - _h)) / (2 * _h) - _lam ** 2 * _t * _exp(-_lam * _t)) < 1e-6   # k = 2 미분 / k = 2 derivative
+for v, w, d in [(_b, 0.27203, 5e-6), (_p, 0.27067, 5e-6), (_v["E2 relative error"], 0.0050, 5e-5), (_v["median ln2/4"], 0.1733, 5e-5),
+                (_v["(13-5)/sqrt5"], 3.58, 5e-3), (_v["(571-500)/sqrt500"], 3.18, 5e-3), (_v["(e^-2)^2"], 0.0183, 5e-5)]:
+    assert abs(v - w) < d, (v, w)
+print("  added values OK")

@@ -118,3 +118,15 @@ t = {1: 0.5, 2: 0.25, 3: 0.25}
 print("  E4 T=min(X,3), p=0.5: PMF", t, " E =", EV(t), " tail sum =", 1 + 0.5 + 0.25, " E[T^2] =", sum(x * x * q for x, q in t.items()), " Var =", VAR(t))
 print("  E5 fixed points: E[N^2] = 1 + n(n-1)/(n(n-1)) = 2, Var = 1 (n >= 2)")
 print("  E6 E[V^2] = mu^2 + 5 = 9: mu = +-", sqrt(9 - 5), " RMS =", sqrt(9), " AC RMS = sqrt(5) =", r4(sqrt(5)))
+
+# 검토 뒤 본문에 새로 쓴 값 / values added to the text after the learner review (2026-12-22)
+print("== added after the learner review")
+_v = {"0.9^20": 0.9 ** 20, "P(K=1) = 20*0.1*0.9^19": 20 * 0.1 * 0.9 ** 19, "sqrt(0.26)": 0.26 ** 0.5, "0.01/0.26": 0.01 / 0.26}
+for k, v in _v.items():
+    print(" ", k, "=", round(v, 6))
+for _p in (0.25, 0.4, 0.8):
+    assert abs(_p + (1 - _p) * (1 + 2 / _p) - (2 - _p) / _p) < 1e-12   # p E[X²] = (2 − p)/p
+assert abs((2 - 0.25) / 0.25 ** 2 - 28) < 1e-12
+for v, w, d in [(_v["0.9^20"], 0.12158, 5e-6), (_v["P(K=1) = 20*0.1*0.9^19"], 0.27017, 5e-6), (_v["sqrt(0.26)"], 0.5099, 5e-5), (_v["0.01/0.26"], 0.0385, 5e-5)]:
+    assert abs(v - w) < d, (v, w)
+print("  added values OK")
