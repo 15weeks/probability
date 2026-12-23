@@ -84,18 +84,18 @@ const F1 = fig("cv1", w => H(w, 0.52, 320, 410), (ctx, w, h, c) => {
   line(ctx, [[P.b.l, 22], [P.b.l + P.b.w, 22]], c.line, 1);
   S1.rug.forEach(x => { if (x >= D.lo - pad && x <= D.hi + pad) line(ctx, [[P.X(x), 12], [P.X(x), 22]], c.miss, 1.5); });
   txt(ctx, tr("최근 sample", "latest samples"), 6, 21, { color: c.miss, size: 10.5, halo: c.bg });
-  P.axes({ xt: niceTicks(D.lo, D.hi, 8), yt: niceTicks(0, ymax, 4), xlabel: "x", ylabel: tr("density = 칸의 비율 ÷ 칸 폭", "density = fraction in bin ÷ bin width") });
+  P.axes({ xt: niceTicks(D.lo, D.hi, 8), yt: niceTicks(0, ymax, 4), xlabel: "x", ylabel: tr("density = bin에 든 비율 ÷ bin 폭", "density = fraction in bin ÷ bin width") });
   P.hist(Stat.edges(D.lo, D.hi, m), dens, { color: "miss", alpha: 0.62 });
   P.curve(x => Math.min(D.pdf(x), ymax * 1.5), D.lo + 1e-6, D.hi - 1e-6, { color: "sig", lw: 2.4, n: 500 });
-  P.legend([["sig", "PDF f_X(x)"], ["miss", tr(`histogram (N = ${nfmt(S1.n)}, ${m}칸)`, `histogram (N = ${nfmt(S1.n)}, ${m} bins)`)]], { w: 240 });
+  P.legend([["sig", "PDF f_X(x)"], ["miss", tr(`histogram (N = ${nfmt(S1.n)}, bin ${m}개)`, `histogram (N = ${nfmt(S1.n)}, ${m} bins)`)]], { w: 240 });
 });
 function read1() {
   const D = D1[S1.d], m = bins1(), bw = (D.hi - D.lo) / m;
   if (!S1.n) { readMix("r1", [tr("아직 sample이 없습니다. '▶ 재생'을 누르세요. PDF 아래 넓이 전체는 ", "No samples yet. Press '▶ Play'. The total area under the PDF is "), { tex: "\\int f_X(x)\\,dx = 1" }]); return; }
   const dens = dens1(m); let g = 0;
   for (let i = 0; i < m; i++) { const a = D.lo + i * bw, e = (D.cdf(a + bw) - D.cdf(a)) / bw; g = Math.max(g, Math.abs(dens[i] - e)); }
-  readMix("r1", [tr(`N = ${nfmt(S1.n)}, 칸 ${m}개 (`, `N = ${nfmt(S1.n)}, ${m} bins (`), { tex: `\\Delta x = ${fxT(bw, 4)}` },
-    tr(`): 막대 높이와 그 칸에서 PDF의 평균 높이의 가장 큰 차이 ${fx(g, 3)}`, `): largest gap between a bar and the PDF's average height over its bin: ${fx(g, 3)}`)]);
+  readMix("r1", [tr(`N = ${nfmt(S1.n)}, bin ${m}개 (`, `N = ${nfmt(S1.n)}, ${m} bins (`), { tex: `\\Delta x = ${fxT(bw, 4)}` },
+    tr(`): 막대 높이와 그 bin에서 PDF의 평균 높이의 가장 큰 차이 ${fx(g, 3)}`, `): largest gap between a bar and the PDF's average height over its bin: ${fx(g, 3)}`)]);
 }
 bindSeg("i1d", v => { S1.d = v; reset1(); read1(); F1.repaint(); });
 anim({ play: "b1p", once: "b1o", reset: "b1r", target: "cv1",
@@ -218,7 +218,7 @@ const F3 = fig("cv3", w => H(w, 0.72, 430, 540), (ctx, w, h, c) => {
   Q.curve(D.pdf, x0, x1, { color: "sig", lw: 2.4, n: 600 });
   Q.seg(x, sec, x + dh, sec, { color: "miss", lw: 2.2, dash: [5, 3] });
   Q.seg(x, 0, x, f, { color: "ok", lw: 1.6, dash: [4, 3] }); dot(ctx, Q.X(x), Q.Y(f), 6, c.ok);
-  txt(ctx, tr("주황 = 칸 [x, x + Δx]의 평균 density", "orange = average density over [x, x + Δx]"), Q.b.l + Q.b.w, Q.b.t + 4, { color: c.miss, size: 11, align: "right", halo: c.bg });
+  txt(ctx, tr("주황 = 구간 [x, x + Δx]의 평균 density", "orange = average density over [x, x + Δx]"), Q.b.l + Q.b.w, Q.b.t + 4, { color: c.miss, size: 11, align: "right", halo: c.bg });
   S3.P = P;
 });
 function read3() {
@@ -351,7 +351,7 @@ bindSeg("i5d", v => { S5.d = v; read5(); F5.repaint(); });
 bindRange("i5s", "o5s", v => fx(v, 1), v => { S5.s = v; read5(); F5.repaint(); });
 read5();
 
-/* ---------- §6 무게 중심: 받침점 위의 PDF 판 / balance point: the PDF plate on a pivot ---------- */
+/* ---------- §6 balance point: fulcrum 위의 PDF 판자 / balance point: the PDF sheet on a fulcrum ---------- */
 const D6 = { uni: uniD(2, 6), exp: expD(0.2, 30), tri: triD(), blk: blkD() };
 const R6 = { uni: [0, 8], exp: [0, 25], tri: [-0.5, 2.5], blk: [-0.5, 3.5] };
 const START6 = { uni: 2.5, exp: 2, tri: 0.6, blk: 1 };
@@ -365,7 +365,7 @@ const F6 = fig("cv6", w => H(w, 0.46, 320, 380), (ctx, w, h, c) => {
   alpha(ctx, 0.2, () => { ctx.fillStyle = c.vio; ctx.fillRect(P.X(Math.max(x0, mu - sd)), yAx - 7, P.X(Math.min(x1, mu + sd)) - P.X(Math.max(x0, mu - sd)), 7); });
   ctx.save(); ctx.fillStyle = c.vio; ctx.beginPath(); ctx.moveTo(P.X(mu), yAx + 18); ctx.lineTo(P.X(mu) + 6, yAx + 28); ctx.lineTo(P.X(mu) - 6, yAx + 28); ctx.closePath(); ctx.fill(); ctx.restore();
   txt(ctx, "E[X]", P.X(mu), yAx + 40, { color: c.vio, size: 11.5, w: "700", align: "center", halo: c.bg });
-  // 판: PDF 모양, 받침점 둘레로 조금 돌린다 / the plate: the PDF shape, turned a little about the pivot
+  // 판자: PDF 모양, fulcrum 둘레로 조금 돌린다 / the sheet: the PDF shape, turned a little about the fulcrum
   const th = clamp(0.5 * (mu - S6.c) / (x1 - x0), -0.055, 0.055), px = P.X(S6.c);
   const a = clamp(Math.min(D.lo, S6.c), x0, x1), b = clamp(Math.max(D.hi, S6.c), x0, x1);
   ctx.save(); ctx.translate(px, apex); ctx.rotate(th);
@@ -374,7 +374,7 @@ const F6 = fig("cv6", w => H(w, 0.46, 320, 380), (ctx, w, h, c) => {
   poly2(ctx, pts, c.sigwash, c.sig, 2);
   line(ctx, [[P.X(a) - px, 0], [P.X(b) - px, 0]], c.ink, 2.6);
   ctx.restore();
-  // 받침점 / pivot
+  // fulcrum
   ctx.save(); ctx.fillStyle = c.ink; ctx.beginPath(); ctx.moveTo(px, apex + 1); ctx.lineTo(px + 13, yAx); ctx.lineTo(px - 13, yAx); ctx.closePath(); ctx.fill(); ctx.restore();
   txt(ctx, "c", px + 16, yAx - 6, { color: c.ink, size: 12.5, w: "700", it: true, halo: c.bg });
   const st = Math.abs(mu - S6.c) < 0.005 * (x1 - x0) ? tr("수평 (균형)", "level (balanced)") : mu > S6.c ? tr("오른쪽으로 기울어짐", "tips to the right") : tr("왼쪽으로 기울어짐", "tips to the left");
@@ -384,7 +384,7 @@ const F6 = fig("cv6", w => H(w, 0.46, 320, 380), (ctx, w, h, c) => {
 function read6() {
   const D = D6[S6.d], mu = D.mean, v = D.var, m2 = v + mu * mu, tq = mu - S6.c;
   readMix("r6", [{ tex: `E[X] = ${fxT(mu, 4)},\\ \\ E[X^2] = ${fxT(m2, 4)},\\ \\ \\mathrm{Var}(X) = ${fxT(v, 4)},\\ \\ \\sigma = ${fxT(Math.sqrt(v), 4)}` }, { br: true },
-    tr(`받침점 c = ${fx(S6.c, 2)}: torque `, `pivot c = ${fx(S6.c, 2)}: torque `), { tex: `\\int (x - c) f_X(x)\\,dx = \\mu - c = ${fxT(tq, 3)}` }]);
+    tr(`fulcrum c = ${fx(S6.c, 2)}: torque `, `fulcrum c = ${fx(S6.c, 2)}: torque `), { tex: `\\int (x - c) f_X(x)\\,dx = \\mu - c = ${fxT(tq, 3)}` }]);
 }
 function sync6() { const [x0, x1] = R6[S6.d], e = $("i6c"); e.min = x0; e.max = x1; e.value = S6.c; $("o6c").textContent = fx(S6.c, 2); }
 function upd6() { sync6(); read6(); F6.repaint(); }

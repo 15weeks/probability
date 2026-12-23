@@ -43,14 +43,14 @@
   <div class="ask"><p class="tag">질문</p><p>sensor 전압이 정확히 1.000… V일 확률은 0입니다. 그래도 '1 V 근처일 가능성이 높다'는 말은 뜻이 있습니다. 확률을 점이 아니라 무엇으로 나타내야 할까요? sample을 아주 많이 모아 histogram을 그리면 무엇이 보일까요?</p></div>
   <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
     <dt><span class="m" data-tex="f_X(x)">f_X(x)</span> (PDF)</dt><dd>probability density function. 넓이가 확률입니다: <span class="m" data-tex="P(a &lt; X \le b) = \int_a^b f_X(x)\,dx">P(a &lt; X \le b) = \int_a^b f_X(x)\,dx</span>.</dd>
-    <dt>density</dt><dd>'단위 길이당 확률'. 그래서 1보다 클 수도 있습니다 (단위가 1/x).</dd>
-    <dt>density 눈금 histogram</dt><dd>막대 높이 = 칸에 든 비율 ÷ 칸 폭. 막대 넓이의 합이 1이라 PDF와 바로 비교됩니다.</dd>
-    <dt>Δx</dt><dd>histogram 칸의 폭.</dd>
+    <dt>density</dt><dd>'단위 길이당 확률'. 그래서 1보다 클 수도 있습니다 (단위는 x 단위의 역수: x가 V이면 1/V).</dd>
+    <dt>density 눈금 histogram</dt><dd>막대 높이 = bin에 든 비율 ÷ bin 폭. 막대 넓이의 합이 1이라 PDF와 바로 비교됩니다.</dd>
+    <dt>Δx</dt><dd>histogram bin의 폭.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
-      <li>'▶ 재생'을 누르면 sample이 쌓이고 (그림 맨 위의 주황 눈금 = 최근 sample 50개), histogram 칸이 점점 좁아집니다. 칸 수는 약 <span class="m" data-tex="2N^{1/3}">2N^{1/3}</span>: N = 1,000이면 20칸, N = 125,000이면 100칸.</li>
-      <li>막대 높이는 '칸에 든 비율 ÷ 칸 폭'입니다. sample이 많고 칸이 좁아지면 주황 막대의 윗변이 파란 곡선 <span class="m" data-tex="f_X(x)">f_X(x)</span>, 즉 PDF에 붙습니다.</li>
+      <li>'▶ 재생'을 누르면 sample이 쌓이고 (그림 맨 위의 주황 눈금 = 최근 sample 50개), histogram의 bin이 점점 좁아집니다. sample이 많을수록 bin을 좁힙니다 (N = 1,000이면 bin 20개, N = 125,000이면 100개).</li>
+      <li>막대 높이는 'bin에 든 비율 ÷ bin 폭'입니다. sample이 많고 bin이 좁아지면 주황 막대의 윗변이 파란 곡선 <span class="m" data-tex="f_X(x)">f_X(x)</span>, 즉 PDF에 붙습니다.</li>
       <li>'sine sample' (무작위 시각에 읽은 sine의 값)을 고르면 양 끝에서 PDF가 1보다 훨씬 커집니다 (x = 0.99에서 2.2564). density는 확률이 아니라 단위 길이당 확률이라 1을 넘어도 되고, 넓이 전체는 여전히 1입니다.</li>
     </ol></div>
     <div class="ctl">
@@ -61,16 +61,16 @@
       </div>
       <button type="button" id="b1p">▶ 재생</button><button type="button" id="b1o">한 번 (1,000개)</button><button type="button" id="b1r">처음으로</button>
     </div>
-    <canvas id="cv1" aria-label="sample이 쌓이며 칸이 좁아지는 density 눈금 histogram과 PDF 곡선"></canvas>
+    <canvas id="cv1" aria-label="sample이 쌓이며 bin이 좁아지는 density 눈금 histogram과 PDF 곡선"></canvas>
     <div class="read tex" id="r1" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="f_X(x) = \lim_{\Delta x \to 0}\frac{P(x < X \le x + \Delta x)}{\Delta x}, \qquad P(a < X \le b) = \int_a^b f_X(x)\,dx, \qquad f_X \ge 0,\ \ \int_{-\infty}^{\infty} f_X(x)\,dx = 1"></div>
-  <p class="say">쉽게 말하면: 연속인 양에서는 한 점의 확률이 0이라, 확률을 '얼마나 촘촘히 몰려 있나' (density)로 말합니다. x 근처 좁은 칸에 들 확률이 대략 <span class="m" data-tex="f_X(x)\,\Delta x">f_X(x)\,\Delta x</span>이고, 넓은 구간의 확률은 그런 칸들을 더한 넓이 (integral)입니다. histogram을 density 눈금으로 그리면 sample이 많아질수록 PDF 자체가 됩니다. 4장의 PMF가 막대 높이에 확률을 둔 것과 달리 PDF는 넓이에 확률을 둡니다.</p>
+  <p class="say">쉽게 말하면: 연속인 양에서는 한 점의 확률이 0이라, 확률을 '얼마나 촘촘히 몰려 있나' (density)로 말합니다. x 근처 좁은 구간에 들 확률이 대략 <span class="m" data-tex="f_X(x)\,\Delta x">f_X(x)\,\Delta x</span>이고, 넓은 구간의 확률은 그런 좁은 구간들을 더한 넓이 (integral)입니다. histogram을 density 눈금으로 그리면 sample이 많아질수록 PDF 자체가 됩니다. 4장의 PMF가 막대 높이에 확률을 둔 것과 달리 PDF는 넓이에 확률을 둡니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
       <li><span class="m" data-tex="[0, 0.5]">[0, 0.5]</span> 위의 uniform: density는 어디서나 2 (넓이 = 2 × 0.5 = 1). <span class="m" data-tex="P(0.1 &lt; X \le 0.3) = 2 \times 0.2 = 0.4">P(0.1 &lt; X \le 0.3) = 2 \times 0.2 = 0.4</span>.</li>
-      <li>삼각형 (uniform 두 개의 합): <span class="m" data-tex="P(X \le 0.5) = 0.125">P(X \le 0.5) = 0.125</span>, peak 높이 <span class="m" data-tex="f(1) = 1">f(1) = 1</span>. 좁은 칸 근사 <span class="m" data-tex="P(0.9 &lt; X \le 1.1) \approx f(1) \times 0.2 = 0.2">P(0.9 &lt; X \le 1.1) \approx f(1) \times 0.2 = 0.2</span>, 정확한 값 0.19.</li>
-      <li>sine sample (amplitude 1): <span class="m" data-tex="f(x) = 1/(\pi\sqrt{1 - x^2})">f(x) = 1/(\pi\sqrt{1 - x^2})</span> (9장의 monotone 함수 방법으로 구합니다: <span class="m" data-tex="X = \sin U">X = \sin U</span>, <span class="m" data-tex="U \sim \mathrm{Unif}(-\pi/2, \pi/2)">U \sim \mathrm{Unif}(-\pi/2, \pi/2)</span>), <span class="m" data-tex="f(0) = 1/\pi = 0.3183">f(0) = 1/\pi = 0.3183</span>. sine은 시간의 28.71%를 amplitude의 90%보다 바깥에서 보냅니다: <span class="m" data-tex="P(|X| &gt; 0.9) = 1 - \frac{2}{\pi}\arcsin 0.9 = 0.2871">P(|X| &gt; 0.9) = 1 - \frac{2}{\pi}\arcsin 0.9 = 0.2871</span>.</li>
+      <li>삼각형 (independent한 Unif(0, 1) 두 개의 합, 왜 삼각형인지는 13장 2절): PDF <span class="m" data-tex="f(x) = x">f(x) = x</span> (0 ≤ x ≤ 1), <span class="m" data-tex="2 - x">2 - x</span> (1 ≤ x ≤ 2), CDF <span class="m" data-tex="F(x) = x^2/2">F(x) = x^2/2</span> (x ≤ 1), <span class="m" data-tex="1 - (2 - x)^2/2">1 - (2 - x)^2/2</span> (x ≥ 1). <span class="m" data-tex="P(X \le 0.5) = 0.5^2/2 = 0.125">P(X \le 0.5) = 0.5^2/2 = 0.125</span>, peak 높이 <span class="m" data-tex="f(1) = 1">f(1) = 1</span>. 좁은 구간 근사 <span class="m" data-tex="P(0.9 &lt; X \le 1.1) \approx f(1) \times 0.2 = 0.2">P(0.9 &lt; X \le 1.1) \approx f(1) \times 0.2 = 0.2</span>, 정확한 값 <span class="m" data-tex="F(1.1) - F(0.9) = (1 - 0.9^2/2) - 0.9^2/2 = 0.19">F(1.1) - F(0.9) = (1 - 0.9^2/2) - 0.9^2/2 = 0.19</span>.</li>
+      <li>sine sample (amplitude 1): <span class="m" data-tex="f(x) = 1/(\pi\sqrt{1 - x^2})">f(x) = 1/(\pi\sqrt{1 - x^2})</span> (9장의 monotone 함수 방법으로 구합니다: <span class="m" data-tex="X = \sin U">X = \sin U</span>, <span class="m" data-tex="U \sim \mathrm{Unif}(-\pi/2, \pi/2)">U \sim \mathrm{Unif}(-\pi/2, \pi/2)</span>), <span class="m" data-tex="f(0) = 1/\pi \approx 0.3183">f(0) = 1/\pi \approx 0.3183</span>.</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.1</b> (Probability density functions), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
   <p class="key"><b>기억할 한 줄.</b> PDF = 단위 길이당 확률. 확률은 높이가 아니라 넓이: <span class="m" data-tex="P(a &lt; X \le b) = \int_a^b f_X">P(a &lt; X \le b) = \int_a^b f_X</span>.</p>
@@ -113,9 +113,9 @@
   <p class="say">쉽게 말하면: PDF 그림에서 확률은 넓이이고, CDF는 왼쪽 끝에서부터 그 넓이를 쌓아 온 값입니다. 그래서 CDF는 0에서 시작해 1까지 오르기만 하고, PDF가 높은 곳에서 가파르게, PDF가 0인 곳에서는 평평하게 오릅니다. 구간의 확률은 CDF 두 값을 빼면 되므로 CDF 하나만 알면 모든 구간의 확률을 바로 얻습니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>평균 2년인 exponential 수명 (λ = 0.5/년): 1년 안에 고장 <span class="m" data-tex="F(1) = 1 - e^{-0.5} = 0.3935">F(1) = 1 - e^{-0.5} = 0.3935</span>. 1년과 3년 사이 고장 <span class="m" data-tex="F(3) - F(1) = e^{-0.5} - e^{-1.5} = 0.6065 - 0.2231 = 0.3834">F(3) - F(1) = e^{-0.5} - e^{-1.5} = 0.6065 - 0.2231 = 0.3834</span>.</li>
+      <li>평균 2년인 exponential 수명 (6장 4절: <span class="m" data-tex="F(t) = 1 - e^{-\lambda t}">F(t) = 1 - e^{-\lambda t}</span>, 평균 1/λ이라 λ = 1/(2년) = 0.5/년): 1년 안에 고장 <span class="m" data-tex="F(1) = 1 - e^{-0.5} \approx 0.3935">F(1) = 1 - e^{-0.5} \approx 0.3935</span>. 1년과 3년 사이 고장 <span class="m" data-tex="F(3) - F(1) = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 \approx 0.3834">F(3) - F(1) = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 \approx 0.3834</span>.</li>
       <li>uniform (−1, 1): <span class="m" data-tex="F(x) = (x + 1)/2">F(x) = (x + 1)/2</span>이므로 <span class="m" data-tex="P(-0.2 &lt; X \le 0.5) = 0.75 - 0.4 = 0.35">P(-0.2 &lt; X \le 0.5) = 0.75 - 0.4 = 0.35</span>.</li>
-      <li>삼각형 (uniform 두 개의 합): <span class="m" data-tex="F(1.5) = 1 - 0.5^2/2 = 0.875">F(1.5) = 1 - 0.5^2/2 = 0.875</span>, <span class="m" data-tex="P(0.5 &lt; X \le 1.5) = 0.875 - 0.125 = 0.75">P(0.5 &lt; X \le 1.5) = 0.875 - 0.125 = 0.75</span>.</li>
+      <li>삼각형 (1절): <span class="m" data-tex="F(1.5) = 1 - 0.5^2/2 = 0.875">F(1.5) = 1 - 0.5^2/2 = 0.875</span>, <span class="m" data-tex="P(0.5 &lt; X \le 1.5) = 0.875 - 0.125 = 0.75">P(0.5 &lt; X \le 1.5) = 0.875 - 0.125 = 0.75</span>.</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.1</b> (Probability density functions), <b>B&amp;H 3.6</b> (Cumulative distribution functions), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
   <p class="key"><b>기억할 한 줄.</b> CDF = 왼쪽부터 쌓인 넓이; 구간의 확률 = <span class="m" data-tex="F(b) - F(a)">F(b) - F(a)</span>; 한 점의 확률은 0.</p>
@@ -128,7 +128,7 @@
   <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
     <dt><span class="m" data-tex="f_X = F_X'">f_X = F_X'</span></dt><dd>PDF는 CDF의 기울기 (derivative).</dd>
     <dt><span class="m" data-tex="F_X = \int f_X">F_X = \int f_X</span></dt><dd>CDF는 PDF의 쌓인 넓이 (integral).</dd>
-    <dt>secant 기울기</dt><dd><span class="m" data-tex="\frac{F(x+\Delta x) - F(x)}{\Delta x}">\frac{F(x+\Delta x) - F(x)}{\Delta x}</span>: 폭 Δx인 칸의 평균 density. Δx → 0이면 f(x).</dd>
+    <dt>secant 기울기</dt><dd><span class="m" data-tex="\frac{F(x+\Delta x) - F(x)}{\Delta x}">\frac{F(x+\Delta x) - F(x)}{\Delta x}</span>: 폭 Δx인 구간의 평균 density. Δx → 0이면 f(x).</dd>
   </dl></div>
   <div class="derive" aria-label="CDF와 PDF의 관계 유도 띠: 쌓인 넓이, 얇은 띠, 기울기">
     <div class="dstep"><span class="dn">1</span><canvas id="d3a" aria-label="x 왼쪽의 PDF 아래 넓이를 칠한 그림"></canvas>
@@ -161,10 +161,10 @@
     <div class="read tex" id="r3" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="f_X(x) = \frac{d}{dx}F_X(x), \qquad F_X(x) = \int_{-\infty}^{x} f_X(t)\,dt"></div>
-  <p class="say">쉽게 말하면: CDF와 PDF는 같은 정보를 두 가지로 쓴 것입니다. PDF를 왼쪽부터 쌓으면 (integral) CDF, CDF가 얼마나 빨리 오르는지 보면 (derivative) PDF. 실험에서는 측정값을 정렬해 만든 누적 비율 곡선 (empirical CDF)이 먼저 나오기 쉬운데, 그 기울기를 짧은 구간에서 재면 density를 얻습니다. 구간이 너무 짧으면 sample이 모자라 흔들리고, 너무 길면 모양이 뭉개집니다 (histogram의 칸 폭을 고르는 것과 같은 문제).</p>
+  <p class="say">쉽게 말하면: CDF와 PDF는 같은 정보를 두 가지로 쓴 것입니다. PDF를 왼쪽부터 쌓으면 (integral) CDF, CDF가 얼마나 빨리 오르는지 보면 (derivative) PDF. 실험에서는 측정값을 정렬해 만든 누적 비율 곡선 (empirical CDF)이 먼저 나오기 쉬운데, 그 기울기를 짧은 구간에서 재면 density를 얻습니다. 구간이 너무 짧으면 sample이 모자라 흔들리고, 너무 길면 모양이 뭉개집니다 (histogram의 bin 폭을 고르는 것과 같은 문제).</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li><span class="m" data-tex="F(t) = 1 - e^{-t/2}">F(t) = 1 - e^{-t/2}</span> (평균 2인 exponential): <span class="m" data-tex="f(t) = \frac{1}{2}e^{-t/2}">f(t) = \frac{1}{2}e^{-t/2}</span>, <span class="m" data-tex="f(1) = 0.3033">f(1) = 0.3033</span>. secant (Δx = 0.1): <span class="m" data-tex="(F(1.1) - F(1))/0.1 = 0.2958">(F(1.1) - F(1))/0.1 = 0.2958</span>.</li>
+      <li><span class="m" data-tex="F(t) = 1 - e^{-t/2}">F(t) = 1 - e^{-t/2}</span> (평균 2인 exponential): <span class="m" data-tex="f(t) = \frac{1}{2}e^{-t/2}">f(t) = \frac{1}{2}e^{-t/2}</span>, <span class="m" data-tex="f(1) \approx 0.3033">f(1) \approx 0.3033</span>. secant (Δx = 0.1): <span class="m" data-tex="(F(1.1) - F(1))/0.1 \approx 0.2958">(F(1.1) - F(1))/0.1 \approx 0.2958</span>.</li>
       <li>block PDF (높이 0.2, 0.5, 0.3, 구간 [0, 1], [1, 2], [2, 3]): <span class="m" data-tex="F(1) = 0.2">F(1) = 0.2</span>, <span class="m" data-tex="F(1.5) = 0.2 + 0.5 \times 0.5 = 0.45">F(1.5) = 0.2 + 0.5 \times 0.5 = 0.45</span>, <span class="m" data-tex="F(2) = 0.7">F(2) = 0.7</span>, <span class="m" data-tex="F(3) = 1">F(3) = 1</span>.</li>
       <li>independent한 uniform (0, 1) 두 개 중 큰 값 X: <span class="m" data-tex="F(x) = P(\text{both} \le x) = x^2">F(x) = P(\text{both} \le x) = x^2</span> (0 ≤ x ≤ 1)이라 <span class="m" data-tex="f(x) = 2x">f(x) = 2x</span>. <span class="m" data-tex="P(X \le 0.5) = 0.25">P(X \le 0.5) = 0.25</span>, <span class="m" data-tex="f(0.5) = 1">f(0.5) = 1</span> (8절의 병렬 system과 같은 계산).</li>
     </ol></div>
@@ -178,22 +178,22 @@
   <div class="ask"><p class="tag">질문</p><p>b bit ADC는 전압을 <span class="m" data-tex="2^b">2^b</span>개 계단 중 하나로 자릅니다. 그때 생기는 오차는 얼마나 클까요? '12 bit ADC의 SQNR은 약 74 dB'라는 말은 어디서 나올까요?</p></div>
   <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
     <dt><span class="m" data-tex="\mathrm{Unif}(a, b)">\mathrm{Unif}(a, b)</span></dt><dd>[a, b]에서 density가 1/(b − a)로 평평한 distribution. 평균 (a + b)/2, variance (b − a)²/12.</dd>
-    <dt>Δ (LSB)</dt><dd>계단 한 칸의 크기. 범위 2A를 <span class="m" data-tex="2^b">2^b</span>칸으로 나누면 <span class="m" data-tex="\Delta = 2A/2^b">\Delta = 2A/2^b</span>.</dd>
-    <dt>e = Q(x) − x</dt><dd>quantization 오차. 신호가 여러 계단을 지나면 거의 <span class="m" data-tex="\mathrm{Unif}(-\Delta/2, \Delta/2)">\mathrm{Unif}(-\Delta/2, \Delta/2)</span>.</dd>
+    <dt>Δ (LSB)</dt><dd>LSB = least significant bit, 계단 한 칸의 크기. 범위 −A ~ A (폭 2A)를 <span class="m" data-tex="2^b">2^b</span>칸으로 나누면 <span class="m" data-tex="\Delta = 2A/2^b">\Delta = 2A/2^b</span>.</dd>
+    <dt>e = Q(x) − x</dt><dd>quantization 오차. Q(x) = x를 가장 가까운 계단 값으로 바꾼 ADC 출력 (8장의 Q-function과는 다른 것). 신호가 여러 계단을 지나면 거의 <span class="m" data-tex="\mathrm{Unif}(-\Delta/2, \Delta/2)">\mathrm{Unif}(-\Delta/2, \Delta/2)</span>.</dd>
     <dt>SQNR</dt><dd>signal-to-quantization-noise ratio = 신호 power ÷ 오차 power (dB).</dd>
   </dl></div>
   <div class="derive" aria-label="SQNR 유도 띠: 오차의 variance, sine의 power, 둘의 비">
     <div class="dstep"><span class="dn">1</span><canvas id="d4a" aria-label="±Δ/2에서 e제곱 곡선과 그 평균 높이 Δ²/12"></canvas>
-      <p class="dt">오차 e가 <span class="m" data-tex="[-\Delta/2, \Delta/2]">[-\Delta/2, \Delta/2]</span>에서 uniform이면 density는 1/Δ. <span class="m" data-tex="e^2">e^2</span>의 평균 = 넓이 ÷ 폭.</p>
-      <div class="dm" data-tex="E[e^2] = \frac{1}{\Delta}\int_{-\Delta/2}^{\Delta/2} e^2\,de = \Cr{\frac{\Delta^2}{12}}"></div></div>
+      <p class="dt">오차 e가 <span class="m" data-tex="[-\Delta/2, \Delta/2]">[-\Delta/2, \Delta/2]</span>에서 uniform이면 density는 1/Δ. <span class="m" data-tex="e^2">e^2</span>의 평균 = 넓이 ÷ 폭. E[e] = 0 (대칭)이라 이것이 Var(e)입니다.</p>
+      <div class="dm" data-tex="E[e^2] = \frac{1}{\Delta}\Big[\frac{e^3}{3}\Big]_{-\Delta/2}^{\Delta/2} = \frac{1}{\Delta}\cdot\frac{\Delta^3}{12} = \Cr{\frac{\Delta^2}{12}}"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="3 bit quantizer의 계단 범위를 꽉 채운 sine"></canvas>
-      <p class="dt">범위를 꽉 채운 sine (full scale): amplitude <span class="m" data-tex="A = 2^{b-1}\Delta">A = 2^{b-1}\Delta</span>, power <span class="m" data-tex="A^2/2">A^2/2</span>.</p>
+      <p class="dt">범위를 꽉 채운 sine (full scale): amplitude <span class="m" data-tex="A = 2^{b-1}\Delta">A = 2^{b-1}\Delta</span>, power <span class="m" data-tex="A^2/2">A^2/2</span> (<span class="m" data-tex="\sin^2">\sin^2</span>의 한 주기 평균이 1/2. 1 Ω에 걸 때의 평균 power, 5장 5절).</p>
       <div class="dm" data-tex="\Cb{P_s} = \frac{A^2}{2}, \quad A = 2^{b-1}\Delta"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="bit 수에 따른 SQNR 직선"></canvas>
-      <p class="dt">나누면 <span class="m" data-tex="\frac{3}{2}4^b">\frac{3}{2}4^b</span>. dB로 바꾸면 bit마다 6.02 dB에 1.76 dB를 더한 값.</p>
+      <p class="dt">나누고 <span class="m" data-tex="A = 2^{b-1}\Delta">A = 2^{b-1}\Delta</span>를 넣으면 <span class="m" data-tex="\frac{6A^2}{\Delta^2} = 6 \cdot 4^{b-1} = \frac{3}{2}4^b">\frac{6A^2}{\Delta^2} = 6 \cdot 4^{b-1} = \frac{3}{2}4^b</span>.</p>
       <div class="dm" data-tex="\mathrm{SQNR} = \frac{\Cb{A^2/2}}{\Cr{\Delta^2/12}} = \frac{3}{2}\,4^{b}"></div></div>
   </div>
-  <p class="derive-cap"><span class="m" data-tex="10\log_{10}4 = 6.0206">10\log_{10}4 = 6.0206</span> dB, <span class="m" data-tex="10\log_{10}1.5 = 1.7609">10\log_{10}1.5 = 1.7609</span> dB. 가정은 '오차가 uniform이고 신호와 관계없다'입니다. bit가 적으면 어긋납니다: full-scale sine을 한 주기 동안 quantize해 평균 낸 실제 SQNR은 b = 3에서 19.09 dB (식 19.82 dB), b = 8에서 49.79 dB (식 49.93 dB).</p>
+  <p class="derive-cap">dB로: <span class="m" data-tex="10\log_{10}(1.5 \cdot 4^b) = b \cdot 10\log_{10}4 + 10\log_{10}1.5">10\log_{10}(1.5 \cdot 4^b) = b \cdot 10\log_{10}4 + 10\log_{10}1.5</span>이고 <span class="m" data-tex="10\log_{10}4 \approx 6.0206">10\log_{10}4 \approx 6.0206</span> dB, <span class="m" data-tex="10\log_{10}1.5 \approx 1.7609">10\log_{10}1.5 \approx 1.7609</span> dB라 bit마다 6.02 dB에 1.76 dB를 더한 값입니다. 가정은 '오차가 uniform이고 신호와 관계없다'입니다. bit가 적으면 어긋납니다: full-scale sine을 한 주기 동안 quantize해 평균 낸 실제 SQNR은 b = 3에서 19.09 dB (식 19.82 dB), b = 8에서 49.79 dB (식 49.93 dB).</p>
   <div class="stage">
     <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
       <li>왼쪽 위: 파란 곡선은 full-scale sine 입력, 보라 계단은 b bit quantizer의 출력입니다. 그 아래 빨간 곡선은 오차 e = Q(x) − x로, 늘 ±Δ/2 (점선) 안에 있습니다.</li>
@@ -212,12 +212,12 @@
     <div class="read tex" id="r4" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="e \sim \mathrm{Unif}\Big(-\frac{\Delta}{2}, \frac{\Delta}{2}\Big): \qquad E[e] = 0, \qquad \mathrm{Var}(e) = \frac{\Delta^2}{12}, \qquad \sigma_e = \frac{\Delta}{\sqrt{12}}"></div>
-  <p class="say">쉽게 말하면: 계단이 촘촘하고 신호가 여러 계단을 지나가면, 신호가 두 계단 사이 어디에 있는지는 거의 아무렇게나입니다. 그래서 오차는 ±Δ/2 사이에 고르게 퍼진 uniform이고, 그 variance가 Δ²/12입니다. full-scale sine의 power를 이것으로 나누면 'bit당 6 dB' rule이 나옵니다. bit가 적거나 신호가 몇 계단만 지나가면 오차가 신호를 따라 움직여 이 model이 맞지 않습니다 (그래서 작은 noise인 dither를 일부러 더하기도 합니다).</p>
+  <p class="say">쉽게 말하면: 계단이 촘촘하고 신호가 여러 계단을 지나가면, 신호가 두 계단 사이 어디에 있는지는 거의 아무렇게나입니다. 그래서 오차는 ±Δ/2 사이에 고르게 퍼진 uniform이고, 그 variance가 Δ²/12입니다. full-scale sine의 power를 이것으로 나누면 'bit당 6 dB' rule이 나옵니다. bit가 적거나 신호가 몇 계단만 지나가면 오차가 신호를 따라 움직여 이 model이 맞지 않습니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>12 bit, 범위 ±1 V: Δ = 2/4096 V = 0.4883 mV, <span class="m" data-tex="\sigma_e = \Delta/\sqrt{12} = 0.1410">\sigma_e = \Delta/\sqrt{12} = 0.1410</span> mV.</li>
+      <li>12 bit, 범위 ±1 V: Δ = 2/4096 V ≈ 0.4883 mV, <span class="m" data-tex="\sigma_e = \Delta/\sqrt{12} \approx 0.1410">\sigma_e = \Delta/\sqrt{12} \approx 0.1410</span> mV.</li>
       <li>full-scale sine의 SQNR <span class="m" data-tex="10\log_{10}(1.5 \cdot 4^b)">10\log_{10}(1.5 \cdot 4^b)</span>: 8 bit 49.93 dB, 12 bit 74.01 dB, 16 bit 98.09 dB.</li>
-      <li>sine의 amplitude가 범위의 절반이면 신호 power가 1/4이라 SQNR이 <span class="m" data-tex="20\log_{10}2 = 6.02">20\log_{10}2 = 6.02</span> dB 낮아집니다: 12 bit에서 67.99 dB로 11 bit의 full-scale과 같습니다.</li>
+      <li>sine의 amplitude가 범위의 절반이면 신호 power가 1/4이라 SQNR이 <span class="m" data-tex="20\log_{10}2 \approx 6.02">20\log_{10}2 \approx 6.02</span> dB 낮아집니다: 12 bit에서 67.99 dB로 11 bit의 full-scale과 같습니다.</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.2</b> (Uniform), <b>MIT 6.041SC L8</b> (Continuous Random Variables), ENEE 324 주제: Some important random variables (continuous).</p>
   <p class="key"><b>기억할 한 줄.</b> quantization 오차 ≈ <span class="m" data-tex="\mathrm{Unif}(-\Delta/2, \Delta/2)">\mathrm{Unif}(-\Delta/2, \Delta/2)</span>, variance Δ²/12; full-scale sine의 SQNR ≈ 6.02b + 1.76 dB.</p>
@@ -230,15 +230,15 @@
   <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
     <dt><span class="m" data-tex="S(t) = P(T &gt; t)">S(t) = P(T &gt; t)</span></dt><dd>survival function (reliability function): t보다 오래 버틸 확률. exponential이면 <span class="m" data-tex="e^{-\lambda t}">e^{-\lambda t}</span>.</dd>
     <dt>memoryless</dt><dd><span class="m" data-tex="P(T &gt; s + t \mid T &gt; s) = P(T &gt; t)">P(T &gt; s + t \mid T &gt; s) = P(T &gt; t)</span>: 지금까지 버틴 시간이 앞으로를 바꾸지 않음.</dd>
-    <dt>hazard rate h(t)</dt><dd><span class="m" data-tex="f(t)/S(t)">f(t)/S(t)</span>: 지금까지 버틴 부품이 바로 다음 순간 고장 나는 비율 (단위 시간당). exponential이면 λ로 일정.</dd>
+    <dt>hazard rate h(t)</dt><dd><span class="m" data-tex="f(t)/S(t)">f(t)/S(t)</span>: 지금까지 버틴 부품이 바로 다음 순간 고장 나는 비율 (단위 시간당). <span class="m" data-tex="P(t &lt; T \le t + dt \mid T &gt; t) = f(t)\,dt/S(t)">P(t &lt; T \le t + dt \mid T &gt; t) = f(t)\,dt/S(t)</span>이므로 dt로 나눈 값입니다. exponential이면 λ로 일정.</dd>
     <dt>MTTF</dt><dd>mean time to failure = E[T] = 1/λ.</dd>
-    <dt>wear-out</dt><dd>닳는 부품의 예: 충격 세 번째에 고장 (6장의 Erlang, k = 3), 같은 평균 5년.</dd>
+    <dt>wear-out</dt><dd>닳는 부품의 예: 충격이 rate 0.6/년인 Poisson process로 오고 세 번째 충격에 고장 나면 수명은 6장 8절의 Erlang (k = 3, λ = 0.6/년), 평균 3/(0.6/년) = 5년. survival은 '시각 t까지 충격 2번 이하': <span class="m" data-tex="S(t) = P(N(t) \le 2) = e^{-\lambda t}(1 + \lambda t + (\lambda t)^2/2)">S(t) = P(N(t) \le 2) = e^{-\lambda t}(1 + \lambda t + (\lambda t)^2/2)</span>.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
       <li>slider s (이미 버틴 시간)를 움직이면, s 오른쪽의 survival 곡선을 s에서 1이 되도록 다시 그린 초록 곡선 (conditional survival)이 나옵니다.</li>
       <li>exponential이면 초록 곡선이 파란 점선 (s에서 출발한 새 부품의 survival)과 정확히 겹칩니다: memoryless. s = 5년에서 1년 더 버틸 확률 0.8187 = 새 부품.</li>
-      <li>'wear-out'을 고르면 s가 클수록 초록 곡선이 빨리 떨어집니다: 5년 된 부품이 1년 더 버틸 확률은 0.7154, 새 부품은 0.9769. 아래 작은 그림의 hazard rate가 나이와 함께 오르면 aging입니다.</li>
+      <li>'wear-out'을 고르면 s가 클수록 초록 곡선이 빨리 떨어집니다: 5년 된 부품이 1년 더 버틸 확률은 0.7154, 새 부품은 0.9769. 아래 작은 그림의 hazard rate가 나이와 함께 오르면 wear-out입니다.</li>
     </ol></div>
     <div class="ctl">
       <div class="seg" id="i5d"><span>수명 model</span>
@@ -252,12 +252,12 @@
   </div>
   <div class="eq" data-tex="P(T > s + t \mid T > s) = \frac{P(T > s + t)}{P(T > s)} = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(T > t)"></div>
   <div class="eq" data-tex="h(t) = \frac{f_T(t)}{S(t)} = \frac{\lambda e^{-\lambda t}}{e^{-\lambda t}} = \lambda \quad (\text{constant})"></div>
-  <p class="say">쉽게 말하면: exponential 수명은 '부품이 자기 나이를 모르는' model입니다. 고장이 나이와 상관없이 단위 시간당 같은 비율 λ로 일어나면 (갑작스러운 surge, 우연한 충격), 지금까지 버틴 시간은 앞으로의 확률을 바꾸지 않습니다. 6장의 Poisson process에서 '다음 도착까지 남은 시간'이 언제 재기 시작해도 <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span>인 것과 같은 이야기입니다. 전해 capacitor나 기계 부품처럼 닳아서 고장 나는 경우에는 hazard rate가 나이와 함께 오르므로 맞지 않습니다.</p>
+  <p class="say">쉽게 말하면: exponential 수명은 '부품이 자기 나이를 모르는' model입니다. 고장이 나이와 상관없이 단위 시간당 같은 비율 λ로 일어나면 (갑작스러운 surge, 우연한 충격), 지금까지 버틴 시간은 앞으로의 확률을 바꾸지 않습니다. 6장의 Poisson process에서 '다음 도착까지 남은 시간'이 언제 재기 시작해도 <span class="m" data-tex="\mathrm{Expo}(\lambda)">\mathrm{Expo}(\lambda)</span>인 것과 같은 이야기입니다. electrolytic capacitor나 기계 부품처럼 닳아서 고장 나는 경우에는 hazard rate가 나이와 함께 오르므로 맞지 않습니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>평균 5년 (λ = 0.2/년): <span class="m" data-tex="P(T &gt; 1) = e^{-0.2} = 0.8187">P(T &gt; 1) = e^{-0.2} = 0.8187</span>이고, <span class="m" data-tex="P(T &gt; 6 \mid T &gt; 5) = e^{-1.2}/e^{-1} = 0.8187">P(T &gt; 6 \mid T &gt; 5) = e^{-1.2}/e^{-1} = 0.8187</span>로 같습니다.</li>
-      <li>수명의 median은 <span class="m" data-tex="5\ln 2 = 3.466">5\ln 2 = 3.466</span>년으로 평균보다 짧고, 평균 5년보다 오래 버티는 부품은 <span class="m" data-tex="e^{-1} = 0.3679">e^{-1} = 0.3679</span> (36.8%)뿐입니다.</li>
-      <li>wear-out (Erlang k = 3, λ = 0.6/년, 같은 평균 5년): 새 부품이 1년 버틸 확률 0.9769, 5년 된 부품이 1년 더 버틸 확률 <span class="m" data-tex="S(6)/S(5) = 11.08\,e^{-3.6}/(8.5\,e^{-3}) = 0.7154">S(6)/S(5) = 11.08\,e^{-3.6}/(8.5\,e^{-3}) = 0.7154</span>.</li>
+      <li>평균 5년 (λ = 0.2/년): <span class="m" data-tex="P(T &gt; 1) = e^{-0.2} \approx 0.8187">P(T &gt; 1) = e^{-0.2} \approx 0.8187</span>이고, <span class="m" data-tex="P(T &gt; 6 \mid T &gt; 5) = e^{-1.2}/e^{-1} \approx 0.8187">P(T &gt; 6 \mid T &gt; 5) = e^{-1.2}/e^{-1} \approx 0.8187</span>로 같습니다.</li>
+      <li>수명의 median m은 <span class="m" data-tex="e^{-0.2m} = 1/2">e^{-0.2m} = 1/2</span>에서 m = ln 2/(0.2/년) ≈ 3.466년으로 평균보다 짧고, 평균 5년보다 오래 버티는 부품은 <span class="m" data-tex="e^{-1} \approx 0.3679">e^{-1} \approx 0.3679</span> (36.8%)뿐입니다.</li>
+      <li>wear-out (Erlang k = 3, λ = 0.6/년, 같은 평균 5년): 새 부품이 1년 버틸 확률 <span class="m" data-tex="S(1) = 1.78\,e^{-0.6} \approx 0.9769">S(1) = 1.78\,e^{-0.6} \approx 0.9769</span>, 5년 된 부품이 1년 더 버틸 확률 <span class="m" data-tex="S(6)/S(5) = 11.08\,e^{-3.6}/(8.5\,e^{-3}) \approx 0.7154">S(6)/S(5) = 11.08\,e^{-3.6}/(8.5\,e^{-3}) \approx 0.7154</span> (λt = 3.6이면 1 + 3.6 + 6.48 = 11.08, λt = 3이면 1 + 3 + 4.5 = 8.5).</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.5</b> (Exponential), <b>MIT 6.041SC L8</b> (Continuous Random Variables), <b>MIT 6.041SC L14</b> (Poisson Process - I).</p>
   <p class="key"><b>기억할 한 줄.</b> exponential = memoryless: <span class="m" data-tex="P(T &gt; s + t \mid T &gt; s) = P(T &gt; t)">P(T &gt; s + t \mid T &gt; s) = P(T &gt; t)</span>, hazard rate λ로 일정. 닳는 부품에는 맞지 않는다.</p>
@@ -266,18 +266,18 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="평균과 variance"><span class="no">6</span>연속 RV의 평균과 variance</h2>
-  <div class="ask"><p class="tag">질문</p><p>PDF 모양으로 자른 얇은 판을 손가락 하나로 받치면 어디서 균형이 잡힐까요? uniform 오차의 variance Δ²/12와 exponential 수명의 standard deviation은 어떻게 계산할까요?</p></div>
+  <div class="ask"><p class="tag">질문</p><p>PDF 모양으로 자른 얇은 판자를 손가락 하나로 받치면 어디서 균형이 잡힐까요? uniform 오차의 variance Δ²/12와 exponential 수명의 standard deviation은 어떻게 계산할까요?</p></div>
   <div class="abbr"><p class="tag">이 절의 기호와 용어</p><dl>
-    <dt><span class="m" data-tex="E[X] = \int x f_X(x)\,dx">E[X] = \int x f_X(x)\,dx</span></dt><dd>무게 중심. 5장의 <span class="m" data-tex="\sum k\,p_X(k)">\sum k\,p_X(k)</span>에서 합이 integral로 바뀐 것.</dd>
+    <dt><span class="m" data-tex="E[X] = \int x f_X(x)\,dx">E[X] = \int x f_X(x)\,dx</span></dt><dd>balance point. 5장의 <span class="m" data-tex="\sum k\,p_X(k)">\sum k\,p_X(k)</span>에서 합이 integral로 바뀐 것.</dd>
     <dt>LOTUS</dt><dd><span class="m" data-tex="E[g(X)] = \int g(x) f_X(x)\,dx">E[g(X)] = \int g(x) f_X(x)\,dx</span>: X의 distribution만으로 g(X)의 평균을 구함.</dd>
     <dt><span class="m" data-tex="\mathrm{Var}(X)">\mathrm{Var}(X)</span></dt><dd><span class="m" data-tex="E[(X - \mu)^2] = E[X^2] - \mu^2">E[(X - \mu)^2] = E[X^2] - \mu^2</span>, σ = √Var.</dd>
-    <dt>torque</dt><dd>받침점 c에 대한 <span class="m" data-tex="\int (x - c)\,f_X(x)\,dx = \mu - c">\int (x - c)\,f_X(x)\,dx = \mu - c</span>. c = E[X]에서 0 (균형).</dd>
+    <dt>torque</dt><dd>fulcrum c에 대한 <span class="m" data-tex="\int (x - c)\,f_X(x)\,dx = \mu - c">\int (x - c)\,f_X(x)\,dx = \mu - c</span>. c = E[X]에서 0 (균형).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
-      <li>아래 검은 삼각형 받침점을 끌어 보세요 (또는 slider c). 판 (PDF)이 무거운 쪽으로 기웁니다. 수평이 되는 곳이 평균 E[X] (보라 표시)입니다.</li>
-      <li>exponential을 고르면 받침점이 가장 높은 곳 (0)이 아니라 1/λ = 5에서 균형을 잡습니다: 긴 꼬리가 무게를 끌어갑니다.</li>
-      <li>보라 띠는 E[X] ± σ입니다. uniform (2, 6)은 σ = 1.1547, exponential은 σ = 평균 = 5, 삼각형은 σ = 0.4082.</li>
+      <li>아래 검은 삼각형 fulcrum을 끌어 보세요 (또는 slider c). 판자 (PDF)가 무거운 쪽으로 기웁니다. 수평이 되는 곳이 평균 E[X] (보라 표시)입니다.</li>
+      <li>exponential을 고르면 fulcrum이 가장 높은 곳 (0)이 아니라 1/λ = 5년에서 균형을 잡습니다: 긴 tail이 balance point를 끌어갑니다.</li>
+      <li>보라 띠는 E[X] ± σ입니다. uniform (2, 6)은 σ ≈ 1.1547, exponential은 σ = 평균 = 5, 삼각형은 σ ≈ 0.4082.</li>
     </ol></div>
     <div class="ctl">
       <div class="seg" id="i6d"><span>distribution</span>
@@ -286,22 +286,28 @@
         <button type="button" data-v="tri" aria-pressed="false">삼각형 (0, 2)</button>
         <button type="button" data-v="blk" aria-pressed="false">block</button>
       </div>
-      <label>c (받침점) <input type="range" id="i6c" min="0" max="8" step="0.01" value="2.5"><output id="o6c"></output></label>
+      <label>c (fulcrum) <input type="range" id="i6c" min="0" max="8" step="0.01" value="2.5"><output id="o6c"></output></label>
     </div>
-    <canvas id="cv6" aria-label="받침점 위에서 기우는 PDF 판과 평균 ± σ 띠"></canvas>
+    <canvas id="cv6" aria-label="fulcrum 위에서 기우는 PDF 판자와 평균 ± σ 띠"></canvas>
     <div class="read tex" id="r6" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="E[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad E[g(X)] = \int_{-\infty}^{\infty} g(x)\,f_X(x)\,dx, \qquad \mathrm{Var}(X) = E[X^2] - (E[X])^2"></div>
   <div class="eq" data-tex="\mathrm{Unif}(a, b):\ \ \frac{a+b}{2},\ \ \frac{(b-a)^2}{12}; \qquad \mathrm{Expo}(\lambda):\ \ E[T] = \int_0^\infty t\,\lambda e^{-\lambda t}\,dt = \int_0^\infty e^{-\lambda t}\,dt = \frac{1}{\lambda},\ \ \mathrm{Var}(T) = \frac{1}{\lambda^2}"></div>
-  <p class="say">쉽게 말하면: 평균은 PDF 판의 무게 중심이고, variance는 그 중심에서 떨어진 거리의 제곱을 PDF로 평균 낸 것입니다. 5장의 합 Σ가 integral ∫로 바뀌었을 뿐 규칙 (linearity, LOTUS, <span class="m" data-tex="E[X^2] - \mu^2">E[X^2] - \mu^2</span>)은 그대로입니다. 수명처럼 0 이상인 양은 평균을 survival 곡선 아래 넓이로도 구할 수 있습니다: <span class="m" data-tex="E[T] = \int_0^\infty S(t)\,dt">E[T] = \int_0^\infty S(t)\,dt</span> (exponential이면 1/λ, 위 식의 가운데 단계).</p>
+  <p>위 두 식의 계산. uniform: 대칭이라 평균은 가운데 (a + b)/2이고, X − (a + b)/2는 폭 w = b − a인 Unif(−w/2, w/2)라 4절과 같은 integral로 variance <span class="m" data-tex="w^2/12">w^2/12</span>. exponential은 integration by parts (<span class="m" data-tex="\int u\,dv = uv - \int v\,du">\int u\,dv = uv - \int v\,du</span>, <span class="m" data-tex="u = t">u = t</span> 또는 <span class="m" data-tex="t^2">t^2</span>, <span class="m" data-tex="dv = \lambda e^{-\lambda t}\,dt">dv = \lambda e^{-\lambda t}\,dt</span>)로:</p>
+  <ol>
+    <li><span class="m" data-tex="E[T] = \big[-t\,e^{-\lambda t}\big]_0^\infty + \int_0^\infty e^{-\lambda t}\,dt = 0 + \frac{1}{\lambda}">E[T] = \big[-t\,e^{-\lambda t}\big]_0^\infty + \int_0^\infty e^{-\lambda t}\,dt = 0 + \frac{1}{\lambda}</span>.</li>
+    <li><span class="m" data-tex="E[T^2] = \big[-t^2 e^{-\lambda t}\big]_0^\infty + \int_0^\infty 2t\,e^{-\lambda t}\,dt = 0 + \frac{2}{\lambda}E[T] = \frac{2}{\lambda^2}">E[T^2] = \big[-t^2 e^{-\lambda t}\big]_0^\infty + \int_0^\infty 2t\,e^{-\lambda t}\,dt = 0 + \frac{2}{\lambda}E[T] = \frac{2}{\lambda^2}</span>.</li>
+    <li><span class="m" data-tex="\mathrm{Var}(T) = \frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}">\mathrm{Var}(T) = \frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}</span>.</li>
+  </ol>
+  <p class="say">쉽게 말하면: 평균은 PDF 판자의 balance point이고, variance는 그 balance point에서 떨어진 거리의 제곱을 PDF로 평균 낸 것입니다. 5장의 합 Σ가 integral ∫로 바뀌었을 뿐 규칙 (linearity, LOTUS, <span class="m" data-tex="E[X^2] - \mu^2">E[X^2] - \mu^2</span>)은 그대로입니다. 수명처럼 0 이상인 양은 평균을 survival 곡선 아래 넓이로도 구할 수 있습니다: <span class="m" data-tex="E[T] = \int_0^\infty S(t)\,dt">E[T] = \int_0^\infty S(t)\,dt</span> (exponential이면 위 1번 줄의 <span class="m" data-tex="\int_0^\infty e^{-\lambda t}\,dt">\int_0^\infty e^{-\lambda t}\,dt</span>가 바로 이것).</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>uniform (2, 6): 평균 4, variance <span class="m" data-tex="16/12 = 4/3 = 1.3333">16/12 = 4/3 = 1.3333</span>, σ = 1.1547. quantization 오차 <span class="m" data-tex="\mathrm{Unif}(-\Delta/2, \Delta/2)">\mathrm{Unif}(-\Delta/2, \Delta/2)</span>에 넣으면 평균 0, variance <span class="m" data-tex="\Delta^2/12">\Delta^2/12</span> (4절).</li>
-      <li>exponential λ = 0.2/년: 평균 5년, <span class="m" data-tex="E[T^2] = 2/\lambda^2 = 50">E[T^2] = 2/\lambda^2 = 50</span>, variance 25, σ = 5년 (평균과 같음).</li>
-      <li>삼각형 (uniform 두 개의 합): 평균 1, variance 1/6 = 0.1667 (= 1/12 + 1/12: independent한 합의 variance는 더해짐, 13장), σ = 0.4082.</li>
+      <li>uniform (2, 6): 평균 4, variance <span class="m" data-tex="16/12 = 4/3 \approx 1.3333">16/12 = 4/3 \approx 1.3333</span>, σ ≈ 1.1547. quantization 오차 <span class="m" data-tex="\mathrm{Unif}(-\Delta/2, \Delta/2)">\mathrm{Unif}(-\Delta/2, \Delta/2)</span>에 넣으면 평균 0, variance <span class="m" data-tex="\Delta^2/12">\Delta^2/12</span> (4절).</li>
+      <li>exponential λ = 0.2/년: 평균 5년, <span class="m" data-tex="E[T^2] = 2/\lambda^2 = 50">E[T^2] = 2/\lambda^2 = 50</span> 년², variance 25 년², σ = 5년 (평균과 같음).</li>
+      <li>삼각형 (1절): 평균 1, variance 1/6 ≈ 0.1667 (= 1/12 + 1/12: independent한 것을 더하면 variance도 더해짐, 5장 7절), σ ≈ 0.4082.</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.1–5.2</b> (Probability density functions, Uniform), <b>B&amp;H 5.5</b> (Exponential), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
-  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[X] = \int x f">E[X] = \int x f</span> (무게 중심), <span class="m" data-tex="\mathrm{Var} = E[X^2] - \mu^2">\mathrm{Var} = E[X^2] - \mu^2</span>; uniform은 <span class="m" data-tex="(b-a)^2/12">(b-a)^2/12</span>, exponential은 <span class="m" data-tex="1/\lambda^2">1/\lambda^2</span>.</p>
+  <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="E[X] = \int x f">E[X] = \int x f</span> (balance point), <span class="m" data-tex="\mathrm{Var} = E[X^2] - \mu^2">\mathrm{Var} = E[X^2] - \mu^2</span>; uniform은 <span class="m" data-tex="(b-a)^2/12">(b-a)^2/12</span>, exponential은 <span class="m" data-tex="1/\lambda^2">1/\lambda^2</span>.</p>
 </section>
 
 <!-- 7 -->
@@ -325,7 +331,7 @@
       <p class="dt">그래서 <span class="m" data-tex="X = F^{-1}(U)">X = F^{-1}(U)</span>의 CDF가 바로 F입니다.</p>
       <div class="dm" data-tex="P(X \le x) = P(U \le F(x)) = \Cg{F(x)}"></div></div>
   </div>
-  <p class="derive-cap">exponential: <span class="m" data-tex="F(x) = 1 - e^{-\lambda x} = u">F(x) = 1 - e^{-\lambda x} = u</span>를 풀면 <span class="m" data-tex="F^{-1}(u) = -\ln(1 - u)/\lambda">F^{-1}(u) = -\ln(1 - u)/\lambda</span>. 1 − U도 uniform이라 <span class="m" data-tex="-\ln(U)/\lambda">-\ln(U)/\lambda</span>로 써도 됩니다. 거꾸로, 연속인 X에 자기 CDF를 씌우면 <span class="m" data-tex="F(X) \sim \mathrm{Unif}(0, 1)">F(X) \sim \mathrm{Unif}(0, 1)</span>입니다 (같은 그림을 오른쪽에서 왼쪽으로 읽기).</p>
+  <p class="derive-cap">exponential: <span class="m" data-tex="F(x) = 1 - e^{-\lambda x} = u">F(x) = 1 - e^{-\lambda x} = u</span>를 풀면 <span class="m" data-tex="F^{-1}(u) = -\ln(1 - u)/\lambda">F^{-1}(u) = -\ln(1 - u)/\lambda</span>. 1 − U도 uniform이라 <span class="m" data-tex="-\ln(U)/\lambda">-\ln(U)/\lambda</span>로 써도 됩니다. 거꾸로, 연속인 X에 자기 CDF를 씌우면 <span class="m" data-tex="F(X) \sim \mathrm{Unif}(0, 1)">F(X) \sim \mathrm{Unif}(0, 1)</span>입니다 (<span class="m" data-tex="P(F(X) \le u) = P(X \le F^{-1}(u)) = F(F^{-1}(u)) = u">P(F(X) \le u) = P(X \le F^{-1}(u)) = F(F^{-1}(u)) = u</span>).</p>
   <div class="stage">
     <div class="guide"><p class="tag">해 볼 것</p><ol class="try">
       <li>'▶ 재생': 주황 점 U가 세로축 (0 ~ 1)에서 고르게 나와 CDF 곡선까지 가로로 가고, 거기서 아래로 떨어져 <span class="m" data-tex="x = F^{-1}(U)">x = F^{-1}(U)</span>가 됩니다.</li>
@@ -347,9 +353,9 @@
   <p class="say">쉽게 말하면: CDF는 x를 '그 아래에 있을 확률' u로 바꾸는 눈금자이고, 그 눈금자를 거꾸로 쓰면 uniform한 u를 원하는 distribution의 x로 바꿀 수 있습니다. uniform random number 하나면 어떤 distribution이든 만들 수 있다고 해서 'universality'라고 부릅니다. Monte Carlo simulation과 channel simulation의 random number가 이 방법 (또는 더 빠른 변형)으로 만들어집니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>exponential λ = 2: U = 0.3 → x = −ln(0.7)/2 = 0.1783, U = 0.9 → x = −ln(0.1)/2 = 1.1513.</li>
-      <li>packet 간격 λ = 4/ms: U = 0.5 → −ln(0.5)/4 = 0.1733 ms (6장 4절의 간격 median).</li>
-      <li>삼각형 (uniform 두 개의 합): <span class="m" data-tex="F^{-1}(u) = \sqrt{2u}">F^{-1}(u) = \sqrt{2u}</span> (u ≤ 1/2), <span class="m" data-tex="2 - \sqrt{2(1-u)}">2 - \sqrt{2(1-u)}</span> (u &gt; 1/2). U = 0.125 → 0.5, U = 0.875 → 1.5 (2절의 F(0.5) = 0.125, F(1.5) = 0.875를 거꾸로 읽은 것).</li>
+      <li>exponential λ = 2: U = 0.3 → x = −ln(0.7)/2 ≈ 0.1783, U = 0.9 → x = −ln(0.1)/2 ≈ 1.1513.</li>
+      <li>packet 간격 λ = 4/ms: U = 0.5 → −ln(0.5)/(4/ms) ≈ 0.1733 ms (6장 4절의 간격 median).</li>
+      <li>삼각형 (1절): <span class="m" data-tex="F^{-1}(u) = \sqrt{2u}">F^{-1}(u) = \sqrt{2u}</span> (u ≤ 1/2), <span class="m" data-tex="2 - \sqrt{2(1-u)}">2 - \sqrt{2(1-u)}</span> (u &gt; 1/2). U = 0.125 → 0.5, U = 0.875 → 1.5 (2절의 F(0.5) = 0.125, F(1.5) = 0.875를 거꾸로 읽은 것).</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.3</b> (Universality of the Uniform), <b>MIT 6.041SC L8</b> (Continuous Random Variables).</p>
   <p class="key"><b>기억할 한 줄.</b> <span class="m" data-tex="X = F^{-1}(U)">X = F^{-1}(U)</span>: uniform random number 하나로 아무 distribution이나. 거꾸로 <span class="m" data-tex="F(X) \sim \mathrm{Unif}(0, 1)">F(X) \sim \mathrm{Unif}(0, 1)</span>.</p>
@@ -383,11 +389,11 @@
   </div>
   <div class="eq" data-tex="\text{series: } P\big(\min_i T_i > t\big) = \prod_i P(T_i > t) = e^{-n\lambda t}; \qquad \text{parallel: } P\big(\max_i T_i \le t\big) = \prod_i P(T_i \le t) = (1 - e^{-\lambda t})^n"></div>
   <div class="eq" data-tex="E\big[\max_i T_i\big] = \frac{1}{n\lambda} + \frac{1}{(n-1)\lambda} + \cdots + \frac{1}{\lambda} = \frac{1}{\lambda}\Big(1 + \frac{1}{2} + \cdots + \frac{1}{n}\Big)"></div>
-  <p class="say">쉽게 말하면: 직렬은 모두 살아 있어야 살아 있으므로 survival이 곱해지고, 병렬은 모두 죽어야 죽으므로 CDF가 곱해집니다 (independence, 3장). exponential이면 직렬 system도 다시 exponential이고 rate가 더해집니다 (6장의 superposition: 고장들을 합친 stream). 병렬의 평균은 memoryless로 바로 나옵니다: n개 중 첫 고장까지 평균 1/(nλ), 그때 남은 n − 1개는 모두 새것과 같으니 다음 고장까지 1/((n − 1)λ), …. 그래서 redundancy를 늘려도 평균 수명은 log n 정도로만 늘어납니다.</p>
+  <p class="say">쉽게 말하면: 직렬은 모두 살아 있어야 살아 있으므로 survival이 곱해지고, 병렬은 모두 죽어야 죽으므로 CDF가 곱해집니다 (independence. 3장 5절의 직렬 <span class="m" data-tex="R = p^n">R = p^n</span>, 병렬 <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span>에서 p를 S(t)로 바꾼 것). exponential이면 직렬 system도 다시 exponential이고 rate가 더해집니다 (6장의 superposition: 고장들을 합친 stream). 병렬의 평균은 memoryless로 바로 나옵니다: n개 중 첫 고장까지 평균 1/(nλ), 그때 남은 n − 1개는 모두 새것과 같으니 다음 고장까지 1/((n − 1)λ), …. 그래서 redundancy를 늘려도 평균 수명은 아주 천천히 늘어납니다 (n = 3이면 약 9.17년, n = 6이면 12.25년: 부품을 두 배로 해도 약 1.3배).</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
-      <li>n = 3, 평균 5년: 직렬 평균 5/3 = 1.6667년, 1년 버틸 확률 <span class="m" data-tex="e^{-0.6} = 0.5488">e^{-0.6} = 0.5488</span>.</li>
-      <li>병렬 n = 3: 평균 <span class="m" data-tex="5(1 + \frac12 + \frac13) = 9.1667">5(1 + \frac12 + \frac13) = 9.1667</span>년, 5년 버틸 확률 <span class="m" data-tex="1 - (1 - e^{-1})^3 = 0.7474">1 - (1 - e^{-1})^3 = 0.7474</span>.</li>
+      <li>n = 3, 평균 5년: 직렬 평균 5년/3 ≈ 1.6667년, 1년 버틸 확률 <span class="m" data-tex="e^{-0.6} \approx 0.5488">e^{-0.6} \approx 0.5488</span>.</li>
+      <li>병렬 n = 3: 평균 = 5년 × <span class="m" data-tex="(1 + \frac12 + \frac13)">(1 + \frac12 + \frac13)</span> ≈ 9.1667년, 5년 버틸 확률 <span class="m" data-tex="1 - (1 - e^{-1})^3 \approx 0.7474">1 - (1 - e^{-1})^3 \approx 0.7474</span>.</li>
       <li>같은 부품 3개 중 어느 것이 먼저 고장 날지는 대칭이라 1/3씩입니다. rate가 다르면 부품 i가 먼저일 확률은 <span class="m" data-tex="\lambda_i/(\lambda_1 + \lambda_2 + \lambda_3)">\lambda_i/(\lambda_1 + \lambda_2 + \lambda_3)</span> (6장 5절의 합친 stream에서 출처 비율과 같음).</li>
     </ol></div>
   <p class="ref">더 읽기: <b>B&amp;H 5.5</b> (Exponential), <b>B&amp;H 5.7</b> (Symmetry of iid continuous rvs), <b>B&amp;H 8.6</b> (Order statistics), <b>MIT 6.041SC L8</b> (Continuous Random Variables), <b>L15</b> (Poisson Process - II).</p>
@@ -399,7 +405,7 @@
   <h2 data-short="연습 문제"><span class="no">9</span>연습 문제</h2>
   <div class="prob"><p class="q"><b>P1.</b> PDF가 [0, 2]에서 <span class="m" data-tex="f(x) = c\,x^2">f(x) = c\,x^2</span> (밖에서는 0)입니다. c와 <span class="m" data-tex="P(X &gt; 1)">P(X &gt; 1)</span>은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
-      <li>넓이 1: <span class="m" data-tex="c\int_0^2 x^2\,dx = c \cdot 8/3 = 1">c\int_0^2 x^2\,dx = c \cdot 8/3 = 1</span> → c = 3/8.</li>
+      <li>넓이 1: <span class="m" data-tex="c\int_0^2 x^2\,dx = c\big[x^3/3\big]_0^2 = c \cdot 8/3 = 1">c\int_0^2 x^2\,dx = c\big[x^3/3\big]_0^2 = c \cdot 8/3 = 1</span> → c = 3/8.</li>
       <li><span class="m" data-tex="F(x) = x^3/8">F(x) = x^3/8</span>이라 <span class="m" data-tex="P(X &gt; 1) = 1 - 1/8 = 7/8 = 0.875">P(X &gt; 1) = 1 - 1/8 = 7/8 = 0.875</span>.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P2.</b> x ≥ 1에서 CDF가 <span class="m" data-tex="F(x) = 1 - 1/x^2">F(x) = 1 - 1/x^2</span>입니다 (x &lt; 1에서는 0). PDF와 <span class="m" data-tex="P(2 &lt; X \le 4)">P(2 &lt; X \le 4)</span>는?</p>
@@ -410,27 +416,27 @@
   <div class="prob"><p class="q"><b>P3.</b> 신호 지연이 10 ns와 30 ns 사이에서 uniform입니다. 25 ns보다 길 확률, 평균, standard deviation은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li><span class="m" data-tex="P(X &gt; 25) = 5/20 = 0.25">P(X &gt; 25) = 5/20 = 0.25</span>.</li>
-      <li>평균 20 ns, <span class="m" data-tex="\sigma = 20/\sqrt{12} = 5.7735">\sigma = 20/\sqrt{12} = 5.7735</span> ns.</li>
+      <li>평균 20 ns, <span class="m" data-tex="\sigma = 20\text{ ns}/\sqrt{12} \approx 5.7735">\sigma = 20\text{ ns}/\sqrt{12} \approx 5.7735</span> ns.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P4.</b> 범위 0–5 V인 10 bit ADC: Δ, <span class="m" data-tex="\sigma_e">\sigma_e</span>, full-scale sine의 SQNR은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
-      <li>Δ = 5/1024 V = 4.8828 mV, <span class="m" data-tex="\sigma_e = \Delta/\sqrt{12} = 1.4095">\sigma_e = \Delta/\sqrt{12} = 1.4095</span> mV.</li>
-      <li>SQNR <span class="m" data-tex="= 10\log_{10}(1.5 \cdot 4^{10}) = 61.97">= 10\log_{10}(1.5 \cdot 4^{10}) = 61.97</span> dB.</li>
+      <li>Δ = 5/1024 V ≈ 4.8828 mV, <span class="m" data-tex="\sigma_e = \Delta/\sqrt{12} \approx 1.4095">\sigma_e = \Delta/\sqrt{12} \approx 1.4095</span> mV.</li>
+      <li>SQNR <span class="m" data-tex="= 10\log_{10}(1.5 \cdot 4^{10}) \approx 61.97">= 10\log_{10}(1.5 \cdot 4^{10}) \approx 61.97</span> dB.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P5.</b> 수명이 평균 2000시간인 exponential입니다. 3000시간을 버틸 확률은? 1000시간을 이미 버텼다면?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
-      <li><span class="m" data-tex="P(T &gt; 3000) = e^{-3000/2000} = e^{-1.5} = 0.2231">P(T &gt; 3000) = e^{-3000/2000} = e^{-1.5} = 0.2231</span>.</li>
-      <li>memoryless: <span class="m" data-tex="P(T &gt; 3000 \mid T &gt; 1000) = P(T &gt; 2000) = e^{-1} = 0.3679">P(T &gt; 3000 \mid T &gt; 1000) = P(T &gt; 2000) = e^{-1} = 0.3679</span>.</li>
+      <li><span class="m" data-tex="P(T &gt; 3000) = e^{-3000/2000} = e^{-1.5} \approx 0.2231">P(T &gt; 3000) = e^{-3000/2000} = e^{-1.5} \approx 0.2231</span>.</li>
+      <li>memoryless: <span class="m" data-tex="P(T &gt; 3000 \mid T &gt; 1000) = P(T &gt; 2000) = e^{-1} \approx 0.3679">P(T &gt; 3000 \mid T &gt; 1000) = P(T &gt; 2000) = e^{-1} \approx 0.3679</span>.</li>
     </ol><p class="pitfall"><b>자주 하는 실수</b> 조건을 무시하고 0.2231이라 답하거나, 두 확률을 곱하는 것.</p></details></div>
   <div class="prob"><p class="q"><b>P6.</b> [0, 1]에서 CDF가 <span class="m" data-tex="F(x) = x^3">F(x) = x^3</span>인 X를 uniform U로 만드는 식은? U = 0.512이면 X는? E[X]는?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li><span class="m" data-tex="u = x^3">u = x^3</span>을 풀면 <span class="m" data-tex="X = U^{1/3}">X = U^{1/3}</span>. U = 0.512 → X = 0.8.</li>
-      <li><span class="m" data-tex="f(x) = 3x^2">f(x) = 3x^2</span>, <span class="m" data-tex="E[X] = \int_0^1 3x^3\,dx = 3/4">E[X] = \int_0^1 3x^3\,dx = 3/4</span>.</li>
+      <li><span class="m" data-tex="f(x) = 3x^2">f(x) = 3x^2</span>, <span class="m" data-tex="E[X] = \int_0^1 x \cdot 3x^2\,dx = \big[3x^4/4\big]_0^1 = 3/4">E[X] = \int_0^1 x \cdot 3x^2\,dx = \big[3x^4/4\big]_0^1 = 3/4</span>.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P7.</b> 평균 수명 4년인 exponential 부품 2개를 병렬로 둡니다. system이 4년 안에 멈출 확률과 평균 수명은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
-      <li><span class="m" data-tex="P(\max \le 4) = (1 - e^{-1})^2 = 0.3996">P(\max \le 4) = (1 - e^{-1})^2 = 0.3996</span>.</li>
-      <li>평균 <span class="m" data-tex="4(1 + 1/2) = 6">4(1 + 1/2) = 6</span>년.</li>
+      <li><span class="m" data-tex="P(\max \le 4) = (1 - e^{-1})^2 \approx 0.3996">P(\max \le 4) = (1 - e^{-1})^2 \approx 0.3996</span>.</li>
+      <li>평균 = 4년 × <span class="m" data-tex="(1 + 1/2)">(1 + 1/2)</span> = 6년.</li>
     </ol></details></div>
 </section>
 
@@ -442,8 +448,8 @@
     <p class="q"><b>E1.</b> PDF가 [0, 1]에서 <span class="m" data-tex="f(x) = 2(1 - x)">f(x) = 2(1 - x)</span>입니다. CDF, median, 평균을 구하세요.</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li><span class="m" data-tex="F(x) = \int_0^x 2(1 - t)\,dt = 2x - x^2">F(x) = \int_0^x 2(1 - t)\,dt = 2x - x^2</span>.</li>
-      <li>median: <span class="m" data-tex="2m - m^2 = 1/2">2m - m^2 = 1/2</span> → <span class="m" data-tex="m = 1 - 1/\sqrt2 = 0.2929">m = 1 - 1/\sqrt2 = 0.2929</span>.</li>
-      <li>평균 <span class="m" data-tex="\int_0^1 2x(1 - x)\,dx = 1/3">\int_0^1 2x(1 - x)\,dx = 1/3</span>.</li>
+      <li>median: <span class="m" data-tex="2m - m^2 = 1/2">2m - m^2 = 1/2</span> → <span class="m" data-tex="m^2 - 2m + 1/2 = 0">m^2 - 2m + 1/2 = 0</span> → <span class="m" data-tex="m = 1 \pm 1/\sqrt2">m = 1 \pm 1/\sqrt2</span>, [0, 1] 안의 것은 <span class="m" data-tex="m = 1 - 1/\sqrt2 \approx 0.2929">m = 1 - 1/\sqrt2 \approx 0.2929</span>.</li>
+      <li>평균 <span class="m" data-tex="\int_0^1 (2x - 2x^2)\,dx = \big[x^2 - 2x^3/3\big]_0^1 = 1 - 2/3 = 1/3">\int_0^1 (2x - 2x^2)\,dx = \big[x^2 - 2x^3/3\big]_0^1 = 1 - 2/3 = 1/3</span>.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: ADC 설계</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
     <p class="q"><b>E2.</b> full-scale sine의 SQNR이 80 dB 이상이 되려면 ADC는 최소 몇 bit여야 할까요?</p>
@@ -454,28 +460,28 @@
   <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: memoryless</span><span class="chip lvl">★★</span><span class="chip">약 5분</span></p>
     <p class="q"><b>E3.</b> packet 간격이 평균 4 ms인 exponential입니다. 이미 3 ms를 기다렸다면 더 기다릴 시간의 평균은? 모두 합쳐 6 ms보다 오래 기다릴 확률은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
-      <li>memoryless: 남은 시간도 평균 4 ms인 exponential → 평균 4 ms.</li>
-      <li><span class="m" data-tex="P(T &gt; 6 \mid T &gt; 3) = P(T &gt; 3) = e^{-3/4} = 0.4724">P(T &gt; 6 \mid T &gt; 3) = P(T &gt; 3) = e^{-3/4} = 0.4724</span>.</li>
+      <li>memoryless: 남은 시간도 평균 4 ms인 exponential (λ = 1/(4 ms) = 0.25/ms; 7절의 λ = 4/ms와 다른 예) → 평균 4 ms.</li>
+      <li><span class="m" data-tex="P(T &gt; 6 \mid T &gt; 3) = P(T &gt; 3) = e^{-3/4} \approx 0.4724">P(T &gt; 6 \mid T &gt; 3) = P(T &gt; 3) = e^{-3/4} \approx 0.4724</span>.</li>
     </ol><p class="pitfall"><b>자주 하는 실수</b> '이미 3 ms 기다렸으니 남은 평균은 1 ms'로 생각하는 것.</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: uniform tolerance</span><span class="chip lvl">★★</span><span class="chip">약 6분</span></p>
     <p class="q"><b>E4.</b> sensor offset X가 [−2, 2] mV에서 uniform이고, |X| &gt; 1.5 mV인 sensor는 불량입니다. 불량 비율, <span class="m" data-tex="E[X^2]">E[X^2]</span> (offset power), σ는?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li><span class="m" data-tex="P(|X| &gt; 1.5) = 2 \times 0.5/4 = 0.25">P(|X| &gt; 1.5) = 2 \times 0.5/4 = 0.25</span>.</li>
-      <li><span class="m" data-tex="E[X^2] = \frac{1}{4}\int_{-2}^{2} x^2\,dx = 16/12 = 1.3333">E[X^2] = \frac{1}{4}\int_{-2}^{2} x^2\,dx = 16/12 = 1.3333</span> mV², σ = 1.1547 mV.</li>
+      <li><span class="m" data-tex="E[X^2] = \frac{1}{4}\int_{-2}^{2} x^2\,dx = \frac{1}{4}\big[x^3/3\big]_{-2}^{2} = \frac{1}{4}\cdot\frac{16}{3} = \frac{4}{3} \approx 1.3333">E[X^2] = \frac{1}{4}\int_{-2}^{2} x^2\,dx = \frac{1}{4}\big[x^3/3\big]_{-2}^{2} = \frac{1}{4}\cdot\frac{16}{3} = \frac{4}{3} \approx 1.3333</span> mV², σ ≈ 1.1547 mV.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: 직렬 system</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
-    <p class="q"><b>E5.</b> 부품 4개의 수명이 고장률 1, 2, 3, 4 (× 10⁻⁵ /h)인 exponential이고 직렬로 연결됩니다. system의 MTTF, 부품 4가 가장 먼저 고장 날 확률, system이 5000시간을 버틸 확률은?</p>
+    <p class="q"><b>E5.</b> 부품 4개의 수명이 failure rate λᵢ = 1, 2, 3, 4 (× 10⁻⁵ /h)인 exponential이고 직렬로 연결됩니다. system의 MTTF, 부품 4가 가장 먼저 고장 날 확률, system이 5000시간을 버틸 확률은?</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li>rate의 합 <span class="m" data-tex="10 \times 10^{-5} = 10^{-4}">10 \times 10^{-5} = 10^{-4}</span> /h → MTTF = 10,000 h.</li>
       <li>부품 4가 먼저일 확률 4/10 = 0.4.</li>
-      <li><span class="m" data-tex="P(T &gt; 5000) = e^{-10^{-4} \cdot 5000} = e^{-0.5} = 0.6065">P(T &gt; 5000) = e^{-10^{-4} \cdot 5000} = e^{-0.5} = 0.6065</span>.</li>
+      <li><span class="m" data-tex="P(T &gt; 5000) = e^{-10^{-4} \cdot 5000} = e^{-0.5} \approx 0.6065">P(T &gt; 5000) = e^{-10^{-4} \cdot 5000} = e^{-0.5} \approx 0.6065</span>.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">유형: inverse transform</span><span class="chip lvl">★★★</span><span class="chip">약 8분</span></p>
-    <p class="q"><b>E6.</b> noise envelope R의 CDF가 <span class="m" data-tex="F(r) = 1 - e^{-r^2/2}">F(r) = 1 - e^{-r^2/2}</span> (r ≥ 0)입니다. uniform U로 R을 만드는 식, median, <span class="m" data-tex="P(R &gt; 3)">P(R &gt; 3)</span>을 구하세요.</p>
+    <p class="q"><b>E6.</b> 0 이상인 random variable R (예: noise의 크기)의 CDF가 <span class="m" data-tex="F(r) = 1 - e^{-r^2/2}">F(r) = 1 - e^{-r^2/2}</span> (r ≥ 0)입니다. uniform U로 R을 만드는 식, median, <span class="m" data-tex="P(R &gt; 3)">P(R &gt; 3)</span>을 구하세요.</p>
     <details><summary>풀이 보기</summary><ol class="stepsol">
       <li><span class="m" data-tex="u = 1 - e^{-r^2/2}">u = 1 - e^{-r^2/2}</span>을 풀면 <span class="m" data-tex="R = \sqrt{-2\ln(1 - U)}">R = \sqrt{-2\ln(1 - U)}</span>.</li>
-      <li>median: U = 0.5 → <span class="m" data-tex="\sqrt{2\ln 2} = 1.1774">\sqrt{2\ln 2} = 1.1774</span>.</li>
-      <li><span class="m" data-tex="P(R &gt; 3) = 1 - F(3) = e^{-4.5} = 0.0111">P(R &gt; 3) = 1 - F(3) = e^{-4.5} = 0.0111</span>.</li>
+      <li>median: U = 0.5 → <span class="m" data-tex="\sqrt{2\ln 2} \approx 1.1774">\sqrt{2\ln 2} \approx 1.1774</span>.</li>
+      <li><span class="m" data-tex="P(R &gt; 3) = 1 - F(3) = e^{-4.5} \approx 0.0111">P(R &gt; 3) = 1 - F(3) = e^{-4.5} \approx 0.0111</span>.</li>
     </ol><p class="pitfall"><b>자주 하는 실수</b> <span class="m" data-tex="P(R &gt; 3)">P(R &gt; 3)</span>을 <span class="m" data-tex="1 - e^{-4.5}">1 - e^{-4.5}</span>로 쓰는 것 (CDF와 survival을 바꿈).</p></details></div>
 </section>
 
@@ -498,7 +504,7 @@ print((10 * np.log10(np.mean(x**2) / np.mean(e**2))).round(2), round(10 * np.log
     <details><summary>예상 결과</summary><p class="mlout">0.0078125 -0.003906 0.003906
 1.0348
 49.78 49.93</p><p>첫 줄: Δ = 2/256과 오차의 최솟값·최댓값 (±Δ/2). 둘째 줄: 오차 variance ÷ (Δ²/12) ≈ 1. 셋째 줄: simulation SQNR과 식 <span class="m" data-tex="10\log_{10}(1.5 \cdot 4^b)">10\log_{10}(1.5 \cdot 4^b)</span>. seed 4, numpy 2.4.</p></details></div>
-  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">inverse transform으로 exponential 만들기</b> uniform U를 <span class="m" data-tex="-\ln(1-U)/\lambda">-\ln(1-U)/\lambda</span>에 넣고 평균, variance, 꼬리, median을 확인합니다.</p>
+  <div class="prob"><p class="q"><b>M2.</b> <b class="qt">inverse transform으로 exponential 만들기</b> uniform U를 <span class="m" data-tex="-\ln(1-U)/\lambda">-\ln(1-U)/\lambda</span>에 넣고 평균, variance, tail, median을 확인합니다.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(5)
 lam = 4.0                                  # 1 ms당
@@ -509,7 +515,7 @@ print(np.mean(t &gt; 0.5).round(4), np.exp(-lam * 0.5).round(4))
 print(np.median(t).round(4), round(np.log(2) / lam, 4))</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">0.2508 0.06301 0.25 0.0625
 0.1372 0.1353
-0.1735 0.1733</p><p>평균 1/λ = 0.25와 variance 1/λ² = 0.0625, 0.5 ms보다 긴 비율 <span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>, median ln 2/λ = 0.1733에 모두 가깝습니다 (seed 5, numpy 2.4).</p></details></div>
+0.1735 0.1733</p><p>평균 1/λ = 0.25와 variance 1/λ² = 0.0625, 0.5 ms보다 긴 비율 <span class="m" data-tex="e^{-2} \approx 0.1353">e^{-2} \approx 0.1353</span>, median ln 2/λ ≈ 0.1733에 모두 가깝습니다 (seed 5, numpy 2.4).</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">직렬·병렬 system simulation</b> 평균 수명 5년인 부품 3개의 min과 max.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(8)

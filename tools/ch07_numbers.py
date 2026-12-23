@@ -104,3 +104,20 @@ print("  E3: mean 4 ms, extra mean 4; P(T>6|T>3) = e^-0.75 =", P4(exp(-0.75)))
 print("  E4: uniform(-2,2): P(|X|>1.5) = 0.25, E[X^2] = 16/12 =", P4(16 / 12), " sd =", P4(4 / sqrt(12)))
 print("  E5: rates 1,2,3,4 e-5: MTTF =", 1 / 1e-4, "h, P(4 first) =", 4 / 10, " P(survive 5000 h) = e^-0.5 =", P4(exp(-0.5)))
 print("  E6: Rayleigh median sqrt(2 ln2) =", P4(sqrt(2 * log(2))), " P(R>3) = e^-4.5 =", P4(exp(-4.5)), " U=0.9 -> r =", P4(sqrt(-2 * log(0.1))))
+
+# 학습자 검토(2026-12-22)에서 새로 넣은 값 / values added in the learner review
+print("== review additions")
+F_tri = lambda x: x * x / 2 if x <= 1 else 1 - (2 - x) ** 2 / 2
+print("  triangle F(0.5) = 0.5^2/2 =", F_tri(0.5), " F(1.1)-F(0.9) =", round(F_tri(1.1) - F_tri(0.9), 6))
+print("  expo mean 2 yr: lam = 1/2 =", 1 / 2)
+for b in [8, 12]:
+    print(f"  6*4^(b-1) = 1.5*4^b for b={b}:", 6 * 4 ** (b - 1), 1.5 * 4 ** b)
+print("  Erlang k=3 lam=0.6: mean 3/0.6 =", 3 / 0.6, " S(t) = e^-x(1+x+x^2/2)")
+S3 = lambda t: exp(-0.6 * t) * (1 + 0.6 * t + (0.6 * t) ** 2 / 2)
+print("  1+0.6+0.18 =", round(1 + 0.6 + 0.18, 6), " S(1) =", P4(S3(1)), " 1+3.6+6.48 =", round(1 + 3.6 + 3.6 ** 2 / 2, 6), " 1+3+4.5 =", 1 + 3 + 4.5, " S(6)/S(5) =", P4(S3(6) / S3(5)))
+print("  median ln2/0.2 =", P4(log(2) / 0.2))
+lam = 0.2
+print("  E[T] by parts =", integrate.quad(lambda t: t * lam * exp(-lam * t), 0, np.inf)[0], " E[T^2] =", round(integrate.quad(lambda t: t * t * lam * exp(-lam * t), 0, np.inf)[0], 6), " 2/lam^2 =", 2 / lam ** 2)
+print("  parallel mean ratio n=6 vs n=3:", round(H(6) / H(3), 4))
+print("  E1 roots 1 +- 1/sqrt2:", P4(1 - 1 / sqrt(2)), P4(1 + 1 / sqrt(2)), " mean 1 - 2/3 =", Fr(1, 3))
+print("  E4 (1/4)(16/3) =", Fr(1, 4) * Fr(16, 3))

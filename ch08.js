@@ -1,6 +1,6 @@
 /* 8장 Gaussian과 Q-function: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 8, the Gaussian and the Q-function: figure code (loaded after pr.js and prob.js)
-   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation = 주황 (c.miss), 구하는 넓이 = 초록 (c.ok), 오류·꼬리·threshold = 빨강 (c.fa),
+   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation = 주황 (c.miss), 구하는 넓이 = 초록 (c.ok), 오류·tail·threshold = 빨강 (c.fa),
    평균·MAP threshold·bound = 보라 (c.vio) / theory blue, simulation orange, the area being computed green, errors, tails and thresholds red,
    means, the MAP threshold and bounds violet.
    이 장에서만 쓰는 도움 함수 (phi, gpdf, lin, sci, leg, strip 등)는 이 파일 안에 둔다 / chapter-only helpers (phi, gpdf, lin, sci, leg, strip …) live in this file */
@@ -85,15 +85,15 @@ const F1 = fig("cv1", w => H(w, 0.48, 280, 380), (ctx, w, h, c) => {
 });
 function upd1() {
   const { mu, s } = S1, pk = 1 / (s * SQ2PI), area = Num.integrate(x => gpdf(x, mu, s), mu - 10 * s, mu + 10 * s, 4000);
-  $("r1").textContent = tr(`N(${fx(mu, 1)}, ${fx(s, 2)}²): 꼭대기 높이 1/(σ√(2π)) = ${fx(pk, 4)} · inflection point μ ± σ = ${fx(mu - s, 2)}, ${fx(mu + s, 2)} · 절반 높이에서 잰 폭 2.355σ = ${fx(2.3548 * s, 3)} · 넓이 = ${fx(area, 4)}`,
-    `N(${fx(mu, 1)}, ${fx(s, 2)}²): peak height 1/(σ√(2π)) = ${fx(pk, 4)} · inflection points μ ± σ = ${fx(mu - s, 2)}, ${fx(mu + s, 2)} · width at half height 2.355σ = ${fx(2.3548 * s, 3)} · area = ${fx(area, 4)}`);
+  $("r1").textContent = tr(`N(${fx(mu, 1)}, ${fx(s, 2)}²): 꼭대기 높이 1/(σ√(2π)) = ${fx(pk, 4)} · inflection point μ ± σ = ${fx(mu - s, 2)}, ${fx(mu + s, 2)} · 넓이 = ${fx(area, 4)}`,
+    `N(${fx(mu, 1)}, ${fx(s, 2)}²): peak height 1/(σ√(2π)) = ${fx(pk, 4)} · inflection points μ ± σ = ${fx(mu - s, 2)}, ${fx(mu + s, 2)} · area = ${fx(area, 4)}`);
   F1.repaint();
 }
 bindRange("i1m", "o1m", v => fx(v, 1), v => { S1.mu = v; upd1(); });
 bindRange("i1s", "o1s", v => fx(v, 2), v => { S1.s = v; upd1(); });
 upd1();
 
-/* ---------- §2 표준화: 옮기고 줄이기 (움직임) / standardizing: shift and rescale (animated) ---------- */
+/* ---------- §2 standardization: 옮기고 줄이기 (움직임) / standardizing: shift and rescale (animated) ---------- */
 const S2 = { mu: 5, s: 2, a: 6, b: 9, t: 0 };
 function st2() {   // 지금 곡선의 평균 m과 폭 w, 단계 ph / current mean m, width w and phase ph
   const t = S2.t;
@@ -130,7 +130,7 @@ const F2 = fig("cv2", w => H(w, 0.5, 300, 400), (ctx, w, h, c) => {
 });
 function read2() {
   const { mu, s, a, b } = S2, za = (a - mu) / s, zb = (b - mu) / s, pa = Num.Phi(za), pb = Num.Phi(zb);
-  readMix("r2", [{ tex: `P(${a} < X \\le ${b}) = P\\big(${tn(za, 2)} < Z \\le ${tn(zb, 2)}\\big) = \\Phi(${tn(zb, 2)}) - \\Phi(${tn(za, 2)}) = ${tn(pb, 4)} - ${tn(pa, 4)} = ${tn(pb - pa, 4)}` }]);
+  readMix("r2", [{ tex: `P(${a} < X \\le ${b}) = P\\big(${tn(za, 2)} < Z \\le ${tn(zb, 2)}\\big) = \\Phi(${tn(zb, 2)}) - \\Phi(${tn(za, 2)}) \\approx ${tn(pb, 5)} - ${tn(pa, 5)} \\approx ${tn(pb - pa, 4)}` }]);
 }
 const setT2 = t => { S2.t = t; $("i2t").value = t; $("o2t").textContent = fx(t, 2); };
 bindRange("i2m", "o2m", v => fx(v, 1), v => { S2.mu = v; read2(); F2.repaint(); });
@@ -143,25 +143,25 @@ anim({ play: "b2p", reset: "b2r", target: "cv2",
 $("b2p").addEventListener("click", () => { if (S2.t >= 2) setT2(0); });
 read2();
 
-/* §2 유도 띠: 같은 넓이 0.9332 / derivation strip: the same area 0.9332 */
+/* §2 유도 띠: 같은 넓이 0.9772 / derivation strip: the same area 0.9772 */
 const XR2 = [-4, 12], YR2 = [0, 0.43];
 const tag2 = (P, ctx, c, s) => txt(ctx, s, P.b.l + P.b.w, P.b.t + 12, { color: c.sig, size: 11.5, w: "700", align: "right" });
 strip("d2a", XR2, YR2, (P, ctx, w, h, c) => {
   const f = x => gpdf(x, 5, 2);
-  P.area(f, -4, 8, { color: "ok", alpha: 0.45 }); P.curve(f, -4, 12, { color: "sig", lw: 2.2 }); P.vline(8, { color: "ok", dash: [4, 3] });
-  stripAxis(P, ctx, c, [[0, "0"], [5, "5"], [8, "8"]]); tag2(P, ctx, c, "N(5, 2²)");
-  P.label(5, 0.06, "0.9332", { color: "ok", size: 12, w: "700", align: "center" });
+  P.area(f, -4, 9, { color: "ok", alpha: 0.45 }); P.curve(f, -4, 12, { color: "sig", lw: 2.2 }); P.vline(9, { color: "ok", dash: [4, 3] });
+  stripAxis(P, ctx, c, [[0, "0"], [5, "5"], [9, "9"]]); tag2(P, ctx, c, "N(5, 2²)");
+  P.label(5, 0.06, "0.9772", { color: "ok", size: 12, w: "700", align: "center" });
 });
 strip("d2b", XR2, YR2, (P, ctx, w, h, c) => {
   const f = x => gpdf(x, 0, 2);
-  P.area(f, -4, 3, { color: "ok", alpha: 0.45 }); P.curve(f, -4, 12, { color: "sig", lw: 2.2 }); P.vline(3, { color: "ok", dash: [4, 3] });
-  stripAxis(P, ctx, c, [[0, "0"], [3, "3"]]); tag2(P, ctx, c, "N(0, 2²)");
-  P.label(0, 0.06, "0.9332", { color: "ok", size: 12, w: "700", align: "center" });
+  P.area(f, -4, 4, { color: "ok", alpha: 0.45 }); P.curve(f, -4, 12, { color: "sig", lw: 2.2 }); P.vline(4, { color: "ok", dash: [4, 3] });
+  stripAxis(P, ctx, c, [[0, "0"], [4, "4"]]); tag2(P, ctx, c, "N(0, 2²)");
+  P.label(0, 0.06, "0.9772", { color: "ok", size: 12, w: "700", align: "center" });
 });
 strip("d2c", XR2, YR2, (P, ctx, w, h, c) => {
-  P.area(phi, -4, 1.5, { color: "ok", alpha: 0.45 }); P.curve(phi, -4, 12, { color: "sig", lw: 2.2 }); P.vline(1.5, { color: "ok", dash: [4, 3] });
-  stripAxis(P, ctx, c, [[0, "0"], [1.5, "1.5"]]); tag2(P, ctx, c, "N(0, 1)");
-  P.label(0, 0.1, "0.9332", { color: "ok", size: 12, w: "700", align: "center" });
+  P.area(phi, -4, 2, { color: "ok", alpha: 0.45 }); P.curve(phi, -4, 12, { color: "sig", lw: 2.2 }); P.vline(2, { color: "ok", dash: [4, 3] });
+  stripAxis(P, ctx, c, [[0, "0"], [2, "2"]]); tag2(P, ctx, c, "N(0, 1)");
+  P.label(0, 0.1, "0.9772", { color: "ok", size: 12, w: "700", align: "center" });
 });
 
 /* ---------- §3 Φ와 Q: 넓이와 CDF의 높이 / Φ and Q: areas and CDF heights ---------- */
@@ -216,7 +216,7 @@ bindRange("i3z", "o3z", v => fx(v, 2), v => { S3.z = v; $("i3k").querySelectorAl
 bindSeg("i3k", v => { S3.z = +v; $("i3z").value = v; $("o3z").textContent = fx(+v, 2); read3(); F3.repaint(); });
 read3();
 
-/* ---------- §4 깊은 꼬리: log 눈금의 Q, bound, Q⁻¹ / deep tails: Q on a log scale, bounds, Q⁻¹ ---------- */
+/* ---------- §4 깊은 tail: log 눈금의 Q, bound, Q⁻¹ / deep tails: Q on a log scale, bounds, Q⁻¹ ---------- */
 const S4 = { lp: -6 };
 function dur(sec) {   // 초를 읽기 좋은 단위로 / seconds in a readable unit
   const U = LANG === "en" ? [[" μs", 1e-6], [" ms", 1e-3], [" s", 1], [" min", 60], [" h", 3600], [" days", 86400], [" years", 31557600]]
@@ -226,9 +226,8 @@ function dur(sec) {   // 초를 읽기 좋은 단위로 / seconds in a readable 
 }
 const F4 = fig("cv4", w => H(w, 0.52, 300, 420), (ctx, w, h, c) => {
   const P = new Plot(ctx, c, plotBox(w, h, { l: 60, b: 40, t: 20, r: 14 }), [0, 7.5], [-12.8, 0.3]);
-  logAxes(P, ctx, c, { xt: [0, 1, 2, 3, 4, 5, 6, 7], xlabel: "z", ylabel: tr("꼬리 확률 (log 눈금)", "tail probability (log scale)") }, logTicks(-12, 0, 2));
+  logAxes(P, ctx, c, { xt: [0, 1, 2, 3, 4, 5, 6, 7], xlabel: "z", ylabel: tr("tail 확률 (log 눈금)", "tail probability (log scale)") }, logTicks(-12, 0, 2));
   const lg = Math.log10;
-  P.curve(z => lg(0.5 * Math.exp(-z * z / 2)), 0, 7.5, { color: "muted", dash: [6, 4], lw: 1.6, n: 200 });
   P.curve(z => lg(phi(z) / z), 0.35, 7.5, { color: "vio", dash: [5, 4], lw: 1.8, n: 200 });
   P.curve(z => lg(Num.Q(z)), 0, 7.5, { color: "sig", lw: 2.6, n: 300 });
   for (let k = 1; k <= 7; k++) {
@@ -239,13 +238,13 @@ const F4 = fig("cv4", w => H(w, 0.52, 300, 420), (ctx, w, h, c) => {
   P.hline(S4.lp, { color: "fa", dash: [5, 4] }); P.vline(z, { color: "fa", dash: [5, 4] }); dot(ctx, P.X(z), P.Y(S4.lp), 6, c.fa);
   const rt = z < 5.2;
   txt(ctx, `z = Q⁻¹(p) = ${fx(z, 3)}`, P.X(z) + (rt ? 9 : -9), P.Y(S4.lp) - 9, { color: c.fa, size: 12.5, w: "700", align: rt ? "left" : "right", halo: c.bg });
-  const items = [["sig", "Q(z)", "line"], ["vio", tr("φ(z)/z (위 bound)", "φ(z)/z (upper bound)"), "dash"], ["muted", "½ exp(−z²/2)", "dash"], ["fa", tr("목표 p와 그 z", "target p and its z"), "dash"]];
+  const items = [["sig", "Q(z)", "line"], ["vio", tr("φ(z)/z (upper bound)", "φ(z)/z (upper bound)"), "dash"], ["fa", tr("목표 p와 그 z", "target p and its z"), "dash"]];
   leg(ctx, c, items, P.b.l + P.b.w - legW(ctx, items) - 4, P.b.t + 14);
 });
 function read4() {
   const p = Math.pow(10, S4.lp), z = Num.QInv(p), sec = 1 / (p * 1e6);
-  $("r4").textContent = tr(`p = ${sci(p, 3)} → z = Q⁻¹(p) = ${fx(z, 3)} · φ(z)/z = ${sci(phi(z) / z, 3)}, ½ exp(−z²/2) = ${sci(0.5 * Math.exp(-z * z / 2), 3)} · comparator (σ = 1 mV, 1초에 10⁶번 sample): threshold ${fx(z, 2)} mV → 평균 ${dur(sec)}에 한 번 잘못된 trigger`,
-    `p = ${sci(p, 3)} → z = Q⁻¹(p) = ${fx(z, 3)} · φ(z)/z = ${sci(phi(z) / z, 3)}, ½ exp(−z²/2) = ${sci(0.5 * Math.exp(-z * z / 2), 3)} · comparator (σ = 1 mV, 10⁶ samples per second): threshold ${fx(z, 2)} mV → one false trigger every ${dur(sec)} on average`);
+  $("r4").textContent = tr(`p = ${sci(p, 3)} → z = Q⁻¹(p) = ${fx(z, 3)} · φ(z)/z = ${sci(phi(z) / z, 3)} · comparator (σ = 1 mV, 1초에 10⁶번 sample): threshold ${fx(z, 2)} mV → 평균 ${dur(sec)}에 한 번 잘못된 trigger`,
+    `p = ${sci(p, 3)} → z = Q⁻¹(p) = ${fx(z, 3)} · φ(z)/z = ${sci(phi(z) / z, 3)} · comparator (σ = 1 mV, 10⁶ samples per second): threshold ${fx(z, 2)} mV → one false trigger every ${dur(sec)} on average`);
 }
 bindRange("i4p", "o4p", v => sci(Math.pow(10, v), 3), v => { S4.lp = v; read4(); F4.repaint(); });
 read4();
@@ -271,7 +270,7 @@ strip("d4c", XR4, YR4, (P, ctx, w, h, c) => {
   P.label(2.35, 0.1, "Q(z) = 0.0668", { color: "fa", size: 11.5, w: "700", align: "left" });
 });
 
-/* ---------- §5 작은 kick의 합 → 종 (움직임) / sums of small kicks become a bell (animated) ---------- */
+/* ---------- §5 작은 kick의 합 → Gaussian 곡선 (움직임) / sums of small kicks become a bell (animated) ---------- */
 const S5 = { kind: "expo", n: 3, R: rng(5), N: 0, over2: 0, cnt: null, path: [] };
 const R3 = Math.sqrt(3);
 function reset5() { S5.cnt = new Float64Array(S5.kind === "coin" ? S5.n + 1 : 40); S5.N = 0; S5.over2 = 0; S5.path = []; }
@@ -347,7 +346,7 @@ anim({ play: "b5p", once: "b5o", reset: "b5r", target: "cv5",
   onReset: () => { S5.R.reseed(5); reset5(); read5(); }, draw: () => F5.repaint() });
 reset5(); read5();
 
-/* ---------- §6 BPSK 판정: 두 종, threshold, 오류 넓이 (simulation) / BPSK detection: two bells, threshold, error areas (simulation) ---------- */
+/* ---------- §6 BPSK 판정: 두 곡선, threshold, 오류 넓이 (simulation) / BPSK detection: two bells, threshold, error areas (simulation) ---------- */
 const NMAX6 = 60000;
 const S6 = { db: 3, tau: 0, R: rng(6), r: new Float32Array(NMAX6), b: new Uint8Array(NMAX6), n: 0 };
 const sig6 = () => Math.sqrt(1 / (2 * lin(S6.db)));                // E_b = 1
@@ -484,11 +483,11 @@ function g8() {   // A = √E_b = 1
 }
 const F8 = fig("cv8", w => (w >= 700 ? H(w, 0.42, 300, 380) : H(w, 1.1, 560, 720)), (ctx, w, h, c) => {
   const G = g8(), Pn = panels(w, h, 2, 26, 330), t = S8.tau, ts = clamp(G.ts, -3, 3);
-  // 왼쪽: prior를 곱한 종 / left: the prior-weighted bells
+  // 왼쪽: prior를 곱한 곡선 / left: the prior-weighted bells
   const b0 = Pn[0], ymax = Math.max(G.p0, G.p1) / (G.s * SQ2PI) * 1.3;
   const L = new Plot(ctx, c, { l: b0.x + 44, t: b0.y + 30, w: b0.w - 54, h: b0.h - 72 }, [-3, 3], [0, ymax]);
   L.axes({ xt: [[-3, "−3"], [-2, "−2"], [-1, "−A"], [0, "0"], [1, "A"], [2, "2"], [3, "3"]], yt: niceTicks(0, ymax, 4), xlabel: "r" });
-  txt(ctx, tr("prior를 곱한 두 종", "the two prior-weighted bells"), b0.x + 6, b0.y + 16, { color: c.ink, size: 12.5, w: "600" });
+  txt(ctx, tr("prior를 곱한 두 곡선", "the two prior-weighted bells"), b0.x + 6, b0.y + 16, { color: c.ink, size: 12.5, w: "600" });
   const g0 = x => G.p0 * gpdf(x, -1, G.s), g1 = x => G.p1 * gpdf(x, 1, G.s);
   L.area(g0, t, 3, { color: "fa", alpha: 0.5 }); L.area(g1, -3, t, { color: "fa", alpha: 0.5 });
   L.curve(g0, -3, 3, { color: "sig", lw: 2.2, dash: [6, 4], n: 400 }); L.curve(g1, -3, 3, { color: "sig", lw: 2.4, n: 400 });
@@ -506,12 +505,12 @@ const F8 = fig("cv8", w => (w >= 700 ? H(w, 0.42, 300, 380) : H(w, 1.1, 560, 720
   dot(ctx, R.X(0), R.Y(G.pe(0)), 4, c.muted);
   dot(ctx, R.X(tsc), R.Y(G.pe(tsc)), 6, c.vio);
   dot(ctx, R.X(t), R.Y(Math.min(G.pe(t), ym)), 5, c.fa);
-  leg(ctx, c, [["vio", tr("최소: τ*", "minimum: τ*"), "dot"], ["fa", tr("지금 τ", "current τ"), "dot"], ["muted", "ML (τ = 0)", "dot"]], R.b.l + R.b.w - 110, R.b.t + 12);
+  leg(ctx, c, [["vio", tr("최소: τ*", "minimum: τ*"), "dot"], ["fa", tr("지금 τ", "current τ"), "dot"], ["muted", "τ = 0", "dot"]], R.b.l + R.b.w - 110, R.b.t + 12);
 });
 function read8() {
   const G = g8();
-  $("r8").textContent = tr(`σ² = ${fx(G.s2, 4)} · τ* = (σ²/2)·ln(p_0/p_1) = ${fx(G.ts, 3)} · P_e(τ = ${fx(S8.tau, 2)}) = ${pv(G.pe(S8.tau))} · P_e(τ*) = ${pv(G.pe(G.ts))} · τ = 0 (ML)이면 ${pv(G.pe(0))}`,
-    `σ² = ${fx(G.s2, 4)} · τ* = (σ²/2)·ln(p_0/p_1) = ${fx(G.ts, 3)} · P_e(τ = ${fx(S8.tau, 2)}) = ${pv(G.pe(S8.tau))} · P_e(τ*) = ${pv(G.pe(G.ts))} · with τ = 0 (ML): ${pv(G.pe(0))}`);
+  $("r8").textContent = tr(`σ² = ${fx(G.s2, 4)} · τ* = (σ²/2)·ln(p_0/p_1) = ${fx(G.ts, 3)} · P_e(τ = ${fx(S8.tau, 2)}) = ${pv(G.pe(S8.tau))} · P_e(τ*) = ${pv(G.pe(G.ts))} · τ = 0이면 ${pv(G.pe(0))}`,
+    `σ² = ${fx(G.s2, 4)} · τ* = (σ²/2)·ln(p_0/p_1) = ${fx(G.ts, 3)} · P_e(τ = ${fx(S8.tau, 2)}) = ${pv(G.pe(S8.tau))} · P_e(τ*) = ${pv(G.pe(G.ts))} · with τ = 0: ${pv(G.pe(0))}`);
 }
 const upd8 = () => { read8(); F8.repaint(); };
 bindRange("i8p", "o8p", v => fx(v, 2), v => { S8.p1 = v; upd8(); });

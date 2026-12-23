@@ -1,4 +1,4 @@
-# 8장의 모든 숫자를 다시 계산한다 (Gaussian PDF, 표준화, Φ와 Q, 깊은 꼬리와 Q⁻¹, thermal noise, BPSK, BER 곡선, MAP threshold)
+# 8장의 모든 숫자를 다시 계산한다 (Gaussian PDF, standardization, Φ와 Q, 깊은 tail와 Q⁻¹, thermal noise, BPSK, BER 곡선, MAP threshold)
 # Recompute every number in chapter 8 (Gaussian PDF, standardizing, Φ and Q, deep tails and Q⁻¹, thermal noise, BPSK, the BER curve, the MAP threshold)
 # 실행 / run: python3 tools/ch08_numbers.py   (numpy, scipy)
 from math import sqrt, pi, exp, log, log10, comb
@@ -148,3 +148,22 @@ print("  M1:", round(Phi(1.0), 4), round(Q(2.0), 5), round(Q(3.0), 6))
 print("  M1:", [round(1 - 2 * Q(kk), 4) for kk in (1, 2, 3)])
 X = norm(loc=1000, scale=20)
 print("  M1:", round(X.cdf(1040) - X.cdf(980), 4), round(X.ppf(0.99), 2))
+
+# 학습자 검토(2026-12-22)에서 새로 넣은 값 / values added in the learner review
+from math import log10 as _l10
+from scipy.stats import norm as _n
+_Q = _n.sf
+print("== review additions")
+print("  3.9894*0.02 =", round(3.9894 * 0.02, 6), " pdf(5|5,0.1) =", round(_n.pdf(5, 5, 0.1), 4))
+print("  Phi(9|5,2) = Phi(2) =", round(_n.cdf(2), 5), " 0.97725-0.69146 =", round(0.97725 - 0.69146, 5), " 0.97725-0.15866 =", round(0.97725 - 0.15866, 5))
+print("  phi(3)/3 vs Q(3): ratio", round(_n.pdf(3) / 3 / _Q(3), 4))
+print("  2Q(3) =", round(2 * _Q(3), 5), " 3 sigma =", round(3 * (4 * 1.380649e-23 * 290 * 1e3 * 1e6) ** 0.5 * 1e6, 3), "uV")
+print("  kT(290 K) =", 1.380649e-23 * 290, " dBm/Hz =", round(10 * _l10(1.380649e-23 * 290 / 1e-3), 3))
+print("  OOK: Q(sqrt(Eb/N0)) vs BPSK Q(sqrt(2Eb/N0)) distance sqrt2")
+print("  1/sqrt(191) =", round(191 ** -0.5, 4))
+print("  P5: 3.719^2/2 =", round(3.719 ** 2 / 2, 4), " 10log10(6.92) =", round(10 * _l10(6.92), 3))
+print("  P6: 1-2Q(4/3) =", round(1 - 2 * _Q(4 / 3), 5), " 20/2.5758 =", round(20 / 2.5758, 4))
+_s = (1 / (2 * 10 ** 0.3)) ** 0.5; _t = _s * _s / 2 * log(0.2 / 0.8)
+_pe = 0.2 * _Q((1 + _t) / _s) + 0.8 * _Q((1 - _t) / _s)
+print("  E5: 1/sigma =", round(1 / _s, 4), " Q(1/sigma) =", round(_Q(1 / _s), 5), " Pe(tau*) =", round(_pe, 5), " 1 - 0.01750/0.02288 =", round(1 - 0.01750 / 0.02288, 4))
+print("  E4: 10^0.9 =", round(10 ** 0.9, 4), " Pb*Rb =", round(_Q((2 * 10 ** 0.9) ** 0.5) * 1e6, 2))
