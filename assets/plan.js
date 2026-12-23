@@ -393,13 +393,13 @@ const PR_PLAN = [
       ["정리와 기호 사전", "Summary and dictionary"]
     ], figures: [
       ["점마다의 부호 있는 사각형과 Cov로 다가가는 sample covariance (재생, ρ·σ slider)", "Signed rectangles per point and the sample covariance settling at Cov (play, ρ and σ sliders)"],
-      ["−1 ≤ ρ ≤ 1 유도 띠: 표준화한 합과 차이 방향의 퍼짐", "Derivation strip for −1 ≤ ρ ≤ 1: spread along the standardized sum and difference"],
+      ["−1 ≤ ρ ≤ 1 유도 띠: standardize한 합과 차이 방향의 퍼짐", "Derivation strip for −1 ≤ ρ ≤ 1: spread along the standardized sum and difference"],
       ["가장 좋은 직선과 남은 오차, Var(Y) = ρ² + (1 − ρ²) (ρ slider, V/mV)", "The best line and its errors, Var(Y) = ρ² + (1 − ρ²) (ρ slider, V/mV)"],
       ["Y = (X − a)²: uncorrelated이지만 dependent, X와 X²의 joint 표 (offset slider)", "Y = (X − a)²: uncorrelated but dependent, and the joint table of X and X² (offset slider)"],
       ["방향 a로 본 variance aᵀΣa와 eigenvalue (θ slider, Σ 고르기)", "The variance aᵀΣa in direction a and the eigenvalues (θ slider, choice of Σ)"],
       ["AΣAᵀ 유도 띠: 벗어난 양, X의 타원, AX의 타원", "AΣAᵀ derivation strip: the deviation, the ellipse of X, the ellipse of AX"],
       ["x가 Ax로 미끄러지는 구름과 1σ 타원 (재생, A 고르기)", "A cloud sliding from x to Ax with its 1σ ellipse (play, choice of A)"],
-      ["Bivariate Gaussian의 등고선 타원, regression line과 긴축, 3D 종 (σ·ρ slider)", "Contour ellipses of the bivariate Gaussian, the regression line versus the long axis, the 3D bell (σ and ρ sliders)"],
+      ["Bivariate Gaussian의 등고선 타원, regression line과 긴축, 3D bell (σ·ρ slider)", "Contour ellipses of the bivariate Gaussian, the regression line versus the long axis, the 3D bell (σ and ρ sliders)"],
       ["Cholesky와 whitening 유도 띠: Cov = I → Σ → I", "Cholesky and whitening strip: Cov = I → Σ → I"],
       ["둥근 구름 → LZ → L⁻¹X (재생, ρ·σ slider)", "Round cloud → LZ → L⁻¹X (play, ρ and σ sliders)"],
       ["두 receiver의 noise와 평균, receiver M개 평균의 variance simulation (재생, ρ slider)", "Noise at two receivers and their average, the simulated variance of averaging M receivers (play, ρ slider)"]
@@ -419,7 +419,7 @@ const PR_PLAN = [
       ["Conditional variance와 variance의 분해", "Conditional variance and the variance decomposition"],
       ["MMSE estimate: 가장 좋은 추측은 E[X | Y]", "The MMSE estimate: the best guess is E[X | Y]"],
       ["Linear MMSE: 가장 좋은 직선과 regression line", "Linear MMSE: the best straight line and the regression line"],
-      ["±1 신호: E[X | Y] = tanh(y/σ²)와 직선의 비교", "A ±1 signal: E[X | Y] = tanh(y/σ²) versus the line"],
+      ["±1 신호: E[X | Y = y] = tanh(y/σ²)와 직선의 비교", "A ±1 signal: E[X | Y = y] = tanh(y/σ²) versus the line"],
       ["Gaussian 신호와 Gaussian noise: prior 쪽으로 당기기", "A Gaussian signal in Gaussian noise: pulling toward the prior"],
       ["응용: 측정이 쌓일 때 estimate가 움직이는 모습", "Application: how the estimate moves as readings pile up"],
       ["연습 문제", "Problems"],
@@ -428,8 +428,8 @@ const PR_PLAN = [
       ["정리와 기호 사전", "Summary and dictionary"]
     ], figures: [
       ["Slice의 평균: (Y, X) scatter와 E[X | Y = y] 곡선, slice 안 X의 histogram (BPSK, Gaussian, 4-PAM, 재생)", "Mean of a slice: the (Y, X) scatter, the curve E[X | Y = y] and the histogram of X in the slice (BPSK, Gaussian, 4-PAM; play)"],
-      ["길이가 random인 packet의 오류 수와 random variable E[X | L]의 PMF (재생)", "Errors in packets of random length and the PMF of the random variable E[X | L] (play)"],
-      ["Tower property 유도 띠: slice 평균, slice 확률, 시소의 균형점", "Tower property derivation strip: slice means, slice probabilities, the seesaw's balance point"],
+      ["길이가 random인 packet의 error 수와 random variable E[X | L]의 PMF (재생)", "Errors in packets of random length and the PMF of the random variable E[X | L] (play)"],
+      ["Tower property 유도 띠: slice 평균, slice 확률, 시소의 balance point", "Tower property derivation strip: slice means, slice probabilities, the seesaw's balance point"],
       ["생산 line 세 개의 저항: within + between = Var(X) 막대 (slider)", "Resistors from three production lines: within + between = Var(X) bars (sliders)"],
       ["Variance 분해 유도 띠: X − μ = D + V, E[DV] = 0", "Variance decomposition derivation strip: X − μ = D + V, E[DV] = 0"],
       ["추측 c의 MSE 포물선: Y를 모를 때와 볼 때 (BPSK, 끌기)", "The MSE parabola of a guess c, without and with Y (BPSK; drag)"],
@@ -437,7 +437,7 @@ const PR_PLAN = [
       ["직선 끌기: residual, MSE, least squares 직선과 E[X | Y] 곡선 비교", "Drag the line: residuals, MSE, the least-squares line against the curve E[X | Y]"],
       ["BPSK의 soft bit tanh(y/σ²), LMMSE 직선, sign과 σ에 따른 MSE (slider)", "The BPSK soft bit tanh(y/σ²), the LMMSE line and sign, with MSE against σ (slider)"],
       ["Prior × likelihood = posterior: offset 측정의 shrinkage와 세 추측의 MSE (끌기)", "Prior × likelihood = posterior: shrinkage of an offset reading and the MSE of three guesses (drag)"],
-      ["측정이 쌓일 때의 MMSE estimate와 ±2 standard deviation 띠, sample mean, n에 따른 MSE (재생)", "The MMSE estimate with its ±2-standard-deviation band, the sample mean, and the MSE against n as readings arrive (play)"]
+      ["측정이 쌓일 때의 MMSE estimate와 ±2 standard deviation band, sample mean, n에 따른 MSE (재생)", "The MMSE estimate with its ±2-standard-deviation band, the sample mean, and the MSE against n as readings arrive (play)"]
     ],
     src: ["UMD ENEE 324 · Conditional expectation · applications to estimation"]
   },

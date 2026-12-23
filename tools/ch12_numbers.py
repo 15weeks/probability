@@ -169,3 +169,22 @@ print(f"  E6: Cov(X, X^2) = E[X^3] = 0, E[X|Y] = 0, MSE = Var(X) = {F(2, 3)} = {
 
 print("== figure-axis helpers")
 print(f"  BPSK curve values s=0.7: tanh(1/0.49) = {tanh(1 / 0.49):.4f}, tanh(2/0.49) = {tanh(2 / 0.49):.4f}")
+
+# ---------- 학습자 검토 뒤 더한 숫자 (1절 높이, 3절 Var(L), 4절 항등식, 6절 σ 경계, 7절 precision 평균, 8절 K_9, P3, P6, E2) ----------
+# ---------- numbers added after the learner review (heights, Var(L), the identity, σ threshold, precision average, K_9, P3, P6, E2) ----------
+print("== review additions")
+h1, h2 = np.exp(-(0.8 - 1) ** 2 / (2 * 0.49)), np.exp(-(0.8 + 1) ** 2 / (2 * 0.49))
+print("  section 1: heights", f"{h1:.4f}", f"{h2:.4f}", " P =", f"{h1 / (h1 + h2):.4f}", " k = 1/(1 + 0.75^2) =", round(1 / (1 + 0.75 ** 2), 4), " spread =", round(1 - 1 / (1 + 0.75 ** 2), 4))
+EL2 = 0.5 * 1000 ** 2 + 0.3 * 2000 ** 2 + 0.2 * 4000 ** 2
+print("  section 3: E[L^2] =", EL2, " Var(L) =", EL2 - 1900 ** 2, " within =", round(1900 * 0.001 * 0.999, 6), " resistor mean =", 0.5 * 99 + 0.3 * 100 + 0.2 * 102.5)
+xs, ps = np.array([1.0, -1.0]), np.array([0.9632, 0.0368]); c0 = 0.5; mu = (xs * ps).sum()
+print("  section 4: E[(X-c)^2] =", round(((xs - c0) ** 2 * ps).sum(), 6), " Var + (c-mu)^2 =", round(((xs - mu) ** 2 * ps).sum() + (c0 - mu) ** 2, 6), " 1 - tanh^2(0.8/0.49) =", f"{1 - np.tanh(0.8 / 0.49) ** 2:.4f}")
+from scipy.optimize import brentq
+sig = brentq(lambda s_: 4 * stats.norm.sf(1 / s_) - 1, 0.5, 5)
+print("  section 6: 4Q(1/sigma) = 1 at sigma =", f"{sig:.4f}", " 1/sigma =", f"{1 / sig:.4f}", " tanh identity at t = 0.7:", f"{(1 - np.exp(-1.4)) / (1 + np.exp(-1.4)):.6f}", f"{np.tanh(0.7):.6f}")
+print("  section 7: precision average (0/4 + 5/9)/(1/4 + 1/9) =", f"{(5 / 9) / (1 / 4 + 1 / 9):.4f}", " = 0 + (4/13)*5 =", f"{4 / 13 * 5:.4f}")
+P8 = 1 / (1 / 4 + 8 / 9)
+print("  section 8: P_8 =", f"{P8:.4f}", " K_9 = P_8/(P_8 + 9) =", f"{P8 / (P8 + 9):.4f}", " shrink k_9 =", 4 / (4 + 9 / 9))
+print("  P3: within =", 4 * 500 ** 2, " between =", 1500 ** 2 * 4, " total =", 4 * 500 ** 2 + 1500 ** 2 * 4, " sd =", f"{np.sqrt(1e7):.1f}")
+print("  P6: (1 + tanh 1.2)/2 =", f"{(1 + np.tanh(1.2)) / 2:.4f}", "  E2: sqrt(15) =", f"{np.sqrt(15):.3f}", "  E5: 4Q(1/0.6) =", f"{4 * stats.norm.sf(1 / 0.6):.4f}")
+print("  chip: 64*(1 - 0.81) =", round(64 * (1 - 0.81), 4), " sqrt =", f"{np.sqrt(12.16):.4f}")

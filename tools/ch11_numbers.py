@@ -134,3 +134,26 @@ print("  P7: L =", np.linalg.cholesky(np.array([[1.0, 2.0], [2.0, 13.0]])).tolis
 # E6: Σ = [[9, 3], [3, 5]], x = (3, 3)
 L6 = np.linalg.cholesky(np.array([[9.0, 3.0], [3.0, 5.0]])); w6 = np.linalg.solve(L6, np.array([3.0, 3.0]))
 print("  E6: L =", L6.tolist(), " w =", w6.tolist(), " D^2 =", w6 @ w6, " P(D^2 > 2) = e^-1 =", r4(exp(-1)), " P(D^2 <= 2) =", r4(1 - exp(-1)))
+
+# ---------- 학습자 검토 뒤 더한 숫자 (1절 variance 단계, 3절 offset, 4절 방향 variance, 6절 conditional, 7절 L⁻¹, 8절 C + E, 새 P6, E4, E5) ----------
+# ---------- numbers added after the learner review (variance steps, offset, directional variance, conditional, L⁻¹, C + E model, new P6, E4, E5) ----------
+print("== review additions")
+pmin = {k: F(13 - 2 * k, 36) for k in range(1, 7)}
+Em2 = sum(k * k * p for k, p in pmin.items())
+print("  section 1: E[min^2] =", Em2, " Var(min) =", Em2 - F(91, 36) ** 2, " triangle Var X =", F(1, 6) - F(1, 9), " Var Y =", F(1, 2) - F(4, 9))
+print("  section 1: triangle E[X] =", integrate.quad(lambda x: x * 2 * (1 - x), 0, 1)[0], " E[X^2] =", round(integrate.quad(lambda x: x * x * 2 * (1 - x), 0, 1)[0], 6), " E[Y^2] =", integrate.quad(lambda y: y ** 3 * 2, 0, 1)[0])
+print("  section 2: best-line check, Var(Y - bX) at b = Cov/Var X: sigma_Y^2 - Cov^2/sigma_X^2 =", 100 - 12 ** 2 / 4, " = 100 * (1 - 0.36) =", 100 * 0.64)
+print("  section 3: rho(a=0.5) = -1/sqrt3 =", r4(-1 / sqrt(3)), " rho(a=1) = -2/sqrt6 =", r4(-2 / sqrt(6)), " Var((X-a)^2) = 4a^2 + 2 at a = 1:", 4 + 2)
+th = np.radians(45)
+print("  section 4: a'Sa at 45 deg =", round(2.25 * cos(th) ** 2 + 1.8 * cos(th) * sin(th) + sin(th) ** 2, 4), " 1.625 +- sqrt(0.625^2 + 0.9^2) =", r4(1.625 + sqrt(0.625 ** 2 + 0.81)), r4(1.625 - sqrt(0.625 ** 2 + 0.81)), " sqrt =", r4(sqrt(0.625 ** 2 + 0.81)), " theta =", round(np.degrees(np.arctan2(1.8, 1.25)) / 2, 2))
+print("  section 6: 1/(2 pi) =", r4(1 / (2 * pi)), " sqrt(6.75) =", r4(sqrt(6.75)), " 1.5/sqrt(6.75) =", r4(1.5 / sqrt(6.75)), " Q =", r4(Q(1.5 / sqrt(6.75))))
+print("  section 6: chapter 10 link: rho = 1/sqrt2 =", r4(1 / sqrt(2)), " slope rho*sx/sy =", round((1 / sqrt(2)) * (1 / sqrt(2)), 4), " var =", round(1 - 0.5, 4))
+print("  section 6: ring integral 1 - e^{-k^2/2} at k = 2:", r4(integrate.quad(lambda r: r * exp(-r * r / 2), 0, 2)[0]), " =", r4(1 - exp(-2)))
+L = np.array([[1.0, 0.0], [0.6, 0.8]])
+print("  section 7: L^-1 =", np.round(np.linalg.inv(L), 4).tolist(), " Sigma = [[4,2],[2,5]] x = (2,3): w =", np.linalg.solve(np.array([[2.0, 0.0], [1.0, 2.0]]), np.array([2.0, 3.0])).tolist())
+print("  section 8: C + E model rho = 0.3, M = 4:", round(0.3 + 0.7 / 4, 4), " formula:", round((1 + 3 * 0.3) / 4, 4), " limit gain 1/0.3 =", r4(1 / 0.3), " dB =", round(10 * log10(1 / 0.3), 2))
+print("  section 8: 1'S1 for M = 3, rho = 0.3:", round(3 + 3 * 2 * 0.3, 4), " = M + M(M-1)rho")
+print("  P2: E[Y] = 0.3*0.9 + 0.7*0.1 =", round(0.27 + 0.07, 4), " Cov =", round(0.27 - 0.3 * 0.34, 4))
+print("  new P6: 1'S1 = 3 + 2(0.4 + 0.1 + 0.4) =", round(3 + 2 * 0.9, 4), " mean =", r4(4.8 / 9))
+print("  E4: (1.5, 1.5) round case D^2 =", 1.5 ** 2 + 1.5 ** 2)
+print("  E5: dV/dw = 8w - 7 at w = 7/8:", 8 * 7 / 8 - 7, " V(7/8) =", F(49, 64) + F(4, 64) + F(7, 64), "=", float(F(60, 64)))

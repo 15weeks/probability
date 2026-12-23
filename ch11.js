@@ -13,6 +13,8 @@ const side2 = (w, gap = 22) => w >= 600 + gap;                   // panels(w, h,
 const alpha = (ctx, a, fn) => { ctx.save(); ctx.globalAlpha = a; fn(); ctx.restore(); };
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const d4 = v => (Math.abs(v) < 5e-5 ? "0" : v.toFixed(4)).replace(/^-/, "−");
+// 넷째 자리에서 정확하면 '=', 아니면 '≈' / '=' when exact at 4 decimals, otherwise '≈'
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");
 const tn = v => (Math.abs(v) < 5e-5 ? "0" : String(+v.toFixed(4)));          // TeX 안의 숫자 (ASCII −) / a number inside TeX (ASCII minus)
 const bm = A => "\\begin{bmatrix}" + A.map(r => r.map(tn).join(" & ")).join(" \\\\ ") + "\\end{bmatrix}";
 function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -41,7 +43,7 @@ function ellipse(ctx, Q, S, k, color, lw = 2, dash = null) { Q.clip(() => line(c
 function dots(ctx, Q, P, color, r = 2.2, a = 0.55) { Q.clip(() => { ctx.save(); ctx.fillStyle = color; ctx.globalAlpha = a; P.forEach(p => { ctx.beginPath(); ctx.arc(Q.X(p[0]), Q.Y(p[1]), r, 0, 6.2832); ctx.fill(); }); ctx.restore(); }); }
 // 정사각형 그림 상자 (가로·세로 같은 축척) / a square plot box (same scale on both axes)
 function sqBox(b, mL = 44, mT = 30, mB = 40) { const s = Math.min(b.w - mL - 12, b.h - mT - mB); return { l: b.x + mL + Math.max(0, (b.w - mL - 12 - s) / 2), t: b.y + mT, w: s, h: s }; }
-// 정해 둔 표준 Gaussian 쌍 (page가 늘 같은 그림으로 시작) / fixed standard Gaussian pairs (the page always starts with the same picture)
+// 정해 둔 standard normal 쌍 (page가 늘 같은 그림으로 시작) / fixed standard Gaussian pairs (the page always starts with the same picture)
 const ZR = rng(11), ZZ = Array.from({ length: 900 }, () => [ZR.norm(), ZR.norm()]);
 const TK = v => [v, fx(v, 2)];
 
@@ -81,7 +83,7 @@ const F1 = fig("cv1", w => (side2(w) ? H(w, 0.44, 300, 380) : H(w, 1.3, 560, 700
 });
 function read1() {
   const pts = S1.z.map(pt1), n = pts.length, cov = S1.rho * S1.sy, m = n ? pts.reduce((s, p) => s + p[0] * p[1], 0) / n : 0;
-  $("r1").textContent = (n ? tr(`n = ${n}: 부호 있는 넓이의 평균 = ${d4(m)}`, `n = ${n}: average signed area = ${d4(m)}`) : tr("'▶ 재생'을 누르면 점이 찍힙니다.", "Press '▶ Play' to drop points.")) +
+  $("r1").textContent = (n ? tr(`n = ${n}: 부호 있는 넓이의 평균 ≈ ${d4(m)}`, `n = ${n}: average signed area ≈ ${d4(m)}`) : tr("'▶ 재생'을 누르면 점이 찍힙니다.", "Press '▶ Play' to drop points.")) +
     tr(`\nCov = ρ σ_X σ_Y = ${fx(S1.rho, 2)} × 1 × ${fx(S1.sy, 2)} = ${d4(cov)}`, `\nCov = ρ σ_X σ_Y = ${fx(S1.rho, 2)} × 1 × ${fx(S1.sy, 2)} = ${d4(cov)}`);
 }
 anim({ play: "b1p", once: "b1o", reset: "b1r", target: "cv1",
@@ -114,7 +116,7 @@ const F2 = fig("cv2", w => (side2(w) ? H(w, 0.44, 300, 380) : H(w, 1.25, 540, 68
   ctx.save(); ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.strokeRect(bx0, R.Y(1), bx1 - bx0, R.Y(0) - R.Y(1)); ctx.restore();
   txt(ctx, tr(`ρ² = ${fx(r2, 4)}: 직선이 설명`, `ρ² = ${fx(r2, 4)}: explained by the line`), bx1 + 10, R.Y(r2 / 2) + 4, { color: c.sig, size: 12, w: "700" });
   txt(ctx, tr(`1 − ρ² = ${fx(1 - r2, 4)}: 남은 오차`, `1 − ρ² = ${fx(1 - r2, 4)}: error left`), bx1 + 10, R.Y((1 + r2) / 2) + 4, { color: c.fa, size: 12, w: "700" });
-  txt(ctx, k === 1 ? tr("Var(Y) = 1 V²를 나눈 몫", "shares of Var(Y) = 1 V²") : tr("Var(Y) = 1,000,000 mV²를 나눈 몫", "shares of Var(Y) = 1,000,000 mV²"), b1.x + 4, b1.y + 15, { color: c.ink, size: 12, w: "600" });
+  txt(ctx, k === 1 ? tr("Var(Y) = 1 V²의 두 부분", "the two parts of Var(Y) = 1 V²") : tr("Var(Y) = 1,000,000 mV²의 두 부분", "the two parts of Var(Y) = 1,000,000 mV²"), b1.x + 4, b1.y + 15, { color: c.ink, size: 12, w: "600" });
 });
 function upd2() {
   const r = S2.rho, s = Math.sqrt(1 - r * r), k = S2.u === "mV" ? 1000 : 1, pts = Z2.map(z => [z[0], r * z[0] + s * z[1]]);
@@ -127,7 +129,7 @@ bindRange("i2r", "o2r", v => fx(v, 2), v => { S2.rho = v; upd2(); });
 bindSeg("i2u", v => { S2.u = v; upd2(); });
 upd2();
 
-/* ---------- §2 유도 띠: 표준화한 구름의 합·차 방향 퍼짐 / derivation strip: spread of the standardized cloud along the sum and the difference ---------- */
+/* ---------- §2 유도 띠: standardize한 구름의 합·차 방향 퍼짐 / derivation strip: spread of the standardized cloud along the sum and the difference ---------- */
 const Z2s = ZZ.slice(300, 520).map(z => [z[0], 0.6 * z[0] + 0.8 * z[1]]);
 function stripCloud(id, fn) {
   fig(id, HS, (ctx, w, h, c) => {
@@ -187,8 +189,8 @@ const F3 = fig("cv3", w => (side2(w) ? H(w, 0.44, 300, 380) : H(w, 1.25, 560, 70
 });
 function upd3() {
   const a = S3.a, ys = X3.map(x => (x - a) ** 2), sc = Stat.cov(X3, ys), sr = Stat.corr(X3, ys), th = -2 * a / Math.sqrt(2 + 4 * a * a);
-  $("r3").textContent = tr(`a = ${fx(a, 2)}: Cov(X, Y) = −2a = ${d4(-2 * a)} (sample ${d4(sc)}),  ρ = ${d4(th)} (sample ${d4(sr)})\nY는 여전히 X로 정확히 정해집니다: ρ와 상관없이 dependent`,
-    `a = ${fx(a, 2)}: Cov(X, Y) = −2a = ${d4(-2 * a)} (sample ${d4(sc)}),  ρ = ${d4(th)} (sample ${d4(sr)})\nY is still exactly determined by X: dependent, whatever ρ is`);
+  $("r3").textContent = tr(`a = ${fx(a, 2)}: Cov(X, Y) = −2a = ${d4(-2 * a)} (sample ${d4(sc)}),  ρ ${eqs(th)} ${d4(th)} (sample ${d4(sr)})\nY는 여전히 X로 정확히 정해집니다: ρ와 상관없이 dependent`,
+    `a = ${fx(a, 2)}: Cov(X, Y) = −2a = ${d4(-2 * a)} (sample ${d4(sc)}),  ρ ${eqs(th)} ${d4(th)} (sample ${d4(sr)})\nY is still exactly determined by X: dependent, whatever ρ is`);
   F3.repaint();
 }
 bindRange("i3a", "o3a", v => fx(v, 2), v => { S3.a = v; upd3(); });
@@ -288,7 +290,7 @@ stripPlot("d5a", 3, (ctx, c, Q) => {
 stripPlot("d5b", 4.5, (ctx, c, Q) => { dots(ctx, Q, X5.slice(0, 220), c.miss, 1.7, 0.45); ellipse(ctx, Q, SIG5, 1, c.sig, 2.2); Q.label(4.3, -4.1, "Σ_X", { color: "sig", align: "right", size: 12, w: "700" }); });
 stripPlot("d5c", 4.5, (ctx, c, Q) => { dots(ctx, Q, X5.slice(0, 220).map(x => M2.v(A5.sd, x)), c.miss, 1.7, 0.45); ellipse(ctx, Q, M2.sand(A5.sd, SIG5), 1, c.sig, 2.2); Q.label(4.3, -4.1, "A Σ_X Aᵀ", { color: "sig", align: "right", size: 12, w: "700" }); });
 
-/* ---------- §6 bivariate Gaussian: 등고선 타원 + 3D 종 / §6 bivariate Gaussian: contour ellipses + 3D bell ---------- */
+/* ---------- §6 bivariate Gaussian: 등고선 타원 + 3D bell / §6 bivariate Gaussian: contour ellipses + 3D bell ---------- */
 const S6 = { sx: 1, sy: 1, rho: 0.6 };
 const Z6 = ZZ.slice(0, 800);
 const Sig6 = () => [[S6.sx * S6.sx, S6.rho * S6.sx * S6.sy], [S6.rho * S6.sx * S6.sy, S6.sy * S6.sy]];
@@ -323,7 +325,7 @@ const F6s = fig3("cv6s", H6, (S3d, c) => {
 function upd6() {
   const S = Sig6(), E = M2.eig(S), r2 = Z6.map(z => z[0] * z[0] + z[1] * z[1]), n = r2.length, fr = k => r2.filter(v => v <= k * k).length / n, peak = 1 / (2 * Math.PI * S6.sx * S6.sy * Math.sqrt(1 - S6.rho * S6.rho));
   $("r6").textContent = tr(`타원 안 점의 비율 (k = 1, 2, 3): ${d4(fr(1))}, ${d4(fr(2))}, ${d4(fr(3))}   (이론 0.3935, 0.8647, 0.9889)`, `fraction of points inside (k = 1, 2, 3): ${d4(fr(1))}, ${d4(fr(2))}, ${d4(fr(3))}   (theory 0.3935, 0.8647, 0.9889)`) +
-    tr(`\nregression line 기울기 ρσ_Y/σ_X = ${d4(S6.rho * S6.sy / S6.sx)},  긴축 기울기 = ${d4(Math.tan(E.ang))},  꼭대기 높이 = ${d4(peak)}`, `\nregression slope ρσ_Y/σ_X = ${d4(S6.rho * S6.sy / S6.sx)},  long-axis slope = ${d4(Math.tan(E.ang))},  peak height = ${d4(peak)}`) +
+    tr(`\nregression line 기울기 ρσ_Y/σ_X ${eqs(S6.rho * S6.sy / S6.sx)} ${d4(S6.rho * S6.sy / S6.sx)},  긴축 기울기 ${eqs(Math.tan(E.ang))} ${d4(Math.tan(E.ang))},  꼭대기 높이 ${eqs(peak)} ${d4(peak)}`, `\nregression slope ρσ_Y/σ_X ${eqs(S6.rho * S6.sy / S6.sx)} ${d4(S6.rho * S6.sy / S6.sx)},  long-axis slope ${eqs(Math.tan(E.ang))} ${d4(Math.tan(E.ang))},  peak height ${eqs(peak)} ${d4(peak)}`) +
     tr(`\nX = 1을 알면 Y ~ N(${d4(S6.rho * S6.sy / S6.sx)}, ${d4(S6.sy * S6.sy * (1 - S6.rho * S6.rho))})`, `\ngiven X = 1, Y ~ N(${d4(S6.rho * S6.sy / S6.sx)}, ${d4(S6.sy * S6.sy * (1 - S6.rho * S6.rho))})`);
   F6.repaint(); F6s.repaint();
 }
@@ -439,7 +441,7 @@ function read8() {
   const v2 = v8(2), g = 1 / v2;
   $("r8").textContent = tr(`ρ = ${fx(S8.rho, 2)}: M = 2 → Var(평균) = ${d4(v2)}σ², gain ${d4(g)} (${fx(10 * Math.log10(g), 2)} dB);  Var(N₁ − N₂) = 2(1 − ρ)σ² = ${d4(2 * (1 - S8.rho))}σ²`,
     `ρ = ${fx(S8.rho, 2)}: M = 2 → Var(average) = ${d4(v2)}σ², gain ${d4(g)} (${fx(10 * Math.log10(g), 2)} dB);  Var(N₁ − N₂) = 2(1 − ρ)σ² = ${d4(2 * (1 - S8.rho))}σ²`) +
-    (S8.mv >= 8 ? tr(`\nM = 8 → ${d4(v8(8))}σ² (${fx(10 * Math.log10(1 / v8(8)), 2)} dB)`, `\nM = 8 → ${d4(v8(8))}σ² (${fx(10 * Math.log10(1 / v8(8)), 2)} dB)`) : "") +
+    (S8.mv >= 8 ? tr(`\nM = 8 → Var(평균) ${eqs(v8(8))} ${d4(v8(8))}σ², gain ${fx(10 * Math.log10(1 / v8(8)), 2)} dB`, `\nM = 8 → Var(average) ${eqs(v8(8))} ${d4(v8(8))}σ², gain ${fx(10 * Math.log10(1 / v8(8)), 2)} dB`) : "") +
     (S8.n ? tr(`;  simulation ${S8.n.toLocaleString()}개: M = 2 → ${d4(S8.s2[2] / S8.n)}`, `;  simulation, ${S8.n.toLocaleString()} samples: M = 2 → ${d4(S8.s2[2] / S8.n)}`) : tr("\n'▶ 재생'으로 noise를 흘립니다.", "\nPress '▶ Play' to run the noise."));
 }
 anim({ play: "b8p", once: "b8o", reset: "b8r", target: "cv8",

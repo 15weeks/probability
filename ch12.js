@@ -1,6 +1,6 @@
 /* 12장 conditional expectation과 estimation: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 12, conditional expectation and estimation: figure code (loaded after pr.js and prob.js)
-   색 약속 / colour code: 이론 (PDF, 이론 MSE, LMMSE 직선) = 파랑 (c.sig), simulation·측정값 = 주황 (c.miss), slice·참값·무게 중심 = 초록 (c.ok),
+   색 약속 / colour code: 이론 (PDF, 이론 MSE, LMMSE 직선) = 파랑 (c.sig), simulation·측정값 = 주황 (c.miss), slice·참값·balance point = 초록 (c.ok),
    오차·residual·hard decision = 빨강 (c.fa), 평균·estimate (E[X | Y]) = 보라 (c.vio)
    theory (PDFs, theoretical MSE, the LMMSE line) blue, simulations and readings orange, the slice / true value / balance point green,
    errors, residuals and hard decisions red, means and estimates (E[X | Y]) violet
@@ -15,7 +15,8 @@ const H = (w, k = 0.55, lo = 260, hi = 420) => Math.round(clamp(w * k, lo, hi));
 const HS = w => Math.round(clamp(w * 0.8, 170, 220));           // 유도 띠 그림 높이 / derivation-strip picture height
 const alpha = (ctx, a, fn) => { ctx.save(); ctx.globalAlpha = a; fn(); ctx.restore(); };
 const gpdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * 2.5066282746310002);
-const tn = (v, d) => fx(v, d).replace("−", "-");                 // KaTeX에 넣는 숫자 (ASCII 빼기) / numbers inside KaTeX (ASCII minus)
+const tn = (v, d) => fx(v, d).replace("−", "-");
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");  // 넷째 자리에서 정확하면 '=' / '=' when exact at 4 decimals                 // KaTeX에 넣는 숫자 (ASCII 빼기) / numbers inside KaTeX (ASCII minus)
 // 두 칸: 넓으면 옆으로 (frac : 1 − frac), 좁으면 위아래 / two panels: side by side (frac : 1 − frac) when wide, stacked when narrow
 function split2(w, h, frac, minW, gap = 22) {
   if (w >= minW) { const w0 = Math.round((w - gap) * frac); return [{ x: 0, y: 0, w: w0, h }, { x: w0 + gap, y: 0, w: w - w0 - gap, h }]; }
@@ -102,9 +103,9 @@ const F1 = fig("cv1", w => (w >= 640 ? H(w, 0.5, 300, 420) : H(w, 1.35, 560, 740
 });
 function read1() {
   const M = MOD[S1.m], sl = slice1(), g0 = M.g(S1.y0), mx = sl.length ? fx(Stat.mean(sl.map(p => p[1])), 3) : "—";
-  let s = tr(`slice |Y − ${fx(S1.y0, 2)}| ≤ ${fx(S1.w / 2, 3)}: 점 ${sl.length}개, 그 X의 평균 ${mx}  ·  이론 E[X | Y = ${fx(S1.y0, 2)}] = ${fx(g0, 4)}`,
-    `slice |Y − ${fx(S1.y0, 2)}| ≤ ${fx(S1.w / 2, 3)}: ${sl.length} points, mean of their X ${mx}  ·  theory E[X | Y = ${fx(S1.y0, 2)}] = ${fx(g0, 4)}`);
-  if (S1.m === "bpsk") s += `\nP(X = 1 | Y = ${fx(S1.y0, 2)}) = ${fx(post1(S1.y0)[1], 4)}`;
+  let s = tr(`slice |Y − ${fx(S1.y0, 2)}| ≤ ${fx(S1.w / 2, 3)}: 점 ${sl.length}개, 그 X의 평균 ${mx}  ·  이론 E[X | Y = ${fx(S1.y0, 2)}] ${eqs(g0)} ${fx(g0, 4)}`,
+    `slice |Y − ${fx(S1.y0, 2)}| ≤ ${fx(S1.w / 2, 3)}: ${sl.length} points, mean of their X ${mx}  ·  theory E[X | Y = ${fx(S1.y0, 2)}] ${eqs(g0)} ${fx(g0, 4)}`);
+  if (S1.m === "bpsk") s += `\nP(X = 1 | Y = ${fx(S1.y0, 2)}) ${eqs(post1(S1.y0)[1])} ${fx(post1(S1.y0)[1], 4)}`;
   s += tr(`\n전체 점 ${S1.pts.length.toLocaleString()}개`, `\n${S1.pts.length.toLocaleString()} points in all`);
   $("r1").textContent = s;
 }
@@ -140,12 +141,12 @@ const F2 = fig("cv2", w => (w >= 680 ? H(w, 0.46, 300, 400) : H(w, 1.2, 560, 720
   const [p0, p1] = split2(w, h, 0.56, 680), p = S2.p, g = LS.map(L => p * L), EX = p * 1900;
   const ymax = Math.max(7, Math.ceil(g[2] + 3.4 * Math.sqrt(g[2]) + 1));
   const P = new Plot(ctx, c, { l: p0.x + 46, t: p0.y + 26, w: p0.w - 58, h: p0.h - 70 }, [-0.6, 2.6], [-0.6, ymax]);
-  P.axes({ xt: [[0, "1000"], [1, "2000"], [2, "4000"]], yt: niceTicks(0, ymax, 5), xlabel: tr("packet 길이 L (bit)", "packet length L (bits)"), ylabel: tr("오류 수 X", "number of errors X") });
+  P.axes({ xt: [[0, "1000"], [1, "2000"], [2, "4000"]], yt: niceTicks(0, ymax, 5), xlabel: tr("packet 길이 L (bit)", "packet length L (bits)"), ylabel: tr("error 수 X", "number of errors X") });
   P.pts(S2.rec.map(r => [r[0] + r[2] * 0.5, r[1] + r[3] * 0.45]), { color: "miss", r: 2, alpha: 0.42 });
   g.forEach((v, i) => { P.seg(i - 0.34, v, i + 0.34, v, { color: "vio", lw: 4 }); txt(ctx, fx(v, 2), P.X(i + 0.37), P.Y(v) + 4, { color: c.vio, size: 11.5, w: "700", halo: c.bg }); });
   S2.cnt.forEach((k, i) => { if (k) P.seg(i - 0.2, S2.sum[i] / k, i + 0.2, S2.sum[i] / k, { color: "miss", lw: 2.6 }); });
   legend2(P, c, [["vio", "E[X | L = ℓ] = pℓ", "line"], ["miss", tr("packet (최근 600개), 길이별 평균", "packets (last 600), mean per length"), "dot"]], "tl");
-  // 오른쪽: random variable E[X | L]의 PMF와 무게 중심 / right: the PMF of the random variable E[X | L] and its balance point
+  // 오른쪽: random variable E[X | L]의 PMF와 balance point / right: the PMF of the random variable E[X | L] and its balance point
   const xm = g[2] * 1.12 + 0.4;
   const Q = new Plot(ctx, c, { l: p1.x + 46, t: p1.y + 26, w: p1.w - 58, h: p1.h - 70 }, [0, xm], [0, 0.66]);
   Q.axes({ xt: niceTicks(0, xm, 5), yt: [0, 0.2, 0.4, 0.6], xlabel: tr("E[X | L]의 값", "value of E[X | L]"), ylabel: tr("확률", "probability") });
@@ -154,14 +155,14 @@ const F2 = fig("cv2", w => (w >= 680 ? H(w, 0.46, 300, 400) : H(w, 1.2, 560, 720
   poly2(ctx, [[Q.X(EX), Q.Y(0) - 15], [Q.X(EX) - 8, Q.Y(0)], [Q.X(EX) + 8, Q.Y(0)]], c.ok, null);
   txt(ctx, `E[X] = ${fx(EX, 3)}`, Q.X(EX) - 11, Q.Y(0) - 4, { color: c.ok, size: 12, align: "right", w: "700", halo: c.bg });
   if (S2.n) Q.vline(S2.sx / S2.n, { color: "miss", dash: [5, 3], lw: 2 });
-  legend2(Q, c, [["vio", tr("E[X | L]의 PMF", "PMF of E[X | L]"), "line"], ["ok", tr("무게 중심 p·E[L]", "balance point p·E[L]"), "box"], ["miss", tr("모든 packet의 평균 X", "mean X over all packets"), "dash"]], "tr", { size: 11 });
+  legend2(Q, c, [["vio", tr("E[X | L]의 PMF", "PMF of E[X | L]"), "line"], ["ok", tr("balance point p·E[L]", "balance point p·E[L]"), "box"], ["miss", tr("모든 packet의 평균 X", "mean X over all packets"), "dash"]], "tr", { size: 11 });
 });
 function read2() {
   const p = S2.p, EX = p * 1900;
-  const th = tr(`이론: E[X | L] = ${LS.map(L => fx(p * L, 2)).join(", ")} (확률 0.5, 0.3, 0.2), E[X] = p·E[L] = ${fx(EX, 4)}`,
-    `Theory: E[X | L] = ${LS.map(L => fx(p * L, 2)).join(", ")} (probabilities 0.5, 0.3, 0.2), E[X] = p·E[L] = ${fx(EX, 4)}`);
+  const th = tr(`이론: E[X | L] = ${LS.map(L => fx(p * L, 2)).join(", ")} (확률 0.5, 0.3, 0.2), E[X] = p·E[L] ${eqs(EX)} ${fx(EX, 4)}`,
+    `Theory: E[X | L] = ${LS.map(L => fx(p * L, 2)).join(", ")} (probabilities 0.5, 0.3, 0.2), E[X] = p·E[L] ${eqs(EX)} ${fx(EX, 4)}`);
   if (!S2.n) { $("r2").textContent = th + tr("\n아직 packet이 없습니다. '▶ 재생'을 누르세요.", "\nNo packets yet. Press '▶ Play'."); return; }
-  $("r2").textContent = th + tr(`\npacket ${S2.n.toLocaleString()}개: packet당 평균 오류 ${fx(S2.sx / S2.n, 3)}, 그 packet들의 E[X | L] 평균 ${fx(S2.sg / S2.n, 3)}`,
+  $("r2").textContent = th + tr(`\npacket ${S2.n.toLocaleString()}개: packet당 평균 error 수 ${fx(S2.sx / S2.n, 3)}, 그 packet들의 E[X | L] 평균 ${fx(S2.sg / S2.n, 3)}`,
     `\n${S2.n.toLocaleString()} packets: mean errors per packet ${fx(S2.sx / S2.n, 3)}, mean of their E[X | L] ${fx(S2.sg / S2.n, 3)}`);
 }
 bindRange("i2p", "o2p", v => fx(v, 2), v => { S2.p = v * 1e-3; S2.R.reseed(2); clear2(); read2(); F2.repaint(); });
@@ -237,8 +238,8 @@ const F3 = fig("cv3", w => (w >= 640 ? H(w, 0.46, 300, 390) : H(w, 1.2, 540, 700
 });
 function read3() {
   const T = parts3(), sv = Stat.var(S3.li.map((_, i) => val3(i)));
-  $("r3").textContent = tr(`between (line 평균의 퍼짐) = ${fx(T.between, 4)}, within (line 안 퍼짐의 평균) = ${fx(T.within, 4)}, 합 Var(X) = ${fx(T.total, 4)} Ω²` + (T.total > 0 ? `\nline을 알면 설명되는 몫 ${fx(T.between / T.total, 4)}, 저항 300개의 sample variance ${fx(sv, 3)}` : ""),
-    `between (spread of the line means) = ${fx(T.between, 4)}, within (mean spread inside lines) = ${fx(T.within, 4)}, total Var(X) = ${fx(T.total, 4)} Ω²` + (T.total > 0 ? `\nshare explained by knowing the line ${fx(T.between / T.total, 4)}, sample variance of the 300 resistors ${fx(sv, 3)}` : ""));
+  $("r3").textContent = tr(`between (line 평균의 퍼짐) ${eqs(T.between)} ${fx(T.between, 4)}, within (line 안 퍼짐의 평균) ${eqs(T.within)} ${fx(T.within, 4)}, 합 Var(X) ${eqs(T.total)} ${fx(T.total, 4)} Ω²` + (T.total > 0 ? `\nline을 알면 설명되는 몫 ${fx(T.between / T.total, 4)}, 저항 300개의 sample variance ${fx(sv, 3)}` : ""),
+    `between (spread of the line means) ${eqs(T.between)} ${fx(T.between, 4)}, within (mean spread inside lines) ${eqs(T.within)} ${fx(T.within, 4)}, total Var(X) ${eqs(T.total)} ${fx(T.total, 4)} Ω²` + (T.total > 0 ? `\nshare explained by knowing the line ${fx(T.between / T.total, 4)}, sample variance of the 300 resistors ${fx(sv, 3)}` : ""));
 }
 bindRange("i3b", "o3b", v => fx(v, 1), v => { S3.b = v; read3(); F3.repaint(); });
 bindRange("i3w", "o3w", v => fx(v, 1), v => { S3.w = v; read3(); F3.repaint(); });
@@ -299,13 +300,13 @@ const F4 = fig("cv4", w => (w >= 640 ? H(w, 0.42, 280, 360) : H(w, 1.05, 520, 66
   Q.hline(v, { color: "vio", dash: [4, 4], lw: 1.3 });
   Q.curve(cc => v + (cc - m) ** 2, -1.6, 1.6, { color: "sig", lw: 2.4 });
   dot(ctx, Q.X(m), Q.Y(v), 6, c.vio); dot(ctx, Q.X(S4.c), Q.Y(mse), 6, c.fa);
-  txt(ctx, `Var = ${fx(v, 4)}`, Q.X(1.58), Q.Y(v) - 6, { color: c.vio, size: 11, align: "right", halo: c.bg });
+  txt(ctx, `Var ${eqs(v)} ${fx(v, 4)}`, Q.X(1.58), Q.Y(v) - 6, { color: c.vio, size: 11, align: "right", halo: c.bg });
   legend2(Q, c, [["sig", "MSE(c) = Var + (c − mean)²", "line"], ["vio", tr("최소: c = 평균", "minimum: c = mean"), "dot"], ["fa", tr("내 추측", "your guess"), "dot"]], Math.abs(m) < 0.25 ? "tc" : m > 0 ? "tr" : "tl", { size: 11 });
 });
 function upd4() {
   const q = p4(), m = 2 * q - 1, v = 1 - m * m, mse = v + (S4.c - m) ** 2, cond = S4.mode === "none" ? "" : ` \\mid Y = ${tn(S4.y, 2)}`;
   readMix("r4", [{ tex: `\\mathrm{MSE}(c) = \\mathrm{Var}(X${cond}) + (c - E[X${cond}])^2 = ${tn(v, 4)} + (${tn(S4.c, 2)} - ${tn(m, 4)})^2 = ${tn(mse, 4)}` }, { br: true },
-    tr(`가장 좋은 추측은 c = ${fx(m, 4)} (X의 평균)이고, 그때 MSE = ${fx(v, 4)}`, `The best guess is c = ${fx(m, 4)} (the mean of X), with MSE = ${fx(v, 4)}`)]);
+    tr(`가장 좋은 추측은 c ${eqs(m)} ${fx(m, 4)} (X의 평균)이고, 그때 MSE ${eqs(v)} ${fx(v, 4)}`, `The best guess is c ${eqs(m)} ${fx(m, 4)} (the mean of X), with MSE ${eqs(v)} ${fx(v, 4)}`)]);
   F4.repaint();
 }
 dragOn(F4, (x, y) => (inBox(S4.P, x, y) ? "P" : inBox(S4.Q, x, y) ? "Q" : null), (k, x) => {
@@ -434,8 +435,8 @@ const F6 = fig("cv6", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680
 function upd6() {
   const s = S6.s, s2 = s * s, y = S6.y;
   const db = (10 * Math.log10(1 / s2)).toFixed(2).replace("-", "−");
-  $("r6").textContent = tr(`σ = ${fx(s, 2)} (SNR 1/σ² = ${db} dB), y = ${fx(y, 2)}: soft bit tanh = ${fx(Math.tanh(y / s2), 4)}, 직선 ${fx(y / (1 + s2), 4)}, sign ${fx(y < 0 ? -1 : 1, 0)}\nMSE: tanh ${fx(mmseB(s), 4)}, 직선 ${fx(s2 / (1 + s2), 4)}, sign 4Q(1/σ) = ${fx(4 * Num.Q(1 / s), 4)}`,
-    `σ = ${fx(s, 2)} (SNR 1/σ² = ${db} dB), y = ${fx(y, 2)}: soft bit tanh = ${fx(Math.tanh(y / s2), 4)}, line ${fx(y / (1 + s2), 4)}, sign ${fx(y < 0 ? -1 : 1, 0)}\nMSE: tanh ${fx(mmseB(s), 4)}, line ${fx(s2 / (1 + s2), 4)}, sign 4Q(1/σ) = ${fx(4 * Num.Q(1 / s), 4)}`);
+  $("r6").textContent = tr(`σ = ${fx(s, 2)} (SNR 1/σ² = ${db} dB), y = ${fx(y, 2)}: soft bit tanh ${eqs(Math.tanh(y / s2))} ${fx(Math.tanh(y / s2), 4)}, 직선 ${fx(y / (1 + s2), 4)}, sign ${fx(y < 0 ? -1 : 1, 0)}\nMSE: tanh ${fx(mmseB(s), 4)}, 직선 ${fx(s2 / (1 + s2), 4)}, sign 4Q(1/σ) ${eqs(4 * Num.Q(1 / s))} ${fx(4 * Num.Q(1 / s), 4)}`,
+    `σ = ${fx(s, 2)} (SNR 1/σ² = ${db} dB), y = ${fx(y, 2)}: soft bit tanh ${eqs(Math.tanh(y / s2))} ${fx(Math.tanh(y / s2), 4)}, line ${fx(y / (1 + s2), 4)}, sign ${fx(y < 0 ? -1 : 1, 0)}\nMSE: tanh ${fx(mmseB(s), 4)}, line ${fx(s2 / (1 + s2), 4)}, sign 4Q(1/σ) ${eqs(4 * Num.Q(1 / s))} ${fx(4 * Num.Q(1 / s), 4)}`);
   F6.repaint();
 }
 dragOn(F6, (x, y) => (inBox(S6.P, x, y) ? 1 : null), (k, x) => { S6.y = clamp(Math.round(S6.P.ix(x) * 20) / 20, -3, 3); $("i6y").value = S6.y; $("o6y").textContent = fx(S6.y, 2); upd6(); });
@@ -458,7 +459,7 @@ const F7 = fig("cv7", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680
   dot(ctx, P.X(y), P.b.t + 9, 7, c.bg, c.miss);
   const ay = P.b.t + P.b.h * 0.93;
   if (Math.abs(P.X(mp) - P.X(0)) > 14) arrow(ctx, P.X(0), ay, P.X(mp), ay, c.vio, 2, 8);
-  txt(ctx, `k = ${fx(k, 4)}`, (P.X(0) + P.X(mp)) / 2, ay - 8, { color: c.vio, size: 11.5, align: "center", w: "700", halo: c.bg });
+  txt(ctx, `k ${eqs(k)} ${fx(k, 4)}`, (P.X(0) + P.X(mp)) / 2, ay - 8, { color: c.vio, size: 11.5, align: "center", w: "700", halo: c.bg });
   legend2(P, c, [["sig", tr("prior (측정 전)", "prior (before)"), "line"], ["miss", tr("likelihood (측정값 y)", "likelihood (reading y)"), "line"], ["vio", tr("posterior (보라 세로선 = estimate)", "posterior (violet line = estimate)"), "line"]], y >= 0 ? "tl" : "tr", { size: 11 });
   // 오른쪽: 세 추측의 MSE / right: MSE of three guesses
   const vals = [sn * sn, sx * sx, k * sn * sn], ymB = Math.max(...vals) * 1.25, cols = ["miss", "sig", "vio"];
@@ -474,8 +475,8 @@ const F7 = fig("cv7", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680
 });
 function upd7() {
   const { sx, sn, y } = S7, k = sx * sx / (sx * sx + sn * sn), sp = Math.sqrt(k * sn * sn);
-  $("r7").textContent = tr(`k = σ_X²/(σ_X² + σ_N²) = ${fx(k, 4)}, estimate = k·y = ${fx(k * y, 4)} mV, posterior standard deviation = ${fx(sp, 4)} mV\nMSE: 측정값 그대로 ${fx(sn * sn, 4)}, prior 평균 그대로 ${fx(sx * sx, 4)}, posterior 평균 ${fx(k * sn * sn, 4)} (mV²)`,
-    `k = σ_X²/(σ_X² + σ_N²) = ${fx(k, 4)}, estimate = k·y = ${fx(k * y, 4)} mV, posterior standard deviation = ${fx(sp, 4)} mV\nMSE: reading as is ${fx(sn * sn, 4)}, prior mean as is ${fx(sx * sx, 4)}, posterior mean ${fx(k * sn * sn, 4)} (mV²)`);
+  $("r7").textContent = tr(`k = σ_X²/(σ_X² + σ_N²) ${eqs(k)} ${fx(k, 4)}, estimate = k·y ${eqs(k * y)} ${fx(k * y, 4)} mV, posterior standard deviation ${eqs(sp)} ${fx(sp, 4)} mV\nMSE: 측정값 그대로 ${fx(sn * sn, 4)}, prior 평균 그대로 ${fx(sx * sx, 4)}, posterior 평균 ${fx(k * sn * sn, 4)} (mV²)`,
+    `k = σ_X²/(σ_X² + σ_N²) ${eqs(k)} ${fx(k, 4)}, estimate = k·y ${eqs(k * y)} ${fx(k * y, 4)} mV, posterior standard deviation ${eqs(sp)} ${fx(sp, 4)} mV\nMSE: reading as is ${fx(sn * sn, 4)}, prior mean as is ${fx(sx * sx, 4)}, posterior mean ${fx(k * sn * sn, 4)} (mV²)`);
   F7.repaint();
 }
 dragOn(F7, (x, y) => (inBox(S7.P, x, y) ? 1 : null), (k, x) => { S7.y = clamp(Math.round(S7.P.ix(x) * 10) / 10, -9, 9); $("i7y").value = S7.y; $("o7y").textContent = fx(S7.y, 1); upd7(); });
@@ -521,12 +522,12 @@ const F8 = fig("cv8", w => (w >= 680 ? H(w, 0.46, 300, 400) : H(w, 1.2, 560, 720
 function read8() {
   const T = track8(), n = S8.ys.length, e = T.est[n];
   if (!n) {
-    $("r8").textContent = tr(`측정 전: estimate = prior 평균 0 mV, P_0 = σ_X² = ${fx(S8.sx ** 2, 4)} (standard deviation ${fx(S8.sx, 4)} mV). '▶ 재생'이나 '측정 한 번'을 누르세요.`,
-      `Before any reading: estimate = prior mean 0 mV, P_0 = σ_X² = ${fx(S8.sx ** 2, 4)} (standard deviation ${fx(S8.sx, 4)} mV). Press '▶ Play' or 'One reading'.`);
+    $("r8").textContent = tr(`측정 전: estimate = prior 평균 0 mV, P_0 = σ_X² ${eqs(S8.sx ** 2)} ${fx(S8.sx ** 2, 4)} (standard deviation ${fx(S8.sx, 4)} mV). '▶ 재생'이나 '측정 한 번'을 누르세요.`,
+      `Before any reading: estimate = prior mean 0 mV, P_0 = σ_X² ${eqs(S8.sx ** 2)} ${fx(S8.sx ** 2, 4)} (standard deviation ${fx(S8.sx, 4)} mV). Press '▶ Play' or 'One reading'.`);
     return;
   }
-  $("r8").textContent = tr(`n = ${n}: 측정값 ${fx(S8.ys[n - 1], 3)} mV, gain K_n = ${fx(e[3], 4)}, estimate ${fx(e[1], 3)} mV (±2√P_n = ±${fx(2 * Math.sqrt(e[2]), 3)}), sample mean ${fx(T.ybar[n - 1][1], 3)} mV, 참 X = ${fx(S8.X, 3)} mV\nP_n = ${fx(e[2], 4)} mV², sample mean의 σ_N²/n = ${fx(S8.sn ** 2 / n, 4)} mV²`,
-    `n = ${n}: reading ${fx(S8.ys[n - 1], 3)} mV, gain K_n = ${fx(e[3], 4)}, estimate ${fx(e[1], 3)} mV (±2√P_n = ±${fx(2 * Math.sqrt(e[2]), 3)}), sample mean ${fx(T.ybar[n - 1][1], 3)} mV, true X = ${fx(S8.X, 3)} mV\nP_n = ${fx(e[2], 4)} mV², sample mean's σ_N²/n = ${fx(S8.sn ** 2 / n, 4)} mV²`);
+  $("r8").textContent = tr(`n = ${n}: 측정값 ${fx(S8.ys[n - 1], 3)} mV, gain K_n ${eqs(e[3])} ${fx(e[3], 4)}, estimate ${fx(e[1], 3)} mV (±2√P_n = ±${fx(2 * Math.sqrt(e[2]), 3)}), sample mean ${fx(T.ybar[n - 1][1], 3)} mV, 참 X = ${fx(S8.X, 3)} mV\nP_n ${eqs(e[2])} ${fx(e[2], 4)} mV², sample mean의 σ_N²/n ${eqs(S8.sn ** 2 / n)} ${fx(S8.sn ** 2 / n, 4)} mV²`,
+    `n = ${n}: reading ${fx(S8.ys[n - 1], 3)} mV, gain K_n ${eqs(e[3])} ${fx(e[3], 4)}, estimate ${fx(e[1], 3)} mV (±2√P_n = ±${fx(2 * Math.sqrt(e[2]), 3)}), sample mean ${fx(T.ybar[n - 1][1], 3)} mV, true X = ${fx(S8.X, 3)} mV\nP_n ${eqs(e[2])} ${fx(e[2], 4)} mV², sample mean's σ_N²/n ${eqs(S8.sn ** 2 / n)} ${fx(S8.sn ** 2 / n, 4)} mV²`);
 }
 anim({ play: "b8p", once: "b8o", reset: "b8r", target: "cv8",
   step: (dt, once) => {
