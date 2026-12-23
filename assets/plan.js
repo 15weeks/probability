@@ -409,9 +409,9 @@ const PR_PLAN = [
   {
     n: 12, file: "ch12-conditional-expectation", ready: true, week: 12,
     name: { ko: "Conditional expectation과 estimation", en: "Conditional Expectation and Estimation" },
-    topic: { ko: "E[X | Y = y]와 E[X | Y], iterated expectation (tower property), conditional variance와 전체 variance의 분해, 최소 평균 제곱 오차 (MMSE) 추정 = E[X | Y], linear MMSE 추정과 regression 직선, noise 속 신호 추정", en: "E[X | Y = y] and E[X | Y], iterated expectation (the tower property), conditional variance and the variance decomposition, the minimum mean-square-error (MMSE) estimate E[X | Y], the linear MMSE estimate and the regression line, estimating a signal in noise" },
-    goal: { ko: "관측 Y로 X를 가장 잘 맞히는 법을 conditional expectation으로 이해하고, 선형으로 제한한 추정 (LMMSE)을 계산한다.", en: "Understand the best guess of X from an observation Y as a conditional expectation, and compute the estimate restricted to straight lines (LMMSE)." },
-    lab: { ko: "Python: 신호 + noise 관측에서 MMSE·LMMSE 추정과 평균 제곱 오차 비교", en: "Python: MMSE and LMMSE estimates from signal-plus-noise observations, comparing mean-square errors" },
+    topic: { ko: "E[X | Y = y]와 E[X | Y], iterated expectation (tower property), conditional variance와 전체 variance의 분해, MMSE (minimum mean-square error) estimate = E[X | Y], linear MMSE estimate와 regression line, noise 속 신호의 estimate", en: "E[X | Y = y] and E[X | Y], iterated expectation (the tower property), conditional variance and the variance decomposition, the minimum mean-square-error (MMSE) estimate E[X | Y], the linear MMSE estimate and the regression line, estimating a signal in noise" },
+    goal: { ko: "관측 Y로 X를 가장 잘 맞히는 법을 conditional expectation으로 이해하고, 직선으로 제한한 estimate (LMMSE)를 계산한다.", en: "Understand the best guess of X from an observation Y as a conditional expectation, and compute the estimate restricted to straight lines (LMMSE)." },
+    lab: { ko: "Python: 신호 + noise 관측에서 MMSE·LMMSE estimate와 MSE 비교", en: "Python: MMSE and LMMSE estimates from signal-plus-noise observations, comparing mean-square errors" },
     ref: { ko: "B&H 9.1–9.6, 7.3, 7.5 · MIT 6.041SC L12, L21–22 · ENEE324 주제: Conditional expectation, applications to estimation", en: "B&H 9.1–9.6, 7.3, 7.5 · MIT 6.041SC L12, L21–22 · ENEE 324 topic: Conditional expectation; applications to estimation" },
     sections: [
       ["E[X | Y = y]: 세로 slice의 평균", "E[X | Y = y]: the mean of a vertical slice"],
