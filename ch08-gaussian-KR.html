@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 8장 · PART II · WEEK 8</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 8장 · PART II</p>
   <h1>Gaussian과 Q-function</h1>
   <p class="topic">Gaussian (normal) PDF와 그 모양, 표준화 Z = (X − μ)/σ, Φ와 Q-function, 68–95–99.7, 깊은 꼬리와 Q⁻¹, thermal noise가 Gaussian인 이유 (맛보기), BPSK 판정과 bit error rate <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>, dB로 그린 BER 곡선, 판정 threshold와 MAP</p>
   <p class="lead">noise, 측정 오차, 부품 값의 흩어짐처럼 공학에서 가장 자주 만나는 distribution이 Gaussian입니다. 이 장은 종 모양 곡선을 μ (가운데)와 σ (폭) 두 손잡이로 움직여 보고, 어떤 Gaussian이든 옮기고 줄여서 하나의 표준 곡선으로 바꾼 뒤, 그 넓이 Φ와 꼬리 Q로 확률을 읽습니다. 그다음 디지털 통신의 기본 문제로 갑니다: noise 속에서 +√<span class="m" data-tex="E_b">E_b</span>와 −√<span class="m" data-tex="E_b">E_b</span> 중 무엇이 왔는지 판정할 때 틀릴 확률은 <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>이고, 이것을 dB 축에 그린 것이 BER 곡선입니다. 마지막으로 0과 1이 같은 빈도로 오지 않을 때 threshold를 어디로 옮겨야 하는지 봅니다.</p>
@@ -480,7 +480,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch08_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">scipy.stats.norm으로 확률과 percentile</b> Φ, Q, 68–95–99.7, 저항 예제를 다시 계산합니다.</p>
     <div class="codebox"><pre>from scipy.stats import norm
 print(round(norm.cdf(1.0), 4), round(norm.sf(2.0), 5), round(norm.sf(3.0), 6))
@@ -520,7 +520,7 @@ for dB in range(0, 9, 2):
 2 0.037305 0.037506
 4 0.012601 0.012501
 6 0.002315 0.002388
-8 0.000191 0.000191</p><p>가운데 열은 simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 8로 위의 값. 8 dB에서는 오류가 약 191개뿐이라 상대 흔들림이 약 7%입니다.</p></details></div>
+8 0.000191 0.000191</p><p>가운데 열은 simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 8로 위의 값. 8 dB에서는 오류가 약 191개뿐이라 상대 흔들림이 약 7%입니다.</p></details></div>
 </section>
 
 <!-- 12 -->

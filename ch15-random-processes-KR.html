@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 15장 · PART IV · WEEK 15</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 15장 · PART IV</p>
   <h1>Random process 입문</h1>
   <p class="topic">시간에 따라 변하는 random 신호, sample function과 ensemble, 평균 함수와 autocorrelation, wide-sense stationary, power spectral density (Wiener–Khinchin), white noise와 kTB, LTI filter를 지난 noise의 spectrum = |H(f)|² S(f), Markov chain과 stationary distribution 맛보기</p>
   <p class="lead">저항 양 끝의 noise 전압, 받은 신호, channel의 상태처럼 시간에 따라 변하는 random 신호를 random process라고 부릅니다. 실험 한 번의 결과가 숫자 하나가 아니라 파형 하나 (sample function)입니다. 이 장은 그런 신호를 세 가지로 요약합니다: 평균 함수, autocorrelation (가까운 두 시각의 값이 얼마나 닮았나), power spectral density (power가 어느 frequency에 있나). 그다음 white noise와 저항의 thermal noise (4kTR, kTB), RC filter를 지난 noise의 spectrum <span class="m" data-tex="|H(f)|^2 S_X(f)">|H(f)|^2 S_X(f)</span>와 그 power (kT/C), 마지막으로 burst error를 만드는 두 상태 Markov chain을 봅니다. ENEE 324 catalog 설명의 마지막 줄 (correlation function, spectral density, linear system; noise와 filtering 응용)에 해당하는 장입니다.</p>
@@ -471,7 +471,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (이론값은 tools/ch15_numbers.py와 같음).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">ensemble 평균과 시간 평균</b> random-phase sinusoid의 평균과 <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span>를 ensemble 2000개와 파형 하나 (200 ms)로 잽니다.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(15)
@@ -488,7 +488,7 @@ print(round(x.mean(), 4) + 0, round(np.mean(x[:-lag] * x[lag:]), 4))   # 시간 
 print(round(0.5 * np.cos(2 * np.pi * f0 * tau), 4))                 # 이론 R(tau)</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">0.0231 0.3695
 0.0 0.3538
-0.3536</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 15로 얻은 값입니다. 둘째 줄의 시간 평균이 이론 (셋째 줄)에 더 가깝습니다: 파형 하나를 200주기 동안 평균냈기 때문입니다.</p></details></div>
+0.3536</p><p>simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 15로 얻은 값입니다. 둘째 줄의 시간 평균이 이론 (셋째 줄)에 더 가깝습니다: 파형 하나를 200주기 동안 평균냈기 때문입니다.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">white noise를 RC filter에</b> 출력 variance, τ = RC에서의 correlation, scipy.signal.welch로 잰 spectrum을 이론과 비교합니다.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy import signal

@@ -117,7 +117,7 @@ fig("d1c", HS, (ctx, w, h, c) => {
   txt(ctx, "A ∩ B: 4 / 10", w / 2, y0 + 2 * s + 24, { color: c.miss, size: 12.5, align: "center", w: "700" });
 });
 
-/* ---------- §2 곱셈 법칙: lot 시험 (움직임) / §2 multiplication rule: lot test (animated) ---------- */
+/* ---------- §2 multiplication rule: lot 시험 (움직임) / §2 multiplication rule: lot test (animated) ---------- */
 const S2 = { N: 20, D: 3, k: 4, R: rng(2), runs: 0, acc: 0, rej: [0, 0, 0, 0, 0, 0], last: null, slot: [], t: 0 };
 function slots2() { S2.slot = rng(22).shuffle(Array.from({ length: S2.N }, (_, i) => i)); }   // chip 번호 → 자리 / chip id → display slot
 function probs2() {        // 단계마다 정상일 확률, 단계마다 거절될 확률, 받아들일 확률 / per-stage good probability, rejection at each stage, acceptance
@@ -161,7 +161,7 @@ const F2 = fig("cv2", w => Math.round(cs2(w) + 262), (ctx, w, h, c) => {
   txt(ctx, fx(pr.acc, 4), tx1 + 10, ty + 19, { color: c.ok, size: 11.5, mono: true });
   // 3) 길이 1의 막대: 계산과 simulation / bars of length 1: computed and simulated
   const bx = 12, bw = w - 24, bh = 18, by1 = ty + drop + 42, by2 = by1 + 48;
-  txt(ctx, tr("계산 (곱셈 법칙): 길이 1의 막대를 단계마다 자름", "computed (multiplication rule): a bar of length 1 cut at each stage"), bx, by1 - 6, { color: c.ink, size: 11.5 });
+  txt(ctx, tr("계산 (multiplication rule): 길이 1의 막대를 단계마다 자름", "computed (multiplication rule): a bar of length 1 cut at each stage"), bx, by1 - 6, { color: c.ink, size: 11.5 });
   let x = bx;
   pr.rej.forEach((r, i) => { const ww = r * bw; fillR(ctx, c.fa, x, by1, ww, bh, i % 2 ? 0.45 : 0.75); if (ww > 20) txt(ctx, String(i + 1), x + ww / 2, by1 + 13, { color: c.bg, size: 10.5, align: "center", mono: true, w: "700" }); x += ww; });
   fillR(ctx, c.ok, x, by1, pr.acc * bw, bh, 0.75);
@@ -252,7 +252,7 @@ const F3 = fig("cv3", w => (w >= 680 ? H(w, 0.42, 300, 360) : H(w, 1.45, 620, 70
   const P = panels(w, h, 2, 22, 320), p0 = P[0], p1 = P[1], j = joint3(), PL = sum(j);
   txt(ctx, tr("tree: 날씨 → packet loss", "tree: weather → packet loss"), p0.x + 4, p0.y + 16, { color: c.ink, size: 12.5, w: "600" });
   treeFwd(ctx, c, { x: p0.x, y: p0.y + 26, w: p0.w, h: p0.h - 56 }, W3);
-  txt(ctx, tr(`L로 끝나는 잎의 합 = P(L) = ${fx(PL, 4)}`, `sum of the leaves ending in L = P(L) = ${fx(PL, 4)}`), p0.x + 4, p0.y + p0.h - 10, { color: c.fa, size: 12, w: "700" });
+  txt(ctx, tr(`L로 끝나는 leaf의 합 = P(L) = ${fx(PL, 4)}`, `sum of the leaves ending in L = P(L) = ${fx(PL, 4)}`), p0.x + 4, p0.y + p0.h - 10, { color: c.fa, size: 12, w: "700" });
   txt(ctx, tr("넓이: 폭 = P(날씨), 빨간 높이 = P(L | 날씨)", "area: width = P(weather), red height = P(L | weather)"), p1.x + 4, p1.y + 16, { color: c.ink, size: 12.5, w: "600" });
   const s = Math.min(p1.w - 24, p1.h - 80), x = p1.x + (p1.w - s) / 2, y = p1.y + 30, cols = mosaic3(ctx, c, x, y, s, W3);
   cols.forEach((cl, i) => { if (cl.w >= 40) { txt(ctx, wn(i), cl.x + cl.w / 2, y + 16, { color: c.ink, size: 11.5, align: "center", w: "600" }); txt(ctx, fx(W3.pri[i], 2), cl.x + cl.w / 2, y + 30, { color: c.sig, size: 10.5, align: "center", mono: true }); } });
@@ -454,7 +454,7 @@ const F6 = fig("cv6", w => (w >= 700 ? H(w, 0.42, 320, 360) : H(w, 1.4, 620, 680
   txt(ctx, "0.5", A.X(1) - 4, A.Y(0.5) - 5, { color: c.fa, size: 10.5, align: "right", mono: true });
   // 오른쪽: 세 규칙의 오류 확률 / right: error probability of three rules
   const E = new Plot(ctx, c, { l: b1.x + 46, t: b1.y + 30, w: b1.w - 58, h: b1.h - 76 }, [0, 1], [0, 0.55]);
-  txt(ctx, tr("오류 확률 P_e", "error probability P_e"), b1.x + 4, b1.y + 16, { color: c.ink, size: 12.5, w: "600" });
+  txt(ctx, tr("error probability P_e", "error probability P_e"), b1.x + 4, b1.y + 16, { color: c.ink, size: 12.5, w: "600" });
   E.axes({ xt: [0, 0.25, 0.5, 0.75, 1], yt: [0, 0.1, 0.2, 0.3, 0.4, 0.5], xlabel: "prior π" });
   E.curve(() => eps, 0, 1, { color: "muted", lw: 2, dash: [6, 4] });
   E.curve(p => p, 0, 1, { color: "vio", lw: 2, dash: [2, 4] });
@@ -472,7 +472,7 @@ F6.cv.addEventListener("pointerdown", ev => {
 function upd6() {
   const { pi, eps } = S6, q1 = post1(pi, eps), q0 = post0(pi, eps), d1 = q1 > 0.5 ? 1 : 0, d0 = q0 > 0.5 ? 1 : 0, pe = Math.min(pi, eps, 1 - pi);
   readMix("r6", [`π = ${fx(pi, 2)}, ε = ${fx(eps, 2)}:  `, { tex: `P(S{=}1 \\mid R{=}1) = ${fx(q1, 4)}` }, tr(` → 판정 ${d1};  `, ` → decide ${d1};  `), { tex: `P(S{=}1 \\mid R{=}0) = ${fx(q0, 4)}` }, tr(` → 판정 ${d0}`, ` → decide ${d0}`), { br: true },
-    tr(`오류 확률: MAP ${fx(pe, 4)}, 받은 bit 그대로 ${fx(eps, 4)}, 늘 0 ${fx(pi, 4)}`, `Error probability: MAP ${fx(pe, 4)}, received bit ${fx(eps, 4)}, always 0 ${fx(pi, 4)}`)]);
+    tr(`error probability: MAP ${fx(pe, 4)}, 받은 bit 그대로 ${fx(eps, 4)}, 늘 0 ${fx(pi, 4)}`, `Error probability: MAP ${fx(pe, 4)}, received bit ${fx(eps, 4)}, always 0 ${fx(pi, 4)}`)]);
   F6.repaint();
 }
 bindRange("i6p", "o6p", v => fx(v, 2), v => { S6.pi = v; upd6(); });

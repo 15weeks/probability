@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 13장 · PART III · WEEK 13</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 13장 · PART III</p>
   <h1>RV의 합, law of large numbers, central limit theorem</h1>
   <p class="topic">두 RV 합의 PMF·PDF = convolution (주사위 둘 → 삼각형 → 셋), independent 합의 MGF = MGF의 곱, Markov와 Chebyshev inequality, sample mean과 weak law of large numbers, central limit theorem, 여러 noise의 합이 Gaussian이 되는 모습과 Gaussian approximation의 꼬리, 측정 N번 평균으로 SNR 올리기</p>
   <p class="lead">packet 지연, 받은 신호의 noise, 측정값의 평균처럼 공학의 많은 양은 여러 random variable의 합입니다. 이 장은 합의 distribution을 convolution으로 직접 구하고 (주사위 두 개가 삼각형을 만드는 flip-and-slide 그림), MGF로 짧게 구하는 법을 봅니다. 그다음 평균과 variance만 알 때 꼬리를 얼마나 작다고 말할 수 있는지 (Markov, Chebyshev), sample mean이 왜 참값으로 모이는지 (law of large numbers), 합의 모양이 왜 늘 Gaussian으로 가는지 (central limit theorem)를 움직이는 simulation으로 확인합니다. 마지막 응용은 noise 속 DC level을 N번 측정해 평균하면 SNR이 N배 오른다는 사실입니다.</p>
@@ -474,7 +474,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (numpy 2.4, tools/ch13_numbers.py와 같은 이론값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.convolve로 주사위 합의 PMF</b> 주사위 하나의 PMF를 두 번, 세 번 convolution합니다.</p>
     <div class="codebox"><pre>import numpy as np
 die = np.ones(6) / 6

@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 1 · PART I · WEEK 1</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 1 · PART I</p>
   <h1>Sample Spaces, Events and Counting</h1>
   <p class="topic">Experiments and outcomes, sample spaces and events, union, intersection, complement and De Morgan, probability for equally likely outcomes, the Kolmogorov axioms and inclusion–exclusion, the multiplication rule and permutations, combinations and bit-error patterns, the four ways of sampling, the birthday problem and ID collisions</p>
   <p class="lead">Probability starts by listing everything that can happen. This chapter draws each result as a point (an outcome), a set of points as an event, and probability as the weight of the points. Then it derives every computing rule from three axioms and practises counting, the skill that finds probabilities when all outcomes are equally likely. The examples are error patterns of a 3-bit signal, two dice, passwords and MAC addresses, and collisions of random IDs.</p>
@@ -42,7 +42,7 @@
   <h2 data-short="Sample space"><span class="no">1</span>Experiments, outcomes and sample spaces</h2>
   <div class="ask"><p class="tag">QUESTION</p><p>When a 3-bit signal arrives, or two dice are thrown, how do we list everything that can happen, with nothing missing and nothing counted twice? In that list, what is a statement like 'exactly two errors' or 'the sum is 7'?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
-    <dt>experiment, outcome</dt><dd>An observation whose result is not known in advance (receiving bits, throwing dice) and one of its results.</dd>
+    <dt>experiment, outcome <span class="m" data-tex="\omega">\omega</span></dt><dd>An observation whose result is not known in advance (receiving bits, throwing dice) and one of its results, written with a lowercase ω.</dd>
     <dt><span class="m" data-tex="\Omega">\Omega</span> (sample space)</dt><dd>The set of all possible outcomes. Its elements must cover everything (exhaustive) and must not overlap (mutually exclusive).</dd>
     <dt>event</dt><dd>A subset of <span class="m" data-tex="\Omega">\Omega</span>. If the result lands in it, we say the event occurred.</dd>
     <dt><span class="m" data-tex="|A|">|A|</span></dt><dd>The number of outcomes in event A.</dd>
@@ -64,13 +64,14 @@
     <canvas id="cv1" aria-label="Figure drawing the outcomes of a sample space as points, with the chosen event shaded"></canvas>
     <div class="read" id="r1" aria-live="polite"></div>
   </div>
+  <p>In the line below, A is the event 'exactly two 1s'.</p>
   <div class="eq" data-tex="\Omega_{\text{3 bit}} = \{000, 001, 010, 011, 100, 101, 110, 111\}, \qquad \Cg{A} = \{011,\ 101,\ 110\} \subset \Omega"></div>
   <p class="say">In words: before the experiment, fix the list Ω of results that can occur. Nothing may be missing and nothing may be counted twice. A condition in words ('exactly two 1s') becomes the subset of the list that satisfies it: an event. Computing a probability means weighing this subset.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>3 bits: each position is 0 or 1, so <span class="m" data-tex="|\Omega| = 2^3 = 8">|\Omega| = 2^3 = 8</span>. Reading 1 as 'error', 'exactly two errors' = {011, 101, 110}: 3 outcomes.</li>
-      <li>Two dice: an outcome is an ordered pair (first, second), so <span class="m" data-tex="|\Omega| = 6 \times 6 = 36">|\Omega| = 6 \times 6 = 36</span>. 'Sum = 7' = {(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)}: 6 outcomes. 'At least one 6' has 11 (count (6,6) once).</li>
-      <li>Four coin tosses: <span class="m" data-tex="|\Omega| = 2^4 = 16">|\Omega| = 2^4 = 16</span>. 'Exactly two heads' has 6 (HHTT, HTHT, HTTH, THHT, THTH, TTHH).</li>
+      <li>3 bits: each position is 0 or 1, so <span class="m" data-tex="|\Omega| = 2^3 = 8">|\Omega| = 2^3 = 8</span>. 'Exactly two 1s' = {011, 101, 110}: 3 outcomes. If the three digits mark each position as wrong (1) or right (0), an error pattern (section 6), this same event is 'exactly two errors'.</li>
+      <li>Two dice: an outcome is an ordered pair (first, second), so <span class="m" data-tex="|\Omega| = 6 \times 6 = 36">|\Omega| = 6 \times 6 = 36</span>. 'Sum = 7' = {(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)}: 6 outcomes. 'At least one 6' has 6 cells with the first die 6 + 6 with the second die 6 − the cell (6,6) counted twice = 11.</li>
+      <li>Four coin tosses: <span class="m" data-tex="|\Omega| = 2^4 = 16">|\Omega| = 2^4 = 16</span>. 'Exactly two heads' has 6 (H = heads, T = tails: HHTT, HTHT, HTTH, THHT, THTH, TTHH).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.1–1.2</b> (sample spaces and Pebble World), <b>MIT 6.041SC L1</b> (Probability models and axioms).</p>
   <p class="key"><b>One line to remember.</b> Ω = a complete, non-overlapping list of results; an event = a subset of Ω.</p>
@@ -84,7 +85,7 @@
     <dt><span class="m" data-tex="A \cup B">A \cup B</span> (union)</dt><dd>A or B (or both): every point in A or in B.</dd>
     <dt><span class="m" data-tex="A \cap B">A \cap B</span> (intersection)</dt><dd>A and B: the points in both.</dd>
     <dt><span class="m" data-tex="A^c">A^c</span> (complement)</dt><dd>Not A: the points of Ω outside A.</dd>
-    <dt>disjoint</dt><dd><span class="m" data-tex="A \cap B = \varnothing">A \cap B = \varnothing</span>: two events that cannot happen together.</dd>
+    <dt>disjoint</dt><dd><span class="m" data-tex="A \cap B = \varnothing">A \cap B = \varnothing</span> (∅ = the empty set, an event with no points): two events that cannot happen together.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -122,7 +123,7 @@
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>A = first die even (18 cells), B = sum ≥ 9 (10 cells: (3,6), (4,5), (4,6), (5,4), (5,5), (5,6), (6,3), (6,4), (6,5), (6,6)). A ∩ B = {(4,5), (4,6), (6,3), (6,4), (6,5), (6,6)}: 6 cells.</li>
-      <li>A ∪ B = 18 + 10 − 6 = 22 cells (subtract the 6 shared cells once). Then <span class="m" data-tex="(A \cup B)^c">(A \cup B)^c</span> = 36 − 22 = 14 cells, and <span class="m" data-tex="A^c \cap B^c">A^c \cap B^c</span> (first die odd and sum ≤ 8) also has 14.</li>
+      <li>A ∪ B = 18 + 10 − 6 = 22 cells (subtract the 6 shared cells once). Then <span class="m" data-tex="(A \cup B)^c">(A \cup B)^c</span> = 36 − 22 = 14 cells, and <span class="m" data-tex="A^c \cap B^c">A^c \cap B^c</span> (first die odd and sum ≤ 8) also has 14. So 'neither' = <span class="m" data-tex="(A \cup B)^c">(A \cup B)^c</span> = 14 cells, while 'not both' = <span class="m" data-tex="(A \cap B)^c">(A \cap B)^c</span> = 36 − 6 = 30 cells: they differ.</li>
       <li>A ∩ Bᶜ = 18 − 6 = 12 cells, Aᶜ ∩ B = 10 − 6 = 4 cells. The four pieces 6 + 12 + 4 + 14 = 36 split Ω.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.1–1.2</b> (set operations), Appendix A.1 (sets).</p>
@@ -135,7 +136,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>When all outcomes are equally likely, probability is just counting. The sum of two dice takes 11 values, 2, 3, …, 12. Is the probability of a sum of 7 then 1/11?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>naive definition</dt><dd><span class="m" data-tex="P(A) = |A| / |\Omega|">P(A) = |A| / |\Omega|</span>. Valid only when there are finitely many outcomes and all are equally likely.</dd>
-    <dt>relative frequency</dt><dd>The number of times A occurs in N runs, divided by N. For large N it approaches P(A) (the law of large numbers, chapter 13).</dd>
+    <dt>relative frequency</dt><dd>The number of times A occurs divided by the number of runs. With many runs it approaches P(A) (the law of large numbers, chapter 13).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -148,12 +149,12 @@
     <div class="read" id="r3" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="P(A) = \frac{|A|}{|\Omega|} \quad (\text{equally likely}), \qquad P(\text{sum} = 7) = \frac{6}{36} = \frac{1}{6} \ne \frac{1}{11}"></div>
-  <p class="say">In words: what is equally likely is the outcome (the 36 ordered pairs), not the value we care about (the 11 sums). A sum of 7 is made by 6 outcomes, (1,6) through (6,1), while a sum of 2 comes only from (1,1), so their probabilities differ by a factor of 6. The first step is to find units that are equally likely and to write Ω in those units. When the outcomes themselves are not equally likely, as on a channel whose bit-error probability is not 1/2, this formula does not apply; the axioms of the next section take over.</p>
+  <p class="say">In words: what is equally likely is the outcome (the 36 ordered pairs), not the value we care about (the 11 sums). Paint one die red and the other blue: (1,6) and (6,1) are then different results, and since each die shows its 6 faces equally often without affecting the other, all 36 cells have probability 1/36. A sum of 7 is made by 6 outcomes, (1,6) through (6,1), while a sum of 2 comes only from (1,1), so their probabilities differ by a factor of 6. The first step is to find units that are equally likely and to write Ω in those units. When the outcomes themselves are not equally likely, as on a channel whose bit-error probability is not 1/2, this formula does not apply; the axioms of the next section take over.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li><span class="m" data-tex="P(\text{sum} = 7) = 6/36 = 1/6 \approx 0.1667">P(\text{sum} = 7) = 6/36 = 1/6 \approx 0.1667</span>, <span class="m" data-tex="P(\text{sum} = 2) = 1/36 \approx 0.0278">P(\text{sum} = 2) = 1/36 \approx 0.0278</span>. The wrong answer 1/11 ≈ 0.0909 is too small for 7 and too large for 2.</li>
       <li>If each of the 3 bits is 0 or 1 with equal chance, independently, all 8 outcomes have probability 1/8, and 'exactly two 1s' has 3/8 = 0.375.</li>
-      <li>'At least one 6' = 11/36 ≈ 0.3056. Through the complement: 1 − (5/6)² = 1 − 25/36 = 11/36.</li>
+      <li>'At least one 6' = 11/36 ≈ 0.3056. Through the complement: the cells with no 6 number 5 × 5 = 25 (the multiplication rule of section 5), so 1 − 25/36 = 11/36.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.3</b> (the naive definition), <b>B&amp;H 1.6</b> (the non-naive definition).</p>
   <p class="key"><b>One line to remember.</b> |A| / |Ω| only for equally likely outcomes; write Ω in equally likely units.</p>
@@ -162,9 +163,10 @@
 <!-- 4 -->
 <section id="s4">
   <h2 data-short="Three axioms"><span class="no">4</span>The three axioms and the rules that follow</h2>
-  <div class="ask"><p class="tag">QUESTION</p><p>Which rules of probability work even when outcomes are not equally likely? A chip fails by overheating with probability 0.05, by ESD with probability 0.03, and by both with 0.01. What is the probability of at least one?</p></div>
+  <div class="ask"><p class="tag">QUESTION</p><p>Which rules of probability work even when outcomes are not equally likely? A chip fails by overheating with probability 0.05, by ESD (electrostatic discharge) with probability 0.03, and by both with 0.01. What is the probability of at least one?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>axiom</dt><dd>An agreement accepted without proof. Kolmogorov's three axioms: <span class="m" data-tex="P(A) \ge 0">P(A) \ge 0</span>, <span class="m" data-tex="P(\Omega) = 1">P(\Omega) = 1</span>, and probabilities of disjoint events add.</dd>
+    <dt><span class="m" data-tex="\bigcup_i A_i">\bigcup_i A_i</span>, <span class="m" data-tex="\sum_i P(A_i)">\sum_i P(A_i)</span></dt><dd><span class="m" data-tex="A_1 \cup A_2 \cup \cdots">A_1 \cup A_2 \cup \cdots</span> (the union of all) and <span class="m" data-tex="P(A_1) + P(A_2) + \cdots">P(A_1) + P(A_2) + \cdots</span>. A list of events is disjoint when no two of them overlap.</dd>
     <dt>inclusion–exclusion</dt><dd><span class="m" data-tex="P(A \cup B) = P(A) + P(B) - P(A \cap B)">P(A \cup B) = P(A) + P(B) - P(A \cap B)</span>: subtract once the overlap counted twice.</dd>
   </dl></div>
   <div class="eq" data-tex="\text{(i)}\ P(A) \ge 0, \qquad \text{(ii)}\ P(\Omega) = 1, \qquad \text{(iii)}\ A_1, A_2, \ldots \text{ disjoint} \Rightarrow P\Big(\bigcup_i A_i\Big) = \sum_i P(A_i)"></div>
@@ -173,13 +175,13 @@
       <p class="dt">Cut A ∪ B into three non-overlapping pieces: A only, both, B only. Axiom (iii) lets their probabilities add.</p>
       <div class="dm" data-tex="P(A \cup B) = \Co{P(A \cap B^c)} + \Cb{P(A \cap B)} + \Cg{P(A^c \cap B)}"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d4b" aria-label="A and B each seen as two pieces"></canvas>
-      <p class="dt">A = (A only) + (both), B = (B only) + (both). So P(A) + P(B) contains 'both' twice.</p>
+      <p class="dt">A splits into two non-overlapping pieces, A ∩ Bᶜ (A only) and A ∩ B (both), so by (iii) P(A) = P(A ∩ Bᶜ) + P(A ∩ B); B likewise. So P(A) + P(B) contains P(A ∩ B) twice.</p>
       <div class="dm" data-tex="P(A) + P(B) = \Co{P(A \cap B^c)} + 2\,\Cb{P(A \cap B)} + \Cg{P(A^c \cap B)}"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d4c" aria-label="Subtracting the overlap once"></canvas>
-      <p class="dt">Subtracting the two lines leaves one copy of the overlap.</p>
+      <p class="dt">Subtract the line of step 1 from the line of step 2: P(A) + P(B) − P(A ∪ B) = P(A ∩ B). Rearranged:</p>
       <div class="dm" data-tex="P(A \cup B) = P(A) + P(B) - \Cb{P(A \cap B)}"></div></div>
   </div>
-  <p class="derive-cap">The same method gives the complement rule <span class="m" data-tex="P(A^c) = 1 - P(A)">P(A^c) = 1 - P(A)</span> (A and Aᶜ are disjoint and make up Ω) and monotonicity (<span class="m" data-tex="A \subset B \Rightarrow P(A) \le P(B)">A \subset B \Rightarrow P(A) \le P(B)</span>). For three events, <span class="m" data-tex="P(A \cup B \cup C) = \sum P(\cdot) - \sum P(\text{pairwise overlaps}) + P(A \cap B \cap C)">P(A \cup B \cup C) = \sum P(\cdot) - \sum P(\text{pairwise overlaps}) + P(A \cap B \cap C)</span>.</p>
+  <p class="derive-cap">The same method gives more rules. Complement: <span class="m" data-tex="A \cup A^c = \Omega">A \cup A^c = \Omega</span> and the two are disjoint, so by (ii) and (iii) <span class="m" data-tex="P(A) + P(A^c) = 1">P(A) + P(A^c) = 1</span>. Subset: if <span class="m" data-tex="A \subset B">A \subset B</span> then <span class="m" data-tex="B = A \cup (B \cap A^c)">B = A \cup (B \cap A^c)</span> (disjoint), so <span class="m" data-tex="P(B) = P(A) + P(B \cap A^c) \ge P(A)">P(B) = P(A) + P(B \cap A^c) \ge P(A)</span>. Three events: <span class="m" data-tex="P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)">P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)</span>. The triple overlap is added 3 times by the first three terms and removed 3 times by the next three, leaving 0, so the last term adds it back once.</p>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>The square of area 1 is Ω. The sliders set P(A), P(B) and P(A ∩ B); the two regions and their overlap change area.</li>
@@ -194,12 +196,13 @@
     <canvas id="cv4" aria-label="Two regions inside a square of area 1, with inclusion–exclusion bars"></canvas>
     <div class="read tex" id="r4" aria-live="polite"></div>
   </div>
-  <p class="say">In words: probability behaves like shares of a piece of land of area 1. No share is negative (i), the whole is 1 (ii), and non-overlapping plots add (iii). Every other rule is a trick for cutting the land into non-overlapping plots. Simply adding for 'at least one' counts the overlap twice, so subtract it once.</p>
+  <p class="say">In words: probability behaves like shares of a piece of land of area 1. No share is negative (i), the whole is 1 (ii), and non-overlapping plots add (iii). Every other rule is a trick for cutting the land into non-overlapping plots. Simply adding for 'at least one' counts the overlap twice, so subtract it once. When outcomes are not equally likely, give each outcome a weight P({ω}) (all ≥ 0, summing to 1) and take P(A) = the sum of the weights in A. With equally likely outcomes every weight is 1/|Ω|, which gives the |A|/|Ω| of section 3.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
+      <li>Outcomes with different weights: if a loaded die shows faces 1–6 with weights 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, then P(even) = P({2}) + P({4}) + P({6}) = 0.1 + 0.1 + 0.5 = 0.7.</li>
       <li>Chip: <span class="m" data-tex="P(\text{overheat} \cup \text{ESD}) = 0.05 + 0.03 - 0.01 = 0.07">P(\text{overheat} \cup \text{ESD}) = 0.05 + 0.03 - 0.01 = 0.07</span>. Neither = 1 − 0.07 = 0.93. 'Overheating only' = 0.05 − 0.01 = 0.04.</li>
       <li>Dice (section 2): <span class="m" data-tex="P(A \cup B) = 18/36 + 10/36 - 6/36 = 22/36 \approx 0.6111">P(A \cup B) = 18/36 + 10/36 - 6/36 = 22/36 \approx 0.6111</span>, the same as counting the 22 cells.</li>
-      <li>Three events: with <span class="m" data-tex="P(A) = 0.3">P(A) = 0.3</span>, <span class="m" data-tex="P(B) = 0.2">P(B) = 0.2</span>, <span class="m" data-tex="P(C) = 0.1">P(C) = 0.1</span>, pairwise overlaps 0.05, 0.04, 0.02 and triple overlap 0.01, <span class="m" data-tex="P(A \cup B \cup C) = 0.6 - 0.11 + 0.01 = 0.5">P(A \cup B \cup C) = 0.6 - 0.11 + 0.01 = 0.5</span>.</li>
+      <li>Three events: with <span class="m" data-tex="P(A) = 0.3">P(A) = 0.3</span>, <span class="m" data-tex="P(B) = 0.2">P(B) = 0.2</span>, <span class="m" data-tex="P(C) = 0.1">P(C) = 0.1</span>, <span class="m" data-tex="P(A \cap B) = 0.05">P(A \cap B) = 0.05</span>, <span class="m" data-tex="P(A \cap C) = 0.04">P(A \cap C) = 0.04</span>, <span class="m" data-tex="P(B \cap C) = 0.02">P(B \cap C) = 0.02</span> and triple overlap 0.01, <span class="m" data-tex="P(A \cup B \cup C) = 0.6 - 0.11 + 0.01 = 0.5">P(A \cup B \cup C) = 0.6 - 0.11 + 0.01 = 0.5</span>.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.6</b> (the non-naive definition), <b>MIT 6.041SC L1</b> (Probability models and axioms).</p>
   <p class="key"><b>One line to remember.</b> Probability = shares of land of area 1. P(A ∪ B) = P(A) + P(B) − P(A ∩ B), P(Aᶜ) = 1 − P(A).</p>
@@ -208,11 +211,11 @@
 <!-- 5 -->
 <section id="s5">
   <h2 data-short="Products, permutations"><span class="no">5</span>The multiplication rule and permutations</h2>
-  <div class="ask"><p class="tag">QUESTION</p><p>How many 8-character passwords can be made from 62 symbols (letters of both cases and digits)? At a billion guesses per second, how long does trying them all take?</p></div>
+  <div class="ask"><p class="tag">QUESTION</p><p>How many 8-character passwords can be made from 62 symbols (26 capital letters + 26 small letters + 10 digits)? At a billion guesses per second, how long does trying them all take?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>multiplication rule</dt><dd>If stage 1 has <span class="m" data-tex="n_1">n_1</span> choices and, for each of them, stage 2 has <span class="m" data-tex="n_2">n_2</span>, and so on, the total is <span class="m" data-tex="n_1 n_2 \cdots">n_1 n_2 \cdots</span>.</dd>
-    <dt><span class="m" data-tex="n!">n!</span> (factorial)</dt><dd>The number of ways to line up <span class="m" data-tex="n">n</span> items, <span class="m" data-tex="n(n-1)\cdots 1">n(n-1)\cdots 1</span>; <span class="m" data-tex="0! = 1">0! = 1</span>.</dd>
-    <dt>permutation <span class="m" data-tex="P(n, k)">P(n, k)</span></dt><dd>The number of ordered choices of <span class="m" data-tex="k">k</span> out of <span class="m" data-tex="n">n</span>: <span class="m" data-tex="n(n-1)\cdots(n-k+1) = n!/(n-k)!">n(n-1)\cdots(n-k+1) = n!/(n-k)!</span>.</dd>
+    <dt><span class="m" data-tex="n!">n!</span> (factorial)</dt><dd>The number of ways to line up <span class="m" data-tex="n">n</span> items, <span class="m" data-tex="n(n-1)\cdots 1">n(n-1)\cdots 1</span>. We set <span class="m" data-tex="0! = 1">0! = 1</span> so that choosing all n of n gives <span class="m" data-tex="n!/(n-n)! = n!/0! = n!">n!/(n-n)! = n!/0! = n!</span>.</dd>
+    <dt>permutation <span class="m" data-tex="P(n, k)">P(n, k)</span></dt><dd>The number of ordered choices of <span class="m" data-tex="k">k</span> out of <span class="m" data-tex="n">n</span>: <span class="m" data-tex="n(n-1)\cdots(n-k+1) = n!/(n-k)!">n(n-1)\cdots(n-k+1) = n!/(n-k)!</span>. Here <span class="m" data-tex="P(n, k)">P(n, k)</span> is a count, not a probability.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -254,10 +257,10 @@
   </dl></div>
   <div class="derive" aria-label="Combination derivation strip: count with order, then divide by how often each set appears">
     <div class="dstep"><span class="dn">1</span><canvas id="d6a" aria-label="Choosing 3 positions in order"></canvas>
-      <p class="dt">First count with order: picking 3 error positions out of 5 one after another gives <span class="m" data-tex="5 \cdot 4 \cdot 3 = 60">5 \cdot 4 \cdot 3 = 60</span>.</p>
+      <p class="dt">A small case: 5 bits with 3 errors. First count with order: picking 3 error positions out of 5 one after another gives <span class="m" data-tex="5 \cdot 4 \cdot 3 = 60">5 \cdot 4 \cdot 3 = 60</span>.</p>
       <div class="dm" data-tex="\Co{P(5, 3)} = 5 \cdot 4 \cdot 3 = 60"></div></div>
     <div class="dstep"><span class="dn">2</span><canvas id="d6b" aria-label="The same set of positions appearing 3! times"></canvas>
-      <p class="dt">But the set of positions {1, 3, 4} appears as (1,3,4), (1,4,3), …, (4,3,1): <span class="m" data-tex="3! = 6">3! = 6</span> times. A pattern only sees the set, so 6 must count as 1.</p>
+      <p class="dt">But the set of positions {1, 3, 4} appears as (1,3,4), (1,4,3), (3,1,4), (3,4,1), (4,1,3), (4,3,1): <span class="m" data-tex="3! = 6">3! = 6</span> times. A pattern only sees the set, so 6 must count as 1.</p>
       <div class="dm" data-tex="\{1, 3, 4\} \leftarrow \Cg{3!} = 6 \text{ orders}"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d6c" aria-label="The 10 five-bit patterns with 3 errors"></canvas>
       <p class="dt">Dividing gives the number of 5-bit patterns with 3 errors: 60 / 6 = 10.</p>
@@ -282,7 +285,6 @@
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Exactly 2 errors in 8 bits: <span class="m" data-tex="\binom{8}{2} = 28">\binom{8}{2} = 28</span>. At most 1 error: <span class="m" data-tex="\binom{8}{0} + \binom{8}{1} = 1 + 8 = 9">\binom{8}{0} + \binom{8}{1} = 1 + 8 = 9</span>. The whole row 1, 8, 28, 56, 70, 56, 28, 8, 1 adds up to 256 = <span class="m" data-tex="2^8">2^8</span>.</li>
-      <li>The Hamming (7, 4) code: each of its 16 codewords owns the <span class="m" data-tex="1 + 7 = 8">1 + 7 = 8</span> seven-bit words within one error. <span class="m" data-tex="16 \times 8 = 128 = 2^7">16 \times 8 = 128 = 2^7</span>: every 7-bit word belongs to exactly one codeword, a perfect code.</li>
       <li>Pascal's rule <span class="m" data-tex="\binom{7}{3} = \binom{6}{2} + \binom{6}{3} = 15 + 20 = 35">\binom{7}{3} = \binom{6}{2} + \binom{6}{3} = 15 + 20 = 35</span>: split the patterns by whether the first bit is wrong (2 more out of 6) or right (3 out of 6).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.4–1.5</b> (binomial coefficients, story proofs).</p>
@@ -295,7 +297,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>When drawing twice from 4 items, how does the count change with whether order matters and whether an item can be drawn again?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>with / without replacement</dt><dd>Whether a drawn item is put back (can be drawn again) or not.</dd>
-    <dt>stars and bars</dt><dd>Counting unordered choices with repeats as arrangements of k stars and n − 1 bars: <span class="m" data-tex="\binom{n+k-1}{k}">\binom{n+k-1}{k}</span>.</dd>
+    <dt>stars and bars</dt><dd>Counting unordered choices with repeats with stars (★) and bars (|). Example: drawing k = 2 from n = 4 kinds (a, b, c, d), {a, c} = ★||★| and {b, b} = |★★||. The n − 1 = 3 bars make four bins and the k = 2 stars go into them, so the count is the number of ways to pick the 2 star places among 5 symbols, <span class="m" data-tex="\binom{5}{2} = 10">\binom{5}{2} = 10</span>. In general <span class="m" data-tex="\binom{n+k-1}{k}">\binom{n+k-1}{k}</span>.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -321,11 +323,11 @@
       <tr><td>no repeats (without replacement)</td><td><span class="m" data-tex="\frac{n!}{(n-k)!}">\frac{n!}{(n-k)!}</span></td><td><span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span></td></tr>
     </tbody>
   </table></div>
-  <p class="say">In words: ask two questions before counting: does order change the result (it does for a password, not for a set of error positions), and can the same item come again? But the results of 'unordered with repeats' are not equally likely, so |A| / |Ω| on them is wrong. To get probabilities, it is safer to count with the ordered results, which are equally likely.</p>
+  <p class="say">In words: ask two questions before counting: does order change the result (it does for a password, not for a set of error positions), and can the same item come again? But the results of 'unordered with repeats' are not equally likely, so <span class="m" data-tex="|A| / |\Omega|">|A| / |\Omega|</span> on them is wrong. 'Unordered without repeats' is fine: each set comes from exactly k! ordered results, so all sets are equally likely. Only with repeats do we go back to the ordered results, which are equally likely.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>n = 4, k = 2: <span class="m" data-tex="4^2 = 16">4^2 = 16</span>, <span class="m" data-tex="4!/2! = 12">4!/2! = 12</span>, <span class="m" data-tex="\binom{4}{2} = 6">\binom{4}{2} = 6</span>, <span class="m" data-tex="\binom{5}{2} = 10">\binom{5}{2} = 10</span>.</li>
-      <li>Recording only which faces came up when throwing 3 dice (ignoring order): <span class="m" data-tex="\binom{6+3-1}{3} = \binom{8}{3} = 56">\binom{6+3-1}{3} = \binom{8}{3} = 56</span>.</li>
+      <li>Recording which faces came up and how many times, ignoring order, when throwing 3 dice (e.g. {2, 2, 5}): <span class="m" data-tex="\binom{6+3-1}{3} = \binom{8}{3} = 56">\binom{6+3-1}{3} = \binom{8}{3} = 56</span>.</li>
       <li>Two coins: written without order there are three results {H,H}, {H,T}, {T,T}, but their probabilities are 1/4, 2/4, 1/4 (not 1/3 each).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 1.4</b> (How to count).</p>
@@ -338,14 +340,15 @@
   <div class="ask"><p class="tag">QUESTION</p><p>If wireless devices pick 16-bit IDs at random (65,536 values), from how many devices does a repeated ID become more likely than not? What is the chance that two of 23 people share a birthday?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>N, k</dt><dd>The number of possible values (365 days, <span class="m" data-tex="2^{16}">2^{16}</span> IDs) and the number of draws (people, devices).</dd>
+    <dt><span class="m" data-tex="\prod_{i=0}^{k-1}">\prod_{i=0}^{k-1}</span></dt><dd>The product sign (Σ for multiplication): multiply the terms for i = 0 up to k − 1.</dd>
     <dt>collision</dt><dd>At least two of the k draws are equal; its complement is 'all different'.</dd>
   </dl></div>
   <div class="eq" data-tex="P(\text{all different}) = \frac{N(N-1)\cdots(N-k+1)}{N^k} = \prod_{i=0}^{k-1}\Big(1 - \frac{i}{N}\Big), \qquad P(\Cr{\text{collision}}) = 1 - \prod_{i=0}^{k-1}\Big(1 - \frac{i}{N}\Big)"></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>Choose N and move the slider k; the dot on the blue curve shows the collision probability. With N = 365 it passes 50% at k = 23.</li>
-      <li>'▶ Play' draws IDs one at a time into bins, stops at the first repeat, and adds the number of draws so far to the orange histogram below (over and over). Blue dots are the computed distribution.</li>
-      <li>For N = 65,536 the 50% point is k = 302, close to the rule of thumb <span class="m" data-tex="k \approx 1.18\sqrt{N}">k \approx 1.18\sqrt{N}</span> (= 301.4).</li>
+      <li>'▶ Play' draws IDs one at a time into bins, stops at the first repeat, and adds the draw number of that first repeat to the orange histogram below (over and over). Blue dots are the computed probabilities that the first repeat happens exactly at draw k.</li>
+      <li>For N = 65,536 the 50% point is k = 302, close to the rule of thumb <span class="m" data-tex="k \approx \sqrt{2 \ln 2}\,\sqrt{N} \approx 1.1774\sqrt{N} = 1.1774 \times 256 = 301.4">k \approx \sqrt{2 \ln 2}\,\sqrt{N} \approx 1.1774\sqrt{N} = 1.1774 \times 256 = 301.4</span> (it comes from approximating each factor 1 − i/N by <span class="m" data-tex="e^{-i/N}">e^{-i/N}</span>).</li>
     </ol></div>
     <div class="ctl">
       <div class="seg" id="i8n"><span>N</span>
@@ -359,12 +362,12 @@
     <canvas id="cv8" aria-label="The collision probability curve and a histogram of the number of draws until the first collision"></canvas>
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
-  <p class="say">In words: 'at least one pair matches' has too many cases to count directly, but its complement 'all different' follows from the multiplication rule: the first draw is anything, the second one of the N − 1 other values, and so on. Among k draws there are <span class="m" data-tex="\binom{k}{2}">\binom{k}{2}</span> pairs: 253 pairs for k = 23, each with a 1/365 chance, so matches come sooner than intuition says. That is why random IDs and hashes start colliding near √N draws, not N.</p>
+  <p class="say">In words: 'at least one pair matches' has too many cases to count directly, but its complement 'all different' follows from the multiplication rule: the first draw is anything, the second one of the N − 1 other values, and so on. So the numerator is P(N, k) = N(N − 1)⋯(N − k + 1), the denominator is all draws with repeats, <span class="m" data-tex="N^k">N^k</span> (section 5), and each factor (N − i)/N = 1 − i/N gives the product above. Among k draws there are <span class="m" data-tex="\binom{k}{2}">\binom{k}{2}</span> pairs: 253 pairs for k = 23. With that many pairs, matches come sooner than intuition says. But 253/365 ≈ 0.69 is not the answer: the pair events overlap and cannot be added; the exact value from the formula is 0.5073. That is why random IDs start colliding near √N draws, not N.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>N = 365: k = 10 → 0.1169, k = 23 → 0.5073, k = 30 → 0.7063, k = 50 → 0.9704, k = 57 → 0.9901.</li>
       <li>16-bit IDs (N = 65,536): k = 100 → 0.0728, k = 301 → 0.4984, k = 302 → 0.5007, k = 1000 → 0.9995. 50% is passed at 302 devices.</li>
-      <li>With 32-bit IDs the 50% point is about <span class="m" data-tex="1.1774 \sqrt{2^{32}} \approx 77{,}162">1.1774 \sqrt{2^{32}} \approx 77{,}162</span> draws. For N = 365 the mean number of draws until the first collision is 24.617.</li>
+      <li>With 32-bit IDs the 50% point is about <span class="m" data-tex="1.1774 \sqrt{2^{32}} \approx 77{,}162">1.1774 \sqrt{2^{32}} \approx 77{,}162</span> draws.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H chapter 1</b> (counting problems), <b>MIT 6.041SC L4</b> (Counting).</p>
   <p class="key"><b>One line to remember.</b> For 'at least one', count the complement 'all different' as a product and subtract from 1. Random values start to repeat near √N draws.</p>
@@ -380,13 +383,13 @@
     </ol></details></div>
   <div class="prob"><p class="q"><b>P2.</b> With two dice, what is the probability that the larger face is exactly 4?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Take the 16 cells with both ≤ 4 and remove the 9 with both ≤ 3: 7 cells.</li>
+      <li>'Larger = 4' means both ≤ 4 but not both ≤ 3. So take the 16 cells with both ≤ 4 and remove the 9 with both ≤ 3: 7 cells.</li>
       <li><span class="m" data-tex="7/36 \approx 0.1944">7/36 \approx 0.1944</span>.</li>
     </ol></details></div>
-  <div class="prob"><p class="q"><b>P3.</b> Three events have <span class="m" data-tex="P(A) = 0.3">P(A) = 0.3</span>, <span class="m" data-tex="P(B) = 0.2">P(B) = 0.2</span>, <span class="m" data-tex="P(C) = 0.1">P(C) = 0.1</span>, pairwise overlaps 0.05, 0.04, 0.02 and triple overlap 0.01. What is the probability that at least one occurs?</p>
+  <div class="prob"><p class="q"><b>P3.</b> Three events have <span class="m" data-tex="P(A) = 0.4">P(A) = 0.4</span>, <span class="m" data-tex="P(B) = 0.3">P(B) = 0.3</span>, <span class="m" data-tex="P(C) = 0.2">P(C) = 0.2</span>, <span class="m" data-tex="P(A \cap B) = 0.1">P(A \cap B) = 0.1</span>, <span class="m" data-tex="P(A \cap C) = 0.05">P(A \cap C) = 0.05</span>, <span class="m" data-tex="P(B \cap C) = 0.05">P(B \cap C) = 0.05</span> and <span class="m" data-tex="P(A \cap B \cap C) = 0.02">P(A \cap B \cap C) = 0.02</span>. What is the probability that at least one occurs?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Inclusion–exclusion: <span class="m" data-tex="0.3 + 0.2 + 0.1 - (0.05 + 0.04 + 0.02) + 0.01">0.3 + 0.2 + 0.1 - (0.05 + 0.04 + 0.02) + 0.01</span>.</li>
-      <li><span class="m" data-tex="= 0.6 - 0.11 + 0.01 = 0.5">= 0.6 - 0.11 + 0.01 = 0.5</span>.</li>
+      <li>Inclusion–exclusion (section 4): <span class="m" data-tex="0.4 + 0.3 + 0.2 - (0.1 + 0.05 + 0.05) + 0.02">0.4 + 0.3 + 0.2 - (0.1 + 0.05 + 0.05) + 0.02</span>.</li>
+      <li><span class="m" data-tex="= 0.9 - 0.2 + 0.02 = 0.72">= 0.9 - 0.2 + 0.02 = 0.72</span>.</li>
     </ol></details></div>
   <div class="prob"><p class="q"><b>P4.</b> A 4-digit PIN (digits 0–9) is chosen at random. What is the probability that all four digits differ?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
@@ -405,7 +408,7 @@
     </ol><p class="pitfall"><b>Common mistake</b> Counting 'first pick a CE student (4), then any two others (<span class="m" data-tex="\binom{8}{2}">\binom{8}{2}</span>)': that gives 112 and counts committees with two or more CE students several times.</p></details></div>
   <div class="prob"><p class="q"><b>P7.</b> In how many ways can 5 identical packets be distributed over 3 buffers (only the count per buffer matters)?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Arrangements of 5 stars and 2 bars: <span class="m" data-tex="\binom{5 + 3 - 1}{5} = \binom{7}{5} = 21">\binom{5 + 3 - 1}{5} = \binom{7}{5} = 21</span>.</li>
+      <li>Treat the 3 buffers as the kinds (n = 3) and the 5 packets as stars (k = 5): each packet 'draws' the buffer it goes into; the packets are identical, so order does not matter, and a buffer can be drawn many times (section 7's 'unordered, with repeats'). Arrangements of 5 stars and 2 bars: <span class="m" data-tex="\binom{5 + 3 - 1}{5} = \binom{7}{5} = 21">\binom{5 + 3 - 1}{5} = \binom{7}{5} = 21</span>.</li>
     </ol></details></div>
 </section>
 
@@ -417,23 +420,23 @@
     <p class="q"><b>E1.</b> Three fair dice are thrown. What is the probability that the sum is 10?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="|\Omega| = 6^3 = 216">|\Omega| = 6^3 = 216</span> (ordered triples, equally likely).</li>
-      <li>Ordered triples with sum 10: the face sets {1,3,6}, {1,4,5}, {2,2,6}, {2,3,5}, {2,4,4}, {3,3,4} give 6 + 6 + 3 + 6 + 3 + 3 = 27 orders.</li>
+      <li>Ordered triples with sum 10: the face sets {1,3,6}, {1,4,5}, {2,2,6}, {2,3,5}, {2,4,4}, {3,3,4} give the orders: 3! = 6 when all three faces differ, 3!/2! = 3 when two are equal, so 6 + 6 + 3 + 6 + 3 + 3 = 27.</li>
       <li><span class="m" data-tex="27/216 = 0.125">27/216 = 0.125</span>.</li>
-    </ol><p class="pitfall"><b>Common mistake</b> Treating the 6 unordered face sets as equally likely and computing something like 6/56. The ordered triples are what is equally likely (section 7).</p></details></div>
+    </ol><p class="pitfall"><b>Common mistake</b> Treating the 6 unordered face sets as equally likely and computing something like 6/56 (56 = <span class="m" data-tex="\binom{8}{3}">\binom{8}{3}</span> unordered results, section 7, example 2). The ordered triples are what is equally likely (section 7).</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: inclusion–exclusion</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
     <p class="q"><b>E2.</b> Given <span class="m" data-tex="P(A) = 0.6">P(A) = 0.6</span>, <span class="m" data-tex="P(B) = 0.5">P(B) = 0.5</span> and <span class="m" data-tex="P(A \cup B) = 0.8">P(A \cup B) = 0.8</span>, find <span class="m" data-tex="P(A \cap B)">P(A \cap B)</span> and the probability that exactly one of them occurs.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="P(A \cap B) = 0.6 + 0.5 - 0.8 = 0.3">P(A \cap B) = 0.6 + 0.5 - 0.8 = 0.3</span>.</li>
-      <li>Exactly one = <span class="m" data-tex="P(A \cup B) - P(A \cap B) = 0.8 - 0.3 = 0.5">P(A \cup B) - P(A \cap B) = 0.8 - 0.3 = 0.5</span>.</li>
+      <li>A ∪ B splits into 'exactly one' and 'both' without overlap, so exactly one = <span class="m" data-tex="P(A \cup B) - P(A \cap B) = 0.8 - 0.3 = 0.5">P(A \cup B) - P(A \cap B) = 0.8 - 0.3 = 0.5</span>.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: counting bit errors</span><span class="chip lvl">★★</span><span class="chip">about 6 min</span></p>
-    <p class="q"><b>E3.</b> A code on 16-bit words corrects up to 2 errors. How many 16-bit words must each codeword own? At most how many codewords can there be?</p>
+    <p class="q"><b>E3.</b> Of the 256 error patterns of an 8-bit word, how many have an even number of errors (0, 2, 4, 6 or 8)?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Words within 0, 1 or 2 errors: <span class="m" data-tex="\binom{16}{0} + \binom{16}{1} + \binom{16}{2} = 1 + 16 + 120 = 137">\binom{16}{0} + \binom{16}{1} + \binom{16}{2} = 1 + 16 + 120 = 137</span>.</li>
-      <li>Each codeword owns 137 words, with no overlap, so the number of codewords ≤ <span class="m" data-tex="2^{16}/137 = 65536/137 \approx 478.4">2^{16}/137 = 65536/137 \approx 478.4</span>: at most 478.</li>
+      <li>There are <span class="m" data-tex="\binom{8}{k}">\binom{8}{k}</span> patterns with k errors (section 6): 1, 28, 70, 28, 1 for k = 0, 2, 4, 6, 8.</li>
+      <li><span class="m" data-tex="1 + 28 + 70 + 28 + 1 = 128 = 2^8/2">1 + 28 + 70 + 28 + 1 = 128 = 2^8/2</span>: exactly half.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: arrangements with repeated letters</span><span class="chip lvl">★★</span><span class="chip">about 5 min</span></p>
-    <p class="q"><b>E4.</b> How many distinct arrangements of the letters of LEVEL are there?</p>
+    <p class="q"><b>E4.</b> How many distinct arrangements of the letters of LEVEL are there (LEVEL itself included)?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>Treating the 5 letters as distinct gives <span class="m" data-tex="5! = 120">5! = 120</span>.</li>
       <li>Swapping the two L's or the two E's gives the same word, so divide by <span class="m" data-tex="2!\,2! = 4">2!\,2! = 4</span>: <span class="m" data-tex="120/4 = 30">120/4 = 30</span>.</li>
@@ -449,14 +452,14 @@
     <p class="q"><b>E6.</b> Twenty sensors each pick an 8-bit ID (256 values) at random. What is the probability of a repeated ID? What is the smallest number of sensors for which this exceeds 50%?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="1 - \prod_{i=0}^{19} (1 - i/256) \approx 0.5332">1 - \prod_{i=0}^{19} (1 - i/256) \approx 0.5332</span>.</li>
-      <li>k = 19 is still below 50%; k = 20 is the first to exceed it (close to the rule of thumb <span class="m" data-tex="1.18\sqrt{256} \approx 18.8">1.18\sqrt{256} \approx 18.8</span>).</li>
+      <li>k = 19 is still below 50%; k = 20 is the first to exceed it (close to the rule of thumb <span class="m" data-tex="1.1774\sqrt{256} \approx 18.8">1.1774\sqrt{256} \approx 18.8</span>).</li>
     </ol><p class="pitfall"><b>Common mistake</b> Adding 'each pair 1/256 and there are 190 pairs, so 190/256'. The pair events overlap, so the sum can even exceed 1.</p></details></div>
 </section>
 
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch01_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Listing a sample space</b> Build the 36 cells of two dice with itertools and count events.</p>
     <div class="codebox"><pre>from itertools import product
 omega = list(product(range(1, 7), repeat=2))
@@ -486,7 +489,7 @@ draws = rng.integers(0, 365, size=(100_000, 23))
 hit = np.array([len(set(row)) < 23 for row in draws])
 print(hit.mean())        # simulation, about 0.51</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.5073
-0.50695</p><p>The second line is a simulation and moves a little around 0.51 with the seed; on this Mac (numpy 2.4) seed 1 gives 0.50695.</p></details></div>
+0.50695</p><p>The second line is a simulation and moves a little around 0.51 with the seed; with numpy 2.x, seed 1 gives 0.50695.</p></details></div>
 </section>
 
 <!-- 12 -->
@@ -503,7 +506,7 @@ print(hit.mean())        # simulation, about 0.51</pre></div>
       <tr><td class="num">5</td><td>The multiplication rule: <span class="m" data-tex="n^k">n^k</span>, <span class="m" data-tex="n!/(n-k)!">n!/(n-k)!</span>.</td></tr>
       <tr><td class="num">6</td><td><span class="m" data-tex="\binom{n}{k}">\binom{n}{k}</span> = the ordered count ÷ k! = the number of n-bit patterns with k errors.</td></tr>
       <tr><td class="num">7</td><td>The four-cell table; unordered results with repeats are not equally likely.</td></tr>
-      <tr><td class="num">8</td><td>Collision probability = <span class="m" data-tex="1 - \prod (1 - i/N)">1 - \prod (1 - i/N)</span>; 50% at <span class="m" data-tex="k \approx 1.18\sqrt{N}">k \approx 1.18\sqrt{N}</span>.</td></tr>
+      <tr><td class="num">8</td><td>Collision probability = <span class="m" data-tex="1 - \prod (1 - i/N)">1 - \prod (1 - i/N)</span>; 50% at <span class="m" data-tex="k \approx 1.1774\sqrt{N}">k \approx 1.1774\sqrt{N}</span>.</td></tr>
     </tbody>
   </table></div>
   <div class="tbl"><table>
@@ -511,7 +514,7 @@ print(hit.mean())        # simulation, about 0.51</pre></div>
     <thead><tr><th>Term</th><th>Full name</th><th>Meaning</th></tr></thead>
     <tbody>
       <tr><td>Ω</td><td>sample space</td><td>all possible results</td></tr>
-      <tr><td>ω</td><td>outcome</td><td>one result</td></tr>
+      <tr><td>ω</td><td>outcome</td><td>one result (an element of Ω)</td></tr>
       <tr><td>A ⊂ Ω</td><td>event</td><td>a set of results</td></tr>
       <tr><td>A ∪ B, A ∩ B, Aᶜ</td><td>union, intersection, complement</td><td>or, and, not</td></tr>
       <tr><td>A ∩ B = ∅</td><td>disjoint (mutually exclusive)</td><td>cannot happen together</td></tr>

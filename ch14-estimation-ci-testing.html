@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 14 · PART IV · WEEK 14</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 14 · PART IV</p>
   <h1>Sample Mean, Confidence Intervals and Testing</h1>
   <p class="topic">The sample mean and sample variance, unbiased estimators, confidence intervals for a mean (z when σ is known, t when it is not), what the '95%' of an interval means, choosing the number of measurements, deciding 0 or 1 as a hypothesis test (MAP and ML decisions, two kinds of error), a first look at p-values</p>
   <p class="lead">So far we knew the distribution and computed probabilities. This chapter turns the direction around: from a handful of measurements we estimate an unknown mean and say in numbers how far the estimate can be trusted. The central tools are the sample mean <span class="m" data-tex="\bar X_n">\bar X_n</span> and its wobble <span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span>. From them come confidence intervals (z when σ is known, t when it is not), choosing the number of measurements, and the decision between 0 and 1 in noise (a hypothesis test) with its p-value. The examples: estimating a DC offset from noisy ADC readings, estimating a BER from counted bit errors, and the threshold of an on-off keying receiver.</p>
@@ -478,7 +478,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch14_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">A confidence interval from data</b> Compute <span class="m" data-tex="\bar x">\bar x</span>, s, the t interval and the z interval from the ten ADC readings.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy import stats
@@ -509,7 +509,7 @@ print(round(np.mean(s**2), 4), round(np.mean(x.var(axis=1)), 4))   # n - 1 vs n<
     <details><summary>Expected results</summary><p class="mlout">0.95081
 0.9482
 0.878
-0.2499 0.1999</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 14 on this Mac (numpy 2.4). Theory: 0.95, 0.95, 0.8784, and σ² = 0.25 against <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
+0.2499 0.1999</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 14 with numpy 2.4. Theory: 0.95, 0.95, 0.8784, and σ² = 0.25 against <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Finding the threshold</b> Sweep the threshold from 0 to 4 mV, find where <span class="m" data-tex="P_e">P_e</span> is smallest and compare with the MAP formula.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import norm

@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 9장 · PART II · WEEK 9</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 9장 · PART II</p>
   <h1>RV의 함수와 moment generating function</h1>
   <p class="topic">Y = g(X)의 distribution: 이산이면 확률 모으기, CDF 방법, monotone 함수와 |g′(x)| (density 늘이기와 줄이기), monotone이 아닐 때 (제곱 detector Y = X², chi-square), linear transformation과 Gaussian, moment, moment generating function (MGF)과 t = 0에서의 derivative, independent 합의 MGF = 곱 (Bernoulli → binomial, Poisson + Poisson)</p>
   <p class="lead">회로는 신호를 바꿉니다: amplifier는 늘이고 옮기고, 포화하면 눌러 담고, power detector는 제곱합니다. 입력이 random variable X이면 출력 Y = g(X)도 random variable이고, 이 장은 그 distribution을 구하는 법을 그림으로 익힙니다. 이산이면 같은 y로 가는 확률을 모으고, 연속이면 {Y ≤ y}를 x 축으로 되돌려 넓이를 잽니다. monotone 함수에서는 이것이 'density를 |g′|로 나눈다'는 한 줄이 되고, 제곱처럼 두 x가 한 y로 가면 두 항이 더해집니다. 뒤 절반은 moment입니다: E[X^k]를 넓이로 보고, 모든 moment를 함수 하나에 담은 MGF를 만들며, independent RV의 합은 MGF의 곱이라는 성질로 bit 오류 수와 packet 수의 distribution을 바로 알아냅니다.</p>
@@ -476,7 +476,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy, sympy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch09_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy, sympy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">제곱 detector 출력과 chi-square</b> X ~ N(0, 1)을 제곱한 sample 20만 개의 확률과 구간별 비율을 <span class="m" data-tex="\chi^2_1">\chi^2_1</span>과 비교합니다.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import chi2
@@ -490,7 +490,7 @@ print(np.round(np.diff(chi2(1).cdf(edges)), 4))</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">0.6822 0.6827
 0.0462 0.0455
 [0.5189 0.1633 0.1609 0.1107 0.0415]
-[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>각 줄의 첫 값 (또는 셋째 줄)은 simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 9로 위의 값.</p></details></div>
+[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>각 줄의 첫 값 (또는 셋째 줄)은 simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 9로 위의 값.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">sympy로 MGF 미분하기</b> exponential, Gaussian, Poisson의 MGF에서 E[X], E[X²], variance를 기호로 얻습니다.</p>
     <div class="codebox"><pre>import sympy as sp
 t = sp.symbols("t")

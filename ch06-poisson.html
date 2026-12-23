@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 6 · PART II · WEEK 6</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 6 · PART II</p>
   <h1>The Poisson Distribution and Process</h1>
   <p class="topic">Counts of rare events are Poisson; from binomial to Poisson (large n, small p); the Poisson process as random arrivals in time; exponential gaps between arrivals; superposition and thinning; shot noise and photon counting; packet arrivals and router capacity; the time of the k-th arrival (Erlang)</p>
   <p class="lead">Things that have very many chances but are individually rare — bit errors in a long packet, packets reaching a router, photons hitting a detector — all have counts with the same shape of distribution. This chapter derives that Poisson distribution as a limit of the binomial and looks at random arrivals on a time axis (the Poisson process) through two eyes: the count in each interval (Poisson) and the waiting time between arrivals (exponential). It then extends to merging and thinning streams, the graininess noise of photons and electrons (shot noise), sizing a router, and the time of the k-th arrival (Erlang).</p>
@@ -469,7 +469,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch06_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Binomial → Poisson: the largest gap</b> Find the largest PMF gap for n = 10, 100, 1000 with scipy.stats and compare error probabilities for a 1000-bit packet.</p>
     <div class="codebox"><pre>from scipy.stats import binom, poisson
 lam = 2
@@ -497,7 +497,7 @@ print(np.mean(counts == 0).round(4), np.exp(-lam).round(4))
 print(np.diff(t).mean().round(4), np.mean(np.diff(t) &gt; 0.5).round(4))</pre></div>
     <details><summary>Expected results</summary><p class="mlout">40014 4.001 3.921
 0.0174 0.0183
-0.2499 0.1331</p><p>This is a simulation, so the numbers move a little with the seed; on this Mac (numpy 2.4) seed 6 gives a mean count per ms of 4.001 and a variance of 3.921 (both 4 in theory), a fraction of empty milliseconds of 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), a mean gap of 0.2499 (1/λ = 0.25) and a fraction of gaps longer than 0.5 ms of 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
+0.2499 0.1331</p><p>This is a simulation, so the numbers move a little with the seed; with numpy 2.4 seed 6 gives a mean count per ms of 4.001 and a variance of 3.921 (both 4 in theory), a fraction of empty milliseconds of 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), a mean gap of 0.2499 (1/λ = 0.25) and a fraction of gaps longer than 0.5 ms of 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Thinning and shot noise</b> Check that counting 25% of the photons gives <span class="m" data-tex="\mathrm{Pois}(5)">\mathrm{Pois}(5)</span> and that the relative fluctuation is <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(7)

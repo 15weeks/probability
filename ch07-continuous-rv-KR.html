@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 7장 · PART II · WEEK 7</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 7장 · PART II</p>
   <h1>Continuous random variable</h1>
   <p class="topic">PDF = 확률의 density (넓이가 확률), CDF = 쌓인 넓이, CDF와 PDF의 관계 (derivative와 integral), uniform과 ADC의 quantization noise, exponential (부품 수명, memoryless), 연속 RV의 평균과 variance, uniform의 universality (random number로 아무 distribution이나 만들기), 직렬·병렬 system의 수명</p>
   <p class="lead">전압, 시간, 수명처럼 값이 연속으로 퍼진 양은 '정확히 이 값일 확률'이 0입니다. 그래서 확률을 점이 아니라 구간에, 막대 높이가 아니라 곡선 아래 넓이에 둡니다. 이 장은 sample을 많이 쌓은 histogram에서 PDF를 얻고, 넓이를 쌓아 CDF를 만들고, 둘을 derivative와 integral로 오갑니다. 공학 예로 ADC의 quantization noise (uniform, variance Δ²/12, bit마다 6.02 dB), 부품 수명 (exponential과 memoryless), 직렬·병렬 system의 수명을 보고, computer의 uniform random number 하나로 아무 distribution이나 만드는 방법 (inverse transform)을 익힙니다.</p>
@@ -482,7 +482,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch07_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">quantization 오차의 histogram</b> 8 bit quantizer로 무작위 시각의 sine을 자르고 오차의 범위, variance, SQNR을 봅니다.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(4)

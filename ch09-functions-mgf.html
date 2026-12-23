@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 9 · PART II · WEEK 9</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 9 · PART II</p>
   <h1>Functions of a Random Variable and MGFs</h1>
   <p class="topic">The distribution of Y = g(X): collecting probabilities in the discrete case, the CDF method, monotone maps and |g′(x)| (density stretching and squeezing), non-monotone maps (the square-law detector Y = X², chi-square), linear maps and the Gaussian, moments, the moment generating function (MGF) and its derivatives at t = 0, the MGF of an independent sum is a product (Bernoulli → binomial, Poisson + Poisson)</p>
   <p class="lead">Circuits transform signals: an amplifier stretches and shifts, a saturating one squeezes, a power detector squares. If the input is a random variable X, the output Y = g(X) is one too, and this chapter learns, in pictures, how to find its distribution. In the discrete case we collect the probabilities that land on the same y; in the continuous case we pull {Y ≤ y} back to the x-axis and measure the area. For monotone maps this becomes the one-liner 'divide the density by |g′|', and when two x land on one y, as with squaring, two terms add. The second half is about moments: E[X^k] seen as an area, the MGF that holds every moment in one function, and the fact that the MGF of an independent sum is a product, which names at once the distributions of bit-error counts and packet counts.</p>
@@ -476,7 +476,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy, scipy and sympy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch09_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy, scipy and sympy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">The square-law detector output and the chi-square</b> Compare probabilities and per-interval fractions of 200,000 squared N(0, 1) samples with <span class="m" data-tex="\chi^2_1">\chi^2_1</span>.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import chi2
@@ -490,7 +490,7 @@ print(np.round(np.diff(chi2(1).cdf(edges)), 4))</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.6822 0.6827
 0.0462 0.0455
 [0.5189 0.1633 0.1609 0.1107 0.0415]
-[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>The first value on each line (and the third line) is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 9 gives the values above.</p></details></div>
+[0.5205 0.1622 0.16   0.1118 0.0408]</p><p>The first value on each line (and the third line) is a simulation and moves a little with the seed; with numpy 2.4 seed 9 gives the values above.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Differentiating MGFs with sympy</b> Get E[X], E[X²] and the variance symbolically from the exponential, Gaussian and Poisson MGFs.</p>
     <div class="codebox"><pre>import sympy as sp
 t = sp.symbols("t")

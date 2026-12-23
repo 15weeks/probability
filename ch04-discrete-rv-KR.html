@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 4장 · PART II · WEEK 4</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 4장 · PART II</p>
   <h1>Discrete random variable</h1>
   <p class="topic">random variable = outcome에 붙인 숫자, PMF와 CDF, Bernoulli, binomial (packet 안의 bit 오류 수)과 Galton board, geometric (성공할 때까지의 전송 횟수), hypergeometric (불량품 sample 검사), discrete uniform, binomial과 hypergeometric의 관계</p>
   <p class="lead">1–3장에서는 event의 확률을 구했습니다. 이 장부터는 outcome마다 숫자를 붙입니다: 받은 word의 오류 개수, 성공할 때까지 보낸 횟수, sample 속 불량품 수. 이런 숫자가 random variable이고, 그 숫자가 어떤 값을 얼마의 확률로 갖는지 (distribution)를 막대 (PMF)와 계단 (CDF)으로 그립니다. 그다음 공학에서 가장 자주 쓰는 discrete distribution 다섯 가지 (Bernoulli, binomial, geometric, hypergeometric, discrete uniform)를 각각의 '이야기'에서 바로 유도합니다. 예는 packet의 bit 오류, 다시 보내기 (ARQ), 부품 lot의 sample 검사, random access의 slot 고르기입니다.</p>
@@ -464,7 +464,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch04_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">scipy.stats.binom: PMF, CDF, 꼬리</b> 100 bit packet의 오류 개수 (3절 예제 2).</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import binom
@@ -485,7 +485,7 @@ freq = np.bincount(x, minlength=9) / x.size
 print(np.round(freq[:4], 4))
 print(np.round(binom.pmf(np.arange(4), 8, 0.1), 4))</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">[0.4313 0.3804 0.1502 0.0335]
-[0.4305 0.3826 0.1488 0.0331]</p><p>첫 줄은 simulation이라 seed에 따라 셋째 자리쯤에서 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 4로 위 값.</p></details></div>
+[0.4305 0.3826 0.1488 0.0331]</p><p>첫 줄은 simulation이라 seed에 따라 셋째 자리쯤에서 조금씩 다릅니다. numpy 2.4에서 seed 4로 위 값.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">scipy.stats.geom과 hypergeom</b> 5절 예제 2와 6절 예제 1, 2. scipy의 parameter 이름에 주의하세요.</p>
     <div class="codebox"><pre>from scipy.stats import geom, hypergeom
 print(round(geom.pmf(3, 0.3), 4), round(geom.sf(5, 0.3), 5))   # X = 전송 횟수: P(X = 3), P(X > 5)

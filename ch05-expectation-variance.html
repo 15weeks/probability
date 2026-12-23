@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 5 · PART II · WEEK 5</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 5 · PART II</p>
   <h1>Expected Value and Variance</h1>
   <p class="topic">Expected value as the balance point of the PMF, the long-run (running) average, linearity of expectation, counting with indicator random variables (bit errors, fixed points of a permutation), LOTUS (the expected value of a function), variance and standard deviation, the mean and variance of the binomial and geometric, E[X²] = variance + mean²: AC power plus DC power</p>
   <p class="lead">Chapter 4 drew whole distributions as bars. This chapter boils those bars down to two numbers: where they sit (the expected value, a balance point) and how widely they spread (the variance). It then builds two tools that give the mean of a complicated count in one line without its PMF (linearity and indicators), and LOTUS for the mean of a function. The examples are the mean number of errors in a packet, the mean number of transmissions, the mean delay, the average power of a 4-level signal, and the RMS of noise riding on a DC offset.</p>
@@ -475,7 +475,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch05_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Mean and variance from a PMF</b> Compute a die by the definitions, then check the binomial and geometric with scipy's stats.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import binom, geom
@@ -496,7 +496,7 @@ avg = np.cumsum(x) / np.arange(1, x.size + 1)        # running average
 print(avg[[9, 99, 999, 9_999, 99_999]].round(3))
 print(round(x.mean(), 3), round(x.var(), 3))         # E[X] = 4, Var = 12</pre></div>
     <details><summary>Expected results</summary><p class="mlout">[2.9   4.02  3.843 3.974 3.987]
-3.987 11.886</p><p>These are the running averages at n = 10, 100, …, 100,000. Being a simulation, they move a little with the seed; on this Mac (numpy 2.4) seed 5 gives the values above.</p></details></div>
+3.987 11.886</p><p>These are the running averages at n = 10, 100, …, 100,000. Being a simulation, they move a little with the seed; with numpy 2.4 seed 5 gives the values above.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Counting fixed points with indicators</b> 100,000 random permutations of n = 10 (section 4, E5).</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(7)
@@ -506,7 +506,7 @@ N = (perm == np.arange(n)).sum(axis=1)               # fixed points = sum of ind
 print(N.mean(), round(N.var(), 4))                   # E[N] = 1, Var(N) = 1
 print((N == 0).mean())                               # P(no fixed point), about 1/e</pre></div>
     <details><summary>Expected results</summary><p class="mlout">1.00159 1.0049
-0.36884</p><p>The theoretical values are mean 1, variance 1 and P(N = 0) = 0.3679; on this Mac (numpy 2.4) seed 7 gives the values above.</p></details></div>
+0.36884</p><p>The theoretical values are mean 1, variance 1 and P(N = 0) = 0.3679; with numpy 2.4 seed 7 gives the values above.</p></details></div>
 </section>
 
 <!-- 12 -->

@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 15 · PART IV · WEEK 15</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 15 · PART IV</p>
   <h1>Introduction to Random Processes</h1>
   <p class="topic">Random signals that change in time, sample functions and the ensemble, the mean function and autocorrelation, wide-sense stationarity, the power spectral density (Wiener–Khinchin), white noise and kTB, the spectrum of noise after an LTI filter, |H(f)|² S(f), a first look at Markov chains and stationary distributions</p>
   <p class="lead">The noise voltage across a resistor, a received signal, the state of a channel: random signals that change in time are called random processes. One run of the experiment produces not a number but a whole waveform (a sample function). This chapter summarizes such signals in three ways: the mean function, the autocorrelation (how alike the values at two nearby instants are) and the power spectral density (at which frequencies the power sits). Then come white noise and the thermal noise of a resistor (4kTR, kTB), the spectrum <span class="m" data-tex="|H(f)|^2 S_X(f)">|H(f)|^2 S_X(f)</span> of noise after an RC filter and its power (kT/C), and finally a two-state Markov chain that produces burst errors. The chapter covers the last line of the ENEE 324 catalog description (correlation functions, spectral densities, linear systems; applications to noise and filtering).</p>
@@ -471,7 +471,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the theoretical values match tools/ch15_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Ensemble average and time average</b> Measure the mean and <span class="m" data-tex="R_X(0.125\text{ ms})">R_X(0.125\text{ ms})</span> of the random-phase sinusoid with 2000 ensemble members and with one waveform (200 ms).</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(15)
@@ -488,7 +488,7 @@ print(round(x.mean(), 4) + 0, round(np.mean(x[:-lag] * x[lag:]), 4))   # time av
 print(round(0.5 * np.cos(2 * np.pi * f0 * tau), 4))                 # theory R(tau)</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.0231 0.3695
 0.0 0.3538
-0.3536</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 15 on this Mac (numpy 2.4). The time average on the second line is closer to the theory (third line) because it averages one waveform over 200 periods.</p></details></div>
+0.3536</p><p>This is a simulation, so the numbers move a little with the seed; these are from seed 15 with numpy 2.4. The time average on the second line is closer to the theory (third line) because it averages one waveform over 200 periods.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">White noise through an RC filter</b> Compare the output variance, the correlation at τ = RC and the spectrum measured with scipy.signal.welch against the theory.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy import signal

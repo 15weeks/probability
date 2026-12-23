@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 3 · PART I · WEEK 3</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 3 · PART I</p>
   <h1>Independence and Sequential Experiments</h1>
   <p class="topic">Independent events and the product rule, pairwise versus mutual independence (the parity bit), conditional independence (a common cause), sequential experiments drawn as trees, reliability of series and parallel systems, the repetition code and majority decoding, repeated trials and 'at least once', retransmission on a multi-hop route</p>
   <p class="lead">Chapter 2 showed information changing probabilities. This chapter is about the case where it does not: independence. With independent events the probability of 'and' splits into a product, so multi-stage experiments, systems built from many components and codes that send the same bit several times can be computed by hand. We first check the product on the 36 dice cells, then see where independence in pairs is not enough (the parity bit) and how a common cause creates dependence (conditional independence). Then we compute trees, series and parallel reliability, the repetition code and the 'at least once' formula <span class="m" data-tex="1 - (1 - p)^n">1 - (1 - p)^n</span> with EE examples, and finally compare where to retransmit on a multi-hop route.</p>
@@ -477,7 +477,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch03_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Checking the product by counting</b> On the 36 dice cells, check whether 'first even' is independent of 'sum = 7' and of 'sum ≥ 9'.</p>
     <div class="codebox"><pre>from itertools import product
 from fractions import Fraction
@@ -500,7 +500,7 @@ sp = (up[:, 0] &amp; up[:, 1]) | (up[:, 2] &amp; up[:, 3])   # two series pairs 
 print(round((1 - (1 - p) ** 2) ** 2, 4), ps.mean())
 print(round(1 - (1 - p * p) ** 2, 4), sp.mean())</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.9801 0.9803
-0.9639 0.96389</p><p>The second value on each line is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 3 gives the values above.</p></details></div>
+0.9639 0.96389</p><p>The second value on each line is a simulation and moves a little with the seed; with numpy 2.4 seed 3 gives the values above.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">The error rate of the 3-fold repetition code</b> Get the exact value with math.comb and compare it with a simulation of 200,000 bits.</p>
     <div class="codebox"><pre>import numpy as np
 from math import comb

@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 5장 · PART II · WEEK 5</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 5장 · PART II</p>
   <h1>Expected value와 variance</h1>
   <p class="topic">expected value = PMF의 무게 중심, 긴 평균 (running average), linearity of expectation, indicator random variable로 세기 (bit 오류 수, permutation의 fixed point), LOTUS (함수의 expected value), variance와 standard deviation, binomial·geometric의 평균과 variance, E[X²] = variance + 평균²: AC power + DC power</p>
   <p class="lead">4장은 distribution 전체를 막대로 그렸습니다. 이 장은 그 막대를 숫자 두 개로 줄입니다: 어디에 모여 있나 (expected value, 무게 중심)와 얼마나 퍼져 있나 (variance). 그리고 복잡한 개수의 평균을 PMF 없이 한 줄로 구하는 도구 두 가지 (linearity와 indicator)와, 함수의 평균을 구하는 LOTUS를 익힙니다. 예는 packet의 평균 오류 수, 평균 전송 횟수, 평균 지연, 4-level 신호의 평균 power, DC offset 위 noise의 RMS입니다.</p>
@@ -475,7 +475,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch05_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">PMF에서 평균과 variance</b> 주사위를 정의대로 계산하고, scipy의 stats로 binomial과 geometric을 확인합니다.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import binom, geom
@@ -496,7 +496,7 @@ avg = np.cumsum(x) / np.arange(1, x.size + 1)        # running average
 print(avg[[9, 99, 999, 9_999, 99_999]].round(3))
 print(round(x.mean(), 3), round(x.var(), 3))         # E[X] = 4, Var = 12</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">[2.9   4.02  3.843 3.974 3.987]
-3.987 11.886</p><p>n = 10, 100, …, 100,000에서의 running average입니다. simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서는 seed 5로 위 값.</p></details></div>
+3.987 11.886</p><p>n = 10, 100, …, 100,000에서의 running average입니다. simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 5로 위 값.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">indicator로 fixed point 세기</b> n = 10인 random permutation 100,000개 (4절, E5).</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(7)
@@ -506,7 +506,7 @@ N = (perm == np.arange(n)).sum(axis=1)               # fixed point 수 = indicat
 print(N.mean(), round(N.var(), 4))                   # E[N] = 1, Var(N) = 1
 print((N == 0).mean())                               # fixed point가 없을 확률, 약 1/e</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">1.00159 1.0049
-0.36884</p><p>이론값은 평균 1, variance 1, P(N = 0) = 0.3679. 이 Mac (numpy 2.4)에서는 seed 7로 위 값.</p></details></div>
+0.36884</p><p>이론값은 평균 1, variance 1, P(N = 0) = 0.3679. numpy 2.4에서 seed 7로 위 값.</p></details></div>
 </section>
 
 <!-- 12 -->

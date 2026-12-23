@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 11장 · PART III · WEEK 11</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 11장 · PART III</p>
   <h1>Covariance, correlation, Gaussian vector</h1>
   <p class="topic">covariance와 correlation coefficient, uncorrelated와 independent의 차이, random vector의 mean vector와 covariance matrix, linear transformation AX의 covariance, bivariate Gaussian의 등고선 타원, correlated noise와 whitening</p>
   <p class="lead">10장의 joint distribution은 모든 것을 담지만 숫자가 많습니다. 이 장은 두 RV가 '함께 움직이는 정도'를 숫자 하나 (covariance, correlation coefficient)로 줄이고, 여러 RV는 matrix 하나 (covariance matrix)로 묶습니다. 그림으로는 점 구름의 기울기와 타원입니다. Gaussian vector에서는 이 matrix가 distribution 전체를 정하므로, 등고선 타원, linear transformation, correlated noise 만들기 (Cholesky)와 없애기 (whitening)가 모두 matrix 계산이 됩니다. 끝에서 두 receiver의 noise를 평균할 때 correlation이 gain을 얼마나 깎는지 계산합니다.</p>
@@ -452,7 +452,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch11_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.cov와 corrcoef</b> 1절의 두 sensor noise (σ = 2, 3 mV, Cov = 3)를 만들고 covariance, ρ, 합과 차이의 variance를 잽니다.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(11)
@@ -465,7 +465,7 @@ print(round(np.var(x + y, ddof=1), 2), round(np.var(x - y, ddof=1), 2))</pre></d
  [2.99 9.01]]
 [[1.    0.498]
  [0.498 1.   ]]
-18.99 7.02</p><p>이론값은 Σ = [[4, 3], [3, 9]], ρ = 0.5, 19와 7입니다. simulation이라 seed에 따라 조금씩 다르고, 이 Mac (numpy 2.4)에서 seed 11의 결과입니다.</p></details></div>
+18.99 7.02</p><p>이론값은 Σ = [[4, 3], [3, 9]], ρ = 0.5, 19와 7입니다. simulation이라 seed에 따라 조금씩 다르고, numpy 2.4에서 seed 11의 결과입니다.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Cholesky로 만들고 whitening으로 되돌리기</b> np.linalg.cholesky로 L을 구하고 둥근 구름에서 correlated 구름을 만든 뒤 되돌립니다.</p>
     <div class="codebox"><pre>import numpy as np
 S = np.array([[4.0, 2.0], [2.0, 5.0]])

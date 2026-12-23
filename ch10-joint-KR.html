@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 10장 · PART III · WEEK 10</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 10장 · PART III</p>
   <h1>Joint, marginal, conditional distribution</h1>
   <p class="topic">두 RV를 함께: joint PMF·PDF, 가장자리로 더해 marginal, 한 줄을 잘라 conditional, RV의 independence (joint = 곱), 2D LOTUS, 보낸 bit와 받은 신호의 joint distribution</p>
   <p class="lead">지금까지는 RV를 하나씩 보았습니다. 실제 system에서는 둘 이상이 함께 움직입니다: 보낸 bit와 받은 신호, 두 sensor의 측정값, 두 부품의 수명. 이 장은 두 RV의 확률 전체를 표 한 장 (이산) 또는 surface 하나 (연속)로 그리고, 거기서 필요한 것을 꺼내는 두 동작을 익힙니다. 가장자리로 더하면 marginal, 한 줄을 잘라 합이 다시 1이 되게 나누면 conditional입니다. 그다음 independence를 '표 = 가장자리의 곱'으로 확인하고, 2D LOTUS로 E[g(X, Y)]를 구하며, 끝에서 noise가 낀 받은 신호로 보낸 bit를 판정하는 문제에 모두 씁니다.</p>
@@ -68,7 +68,7 @@
   </div>
   <div class="eq" data-tex="p_{X,Y}(x, y) = P(X = x,\ Y = y) \ge 0, \qquad \sum_{x}\sum_{y} p_{X,Y}(x, y) = 1, \qquad P\big((X, Y) \in \Cg{A}\big) = \sum_{(x, y) \in \Cg{A}} p_{X,Y}(x, y)"></div>
   <div class="eq" data-tex="p_{X,Y}(x, y) = P(X = x)\,P(Y = y \mid X = x), \qquad P(Y = 3 \mid X = 1) = P(R \ge 1 \mid X = 1) = \tfrac12"></div>
-  <p class="say">쉽게 말하면: 두 RV를 따로따로 알아서는 부족합니다. '보낸 bit가 1이고 받은 level이 3'처럼 둘이 함께 어떤 값을 갖는지까지 알아야 판정과 오류를 계산할 수 있습니다. joint PMF는 그 정보를 모두 담은 표이고, 칸의 합은 1입니다. 표는 보낸 bit의 확률에 channel의 conditional probability를 곱해 만들고 (2장의 곱셈 법칙), (X, Y)에 대한 어떤 질문이든 '해당 칸을 골라 더하기'가 됩니다.</p>
+  <p class="say">쉽게 말하면: 두 RV를 따로따로 알아서는 부족합니다. '보낸 bit가 1이고 받은 level이 3'처럼 둘이 함께 어떤 값을 갖는지까지 알아야 판정과 오류를 계산할 수 있습니다. joint PMF는 그 정보를 모두 담은 표이고, 칸의 합은 1입니다. 표는 보낸 bit의 확률에 channel의 conditional probability를 곱해 만들고 (2장의 multiplication rule), (X, Y)에 대한 어떤 질문이든 '해당 칸을 골라 더하기'가 됩니다.</p>
   <div class="ex"><p class="tag">계산 예제</p>
     <ol>
       <li>σ = 1, P(X = 1) = 1/2: X = 1 가로줄은 <span class="m" data-tex="\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)">\tfrac12 \times (0.0228, 0.1359, 0.3413, 0.5) = (0.0114, 0.0680, 0.1707, 0.25)</span>이고, X = 0 가로줄은 그것을 좌우로 뒤집은 (0.25, 0.1707, 0.0680, 0.0114)입니다. 8칸의 합 = 1.</li>
@@ -481,7 +481,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch10_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">joint 표, marginal, conditional</b> 주사위 두 개의 min과 max 표를 numpy로 만들고 가장자리로 더해 봅니다.</p>
     <div class="codebox"><pre>import numpy as np
 P = np.zeros((6, 6))                      # 가로줄: min 1..6, 세로줄: max 1..6
@@ -526,7 +526,7 @@ print(round(Y[near].mean(), 3))           # E[Y | X = 0.4] = 0.7</pre></div>
  [0.   0.   0.99 2.02]
  [0.   0.   0.   1.  ]]
 0.333 0.665
-0.702</p><p>대각선 위 칸은 density 2, 대각선 칸은 절반만 삼각형 안이라 1, 아래는 0입니다. simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 10의 결과입니다.</p></details></div>
+0.702</p><p>대각선 위 칸은 density 2, 대각선 칸은 절반만 삼각형 안이라 1, 아래는 0입니다. simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 10의 결과입니다.</p></details></div>
 </section>
 
 <!-- 12 -->

@@ -100,8 +100,14 @@ three = list(product(range(1, 7), repeat=3))
 print("  E1 three dice sum 10:", sum(1 for w in three if sum(w) == 10), "/216 =", round(27 / 216, 4))
 # E2: P(A)=.6, P(B)=.5, P(A∪B)=.8 → P(A∩B)=.3, P(exactly one)=.5
 print("  E2:", round(0.6 + 0.5 - 0.8, 2), round(0.8 - 0.3, 2))
-# E3: 16-bit word, at most 2 errors: 1+16+120 = 137
-print("  E3:", comb(16, 0) + comb(16, 1) + comb(16, 2))
+# E3: 8 bit 오류 pattern 중 오류 수가 짝수인 것 = 128 / E3: 8-bit error patterns with an even number of errors = 128
+print("  E3:", sum(comb(8, k) for k in range(0, 9, 2)), "=", 2 ** 8 // 2)
+# P3 (바뀐 숫자) / P3 (new numbers): 0.4+0.3+0.2-(0.1+0.05+0.05)+0.02 = 0.72, 영역 7개 모두 ≥ 0 / all 7 regions ≥ 0
+pa, pb, pc, pab, pac, pbc, pabc = 0.4, 0.3, 0.2, 0.1, 0.05, 0.05, 0.02
+regions = [pa - pab - pac + pabc, pb - pab - pbc + pabc, pc - pac - pbc + pabc, pab - pabc, pac - pabc, pbc - pabc, pabc]
+print("  P3 new:", round(pa + pb + pc - (pab + pac + pbc) + pabc, 4), "regions", [round(r, 2) for r in regions], "sum", round(sum(regions), 4))
+# 4절 기운 주사위 / §4 loaded die: P(even) = 0.1 + 0.1 + 0.5 = 0.7
+print("  loaded die P(even):", round(0.1 + 0.1 + 0.5, 4))
 # E4: anagrams of LEVEL = 5!/(2!2!) = 30
 print("  E4:", factorial(5) // (factorial(2) * factorial(2)))
 # E5: poker-like: 5 cards from 52, exactly 2 aces: C(4,2)C(48,3)/C(52,5)

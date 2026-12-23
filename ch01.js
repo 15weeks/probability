@@ -31,7 +31,7 @@ const EXP1 = {
       ["dbl", "같은 눈", "doubles", w => w[0] === w[1]],
       ["six", "적어도 하나 6", "at least one 6", w => w.includes(6)],
       ["gt", "첫째 > 둘째", "first > second", w => w[0] > w[1]]
-    ], note: ["칸 = (첫째, 둘째) 순서쌍", "cell = ordered pair (first, second)"]
+    ], note: ["칸 = (첫째, 둘째) ordered pair", "cell = ordered pair (first, second)"]
   },
   coins: {
     omega: Array.from({ length: 16 }, (_, i) => [3, 2, 1, 0].map(b => ((i >> b) & 1) ? "T" : "H").join("")), cols: 4,
@@ -181,7 +181,7 @@ const exact3 = s => (6 - Math.abs(s - 7)) / 36;
 function throw3(m) { for (let i = 0; i < m; i++) { const s = S3.R.int(1, 6) + S3.R.int(1, 6); S3.cnt[s]++; S3.n++; } }
 const F3 = fig("cv3", w => H(w, 0.5, 260, 380), (ctx, w, h, c) => {
   const P = new Plot(ctx, c, plotBox(w, h, { l: 52, b: 40 }), [1.4, 12.6], [0, 0.22]);
-  P.axes({ xt: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], yt: [0, 0.05, 0.1, 0.15, 0.2], xlabel: tr("두 주사위의 합", "sum of two dice"), ylabel: tr("확률 / 상대 빈도", "probability / relative frequency") });
+  P.axes({ xt: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], yt: [0, 0.05, 0.1, 0.15, 0.2], xlabel: tr("두 주사위의 합", "sum of two dice"), ylabel: tr("확률 / relative frequency", "probability / relative frequency") });
   const xs = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   if (S3.n) P.bars(xs, xs.map(s => S3.cnt[s] / S3.n), { color: "miss", w: 0.62, alpha: 0.7 });
   P.hline(1 / 11, { color: "muted", dash: [6, 4] }); P.label(12.5, 1 / 11, "1/11", { color: "muted", dy: -6, align: "right", size: 11 });
@@ -191,7 +191,7 @@ const F3 = fig("cv3", w => H(w, 0.5, 260, 380), (ctx, w, h, c) => {
 function read3() {
   if (!S3.n) { $("r3").textContent = tr("아직 던지지 않았습니다. '▶ 재생'을 누르세요.", "No throws yet. Press '▶ Play'."); return; }
   let dev = 0; for (let s = 2; s <= 12; s++) dev = Math.max(dev, Math.abs(S3.cnt[s] / S3.n - exact3(s)));
-  $("r3").textContent = tr(`${S3.n.toLocaleString()}번: 합 7의 상대 빈도 ${fx(S3.cnt[7] / S3.n, 4)} (정확한 값 1/6 = 0.1667), 합 2는 ${fx(S3.cnt[2] / S3.n, 4)} (1/36 = 0.0278). 정확한 값과 가장 큰 차이 ${fx(dev, 4)}`,
+  $("r3").textContent = tr(`${S3.n.toLocaleString()}번: 합 7의 relative frequency ${fx(S3.cnt[7] / S3.n, 4)} (정확한 값 1/6 = 0.1667), 합 2는 ${fx(S3.cnt[2] / S3.n, 4)} (1/36 = 0.0278). 정확한 값과 가장 큰 차이 ${fx(dev, 4)}`,
     `${S3.n.toLocaleString()} throws: relative frequency of 7 is ${fx(S3.cnt[7] / S3.n, 4)} (exact 1/6 = 0.1667), of 2 is ${fx(S3.cnt[2] / S3.n, 4)} (1/36 = 0.0278). Largest gap from exact: ${fx(dev, 4)}`);
 }
 anim({ play: "b3p", once: "b3o", reset: "b3r", target: "cv3",
@@ -290,7 +290,7 @@ function counts5() { const out = []; for (let d = 0; d < S5.k; d++) out.push(S5.
 function upd5() {
   if (!S5.rep && S5.k > S5.n) { S5.k = S5.n; $("i5k").value = S5.k; $("o5k").textContent = S5.k; }
   const cs = counts5(), prod = cs.reduce((a, b) => a * b, 1);
-  $("r5").textContent = tr(`단계마다 가지 수: ${cs.join(" × ")} = ${prod}개의 잎 (outcome). ${S5.rep ? `= n^k = ${S5.n}^${S5.k}` : `= n!/(n−k)! = ${S5.n}!/${S5.n - S5.k}!`}`,
+  $("r5").textContent = tr(`단계마다 branch 수: ${cs.join(" × ")} = ${prod}개의 leaf (outcome). ${S5.rep ? `= n^k = ${S5.n}^${S5.k}` : `= n!/(n−k)! = ${S5.n}!/${S5.n - S5.k}!`}`,
     `Branches per stage: ${cs.join(" × ")} = ${prod} leaves (outcomes). ${S5.rep ? `= n^k = ${S5.n}^${S5.k}` : `= n!/(n−k)! = ${S5.n}!/${S5.n - S5.k}!`}`);
   F5.repaint();
 }
@@ -368,7 +368,7 @@ const MODES7 = {
 const cell7 = w => Math.min(54, (Math.min(w, 520) - 80) / 4);
 const F7 = fig("cv7", w => Math.round(40 + 4 * cell7(w) + (M7 === "UR" ? 96 : 18)), (ctx, w, h, c) => {
   const M = MODES7[M7], cell = cell7(w), gx = 60, gy = 40;
-  txt(ctx, M7[0] === "O" ? tr("칸 = (첫째, 둘째) 순서쌍", "cell = (first, second) ordered pair") : tr("칸 = 순서 없는 묶음 {·, ·}", "cell = unordered pair {·, ·}"), 20, 18, { color: c.ink, size: 12.5, w: "600" });
+  txt(ctx, M7[0] === "O" ? tr("칸 = (첫째, 둘째) ordered pair", "cell = (first, second) ordered pair") : tr("칸 = 순서 없는 묶음 {·, ·}", "cell = unordered pair {·, ·}"), 20, 18, { color: c.ink, size: 12.5, w: "600" });
   for (let i = 0; i < 4; i++) {
     txt(ctx, SYM[i], gx - 12, gy + i * cell + cell / 2 + 4, { color: c.muted, size: 12, align: "right", mono: true });
     txt(ctx, SYM[i], gx + i * cell + cell / 2, gy - 8, { color: c.muted, size: 12, align: "center", mono: true });

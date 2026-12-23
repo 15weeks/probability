@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 4 · PART II · WEEK 4</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 4 · PART II</p>
   <h1>Discrete Random Variables</h1>
   <p class="topic">A random variable is a number attached to each outcome; PMF and CDF; Bernoulli; the binomial (bit errors in a packet) and the Galton board; the geometric (transmissions until success); the hypergeometric (sampling inspection for defects); the discrete uniform; how binomial and hypergeometric connect</p>
   <p class="lead">Chapters 1–3 found probabilities of events. From this chapter on we attach a number to each outcome: the number of errors in a received word, the number of transmissions until success, the number of defectives in a sample. Such a number is a random variable, and we draw which values it takes with what probability (its distribution) as bars (the PMF) and as a staircase (the CDF). Then we derive the five discrete distributions engineers use most (Bernoulli, binomial, geometric, hypergeometric, discrete uniform), each straight from its story. The examples are bit errors in packets, retransmission (ARQ), sampling inspection of a lot of parts, and slot choice in random access.</p>
@@ -464,7 +464,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch04_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">scipy.stats.binom: PMF, CDF, tail</b> The error count of a 100-bit packet (section 3, example 2).</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import binom
@@ -485,7 +485,7 @@ freq = np.bincount(x, minlength=9) / x.size
 print(np.round(freq[:4], 4))
 print(np.round(binom.pmf(np.arange(4), 8, 0.1), 4))</pre></div>
     <details><summary>Expected results</summary><p class="mlout">[0.4313 0.3804 0.1502 0.0335]
-[0.4305 0.3826 0.1488 0.0331]</p><p>The first line is a simulation and moves a little in the third decimal with the seed; on this Mac (numpy 2.4) seed 4 gives the values above.</p></details></div>
+[0.4305 0.3826 0.1488 0.0331]</p><p>The first line is a simulation and moves a little in the third decimal with the seed; with numpy 2.4 seed 4 gives the values above.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">scipy.stats.geom and hypergeom</b> Section 5 example 2 and section 6 examples 1 and 2. Mind scipy's parameter names.</p>
     <div class="codebox"><pre>from scipy.stats import geom, hypergeom
 print(round(geom.pmf(3, 0.3), 4), round(geom.sf(5, 0.3), 5))   # X = transmissions: P(X = 3), P(X > 5)

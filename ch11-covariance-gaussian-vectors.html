@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 11 · PART III · WEEK 11</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 11 · PART III</p>
   <h1>Covariance, Correlation and Gaussian Vectors</h1>
   <p class="topic">Covariance and the correlation coefficient, uncorrelated versus independent, the mean vector and covariance matrix of a random vector, the covariance of a linear transformation AX, the elliptical contours of the bivariate Gaussian, correlated noise and whitening</p>
   <p class="lead">The joint distribution of chapter 10 holds everything, but it is a lot of numbers. This chapter compresses how two random variables move together into one number (the covariance, the correlation coefficient), and bundles many variables into one matrix (the covariance matrix). In pictures these are the tilt of a cloud of points and an ellipse. For a Gaussian vector this matrix fixes the whole distribution, so the contour ellipses, linear transformations, making correlated noise (Cholesky) and removing it (whitening) all become matrix calculations. At the end we compute how much correlation eats into the gain of averaging the noise of two receivers.</p>
@@ -452,7 +452,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch11_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">numpy.cov and corrcoef</b> Make the two sensor noises of section 1 (σ = 2 and 3 mV, Cov = 3) and measure the covariance, ρ and the variances of the sum and the difference.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(11)
@@ -465,7 +465,7 @@ print(round(np.var(x + y, ddof=1), 2), round(np.var(x - y, ddof=1), 2))</pre></d
  [2.99 9.01]]
 [[1.    0.498]
  [0.498 1.   ]]
-18.99 7.02</p><p>The theory is Σ = [[4, 3], [3, 9]], ρ = 0.5, 19 and 7. These are simulations and change slightly with the seed; this is seed 11 on this Mac (numpy 2.4).</p></details></div>
+18.99 7.02</p><p>The theory is Σ = [[4, 3], [3, 9]], ρ = 0.5, 19 and 7. These are simulations and change slightly with the seed; this is seed 11 with numpy 2.4.</p></details></div>
   <div class="prob"><p class="q"><b>M2.</b> <b class="qt">Make with Cholesky, undo by whitening</b> Get L with np.linalg.cholesky, make a correlated cloud from a round one, then undo it.</p>
     <div class="codebox"><pre>import numpy as np
 S = np.array([[4.0, 2.0], [2.0, 5.0]])

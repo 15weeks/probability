@@ -45,7 +45,7 @@
     const d = document.createElement("details"); d.id = `ch-${c.n}`; if (c.ready) d.open = true;
     let h = `<summary><span class="n">${c.n}</span><span class="t">${esc(c.name[LANG])} <span class="badge ${c.ready ? "ready" : "todo"}">${c.ready ? tr("완성", "ready") : tr("계획", "planned")}</span></span></summary><div class="body">`;
     h += `<p class="lab">${tr("다루는 것", "COVERS")}</p><p>${escSub(c.topic[LANG])}</p><p class="lab">${tr("목표", "GOAL")}</p><p>${escSub(c.goal[LANG])}</p>`;
-    h += `<p class="lab">${tr("주 · 더 읽기", "WEEK · FURTHER READING")}</p><p>Week ${c.week} · ${esc(c.ref[LANG])}</p><p class="lab">${tr("실습 (Python)", "PRACTICE (Python)")}</p><p>${escSub(c.lab[LANG])}</p>`;
+    h += `<p class="lab">${tr("더 읽기", "FURTHER READING")}</p><p>${esc(c.ref[LANG])}</p><p class="lab">${tr("실습 (Python)", "PRACTICE (Python)")}</p><p>${escSub(c.lab[LANG])}</p>`;
     if (c.ready) h += `<p><a class="open-link" href="${pageFile(c.file)}">${tr("이 장 열기 →", "Open this chapter →")}</a></p>`;
     h += `<p class="lab">${tr("절", "SECTIONS")}</p><ol>` + c.sections.map(s => `<li>${escSub(s[LANG === "en" ? 1 : 0])}</li>`).join("") + `</ol>`;
     if (c.figures.length) h += `<p class="lab">${tr("그림", "FIGURES")}</p><ul>` + c.figures.map(s => `<li>${escSub(s[LANG === "en" ? 1 : 0])}</li>`).join("") + `</ul>`;

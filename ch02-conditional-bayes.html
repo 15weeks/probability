@@ -13,9 +13,9 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 2 · PART I · WEEK 2</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 2 · PART I</p>
   <h1>Conditional Probability and Bayes' Rule</h1>
-  <p class="topic">Conditioning shrinks the sample space, the definition of conditional probability, the multiplication rule, the law of total probability, Bayes' rule, inferring the sent bit from the received bit on a binary symmetric channel, MAP decisions, false positives and base rates, common pitfalls</p>
+  <p class="topic">Conditional probability, the multiplication rule, the law of total probability, Bayes' rule, inferring the sent bit from the received bit, false alarms of a test, common pitfalls</p>
   <p class="lead">Chapter 1 drew probability as weight on a sample space. This chapter shows how information, 'we now know that …', changes that picture. Once we hear that B happened, the outcomes outside B are erased and B becomes the new sample space. From this one idea come the multiplication rule, the law of total probability and Bayes' rule. Then we answer the most basic question of communication, 'a 1 was received; was a 1 really sent?', on a binary symmetric channel, and build the MAP decision that makes the error probability smallest. Finally we see in pictures why most alarms of a test are false when the base rate is low, and the common mistake of reading <span class="m" data-tex="P(A \mid B)">P(A \mid B)</span> as <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>.</p>
   <div class="stage mapstage">
     <svg viewBox="0 0 780 214" role="img" aria-label="Chapter 2 map" style="font-family: var(--sans);">
@@ -79,16 +79,16 @@
       <p class="dt">Hearing 'sum ≥ 9' erases the 26 cells outside B. The 10 cells left (green) are the new sample space.</p>
       <div class="dm" data-tex="\Omega \to \Cg{B}, \quad |\Cg{B}| = 10"></div></div>
     <div class="dstep last"><span class="dn">3</span><canvas id="d1c" aria-label="The 10 cells of B enlarged, with the 4 cells of A ∩ B shaded"></canvas>
-      <p class="dt">The 10 cells inside B are still equally likely, 1/10 each; 4 of them are in A.</p>
+      <p class="dt">The information 'sum ≥ 9' favours no cell inside B over another, so their ratios stay the same and we only divide by 10 to make the total 1: 1/10 each. 4 of them are in A.</p>
       <div class="dm" data-tex="P(\Co{A} \mid \Cg{B}) = \frac{4}{10} = \frac{P(A \cap B)}{P(B)}"></div></div>
   </div>
   <p class="derive-cap">The definition is the same when outcomes are not equally likely: <span class="m" data-tex="P(A \mid B) = P(A \cap B)/P(B)">P(A \mid B) = P(A \cap B)/P(B)</span> (with <span class="m" data-tex="P(B) \gt 0">P(B) \gt 0</span>). Set the weight outside B to 0 and scale the weight inside B by <span class="m" data-tex="1/P(B)">1/P(B)</span> so that the total is 1 again (renormalize). So a conditional probability is a probability that satisfies all three axioms; for example <span class="m" data-tex="P(A^c \mid B) = 1 - P(A \mid B) = 6/10">P(A^c \mid B) = 1 - P(A \mid B) = 6/10</span>.</p>
-  <p class="say">In words: a condition is the information 'nothing outside B can happen now'. So take B as the new sample space and compute again the share of it that A occupies. If the share grows, the information made A more plausible (1/6 → 0.4); if it drops to 0, the information ruled A out (A = 'second ≤ 2'); if it stays the same, the information told us nothing about A (B = 'sum = 7').</p>
+  <p class="say">In words: a condition is the information 'nothing outside B can happen now'. So take B as the new sample space and compute again the share of it that A occupies. If the share grows, the information made A more plausible (1/6 → 0.4); if it drops to 0, the information ruled A out (A = 'second ≤ 2': then the sum is at most 6 + 2 = 8); if it stays the same, the information told us nothing about A (B = 'sum = 7').</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Dice: with A = 'first = 6' and B = 'sum ≥ 9', <span class="m" data-tex="P(A) = 6/36 \approx 0.1667">P(A) = 6/36 \approx 0.1667</span> and <span class="m" data-tex="P(A \mid B) = 4/10 = 0.4">P(A \mid B) = 4/10 = 0.4</span>, where A ∩ B = {(6,3), (6,4), (6,5), (6,6)}.</li>
-      <li>With the 8 three-bit words equally likely, hearing 'at least one bit is 1 (an error)' leaves 7 words, 4 of which have a 1 in the first bit: <span class="m" data-tex="4/7 \approx 0.5714">4/7 \approx 0.5714</span> (1/2 without the condition).</li>
-      <li>Not equally likely (the chip of chapter 1): overheating 0.05, ESD 0.03, both 0.01, so P(fail) = 0.07. The probability that a failed chip overheated = 0.05/0.07 ≈ 0.7143; that it suffered both = 0.01/0.07 ≈ 0.1429.</li>
+      <li>With the 8 three-bit error patterns equally likely (1 = an error in that position, chapter 1), hearing 'at least one bit is in error' leaves 7 patterns, 4 of which have an error in the first bit: <span class="m" data-tex="4/7 \approx 0.5714">4/7 \approx 0.5714</span> (1/2 without the condition).</li>
+      <li>Not equally likely (the chip of chapter 1): overheating 0.05, ESD 0.03, both 0.01, so P(fail) = 0.05 + 0.03 − 0.01 = 0.07 (chapter 1, section 4). Overheating always means failure, so overheat ∩ fail = overheat, and the probability that a failed chip overheated = 0.05/0.07 ≈ 0.7143; that it suffered both = 0.01/0.07 ≈ 0.1429.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 2.1–2.2</b> (thinking conditionally; definition and intuition), <b>B&amp;H 2.4</b> (conditional probabilities are probabilities), <b>MIT 6.041SC L2</b> (Conditioning and Bayes' rule).</p>
   <p class="key"><b>One line to remember.</b> Condition B = the new sample space. <span class="m" data-tex="P(A \mid B) = P(A \cap B)/P(B)">P(A \mid B) = P(A \cap B)/P(B)</span> = the share of B that A occupies.</p>
@@ -99,14 +99,14 @@
   <h2 data-short="Multiplication rule"><span class="no">2</span>The multiplication rule: chaining conditional probabilities</h2>
   <div class="ask"><p class="tag">QUESTION</p><p>A lot of 20 chips contains 3 defective ones. Four chips are drawn (without putting them back) and tested; the lot is accepted if all four are good. What is the probability of acceptance? The remaining chips change with every draw, so how do we multiply?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
-    <dt>multiplication rule</dt><dd><span class="m" data-tex="P(A \cap B) = P(A)\,P(B \mid A)">P(A \cap B) = P(A)\,P(B \mid A)</span>: the definition of conditional probability turned around.</dd>
-    <dt>chain rule</dt><dd><span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)">P(A_1 \cap A_2 \cap A_3) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)</span>: each stage is conditioned on everything so far.</dd>
+    <dt>multiplication rule</dt><dd><span class="m" data-tex="P(A \cap B) = P(A)\,P(B \mid A)">P(A \cap B) = P(A)\,P(B \mid A)</span>: the definition of conditional probability turned around. The multiplication rule of chapter 1, section 5 multiplies counts; this one multiplies probabilities.</dd>
+    <dt>chain rule</dt><dd>Three events: put <span class="m" data-tex="A = A_1 \cap A_2">A = A_1 \cap A_2</span> in the two-event rule to get <span class="m" data-tex="P(A_1 \cap A_2 \cap A_3) = P(A_1 \cap A_2)\,P(A_3 \mid A_1 \cap A_2)">P(A_1 \cap A_2 \cap A_3) = P(A_1 \cap A_2)\,P(A_3 \mid A_1 \cap A_2)</span>, then insert <span class="m" data-tex="P(A_1 \cap A_2) = P(A_1)\,P(A_2 \mid A_1)">P(A_1 \cap A_2) = P(A_1)\,P(A_2 \mid A_1)</span>: <span class="m" data-tex="P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)">P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)</span>. Each stage is conditioned on everything so far (not the chain rule of calculus).</dd>
     <dt>lot, without replacement</dt><dd>A batch of chips made together (a lot); a drawn chip is not put back.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>The top cells are the chips of the lot (red = defective). In the tree below, right-going branches mean 'good again' and downward branches 'defect found → reject'; each number is a conditional probability computed from the chips left at that moment.</li>
-      <li>The bar at the bottom is a bar of length 1 cut stage by stage. The green part (accept) = the product of the right-going branches = 17/20 · 16/19 · 15/18 · 14/17 = 0.4912.</li>
+      <li>The bar at the bottom is a bar of length 1 cut stage by stage. The green part (accept) = the product of the right-going branches = 17/20 · 16/19 · 15/18 · 14/17 = 28/57 ≈ 0.4912.</li>
       <li>Press '▶ Play' to repeat the lot test again and again (orange numbers = the order of this draw). The orange bar (simulation) approaches the computed bar. Try other N, D and k.</li>
     </ol></div>
     <div class="ctl">
@@ -119,11 +119,11 @@
     <div class="read" id="r2" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="P(A_1 \cap A_2 \cap \cdots \cap A_k) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2) \cdots P(A_k \mid A_1 \cap \cdots \cap A_{k-1})"></div>
-  <div class="eq" data-tex="P(\Cg{\text{accept}}) = \frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912 = \frac{\binom{17}{4}}{\binom{20}{4}}"></div>
+  <div class="eq" data-tex="P(\Cg{\text{accept}}) = \frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} = \frac{\binom{17}{4}}{\binom{20}{4}} \approx 0.4912"></div>
   <p class="say">In words: in a multi-stage experiment, the probability that everything happens is the product, stage by stage, of 'the chance that it happens this time, given everything so far'. It does not matter that earlier stages change later probabilities (taking out a good chip lowers the share of good chips left); that change is exactly what the conditional probabilities hold. The answer equals the chapter 1 count with combinations, <span class="m" data-tex="\binom{17}{4}/\binom{20}{4}">\binom{17}{4}/\binom{20}{4}</span>.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>Lot test: <span class="m" data-tex="\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912">\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912</span>. By counting, <span class="m" data-tex="\binom{17}{4} / \binom{20}{4} = 2380/4845">\binom{17}{4} / \binom{20}{4} = 2380/4845</span>, the same value. The probabilities of rejection at the four stages are 0.15, 0.1342, 0.1193, 0.1053.</li>
+      <li>Lot test, with <span class="m" data-tex="A_i">A_i</span> = 'the i-th chip drawn is good'. For example <span class="m" data-tex="P(A_2 \mid A_1) = 16/19">P(A_2 \mid A_1) = 16/19</span> (after a good first chip, 16 of the 19 left are good). So <span class="m" data-tex="\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912">\frac{17}{20} \cdot \frac{16}{19} \cdot \frac{15}{18} \cdot \frac{14}{17} = \frac{28}{57} \approx 0.4912</span>. By counting, <span class="m" data-tex="\binom{17}{4} / \binom{20}{4} = 2380/4845">\binom{17}{4} / \binom{20}{4} = 2380/4845</span>, the same value.</li>
       <li>Guessing a 4-digit PIN up to three times, never repeating a guess: all three fail with probability <span class="m" data-tex="\frac{9999}{10000} \cdot \frac{9998}{9999} \cdot \frac{9997}{9998} = \frac{9997}{10000}">\frac{9999}{10000} \cdot \frac{9998}{9999} \cdot \frac{9997}{9998} = \frac{9997}{10000}</span>, so the chance of success is 3/10000 = 0.0003.</li>
       <li>A route over three links: P(link 1 up) = 0.99, P(link 2 up | link 1 up) = 0.98, P(link 3 up | the first two up) = 0.97, so P(all up) = 0.99 × 0.98 × 0.97 = 0.941094. The product stays valid even when the links affect one another (a shared power supply, say).</li>
     </ol></div>
@@ -137,6 +137,7 @@
   <div class="ask"><p class="tag">QUESTION</p><p>On a satellite link the probability of losing a packet depends on the weather: 0.02 when clear, 0.1 in rain, 0.5 in heavy rain. If the weather is clear 70% of the time, rainy 20% and heavy rain 10%, what is the probability that a given packet is lost?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>partition</dt><dd><span class="m" data-tex="A_1, \ldots, A_n">A_1, \ldots, A_n</span> do not overlap and together make up Ω: a list of causes or states.</dd>
+    <dt><span class="m" data-tex="A_1, A_2, A_3">A_1, A_2, A_3</span>, prior</dt><dd>The weather: <span class="m" data-tex="A_1">A_1</span> = clear, <span class="m" data-tex="A_2">A_2</span> = rain, <span class="m" data-tex="A_3">A_3</span> = heavy rain. Their probabilities <span class="m" data-tex="P(A_i)">P(A_i)</span> are called priors, 'before the observation' (section 4).</dd>
     <dt><span class="m" data-tex="L">L</span></dt><dd>The packet-loss event.</dd>
     <dt>law of total probability</dt><dd><span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: get each piece with the multiplication rule and add.</dd>
   </dl></div>
@@ -178,8 +179,8 @@
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Satellite link: <span class="m" data-tex="P(L) = 0.014 + 0.02 + 0.05 = 0.084">P(L) = 0.014 + 0.02 + 0.05 = 0.084</span> and <span class="m" data-tex="P(L^c) = 0.916">P(L^c) = 0.916</span>.</li>
-      <li>Chips from three suppliers (50%, 30%, 20% of the volume, defect rates 1%, 2%, 5%): <span class="m" data-tex="P(D) = 0.005 + 0.006 + 0.01 = 0.021">P(D) = 0.005 + 0.006 + 0.01 = 0.021</span>.</li>
-      <li>Binary channel: sending a 1 with probability 0.2 and flipping a bit with probability 0.1 gives <span class="m" data-tex="P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26">P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26</span> (a 1 arrives intact, or a 0 is flipped).</li>
+      <li>Chips from three suppliers (50%, 30%, 20% of the volume, defect rates 1%, 2%, 5%), D = 'the chip is defective': <span class="m" data-tex="P(D) = 0.5 \cdot 0.01 + 0.3 \cdot 0.02 + 0.2 \cdot 0.05 = 0.005 + 0.006 + 0.01 = 0.021">P(D) = 0.5 \cdot 0.01 + 0.3 \cdot 0.02 + 0.2 \cdot 0.05 = 0.005 + 0.006 + 0.01 = 0.021</span>.</li>
+      <li>Binary channel: sending a 1 with probability 0.2 and flipping a bit with probability 0.1 gives the probability that the received bit R is 1, <span class="m" data-tex="P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26">P(R = 1) = 0.2 \cdot 0.9 + 0.8 \cdot 0.1 = 0.26</span> (a 1 arrives intact, or a 0 is flipped).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule and the law of total probability), <b>B&amp;H 2.7</b> (conditioning as a problem-solving tool), <b>MIT 6.041SC L2</b>.</p>
   <p class="key"><b>One line to remember.</b> <span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: split by cause, multiply, add.</p>
@@ -192,7 +193,6 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>prior, posterior</dt><dd>The probability before the observation, <span class="m" data-tex="P(A_i)">P(A_i)</span>, and after it, <span class="m" data-tex="P(A_i \mid L)">P(A_i \mid L)</span>.</dd>
     <dt>likelihood</dt><dd>The probability of the observation when the cause is <span class="m" data-tex="A_i">A_i</span>, <span class="m" data-tex="P(L \mid A_i)">P(L \mid A_i)</span>: how well each cause explains what was seen.</dd>
-    <dt>odds</dt><dd>A ratio of two probabilities. Posterior odds = likelihood ratio × prior odds.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -221,32 +221,32 @@
       <div class="dm" data-tex="\Cg{P(A_k \mid L)} = \frac{P(A_k)\,P(L \mid A_k)}{\sum_i P(A_i)\,P(L \mid A_i)}"></div></div>
   </div>
   <p class="derive-cap">In numbers: with <span class="m" data-tex="A_3">A₃</span> = heavy rain, <span class="m" data-tex="P(A_3 \mid L) = 0.05/0.084 = 25/42 \approx 0.5952">P(A_3 \mid L) = 0.05/0.084 = 25/42 \approx 0.5952</span>. Heavy rain, with a prior of only 0.1, is the most likely cause of a loss, because it explains a loss (likelihood 0.5) 25 times as well as clear weather (0.02).</p>
-  <div class="eq" data-tex="\Cg{P(A_k \mid L)} = \frac{\Cr{P(L \mid A_k)}\,\Cb{P(A_k)}}{P(L)}, \qquad \frac{P(A_3 \mid L)}{P(A_1 \mid L)} = \frac{P(L \mid A_3)}{P(L \mid A_1)} \cdot \frac{P(A_3)}{P(A_1)} = 25 \cdot \frac{1}{7}"></div>
-  <p class="say">In words: Bayes' rule is the calculation that reverses the tree. A leaf (an intersection) has the same probability whichever order the branches are drawn in, so a branch of the tree that splits by the effect first is leaf ÷ probability of the effect. The posterior is proportional to prior × likelihood: a cause gets a larger posterior when it is common (large prior) or when it explains the effect well (large likelihood).</p>
+  <div class="eq" data-tex="\Cg{P(A_k \mid L)} = \frac{\Cr{P(L \mid A_k)}\,\Cb{P(A_k)}}{P(L)}"></div>
+  <p class="say">In words: Bayes' rule is the calculation that reverses the tree. A leaf (an intersection) has the same probability whichever order the branches are drawn in, so a branch of the tree that splits by the effect first is leaf ÷ probability of the effect. The posterior is proportional to prior × likelihood (∝ = proportional: the denominator P(L) is the same for <span class="m" data-tex="A_1">A₁</span>, <span class="m" data-tex="A_2">A₂</span>, <span class="m" data-tex="A_3">A₃</span>, so the posteriors stand in the ratio of prior × likelihood, 0.014 : 0.02 : 0.05): a cause gets a larger posterior when it is common (large prior) or when it explains the effect well (large likelihood).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Satellite link (<span class="m" data-tex="A_1">A₁</span> = clear, <span class="m" data-tex="A_2">A₂</span> = rain, <span class="m" data-tex="A_3">A₃</span> = heavy rain): <span class="m" data-tex="P(A_1 \mid L) = 0.014/0.084 = 1/6 \approx 0.1667">P(A_1 \mid L) = 0.014/0.084 = 1/6 \approx 0.1667</span>, <span class="m" data-tex="P(A_2 \mid L) = 5/21 \approx 0.2381">P(A_2 \mid L) = 5/21 \approx 0.2381</span>, <span class="m" data-tex="P(A_3 \mid L) = 25/42 \approx 0.5952">P(A_3 \mid L) = 25/42 \approx 0.5952</span> (sum 1). With no loss, <span class="m" data-tex="P(A_3 \mid L^c) = 0.05/0.916 \approx 0.0546">P(A_3 \mid L^c) = 0.05/0.916 \approx 0.0546</span>.</li>
       <li>Suppliers: a defective chip came from the third supplier (defect rate 5%) with probability 0.01/0.021 = 10/21 ≈ 0.4762; from the first 5/21 ≈ 0.2381, from the second 6/21 ≈ 0.2857.</li>
-      <li>Odds form: likelihood ratio <span class="m" data-tex="0.5/0.02 = 25">0.5/0.02 = 25</span>, prior odds <span class="m" data-tex="0.1/0.7 = 1/7">0.1/0.7 = 1/7</span> → posterior odds <span class="m" data-tex="25/7 \approx 3.5714">25/7 \approx 3.5714</span>. After a loss, heavy rain is about 3.57 times as plausible as clear weather (0.5952/0.1667).</li>
+      <li>As a ratio: P(L) cancels, so <span class="m" data-tex="\frac{P(A_3 \mid L)}{P(A_1 \mid L)} = \frac{0.1 \times 0.5}{0.7 \times 0.02} = \frac{0.05}{0.014} = \frac{25}{7} \approx 3.57">\frac{P(A_3 \mid L)}{P(A_1 \mid L)} = \frac{0.1 \times 0.5}{0.7 \times 0.02} = \frac{0.05}{0.014} = \frac{25}{7} \approx 3.57</span>. After a loss, heavy rain is about 3.57 times as plausible as clear weather.</li>
     </ol></div>
-  <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule and its odds form), <b>B&amp;H 2.6</b> (Coherency of Bayes' rule), <b>MIT 6.041SC L2</b>.</p>
+  <p class="ref">Read more: <b>B&amp;H 2.3</b> (Bayes' rule), <b>B&amp;H 2.6</b> (Coherency of Bayes' rule), <b>MIT 6.041SC L2</b>.</p>
   <p class="key"><b>One line to remember.</b> Posterior ∝ prior × likelihood, with the total probability as the denominator: keep the leaves, reverse the tree.</p>
 </section>
 
 <!-- 5 -->
 <section id="s5">
-  <h2 data-short="BSC posterior"><span class="no">5</span>The binary symmetric channel: inferring the sent bit</h2>
+  <h2 data-short="BSC posterior"><span class="no">5</span>The binary symmetric channel (BSC): inferring the sent bit</h2>
   <div class="ask"><p class="tag">QUESTION</p><p>The sender sends a 1 with probability π, and the channel flips each bit with probability ε. When a 1 is received, what is the probability that a 1 was really sent? What if π = 0.2 and ε = 0.1?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt><span class="m" data-tex="S">S</span>, <span class="m" data-tex="R">R</span></dt><dd>The sent bit and the received bit.</dd>
-    <dt><span class="m" data-tex="\pi = P(S = 1)">\pi = P(S = 1)</span></dt><dd>The prior: the probability of sending a 1. Sources with unequal 0s and 1s are common (uncompressed data, control signals).</dd>
+    <dt><span class="m" data-tex="\pi = P(S = 1)">\pi = P(S = 1)</span></dt><dd>The prior: the probability of sending a 1 (here π is a symbol for this probability, not 3.14). Sources (the senders of bits) with unequal 0s and 1s are common (uncompressed data, control signals).</dd>
     <dt><span class="m" data-tex="\varepsilon">\varepsilon</span> (crossover probability)</dt><dd>The probability that the channel flips a bit; the same for 0 → 1 and 1 → 0, hence symmetric.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>Left: the channel diagram. Line thickness = the probability of that path (prior × channel); red lines = flips.</li>
       <li>Press '▶ Play' and bits cross the channel one by one, piling up in the 2 × 2 table on the right (sent × received). Inside the green-framed column (R = 1), the share of S = 1 is the simulated <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>.</li>
-      <li>After a few thousand bits the orange (simulation) sits on the blue Bayes value 9/13 ≈ 0.6923. Raise π to 0.5 and it becomes 1 − ε = 0.9; lower π below ε and it falls under 0.5.</li>
+      <li>After a few thousand bits the orange (simulation) sits on the blue Bayes value 9/13 ≈ 0.6923 (computed in example 2 below). Raise π to 0.5 and it becomes 1 − ε = 0.9; lower π below ε and it falls under 0.5 (why: section 6).</li>
     </ol></div>
     <div class="ctl">
       <label>π = P(S = 1) <input type="range" id="i5p" min="0.01" max="0.99" step="0.01" value="0.2"><output id="o5p"></output></label>
@@ -262,7 +262,7 @@
     <ol>
       <li>π = 0.5, ε = 0.1: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.45/0.5 = 0.9 = 1 - \varepsilon">P(S = 1 \mid R = 1) = 0.45/0.5 = 0.9 = 1 - \varepsilon</span>. With an even prior the posterior is set by the channel alone.</li>
       <li>π = 0.2, ε = 0.1: <span class="m" data-tex="P(R = 1) = 0.18 + 0.08 = 0.26">P(R = 1) = 0.18 + 0.08 = 0.26</span>, <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.18/0.26 = 9/13 \approx 0.6923">P(S = 1 \mid R = 1) = 0.18/0.26 = 9/13 \approx 0.6923</span>, <span class="m" data-tex="P(S = 0 \mid R = 0) = 0.72/0.74 = 36/37 \approx 0.9730">P(S = 0 \mid R = 0) = 0.72/0.74 = 36/37 \approx 0.9730</span>.</li>
-      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077">P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077</span>. Even after receiving a 1, it is more likely that a 0 was sent (next section).</li>
+      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(R = 1) = 0.1 \cdot 0.8 + 0.9 \cdot 0.2 = 0.08 + 0.18 = 0.26">P(R = 1) = 0.1 \cdot 0.8 + 0.9 \cdot 0.2 = 0.08 + 0.18 = 0.26</span> (the same value as example 2 by coincidence), <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077">P(S = 1 \mid R = 1) = 0.08/0.26 = 4/13 \approx 0.3077</span>. Even after receiving a 1, it is more likely that a 0 was sent (next section).</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 2.3</b>, <b>B&amp;H 2.7</b> (conditioning as a problem-solving tool), <b>MIT 6.041SC L2</b>.</p>
   <p class="key"><b>One line to remember.</b> How far a received bit can be trusted depends on both the channel (ε) and the prior (π): <span class="m" data-tex="P(S=1 \mid R=1) = \pi(1-\varepsilon) / [\pi(1-\varepsilon) + (1-\pi)\varepsilon]">P(S=1 \mid R=1) = \pi(1-\varepsilon) / [\pi(1-\varepsilon) + (1-\pi)\varepsilon]</span>.</p>
@@ -271,17 +271,19 @@
 <!-- 6 -->
 <section id="s6">
   <h2 data-short="MAP decisions"><span class="no">6</span>MAP decisions when the priors differ</h2>
-  <div class="ask"><p class="tag">QUESTION</p><p>A 1 was received, but the probability that a 1 was sent is only 0.31. What should the receiver decide? Which rule makes the error probability smallest?</p></div>
+  <div class="ask"><p class="tag">QUESTION</p><p>A 1 was received, but the probability that a 1 was sent is only 0.31 (4/13, section 5, example 3). What should the receiver decide? Which rule makes the error probability smallest?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>MAP (maximum a posteriori)</dt><dd>Decide the s with the largest posterior <span class="m" data-tex="P(S = s \mid R = r)">P(S = s \mid R = r)</span> for the received r.</dd>
-    <dt>ML (maximum likelihood)</dt><dd>The s with the largest likelihood <span class="m" data-tex="P(R = r \mid S = s)">P(R = r \mid S = s)</span>. It equals MAP when the priors are equal; on a BSC (ε &lt; 0.5) it means 'take the received bit as is'.</dd>
+    <dt><span class="m" data-tex="r">r</span>, <span class="m" data-tex="s">s</span>, <span class="m" data-tex="\hat s">\hat s</span></dt><dd>The values (0 or 1) of the received and the sent bit, and the bit the receiver decides.</dd>
+    <dt><span class="m" data-tex="\arg\max_s">\arg\max_s</span></dt><dd>The s that makes what follows largest. With only two bits it is the larger of the two posteriors, the one above 0.5.</dd>
+    <dt><span class="m" data-tex="P(S = s,\ R = r)">P(S = s,\ R = r)</span></dt><dd>The comma means 'and': <span class="m" data-tex="P(\{S = s\} \cap \{R = r\})">P(\{S = s\} \cap \{R = r\})</span>.</dd>
     <dt><span class="m" data-tex="P_e">P_e</span></dt><dd>The probability that the decision is wrong (error probability).</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
       <li>Left plot: the horizontal axis is the prior π; the solid blue curve is <span class="m" data-tex="P(S = 1 \mid R = 1)">P(S = 1 \mid R = 1)</span>, the dashed one <span class="m" data-tex="P(S = 1 \mid R = 0)">P(S = 1 \mid R = 0)</span>. Above the red 0.5 line MAP decides 1, below it 0.</li>
       <li>Click the plot or use the slider to move π. In the red band π &lt; ε, MAP decides 0 even when a 1 is received (in the right band π &gt; 1 − ε it decides 1 even when a 0 is received).</li>
-      <li>Right: the error probabilities of three rules: the received bit as is (ε), always 0 (π), and MAP. MAP (blue) = min(π, ε, 1 − π) is the lowest everywhere.</li>
+      <li>Right: the error probabilities of three rules: the received bit as is (ε), always 0 (π), and MAP. MAP's error probability (blue), min(π, ε, 1 − π), is the lowest everywhere.</li>
     </ol></div>
     <div class="ctl">
       <label>π = P(S = 1) <input type="range" id="i6p" min="0.01" max="0.99" step="0.01" value="0.1"><output id="o6p"></output></label>
@@ -291,13 +293,13 @@
     <div class="read tex" id="r6" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="\Cv{\hat s_{\text{MAP}}}(r) = \arg\max_{s}\, P(S = s \mid R = r) = \arg\max_{s}\, P(R = r \mid S = s)\,P(S = s), \qquad \text{BSC: } r = 1 \Rightarrow \hat s = 1 \iff \pi > \varepsilon"></div>
+  <p>The two thresholds come out like this. Received 1, decide 1 ⇔ <span class="m" data-tex="\pi(1 - \varepsilon) \gt (1 - \pi)\varepsilon">\pi(1 - \varepsilon) \gt (1 - \pi)\varepsilon</span> ⇔ <span class="m" data-tex="\pi - \pi\varepsilon \gt \varepsilon - \pi\varepsilon">\pi - \pi\varepsilon \gt \varepsilon - \pi\varepsilon</span> ⇔ <span class="m" data-tex="\pi \gt \varepsilon">\pi \gt \varepsilon</span>. Received 0, decide 1 ⇔ <span class="m" data-tex="\pi\varepsilon \gt (1 - \pi)(1 - \varepsilon)">\pi\varepsilon \gt (1 - \pi)(1 - \varepsilon)</span> ⇔ <span class="m" data-tex="\pi\varepsilon \gt 1 - \pi - \varepsilon + \pi\varepsilon">\pi\varepsilon \gt 1 - \pi - \varepsilon + \pi\varepsilon</span> ⇔ <span class="m" data-tex="\pi \gt 1 - \varepsilon">\pi \gt 1 - \varepsilon</span>. The denominator <span class="m" data-tex="P(R = r)">P(R = r)</span> is the same for both s, so dropping it does not change which is larger (the second equals sign of the first line).</p>
   <div class="eq" data-tex="P_e^{\text{MAP}} = \sum_r \min_s P(S = s,\ R = r) = \min(\pi,\ \varepsilon,\ 1 - \pi) \quad (\varepsilon \le 0.5)"></div>
-  <p class="say">In words: choosing 'which bit was more likely sent, given what was received' makes the error probability smallest. With even priors that is the received bit itself, but when one value is very rare (π &lt; ε), it is better not to believe it even when it is received. Then 1 is never decided, so every sent 1 is an error (<span class="m" data-tex="P_e = \pi">P_e = \pi</span>), yet that is less than the error from trusting the received bit (ε).</p>
+  <p class="say">In words: choosing 'which bit was more likely sent, given what was received' makes the error probability smallest. With even priors that is the received bit itself, but when one value is very rare (π &lt; ε), it is better not to believe it even when it is received. Then 1 is never decided, so every sent 1 is an error (<span class="m" data-tex="P_e = \pi">P_e = \pi</span>), yet that is less than the error from trusting the received bit (ε). In general, for each received r MAP picks the larger of the two joint probabilities <span class="m" data-tex="P(S = s,\ R = r)">P(S = s,\ R = r)</span>, so it errs with the smaller one; add this over r = 0, 1. By the value of π there are three cases: π &lt; ε gives 'always 0' and error π; ε ≤ π ≤ 1 − ε gives 'the received bit' and error ε (wrong exactly when the channel flips); π &gt; 1 − ε gives 'always 1' and error 1 − π. Hence min(π, ε, 1 − π).</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(S = 1 \mid R = 1) = 0.3077 \lt 0.5">P(S = 1 \mid R = 1) = 0.3077 \lt 0.5</span> → MAP always decides 0. Error probability: MAP 0.1, the received bit as is 0.2.</li>
+      <li>π = 0.1, ε = 0.2: <span class="m" data-tex="P(S = 1 \mid R = 1) = 4/13 \approx 0.3077 \lt 0.5">P(S = 1 \mid R = 1) = 4/13 \approx 0.3077 \lt 0.5</span> → MAP always decides 0. Error probability: MAP 0.1, the received bit as is 0.2.</li>
       <li>π = 0.2, ε = 0.1: π &gt; ε, so MAP = the received bit and <span class="m" data-tex="P_e = 0.1">P_e = 0.1</span>.</li>
-      <li>With the likelihood ratio: for ε = 0.1 a received 1 gives <span class="m" data-tex="P(R=1 \mid S=1)/P(R=1 \mid S=0) = 0.9/0.1 = 9">P(R=1 \mid S=1)/P(R=1 \mid S=0) = 0.9/0.1 = 9</span>. MAP decides 1 if this exceeds <span class="m" data-tex="(1 - \pi)/\pi">(1 - \pi)/\pi</span>: for π = 0.2 the threshold is 4, so 1; for π = 0.05 it is 19, so 0.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 2.3</b>, <b>MIT 6.041SC L21</b> (Bayesian statistical inference I: the MAP rule), chapter 14 (hypothesis tests).</p>
   <p class="key"><b>One line to remember.</b> MAP = the larger posterior. With unequal priors the received bit is not always the best guess; on a BSC <span class="m" data-tex="P_e^{\text{MAP}} = \min(\pi, \varepsilon, 1 - \pi)">P_e^{\text{MAP}} = \min(\pi, \varepsilon, 1 - \pi)</span>.</p>
@@ -310,8 +312,8 @@
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
     <dt>base rate</dt><dd>The defect fraction before testing = the prior <span class="m" data-tex="P(D)">P(D)</span>.</dd>
     <dt>sensitivity</dt><dd>The probability of catching a defect, <span class="m" data-tex="P(\text{alarm} \mid D)">P(\text{alarm} \mid D)</span> (detection probability).</dd>
-    <dt>false alarm rate</dt><dd>The probability of an alarm on a good chip, <span class="m" data-tex="P(\text{alarm} \mid D^c)">P(\text{alarm} \mid D^c)</span> = 1 − specificity.</dd>
-    <dt>true positive, false positive</dt><dd>An alarm that is right (defective) or wrong (good). A defect without an alarm is a miss (false negative).</dd>
+    <dt>false alarm rate</dt><dd>The probability of an alarm on a good chip, <span class="m" data-tex="P(\text{alarm} \mid D^c)">P(\text{alarm} \mid D^c)</span>.</dd>
+    <dt>true positive, false positive</dt><dd>An alarm that is right (defective, TP) or wrong (good, FP = false alarm). A defect without an alarm is a miss (false negative). No alarm is written 'quiet'.</dd>
   </dl></div>
   <div class="stage">
     <div class="guide"><p class="tag">THINGS TO TRY</p><ol class="try">
@@ -333,11 +335,11 @@
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
       <li>Out of 1000: 18 true positives, 2 misses, 49 false alarms, 931 quiet good chips. <span class="m" data-tex="P(D \mid \text{alarm}) = 18/67 \approx 0.2687">P(D \mid \text{alarm}) = 18/67 \approx 0.2687</span>; with no alarm, <span class="m" data-tex="P(D^c \mid \text{quiet}) = 931/933 \approx 0.9979">P(D^c \mid \text{quiet}) = 931/933 \approx 0.9979</span>.</li>
-      <li>Base rate 0.2%: per 1000, 1.8 true positives and 49.9 false alarms → <span class="m" data-tex="1.8/51.7 \approx 0.0348">1.8/51.7 \approx 0.0348</span>. Base rate 20%: 180 and 40 → <span class="m" data-tex="180/220 \approx 0.8182">180/220 \approx 0.8182</span>.</li>
-      <li>Retest an alarmed chip with the same test (assuming the two tests are independent once the chip's state is fixed; chapter 3). Starting from the prior 0.2687, the posterior after a second alarm is 0.8686.</li>
+      <li>Base rate 0.2%: of 10,000 chips, 20 defective → 18 alarms, 9,980 good → 499 false alarms: <span class="m" data-tex="18/517 \approx 0.0348">18/517 \approx 0.0348</span>. Base rate 20%: per 1000, 180 and 40 → <span class="m" data-tex="180/220 \approx 0.8182">180/220 \approx 0.8182</span>.</li>
+      <li>Retest an alarmed chip with the same test (assuming that, once the chip's state is known, the alarm probabilities of the two tests can be multiplied: independence, chapter 3). Retesting the 67 alarmed chips (18 defective, 49 good) gives 18 × 0.9 = 16.2 repeat alarms from the defective ones and 49 × 0.05 = 2.45 from the good ones: <span class="m" data-tex="\frac{16.2}{16.2 + 2.45} = \frac{16.2}{18.65} \approx 0.8686">\frac{16.2}{16.2 + 2.45} = \frac{16.2}{18.65} \approx 0.8686</span>. The first posterior, 18/67, has become the new prior.</li>
     </ol></div>
   <p class="ref">Read more: <b>B&amp;H 2.3</b> (testing examples and Bayes' rule), <b>B&amp;H 2.8</b> (Pitfalls and paradoxes), <b>MIT 6.041SC L2</b>.</p>
-  <p class="key"><b>One line to remember.</b> The share of real defects among alarms = TP / (TP + FP); with a low base rate the false positives swamp the true ones.</p>
+  <p class="key"><b>One line to remember.</b> The share of real defects among alarms = TP / (TP + FP); with a low base rate the false positives far outnumber the true ones (49 to 18).</p>
 </section>
 
 <!-- 8 -->
@@ -345,7 +347,8 @@
   <h2 data-short="Pitfalls"><span class="no">8</span>Common pitfalls: the inverse and Simpson's paradox</h2>
   <div class="ask"><p class="tag">QUESTION</p><p>Is 'an alarm sounds on 90% of defective chips' the same as '90% of alarmed chips are defective'? When comparing two decoders, is the overall success rate enough?</p></div>
   <div class="abbr"><p class="tag">SYMBOLS AND TERMS IN THIS SECTION</p><dl>
-    <dt>confusion of the inverse</dt><dd>Reading <span class="m" data-tex="P(A \mid B)">P(A \mid B)</span> as <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>. The two differ by the factor <span class="m" data-tex="P(A)/P(B)">P(A)/P(B)</span>.</dd>
+    <dt>confusion of the inverse</dt><dd>Reading <span class="m" data-tex="P(A \mid B)">P(A \mid B)</span> as <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span>. <span class="m" data-tex="P(A \mid B) = P(B \mid A) \times P(A)/P(B)">P(A \mid B) = P(B \mid A) \times P(A)/P(B)</span>: both have the numerator <span class="m" data-tex="P(A \cap B)">P(A \cap B)</span>; only the denominators, <span class="m" data-tex="P(B)">P(B)</span> and <span class="m" data-tex="P(A)">P(A)</span>, differ.</dd>
+    <dt>decoder X, Y; c, succ</dt><dd>A decoder rebuilds the original packet from the received bits. X was tested on 20 of 100 packets over the good channel and 80 over the bad one; Y on 80 and 20. c = the channel state (good, bad), succ = successful decoding.</dd>
     <dt>Simpson's paradox</dt><dd>X beats Y under every condition, yet Y looks better overall. It happens when the mix of conditions (the weights) differs.</dd>
   </dl></div>
   <div class="stage">
@@ -365,10 +368,10 @@
     <div class="read" id="r8" aria-live="polite"></div>
   </div>
   <div class="eq" data-tex="\frac{P(A \mid B)}{P(B \mid A)} = \frac{P(A)}{P(B)}, \qquad P(\text{succ} \mid X) = \sum_{c} P(\text{succ} \mid X, c)\,\Cv{P(c \mid X)}"></div>
-  <p class="say">In words: a conditional probability is 'a proportion inside some group', so a different group (condition) gives a different number. The share of alarms among defective chips (0.9) and the share of defects among alarms (0.2687) answer different questions. The same goes for combining proportions: an overall rate is the average of the per-group rates weighted by group size, so different group sizes can flip the order. Compare like with like.</p>
+  <p class="say">In words: a conditional probability is 'a proportion inside some group', so a different group (condition) gives a different number. The share of alarms among defective chips (0.9) and the share of defects among alarms (0.2687) answer different questions. The same goes for combining proportions: an overall rate is the average of the per-group rates weighted by group size, so different group sizes can flip the order. Compare like with like. The second formula is section 3's total probability applied to the packets decoded by X alone (a new sample space): <span class="m" data-tex="P(\text{succ} \mid X) = 0.95 \times 0.2 + 0.60 \times 0.8 = 0.67">P(\text{succ} \mid X) = 0.95 \times 0.2 + 0.60 \times 0.8 = 0.67</span>.</p>
   <div class="ex"><p class="tag">WORKED EXAMPLES</p>
     <ol>
-      <li><span class="m" data-tex="P(\text{alarm} \mid D) = 0.9">P(\text{alarm} \mid D) = 0.9</span> but <span class="m" data-tex="P(D \mid \text{alarm}) = 0.2687">P(D \mid \text{alarm}) = 0.2687</span>. Check: <span class="m" data-tex="0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 = 0.9 \times 0.2985 \approx 0.2687">0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 = 0.9 \times 0.2985 \approx 0.2687</span>.</li>
+      <li><span class="m" data-tex="P(\text{alarm} \mid D) = 0.9">P(\text{alarm} \mid D) = 0.9</span> but <span class="m" data-tex="P(D \mid \text{alarm}) \approx 0.2687">P(D \mid \text{alarm}) \approx 0.2687</span>. Check: <span class="m" data-tex="0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 \approx 0.9 \times 0.2985 \approx 0.2687">0.9 \times P(D)/P(\text{alarm}) = 0.9 \times 0.02/0.067 \approx 0.9 \times 0.2985 \approx 0.2687</span>.</li>
       <li>Simpson: decoder X gets 19/20 = 0.95 on the good channel, 48/80 = 0.60 on the bad one and 67/100 = 0.67 overall; decoder Y gets 72/80 = 0.90, 11/20 = 0.55 and 83/100 = 0.83.</li>
       <li>Retested with Y's mix (80% good channel), X's overall rate = <span class="m" data-tex="0.95 \times 0.8 + 0.60 \times 0.2 = 0.88 \gt 0.83">0.95 \times 0.8 + 0.60 \times 0.2 = 0.88 \gt 0.83</span>. Compare with the same weights.</li>
     </ol></div>
@@ -412,7 +415,7 @@
   <div class="prob"><p class="q"><b>P7.</b> Given <span class="m" data-tex="P(A \mid B) = 0.6">P(A \mid B) = 0.6</span>, <span class="m" data-tex="P(B) = 0.5">P(B) = 0.5</span> and <span class="m" data-tex="P(A) = 0.4">P(A) = 0.4</span>, find <span class="m" data-tex="P(B \mid A)">P(B \mid A)</span> and <span class="m" data-tex="P(A \mid B^c)">P(A \mid B^c)</span>.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li><span class="m" data-tex="P(A \cap B) = 0.6 \times 0.5 = 0.3">P(A \cap B) = 0.6 \times 0.5 = 0.3</span> → <span class="m" data-tex="P(B \mid A) = 0.3/0.4 = 0.75">P(B \mid A) = 0.3/0.4 = 0.75</span>.</li>
-      <li><span class="m" data-tex="P(A \cap B^c) = 0.4 - 0.3 = 0.1">P(A \cap B^c) = 0.4 - 0.3 = 0.1</span> → <span class="m" data-tex="P(A \mid B^c) = 0.1/0.5 = 0.2">P(A \mid B^c) = 0.1/0.5 = 0.2</span>.</li>
+      <li>A = (A ∩ B) ∪ (A ∩ Bᶜ) without overlap, so <span class="m" data-tex="P(A \cap B^c) = 0.4 - 0.3 = 0.1">P(A \cap B^c) = 0.4 - 0.3 = 0.1</span>, and <span class="m" data-tex="P(B^c) = 1 - 0.5 = 0.5">P(B^c) = 1 - 0.5 = 0.5</span> → <span class="m" data-tex="P(A \mid B^c) = 0.1/0.5 = 0.2">P(A \mid B^c) = 0.1/0.5 = 0.2</span>.</li>
     </ol></details></div>
 </section>
 
@@ -420,7 +423,7 @@
 <section id="sx">
   <h2 data-short="Exam-style problems"><span class="no">10</span>Exam-style problems</h2>
   <p class="note">Solve these in exam conditions; the times are rough targets.</p>
-  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: conditional probability from a table</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: conditional probability from counts</span><span class="chip lvl">★</span><span class="chip">about 5 min</span></p>
     <p class="q"><b>E1.</b> 200 packets were sent: 6 of the 120 wired and 12 of the 80 wireless packets were lost. Find (a) the probability that a wireless packet is lost and (b) the probability that a lost packet was wireless.</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>(a) The condition is the 80 wireless packets: <span class="m" data-tex="12/80 = 0.15">12/80 = 0.15</span> (wired: <span class="m" data-tex="6/120 = 0.05">6/120 = 0.05</span>).</li>
@@ -441,31 +444,31 @@
       <li><span class="m" data-tex="P_e^{\text{MAP}} = \pi = 0.05">P_e^{\text{MAP}} = \pi = 0.05</span>; taking the received bit gives <span class="m" data-tex="\varepsilon = 0.1">\varepsilon = 0.1</span>.</li>
     </ol></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: two tests in a row</span><span class="chip lvl">★★</span><span class="chip">about 7 min</span></p>
-    <p class="q"><b>E4.</b> Chips with a 2% defect rate go through test 1 (alarm on 0.9 of defective and 0.05 of good chips); only alarmed chips go to test 2 (0.95 and 0.02). Given a chip's state the two tests are independent. What is the probability that a chip alarmed by both tests is defective?</p>
+    <p class="q"><b>E4.</b> Chips with a 2% defect rate go through test 1 (alarm on 0.9 of defective and 0.05 of good chips); only alarmed chips go to test 2 (0.95 and 0.02). Given a chip's state the two tests are independent (so P(both alarm | D) = 0.9 × 0.95, a product; chapter 3). What is the probability that a chip alarmed by both tests is defective?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
       <li>Per 1000: defective with both alarms <span class="m" data-tex="20 \times 0.9 \times 0.95 = 17.1">20 \times 0.9 \times 0.95 = 17.1</span>; good with both alarms <span class="m" data-tex="980 \times 0.05 \times 0.02 = 0.98">980 \times 0.05 \times 0.02 = 0.98</span>.</li>
       <li><span class="m" data-tex="17.1/(17.1 + 0.98) = 17.1/18.08 \approx 0.9458">17.1/(17.1 + 0.98) = 17.1/18.08 \approx 0.9458</span> (test 1 alone gives 0.2687).</li>
     </ol><p class="pitfall"><b>Common mistake</b> Writing <span class="m" data-tex="0.9 \times 0.95">0.9 \times 0.95</span> as the answer. That is <span class="m" data-tex="P(\text{both alarms} \mid D)">P(\text{both alarms} \mid D)</span>, not <span class="m" data-tex="P(D \mid \text{both alarms})">P(D \mid \text{both alarms})</span>.</p></details></div>
   <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: inferring a state (Bayes + counting)</span><span class="chip lvl">★★★</span><span class="chip">about 10 min</span></p>
-    <p class="q"><b>E5.</b> For each packet the channel is in a good state G (ε = 0.01, probability 0.9) or a bad state B (ε = 0.2, probability 0.1), and it stays that way during the packet. Given the state, bit errors are independent. If exactly 1 of 10 known pilot bits is in error, what is the probability that the channel is in state B?</p>
+    <p class="q"><b>E5.</b> For each packet the channel is in a good state G (ε = 0.01, probability 0.9) or a bad state B (ε = 0.2, probability 0.1), and it stays that way during the packet. Given the state, bit errors are independent (the probability of one error pattern is a product over the bits; chapter 3). If exactly 1 of 10 known pilot bits is in error, what is the probability that the channel is in state B?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>The error can sit in 10 places (chapter 1), and one pattern has probability <span class="m" data-tex="\varepsilon(1 - \varepsilon)^9">\varepsilon(1 - \varepsilon)^9</span>: <span class="m" data-tex="P(1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914">P(1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914</span>, <span class="m" data-tex="P(1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684">P(1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684</span>.</li>
+      <li>The error can sit in 10 places (chapter 1), and one pattern has probability <span class="m" data-tex="\varepsilon(1 - \varepsilon)^9">\varepsilon(1 - \varepsilon)^9</span>: with <span class="m" data-tex="E_1">E_1</span> = 'exactly 1 error', <span class="m" data-tex="P(E_1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914">P(E_1 \mid G) = 10 \cdot 0.01 \cdot 0.99^9 \approx 0.0914</span>, <span class="m" data-tex="P(E_1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684">P(E_1 \mid B) = 10 \cdot 0.2 \cdot 0.8^9 \approx 0.2684</span>.</li>
       <li>Bayes: <span class="m" data-tex="\frac{0.1 \cdot 0.2684}{0.1 \cdot 0.2684 + 0.9 \cdot 0.0914} = \frac{0.02684}{0.02684 + 0.08222} \approx 0.2461">\frac{0.1 \cdot 0.2684}{0.1 \cdot 0.2684 + 0.9 \cdot 0.0914} = \frac{0.02684}{0.02684 + 0.08222} \approx 0.2461</span>.</li>
       <li>Observing one error raised the probability of B from 0.1 to 0.2461.</li>
     </ol></details></div>
-  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: odds and a design requirement</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
-    <p class="q"><b>E6.</b> Redo the test of section 7 (sensitivity 0.9, false alarm rate 0.05, base rate 0.02) with odds, and find how low the false alarm rate must be for <span class="m" data-tex="P(D \mid \text{alarm}) \ge 0.9">P(D \mid \text{alarm}) \ge 0.9</span>.</p>
+  <div class="prob exam"><p class="xmeta"><span class="chip ty">Type: a design requirement</span><span class="chip lvl">★★★</span><span class="chip">about 8 min</span></p>
+    <p class="q"><b>E6.</b> For the test of section 7 (sensitivity 0.9, false alarm rate 0.05, base rate 0.02), how low must the false alarm rate f be for <span class="m" data-tex="P(D \mid \text{alarm}) \ge 0.9">P(D \mid \text{alarm}) \ge 0.9</span>?</p>
     <details><summary>Show the solution</summary><ol class="stepsol">
-      <li>Likelihood ratio <span class="m" data-tex="= 0.9/0.05 = 18">= 0.9/0.05 = 18</span>, prior odds <span class="m" data-tex="= 0.02/0.98 = 1/49 \approx 0.0204">= 0.02/0.98 = 1/49 \approx 0.0204</span> → posterior odds <span class="m" data-tex="= 18/49 \approx 0.3673">= 18/49 \approx 0.3673</span> → <span class="m" data-tex="P = 0.3673/1.3673 \approx 0.2687">P = 0.3673/1.3673 \approx 0.2687</span>.</li>
-      <li><span class="m" data-tex="P \ge 0.9">P \ge 0.9</span> ⇔ posterior odds ≥ 9 ⇔ <span class="m" data-tex="\frac{0.9}{f} \cdot \frac{1}{49} \ge 9">\frac{0.9}{f} \cdot \frac{1}{49} \ge 9</span> ⇔ <span class="m" data-tex="f \le 0.9/441 \approx 0.0020408">f \le 0.9/441 \approx 0.0020408</span>.</li>
-      <li>So the false alarm rate must come down to about 0.204% (roughly 2 in 1000 good chips).</li>
+      <li>Bayes (the formula of section 7 with f instead of 0.05): <span class="m" data-tex="P(D \mid \text{alarm}) = \frac{0.02 \times 0.9}{0.02 \times 0.9 + 0.98\,f} = \frac{0.018}{0.018 + 0.98\,f}">P(D \mid \text{alarm}) = \frac{0.02 \times 0.9}{0.02 \times 0.9 + 0.98\,f} = \frac{0.018}{0.018 + 0.98\,f}</span>.</li>
+      <li><span class="m" data-tex="\ge 0.9">\ge 0.9</span> ⇔ <span class="m" data-tex="0.018 \ge 0.9\,(0.018 + 0.98\,f)">0.018 \ge 0.9\,(0.018 + 0.98\,f)</span> ⇔ <span class="m" data-tex="0.0018 \ge 0.882\,f">0.0018 \ge 0.882\,f</span> ⇔ <span class="m" data-tex="f \le 0.0018/0.882 \approx 0.0020408">f \le 0.0018/0.882 \approx 0.0020408</span>.</li>
+      <li>So the false alarm rate must come down to about 0.204% (roughly 2 in 1000 good chips), from 5% now.</li>
     </ol></details></div>
 </section>
 
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch02_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Conditional probability by counting</b> Keep only the cells of condition B among the 36 dice cells and count again.</p>
     <div class="codebox"><pre>from itertools import product
 from fractions import Fraction
@@ -482,18 +485,18 @@ rng = np.random.default_rng(2)
 n, pi, eps = 100_000, 0.2, 0.1
 s = rng.random(n) &lt; pi                 # sent bit is 1
 flip = rng.random(n) &lt; eps             # the channel flips it
-r = s ^ flip                           # received bit
+r = s ^ flip                           # received bit (^ = XOR: flipped only where flip is True)
 print(round(pi * (1 - eps) / (pi * (1 - eps) + (1 - pi) * eps), 4))
-print(r.sum(), round(s[r].mean(), 4))</pre></div>
+print(r.sum(), round(s[r].mean(), 4))  # s[r] = sent bits where a 1 was received; mean = their share of 1s</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.6923
-25900 0.6938</p><p>The first line is the Bayes value 9/13; the second is the number of received 1s (26,000 expected) and the share of sent 1s among them. Being a simulation, it moves a little with the seed; on this Mac (numpy 2.4) seed 2 gives the values above.</p></details></div>
+25900 0.6938</p><p>The first line is the Bayes value 9/13; the second is the number of received 1s (26,000 on average: 100,000 × 0.26) and the share of sent 1s among them. Being a simulation, it moves a little with the seed; with numpy 2.x, seed 2 gives the values above.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">The posterior of a test and the base rate</b> Compare posteriors for different base rates, and get the posterior after the same test twice.</p>
-    <div class="codebox"><pre>def posterior(b, s, f):
+    <div class="codebox"><pre>def posterior(b, s, f):   # b = base rate, s = sensitivity, f = false alarm rate
     return b * s / (b * s + (1 - b) * f)
 for b in [0.002, 0.02, 0.2]:
     print(b, round(posterior(b, 0.9, 0.05), 4))
 p1 = posterior(0.02, 0.9, 0.05)
-print(round(p1, 4), round(posterior(p1, 0.9, 0.05), 4))   # second test</pre></div>
+print(round(p1, 4), round(posterior(p1, 0.9, 0.05), 4))   # second test: the first posterior is the prior</pre></div>
     <details><summary>Expected results</summary><p class="mlout">0.002 0.0348
 0.02 0.2687
 0.2 0.8182
@@ -512,7 +515,7 @@ print(round(p1, 4), round(posterior(p1, 0.9, 0.05), 4))   # second test</pre></d
       <tr><td class="num">3</td><td><span class="m" data-tex="P(L) = \sum_i P(A_i)\,P(L \mid A_i)">P(L) = \sum_i P(A_i)\,P(L \mid A_i)</span>: split by cause and add.</td></tr>
       <tr><td class="num">4</td><td>Bayes: posterior ∝ prior × likelihood; reverse the tree.</td></tr>
       <tr><td class="num">5</td><td>BSC: <span class="m" data-tex="P(S=1 \mid R=1) = \pi(1-\varepsilon)/[\pi(1-\varepsilon) + (1-\pi)\varepsilon]">P(S=1 \mid R=1) = \pi(1-\varepsilon)/[\pi(1-\varepsilon) + (1-\pi)\varepsilon]</span>.</td></tr>
-      <tr><td class="num">6</td><td>MAP = the larger posterior; on a BSC <span class="m" data-tex="P_e = \min(\pi, \varepsilon, 1-\pi)">P_e = \min(\pi, \varepsilon, 1-\pi)</span>.</td></tr>
+      <tr><td class="num">6</td><td>MAP = the larger posterior; on a BSC <span class="m" data-tex="P_e = \min(\pi, \varepsilon, 1-\pi)">P_e = \min(\pi, \varepsilon, 1-\pi)</span> (ε ≤ 0.5).</td></tr>
       <tr><td class="num">7</td><td>With a low base rate most alarms are false: 18/(18 + 49).</td></tr>
       <tr><td class="num">8</td><td><span class="m" data-tex="P(A \mid B) \ne P(B \mid A)">P(A \mid B) \ne P(B \mid A)</span>; compare rates with the same weights (Simpson).</td></tr>
     </tbody>
@@ -528,9 +531,8 @@ print(round(p1, 4), round(posterior(p1, 0.9, 0.05), 4))   # second test</pre></d
       <tr><td>P(Aᵢ | L)</td><td>Bayes' rule, posterior</td><td>probability of a cause after the observation</td></tr>
       <tr><td>P(Aᵢ)</td><td>prior</td><td>probability before the observation</td></tr>
       <tr><td>P(L | Aᵢ)</td><td>likelihood</td><td>how well a cause explains the observation</td></tr>
-      <tr><td>odds</td><td>odds, likelihood ratio</td><td>ratio of probabilities; posterior odds = LR × prior odds</td></tr>
       <tr><td>BSC, ε</td><td>binary symmetric channel, crossover probability</td><td>a channel that flips bits with probability ε</td></tr>
-      <tr><td>MAP, ML</td><td>maximum a posteriori, maximum likelihood</td><td>decide by the larger posterior / likelihood</td></tr>
+      <tr><td>MAP</td><td>maximum a posteriori</td><td>decide by the larger posterior</td></tr>
       <tr><td><span class="m" data-tex="P_e">P_e</span></td><td>error probability</td><td>probability of a wrong decision</td></tr>
       <tr><td>base rate</td><td>base rate (prevalence)</td><td>the fraction before testing = the prior</td></tr>
       <tr><td>TP, FP</td><td>true positive, false positive (false alarm)</td><td>a right alarm, a wrong alarm</td></tr>

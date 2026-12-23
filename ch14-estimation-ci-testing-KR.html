@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 14장 · PART IV · WEEK 14</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 14장 · PART IV</p>
   <h1>Sample mean, confidence interval, hypothesis test</h1>
   <p class="topic">sample mean과 sample variance, unbiased estimator, 평균의 confidence interval (σ를 알 때 z, 모를 때 t), 구간의 '95%'가 뜻하는 것, 측정 횟수 정하기, 0/1 판정 = hypothesis test (MAP·ML 판정, 오류 두 종류), p-value 맛보기</p>
   <p class="lead">지금까지는 distribution을 알고 확률을 계산했습니다. 이 장은 방향을 뒤집습니다: 측정값 몇 개만 보고 모르는 평균을 추정하고, 그 추정을 얼마나 믿을 수 있는지를 숫자로 말합니다. 중심 도구는 sample mean <span class="m" data-tex="\bar X_n">\bar X_n</span>과 그 흔들림 <span class="m" data-tex="\sigma/\sqrt n">\sigma/\sqrt n</span>입니다. 여기서 confidence interval (σ를 알면 z, 모르면 t), 측정 횟수 정하기, 그리고 noise 속에서 0과 1을 가르는 판정 (hypothesis test)과 p-value가 나옵니다. 예는 noise가 섞인 ADC 측정으로 DC offset 추정하기, 센 bit 오류로 BER 추정하기, on-off keying receiver의 threshold입니다.</p>
@@ -478,7 +478,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch14_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">data에서 confidence interval</b> ADC 측정 10개로 <span class="m" data-tex="\bar x">\bar x</span>, s, t 구간과 z 구간을 구합니다.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy import stats
@@ -509,7 +509,7 @@ print(round(np.mean(s**2), 4), round(np.mean(x.var(axis=1)), 4))   # n − 1 대
     <details><summary>예상 결과</summary><p class="mlout">0.95081
 0.9482
 0.878
-0.2499 0.1999</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 14로 얻은 값입니다. 이론: 0.95, 0.95, 0.8784, 그리고 σ² = 0.25와 <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
+0.2499 0.1999</p><p>simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 14로 얻은 값입니다. 이론: 0.95, 0.95, 0.8784, 그리고 σ² = 0.25와 <span class="m" data-tex="\frac{4}{5}\sigma^2 = 0.2">\frac{4}{5}\sigma^2 = 0.2</span>.</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">threshold 찾기</b> threshold를 0에서 4 mV까지 훑어 <span class="m" data-tex="P_e">P_e</span>가 가장 작은 곳을 찾고 MAP 식과 비교합니다.</p>
     <div class="codebox"><pre>import numpy as np
 from scipy.stats import norm

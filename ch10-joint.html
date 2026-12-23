@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 10 · PART III · WEEK 10</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 10 · PART III</p>
   <h1>Joint, Marginal and Conditional Distributions</h1>
   <p class="topic">Two random variables together: the joint PMF and PDF, marginals by summing to the edge, conditionals by slicing, independence of random variables (joint = product), 2D LOTUS, the joint distribution of a sent bit and the received signal</p>
   <p class="lead">So far we have looked at one random variable at a time. Real systems have several moving together: the sent bit and the received signal, two sensor readings, the lifetimes of two parts. This chapter draws the whole probability of two random variables as one table (discrete) or one surface (continuous), and practises the two moves that get what you need out of it: sum to the edge for a marginal, slice one line and rescale it to add up to 1 for a conditional. Then it checks independence as 'table = product of its margins', computes E[g(X, Y)] with 2D LOTUS, and at the end uses everything to decide the sent bit from a noisy received signal.</p>
@@ -481,7 +481,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch10_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Joint table, marginals, conditionals</b> Build the min and max table of two dice with numpy and sum it to the edges.</p>
     <div class="codebox"><pre>import numpy as np
 P = np.zeros((6, 6))                      # rows: min 1..6, columns: max 1..6
@@ -526,7 +526,7 @@ print(round(Y[near].mean(), 3))           # E[Y | X = 0.4] = 0.7</pre></div>
  [0.   0.   0.99 2.02]
  [0.   0.   0.   1.  ]]
 0.333 0.665
-0.702</p><p>Cells above the diagonal have density 2, diagonal cells are only half inside the triangle and show 1, cells below show 0. These are simulations and change slightly with the seed; this is seed 10 on this Mac (numpy 2.4).</p></details></div>
+0.702</p><p>Cells above the diagonal have density 2, diagonal cells are only half inside the triangle and show 1, cells below show 0. These are simulations and change slightly with the seed; this is seed 10 with numpy 2.4.</p></details></div>
 </section>
 
 <!-- 12 -->

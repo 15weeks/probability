@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 8 · PART II · WEEK 8</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 8 · PART II</p>
   <h1>The Gaussian and the Q-Function</h1>
   <p class="topic">The Gaussian (normal) PDF and its shape, standardizing Z = (X − μ)/σ, Φ and the Q-function, 68–95–99.7, deep tails and Q⁻¹, why thermal noise is Gaussian (a preview), BPSK detection and the bit error rate <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>, the BER curve in dB, decision thresholds and MAP</p>
   <p class="lead">The Gaussian is the distribution engineers meet most often: noise, measurement error, the spread of component values. This chapter moves the bell curve with its two handles, μ (the centre) and σ (the width), turns any Gaussian into one standard curve by shifting and rescaling, and reads probabilities as its area Φ and its tail Q. Then it turns to the basic problem of digital communication: when deciding in noise whether +√<span class="m" data-tex="E_b">E_b</span> or −√<span class="m" data-tex="E_b">E_b</span> was sent, the probability of a wrong decision is <span class="m" data-tex="Q(\sqrt{2E_b/N_0})">Q(\sqrt{2E_b/N_0})</span>, and drawn against a dB axis this is the BER curve. Finally we see where the threshold should move when 0s and 1s are not equally frequent.</p>
@@ -480,7 +480,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch08_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Probabilities and percentiles with scipy.stats.norm</b> Recompute Φ, Q, 68–95–99.7 and the resistor example.</p>
     <div class="codebox"><pre>from scipy.stats import norm
 print(round(norm.cdf(1.0), 4), round(norm.sf(2.0), 5), round(norm.sf(3.0), 6))
@@ -520,7 +520,7 @@ for dB in range(0, 9, 2):
 2 0.037305 0.037506
 4 0.012601 0.012501
 6 0.002315 0.002388
-8 0.000191 0.000191</p><p>The middle column is a simulation and moves a little with the seed; on this Mac (numpy 2.4) seed 8 gives the values above. At 8 dB there are only about 191 errors, so the relative scatter is about 7%.</p></details></div>
+8 0.000191 0.000191</p><p>The middle column is a simulation and moves a little with the seed; with numpy 2.4 seed 8 gives the values above. At 8 dB there are only about 191 errors, so the relative scatter is about 7%.</p></details></div>
 </section>
 
 <!-- 12 -->

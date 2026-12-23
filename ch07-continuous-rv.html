@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 7 · PART II · WEEK 7</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 7 · PART II</p>
   <h1>Continuous Random Variables</h1>
   <p class="topic">The PDF as a density of probability (area is probability), the CDF as accumulated area, how CDF and PDF relate (derivative and integral), the uniform and ADC quantization noise, the exponential (component lifetime, memorylessness), mean and variance of continuous RVs, the universality of the uniform (making any distribution from random numbers), lifetimes of series and parallel systems</p>
   <p class="lead">Quantities that spread over a continuum — voltages, times, lifetimes — have probability zero of taking any exact value. So probability sits on intervals rather than points, in the area under a curve rather than in the height of a bar. This chapter gets the PDF from the histogram of many samples, builds the CDF by accumulating area, and moves between the two by differentiating and integrating. The engineering examples are the quantization noise of an ADC (uniform, variance Δ²/12, 6.02 dB per bit), component lifetimes (the exponential and memorylessness) and the lifetimes of series and parallel systems; and the chapter shows how one uniform random number from a computer makes any distribution (the inverse transform).</p>
@@ -482,7 +482,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results were checked by running the code as is on this Mac (the same values as tools/ch07_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">The histogram of quantization error</b> Quantize a sine read at random times with an 8-bit quantizer and check the error's range, variance and SQNR.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(4)

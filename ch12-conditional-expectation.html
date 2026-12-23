@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 12 · PART III · WEEK 12</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · CHAPTER 12 · PART III</p>
   <h1>Conditional Expectation and Estimation</h1>
   <p class="topic">E[X | Y = y] as the mean of a vertical slice, the random variable E[X | Y] and the tower property (iterated expectation), conditional variance and the variance decomposition, the MMSE estimate E[X | Y], the linear MMSE estimate and the regression line, the soft bit tanh(y/σ²) of a ±1 signal, shrinkage of a Gaussian signal, the sequential estimate as readings pile up</p>
   <p class="lead">A receiver never sees the sent signal X directly; it sees only Y, with noise mixed in. How should it guess X from Y? This chapter starts the answer with one picture. Cut the scatter of (Y, X) points into thin vertical slices: the mean of X inside the slice at y is E[X | Y = y], and as the slice moves that mean traces a curve. The curve is the estimate with the smallest mean-square error (MMSE). When the curve is complicated or unknown, restrict to straight lines and get the LMMSE estimate; applied to data, that line is the regression line. The examples are bit errors in packets of random length, resistors from different production lines, the soft bit of a BPSK receiver, and a sensor that measures an amplifier's offset again and again.</p>
@@ -468,7 +468,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python practice"><span class="no">11</span>Python practice</h2>
-  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results were checked by running the code as is on this Mac (numpy 2.4; the theoretical values match tools/ch12_numbers.py).</p>
+  <p class="note">Paste the code below into Python (3.10 or later, with numpy and scipy). The expected results come from running the code as is.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">Slice means = E[X | Y = y]</b> Draw 200,000 Gaussian signal-plus-noise pairs and compare the mean of X in thin slices with the theory 0.64y.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(12)

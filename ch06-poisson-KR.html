@@ -13,7 +13,7 @@
 <div class="page">
 <main>
 <header class="ch-head">
-  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 6장 · PART II · WEEK 6</p>
+  <p class="kicker">ENEE324 ENGINEERING PROBABILITY · 6장 · PART II</p>
   <h1>Poisson distribution과 Poisson process</h1>
   <p class="topic">드문 event의 개수 = Poisson, binomial에서 Poisson으로 (n 큼, p 작음), Poisson process: 시간 축 위의 무작위 도착, 도착 사이 간격 = exponential, 합치기 (superposition)와 걸러내기 (thinning), shot noise와 photon counting, router의 packet 도착과 용량, k번째 도착 시각 (Erlang)</p>
   <p class="lead">기회는 아주 많은데 하나하나는 드문 일, 예를 들어 긴 packet 속 bit 오류, router에 들어오는 packet, detector에 닿는 photon의 개수는 모두 같은 모양의 distribution을 따릅니다. 이 장은 그 Poisson distribution을 binomial의 limit으로 끌어내고, 시간 축 위에 무작위로 찍히는 도착 (Poisson process)을 두 눈으로 봅니다: 구간마다의 '개수' (Poisson)와 도착 사이의 '기다리는 시간' (exponential). 그다음 stream을 합치고 걸러내는 법, photon과 전자의 알갱이 noise (shot noise), router 용량 정하기, k번째 도착 시각 (Erlang)으로 넓혀 갑니다.</p>
@@ -469,7 +469,7 @@
 <!-- 11 -->
 <section id="sm">
   <h2 data-short="Python 실습"><span class="no">11</span>Python 실습</h2>
-  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 Mac에서 code를 그대로 돌려 확인했습니다 (tools/ch06_numbers.py와 같은 값).</p>
+  <p class="note">아래 code를 Python (3.10 이상, numpy, scipy)에 붙여 넣으세요. 예상 결과는 이 code를 그대로 돌린 값입니다.</p>
   <div class="prob"><p class="q"><b>M1.</b> <b class="qt">binomial → Poisson: 가장 큰 차이</b> scipy.stats로 n = 10, 100, 1000일 때 가장 큰 PMF 차이를 구하고 1000 bit packet의 오류 확률을 비교합니다.</p>
     <div class="codebox"><pre>from scipy.stats import binom, poisson
 lam = 2
@@ -497,7 +497,7 @@ print(np.mean(counts == 0).round(4), np.exp(-lam).round(4))
 print(np.diff(t).mean().round(4), np.mean(np.diff(t) &gt; 0.5).round(4))</pre></div>
     <details><summary>예상 결과</summary><p class="mlout">40014 4.001 3.921
 0.0174 0.0183
-0.2499 0.1331</p><p>simulation이라 seed에 따라 조금씩 다릅니다. 이 Mac (numpy 2.4)에서 seed 6의 결과입니다: 1 ms 개수의 평균 4.001과 variance 3.921 (이론 둘 다 4), 빈 ms의 비율 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), 평균 간격 0.2499 (1/λ = 0.25), 0.5 ms보다 긴 간격의 비율 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
+0.2499 0.1331</p><p>simulation이라 seed에 따라 조금씩 다릅니다. numpy 2.4에서 seed 6의 결과입니다: 1 ms 개수의 평균 4.001과 variance 3.921 (이론 둘 다 4), 빈 ms의 비율 0.0174 (<span class="m" data-tex="e^{-4} = 0.0183">e^{-4} = 0.0183</span>), 평균 간격 0.2499 (1/λ = 0.25), 0.5 ms보다 긴 간격의 비율 0.1331 (<span class="m" data-tex="e^{-2} = 0.1353">e^{-2} = 0.1353</span>).</p></details></div>
   <div class="prob"><p class="q"><b>M3.</b> <b class="qt">Thinning과 shot noise</b> photon의 25%만 세면 <span class="m" data-tex="\mathrm{Pois}(5)">\mathrm{Pois}(5)</span>인지, 상대 흔들림이 <span class="m" data-tex="1/\sqrt\lambda">1/\sqrt\lambda</span>인지 확인합니다.</p>
     <div class="codebox"><pre>import numpy as np
 rng = np.random.default_rng(7)
