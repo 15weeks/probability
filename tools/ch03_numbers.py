@@ -128,3 +128,15 @@ print("  sec 8 (4 places): e2e", round(e2e(0.8, 5, 3), 4), " (1-0.32768)^3", rou
 print("  P2: P(A&B) = 0.3*0.4 =", round(0.3 * 0.4, 4))
 print("  E4: 0.2^2 =", round(0.2 ** 2, 4), " 0.2^4 =", round(0.2 ** 4, 4))
 print("  inputs: E5 good-state defect rate 0.02, bad 0.3; sec 7 target 99.9% = 0.999")
+
+# 검토 뒤 본문에 새로 쓴 값 / values added to the text after the learner review (2026-12-22)
+print("== added after the learner review")
+_v = {"P(B) sum>=9": 10 / 36, "A in B": 6 / 10, "A outside B": 12 / 26, "P(A)P(B)": 0.5 * 10 / 36,
+      "0.135^2": 0.135 ** 2, "P(S2 & S1c)": 0.135 - 0.08325, "P(S2|S1c)": (0.135 - 0.08325) / 0.865, "ratio 0.6167/0.135": (0.08325 / 0.135) / 0.135,
+      "0.1*0.9*0.1": 0.1 * 0.9 * 0.1, "3e^2 at .01": 3 * 0.01 ** 2, "10e^3 at .01": 10 * 0.01 ** 3,
+      "route fail 1 try": 1 - 0.8 ** 5, "route fail 3 tries": (1 - 0.8 ** 5) ** 3, "0.4^7": 0.4 ** 7}
+for k, v in _v.items():
+    print(" ", k, "=", round(v, 7))
+for v, w, d in [(_v["P(S2|S1c)"], 0.0598, 5e-5), (_v["ratio 0.6167/0.135"], 4.57, 5e-3), (_v["route fail 1 try"], 0.67232, 5e-6), (_v["route fail 3 tries"], 0.3039, 5e-5), (_v["0.4^7"], 0.0016384, 1e-10), (_v["0.135^2"], 0.018225, 1e-12)]:
+    assert abs(v - w) < d, (v, w)
+print("  added values OK")

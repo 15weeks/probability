@@ -248,7 +248,7 @@ const F4 = fig("cv4", w => (w >= 680 ? H(w, 0.44, 340, 390) : H(w, 1.5, 660, 740
     S4.leaves.push([x, y]);
     txt(ctx, fx(p, 5), x + r + 6, y + fs * 0.35, { color: k % 2 ? c.fa : c.sig, size: fs, mono: true, w: i === S4.sel ? "700" : "400" });
   }
-  txt(ctx, tr(`빨간 잎의 합 = ${fx(wrongP(n, e), 6)}`, `sum of the red leaves = ${fx(wrongP(n, e), 6)}`), 4, th - 8, { color: c.fa, size: 12, w: "700" });
+  txt(ctx, tr(`빨간 leaf의 합 = ${fx(wrongP(n, e), 6)}`, `sum of the red leaves = ${fx(wrongP(n, e), 6)}`), 4, th - 8, { color: c.fa, size: 12, w: "700" });
   // 오른쪽 (좁으면 아래): hop 수에 따른 P(틀림) / right (below when narrow): P(wrong) against the number of hops
   const bx = side ? tw + 14 : 0, by = side ? 0 : th + 6, bw = side ? w - tw - 14 : w, bh = side ? h : h - th - 6;
   const Pl = new Plot(ctx, c, { l: bx + 46, t: by + 32, w: bw - 58, h: bh - 78 }, [0.4, 8.6], [0, 0.55]);
@@ -274,8 +274,8 @@ function upd4() {
   if (S4.sel >= 0 && S4.sel < (1 << n)) {
     const k = pop(S4.sel), path = [];
     for (let j = n - 1; j >= 0; j--) path.push((S4.sel >> j) & 1 ? tr("뒤집힘", "flipped") : tr("그대로", "kept"));
-    parts.push({ br: true }, tr(`고른 잎: ${path.join(", ")} → `, `chosen leaf: ${path.join(", ")} → `), { tex: `${[k ? (k === 1 ? "\\varepsilon" : `\\varepsilon^{${k}}`) : "", n - k ? (n - k === 1 ? "(1 - \\varepsilon)" : `(1 - \\varepsilon)^{${n - k}}`) : ""].join("")} = ${fx(Math.pow(e, k) * Math.pow(1 - e, n - k), 6)}` }, k % 2 ? tr(" (틀린 잎)", " (ends wrong)") : tr(" (맞는 잎)", " (ends right)"));
-  } else parts.push({ br: true }, tr("잎을 누르면 그 길과 확률이 나옵니다.", "Click a leaf to see its path and probability."));
+    parts.push({ br: true }, tr(`고른 leaf: ${path.join(", ")} → `, `chosen leaf: ${path.join(", ")} → `), { tex: `${[k ? (k === 1 ? "\\varepsilon" : `\\varepsilon^{${k}}`) : "", n - k ? (n - k === 1 ? "(1 - \\varepsilon)" : `(1 - \\varepsilon)^{${n - k}}`) : ""].join("")} = ${fx(Math.pow(e, k) * Math.pow(1 - e, n - k), 6)}` }, k % 2 ? tr(" (틀린 leaf)", " (ends wrong)") : tr(" (맞는 leaf)", " (ends right)"));
+  } else parts.push({ br: true }, tr("leaf를 누르면 그 길과 확률이 나옵니다.", "Click a leaf to see its path and probability."));
   readMix("r4", parts); F4.repaint();
 }
 bindRange("i4n", "o4n", v => String(v), v => { S4.n = v; S4.sel = -1; upd4(); });
@@ -413,7 +413,7 @@ const F6 = fig("cv6", w => (w >= 700 ? H(w, 0.42, 320, 360) : H(w, 1.42, 620, 68
   const rh = Math.min(32, (ah - 86) / 7), cs = Math.min(rh - 6, 24), xs = 14, xc = xs + cs + 34, xd = xc + n * (cs + 4) + 30;
   txt(ctx, tr("보냄", "sent"), xs + cs / 2, 40, { color: c.muted, size: 10.5, align: "center" });
   txt(ctx, tr(`copy ${n}개`, `${n} copies`), xc + (n * (cs + 4) - 4) / 2, 40, { color: c.muted, size: 10.5, align: "center" });
-  txt(ctx, tr("다수결", "majority"), xd + cs / 2, 40, { color: c.muted, size: 10.5, align: "center" });
+  txt(ctx, tr("majority vote", "majority vote"), xd + cs / 2, 40, { color: c.muted, size: 10.5, align: "center" });
   if (!S6.rows.length) txt(ctx, tr("'▶ 재생'을 누르세요", "press '▶ Play'"), xs, 70, { color: c.muted, size: 12 });
   S6.rows.forEach((rw, i) => {
     const y = 50 + i * rh, ok = rw.dec === rw.b;
@@ -470,7 +470,7 @@ fig("d6a", HS, (ctx, w, h, c) => {
   const cw = Math.min(20, (w - 90) / 8), gx = Math.max(46, (w - (6 * cw + 30)) / 2), all = [];
   for (let i = 0; i < 8; i++) all.push([(i >> 2) & 1, (i >> 1) & 1, i & 1]);
   all.forEach((b, i) => { const col = i < 4 ? 0 : 1, row = i % 4, bad = sum(b) >= 2; pat6(ctx, c, gx + col * (3 * cw + 30), 40 + row * (cw + 12), cw, b, { nums: true, frame: bad ? c.fa : null }); });
-  txt(ctx, tr("빨간 테두리 = 다수결이 틀림", "red frame = majority fails"), w / 2, h - 10, { color: c.fa, size: 11, align: "center", w: "600" });
+  txt(ctx, tr("빨간 테두리 = majority vote가 틀림", "red frame = majority fails"), w / 2, h - 10, { color: c.fa, size: 11, align: "center", w: "600" });
 });
 fig("d6b", HS, (ctx, w, h, c) => {
   const cw = Math.min(34, (w - 100) / 3), x0 = (w - 3 * cw - 20) / 2, y0 = 52;

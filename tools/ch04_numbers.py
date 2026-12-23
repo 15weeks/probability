@@ -111,3 +111,25 @@ print("  E4 binomial check 0.92^5 =", r4(0.92 ** 5))
 print("  E5 m=8 max: P(M<=k) = (k/8)^2; P(M=k) = (2k-1)/64:", [F(2 * k - 1, 64) for k in range(1, 9)], " P(M=8) =", 15 / 64, " P(M<=4) =", F(16, 64))
 e6h = hpmf(0, 1000, 20, 50); e6b = 0.98 ** 50
 print("  E6 N=1000 K=20 n=50: HG P0 =", r4(e6h), " Bin P0 = 0.98^50 =", r4(e6b), " diff =", r4(e6b - e6h), " (N-n)/(N-1) =", r4(950 / 999))
+
+# 검토 뒤 본문에 새로 쓴 값 / values added to the text after the learner review (2026-12-22)
+from math import comb as _c
+print("== added after the learner review")
+_v = {
+    "pattern 0.1^2*0.9^6": 0.1 ** 2 * 0.9 ** 6,
+    "28 * pattern": 28 * 0.1 ** 2 * 0.9 ** 6,
+    "Bin(100,.01) P0": 0.99 ** 100, "P1": 100 * 0.01 * 0.99 ** 99, "P(X<=1)": 0.99 ** 100 + 100 * 0.01 * 0.99 ** 99,
+    "Hamming P(X<=1)": 0.99 ** 7 + 7 * 0.01 * 0.99 ** 6, "uncoded 1-0.99^4": 1 - 0.99 ** 4,
+    "Bin(6,.7) P3": _c(6, 3) * 0.7 ** 3 * 0.3 ** 3,
+    "P3 terms": (0.9 ** 20, 20 * 0.1 * 0.9 ** 19, 190 * 0.01 * 0.9 ** 18), "P3 sum": 0.9 ** 20 + 20 * 0.1 * 0.9 ** 19 + 190 * 0.01 * 0.9 ** 18,
+    "C(92,4)": _c(92, 4), "E4 P(X=1)": 8 * _c(92, 4) / _c(100, 5), "E4 P(X<=1)": (_c(92, 5) + 8 * _c(92, 4)) / _c(100, 5),
+    "8^3": 8 ** 3,
+}
+for k, v in _v.items():
+    print(" ", k, "=", [round(x, 6) for x in v] if isinstance(v, tuple) else (round(v, 6) if isinstance(v, float) else v))
+for v, w, d in [(_v["pattern 0.1^2*0.9^6"], 0.005314, 5e-7), (_v["28 * pattern"], 0.1488, 5e-5), (_v["P(X<=1)"], 0.7358, 5e-5), (_v["Hamming P(X<=1)"], 0.99797, 5e-6),
+                (1 - _v["Hamming P(X<=1)"], 0.00203, 5e-6), (_v["uncoded 1-0.99^4"], 0.0394, 5e-5), (_v["Bin(6,.7) P3"], 0.1852, 5e-5), (_v["P3 sum"], 0.6769, 5e-5),
+                (_v["E4 P(X=1)"], 0.2969, 5e-5), (_v["E4 P(X<=1)"], 0.9501, 5e-5)]:
+    assert abs(v - w) < d, (v, w)
+assert _v["C(92,4)"] == 2794155
+print("  added values OK")
