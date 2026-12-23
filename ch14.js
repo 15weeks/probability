@@ -1,12 +1,14 @@
 /* 14장 sample mean, confidence interval, hypothesis test: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 14, sample mean, confidence intervals and hypothesis tests: figure code (loaded after pr.js and prob.js)
-   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation·측정 = 주황 (c.miss), 구하는 넓이 = 초록 (c.ok), 오류·꼬리·threshold = 빨강 (c.fa), 평균·추정값 = 보라 (c.vio)
+   색 약속 / colour code: 이론 = 파랑 (c.sig), simulation·측정 = 주황 (c.miss), 구하는 넓이 = 초록 (c.ok), error·tail·threshold = 빨강 (c.fa), 평균·추정값 = 보라 (c.vio)
    7절만: type I (false alarm) = 빨강, type II (miss) = 주황 / section 7 only: type I (false alarm) red, type II (miss) orange
    이 파일 안의 도움 함수 (공용 library가 아님) / helpers defined in this file (not shared): withA, nPdf, H2, sup, sci, nline */
 "use strict";
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");  // 넷째 자리에서 정확하면 '=' / '=' when exact at 4 decimals
+const eqsT = v => (eqs(v) === "=" ? "=" : "\\approx");                       // TeX용 / for TeX
 const H = (w, k = 0.55, lo = 260, hi = 420) => Math.round(clamp(w * k, lo, hi));
 const HS = w => Math.round(clamp(w * 0.8, 170, 220));           // 유도 띠 그림 높이 / derivation-strip picture height
 const SIDE = w => w >= 624;                                      // panels(w, h, 2, 24, 300)이 나란히 놓는 폭 / width at which two panels sit side by side
@@ -31,16 +33,16 @@ function nline(ctx, c, x0, x1, y, a, b, ticks, fmt) {
 }
 const MU = 2.0, SIG = 0.5;                                       // 참 DC offset과 ADC noise (mV) / true DC offset and ADC noise (mV)
 
-/* ---------- §1 sample mean: 묶음과 평균들의 histogram (움직임) / batches and the histogram of their means (animated) ---------- */
+/* ---------- §1 sample mean: batch와 평균들의 histogram (움직임) / batches and the histogram of their means (animated) ---------- */
 const S1 = { n: 16, R: rng(141), last: [], means: [], s1: 0, s2: 0 };
 function batch1() { const xs = []; for (let i = 0; i < S1.n; i++) xs.push(S1.R.norm(MU, SIG)); S1.last = xs; return Stat.mean(xs); }
 function add1(k) { for (let i = 0; i < k; i++) { const m = batch1(); S1.means.push(m); S1.s1 += m; S1.s2 += m * m; } }
 const F1 = fig("cv1", H2, (ctx, w, h, c) => {
   const P = panels(w, h, 2, 24, 300), se = SIG / Math.sqrt(S1.n);
-  // 왼쪽: 마지막 묶음 / left: the latest batch
+  // 왼쪽: 마지막 batch / left: the latest batch
   const b0 = P[0], A = new Plot(ctx, c, { l: b0.x + 50, t: b0.y + 30, w: b0.w - 62, h: b0.h - 74 }, [0.3, S1.n + 0.7], [0.3, 3.7]);
   const xt = S1.n <= 8 ? Array.from({ length: S1.n }, (_, i) => i + 1) : niceTicks(0, S1.n, 4).filter(v => v >= 1);
-  A.axes({ xt, yt: [0.5, 1, 1.5, 2, 2.5, 3, 3.5], xlabel: tr("측정 번호 i", "reading number i"), ylabel: tr("측정값 (mV)", "reading (mV)"), title: tr(`마지막 묶음: 측정 ${S1.n}개`, `latest batch: ${S1.n} readings`) });
+  A.axes({ xt, yt: [0.5, 1, 1.5, 2, 2.5, 3, 3.5], xlabel: tr("측정 번호 i", "reading number i"), ylabel: tr("측정값 (mV)", "reading (mV)"), title: tr(`마지막 batch: 측정 ${S1.n}개`, `latest batch: ${S1.n} readings`) });
   A.hline(MU, { color: "sig", dash: [6, 4] });
   A.label(S1.n + 0.7, MU, "μ = 2", { color: "sig", dx: -4, dy: 15, align: "right", size: 11.5, w: "700" });
   if (S1.last.length) {
@@ -62,9 +64,9 @@ const F1 = fig("cv1", H2, (ctx, w, h, c) => {
 });
 function read1() {
   const K = S1.means.length, se = SIG / Math.sqrt(S1.n);
-  if (!K) { readMix("r1", [tr(`n = ${S1.n}: 아직 쌓인 평균이 없습니다. '▶ 재생'을 누르세요. 이론: `, `n = ${S1.n}: no means piled up yet. Press '▶ Play'. Theory: `), { tex: `\\sigma/\\sqrt n = ${fx(se, 4)}` }, " mV"]); return; }
+  if (!K) { readMix("r1", [tr(`n = ${S1.n}: 아직 쌓인 평균이 없습니다. '▶ 재생'을 누르세요. 이론: `, `n = ${S1.n}: no means piled up yet. Press '▶ Play'. Theory: `), { tex: `\\sigma/\\sqrt n ${eqsT(se)} ${fx(se, 4)}` }, " mV"]); return; }
   const m = S1.s1 / K, sd = Math.sqrt(Math.max(0, (S1.s2 - K * m * m) / Math.max(1, K - 1)));
-  readMix("r1", [tr(`n = ${S1.n}, 묶음 ${K}개: `, `n = ${S1.n}, ${K} batches: `), { tex: "\\bar X_n" }, tr(`들의 평균 ${fx(m, 4)} mV (μ = 2), standard deviation ${fx(sd, 4)} mV (이론 `, ` averages ${fx(m, 4)} mV (μ = 2) with standard deviation ${fx(sd, 4)} mV (theory `), { tex: `\\sigma/\\sqrt n = ${fx(se, 4)}` }, ")"]);
+  readMix("r1", [tr(`n = ${S1.n}, batch ${K}개: `, `n = ${S1.n}, ${K} batches: `), { tex: "\\bar X_n" }, tr(`들의 평균 ${fx(m, 4)} mV (μ = 2), standard deviation ${fx(sd, 4)} mV (이론 `, ` averages ${fx(m, 4)} mV (μ = 2) with standard deviation ${fx(sd, 4)} mV (theory `), { tex: `\\sigma/\\sqrt n ${eqsT(se)} ${fx(se, 4)}` }, ")"]);
 }
 function reset1() { S1.R.reseed(141); S1.means = []; S1.s1 = S1.s2 = 0; batch1(); read1(); }
 anim({ play: "b1p", once: "b1o", reset: "b1r", target: "cv1",
@@ -92,7 +94,7 @@ const F2 = fig("cv2", H2, (ctx, w, h, c) => {
   A.axes({ xt: [[0, "1"], [1, "10"], [2, "100"], [3, "1000"], [4, "10⁴"]], yt: [0, 0.1, 0.2, 0.3, 0.4, 0.5], xlabel: tr("뽑은 sample 수 (log)", "samples drawn (log)"), ylabel: tr("누적 평균 (mV²)", "running average (mV²)") });
   A.hline(v0, { color: "sig", dash: [6, 4] }); A.hline(v1, { color: "fa", dash: [3, 4] });
   A.label(4.3, v0, "σ² = 0.25", { color: "sig", dx: -4, dy: -6, align: "right", size: 11.5, w: "700" });
-  A.label(4.3, v1, `(n−1)σ²/n = ${fx(v1, 4)}`, { color: "fa", dx: -4, dy: 15, align: "right", size: 11.5, w: "700" });
+  A.label(4.3, v1, `(n−1)σ²/n ${eqs(v1)} ${fx(v1, 4)}`, { color: "fa", dx: -4, dy: 15, align: "right", size: 11.5, w: "700" });
   if (S2.path.length) A.clip(() => {
     line(ctx, S2.path.map(p => [A.X(p[0]), A.Y(p[1])]), c.miss, 2.2);
     line(ctx, S2.path.map(p => [A.X(p[0]), A.Y(p[2])]), c.fa, 2.2);
@@ -125,7 +127,7 @@ anim({ play: "b2p", once: "b2o", reset: "b2r", target: "cv2",
 bindRange("i2n", "o2n", v => String(v), v => { S2.n = v; reset2(); F2.repaint(); });
 reset2(); F2.repaint();
 
-/* ---------- §2 유도 띠: 편차 나누기 / derivation strip: splitting the deviations ---------- */
+/* ---------- §2 유도 띠: deviation 나누기 / derivation strip: splitting the deviations ---------- */
 const ST2 = [2.4, 2.1, 2.9, 2.3, 1.8], STM = 2.3;
 fig("d2a", HS, (ctx, w, h, c) => {
   const X = nline(ctx, c, 18, w - 14, h - 30, 1.6, 3.0, [1.6, 2.0, 2.4, 2.8], v => fx(v, 1));
@@ -174,7 +176,7 @@ const F3 = fig("cv3", w => H(w, 0.5, 320, 400), (ctx, w, h, c) => {
   P.area(x => nPdf(x), -4, -z, { color: "fa", alpha: 0.5 }); P.area(x => nPdf(x), z, 4, { color: "fa", alpha: 0.5 });
   P.curve(x => nPdf(x), -4, 4, { color: "sig" });
   P.vline(-z, { color: "fa", dash: [] }); P.vline(z, { color: "fa", dash: [] });
-  P.label(z, 0.41, `z = ${fx(z, 4)}`, { color: "fa", dx: 6, size: 12, w: "700" });
+  P.label(z, 0.41, `z ${eqs(z)} ${fx(z, 4)}`, { color: "fa", dx: 6, size: 12, w: "700" });
   P.label(0, 0.14, `${fx(S3.conf * 100, 1)}%`, { color: "ok", align: "center", size: 13, w: "700" });
   P.label(-3.9, 0.06, fx(tail, 4), { color: "fa", size: 11, w: "600" }); P.label(3.9, 0.06, fx(tail, 4), { color: "fa", size: 11, w: "600", align: "right" });
   // 아래: mV 축의 구간 / below: the interval on a mV axis
@@ -192,7 +194,7 @@ const F3 = fig("cv3", w => H(w, 0.5, 320, 400), (ctx, w, h, c) => {
 });
 function upd3() {
   const z = Num.PhiInv(0.5 + S3.conf / 2), se = SIG / Math.sqrt(S3.n), m = z * se;
-  readMix("r3", [`${fx(S3.conf * 100, 1)}%: `, { tex: `z = ${fx(z, 4)},\\ \\ \\text{margin} = ${fx(z, 4)} \\times \\frac{0.5}{\\sqrt{${S3.n}}} = ${fx(m, 4)}` }, ` mV → [${fx(XB - m, 3)}, ${fx(XB + m, 3)}] mV`]);
+  readMix("r3", [`${fx(S3.conf * 100, 1)}%: `, { tex: `z ${eqsT(z)} ${fx(z, 4)},\\ \\ \\text{margin} \\approx ${fx(z, 4)} \\times \\frac{0.5}{\\sqrt{${S3.n}}} ${eqsT(m)} ${fx(m, 4)}` }, ` mV → [${fx(XB - m, 3)}, ${fx(XB + m, 3)}] mV`]);
   F3.repaint();
 }
 bindSeg("i3c", v => { S3.conf = +v; upd3(); });
@@ -266,7 +268,7 @@ const F4 = fig("cv4", H2, (ctx, w, h, c) => {
 });
 function upd4() {
   const n = S4.n, df = n - 1, tq = TQ[n], cov = 2 * Dist.t(df).cdf(1.96) - 1;
-  readMix("r4", [tr(`n = ${n} (df ${df}): `, `n = ${n} (df ${df}): `), { tex: `t_{0.025,${df}} = ${fx(tq, 4)} = 1.96 \\times ${fx(tq / 1.96, 3)}` },
+  readMix("r4", [tr(`n = ${n} (df ${df}): `, `n = ${n} (df ${df}): `), { tex: `t_{0.025,${df}} \\approx ${fx(tq, 4)} \\approx 1.96 \\times ${fx(tq / 1.96, 3)}` },
     tr(`. 1.96을 쓰면 실제 coverage는 ${fx(cov * 100, 2)}%`, `. Using 1.96 instead gives a real coverage of ${fx(cov * 100, 2)}%`)]);
   F4.repaint();
 }
@@ -304,7 +306,7 @@ const F5 = fig("cv5", w => H(w, 0.62, 380, 480), (ctx, w, h, c) => {
 function read5() {
   const k = S5.list.filter(v => v.miss).length, th = theory5();
   const name = { z: tr("z (σ를 앎)", "z (σ known)"), t: tr("t (σ를 모름)", "t (σ unknown)"), w: tr("1.96 × s (잘못)", "1.96 × s (wrong)") }[S5.m];
-  $("r5").textContent = tr(`${name}, n = ${S5.n}: 이번 묶음 ${S5.list.length}/100개 중 놓친 구간 ${k}개` + (S5.prevMiss !== null ? ` (바로 전 100개: ${S5.prevMiss}개)` : "") + `\n지금까지 구간 ${S5.tot}개 중 ${fx((1 - S5.totMiss / S5.tot) * 100, 2)}%가 μ를 덮음 (이론 ${fx(th * 100, 2)}%)`,
+  $("r5").textContent = tr(`${name}, n = ${S5.n}: 이번 batch ${S5.list.length}/100개 중 놓친 구간 ${k}개` + (S5.prevMiss !== null ? ` (바로 전 100개: ${S5.prevMiss}개)` : "") + `\n지금까지 구간 ${S5.tot}개 중 ${fx((1 - S5.totMiss / S5.tot) * 100, 2)}%가 μ를 덮음 (이론 ${fx(th * 100, 2)}%)`,
     `${name}, n = ${S5.n}: this batch ${S5.list.length}/100, missed ${k}` + (S5.prevMiss !== null ? ` (previous 100: ${S5.prevMiss})` : "") + `\nSo far ${fx((1 - S5.totMiss / S5.tot) * 100, 2)}% of ${S5.tot} intervals cover μ (theory ${fx(th * 100, 2)}%)`);
 }
 function reset5() { S5.R.reseed(145); S5.list = []; S5.tot = 0; S5.totMiss = 0; S5.acc = 0; S5.pause = 0; for (let i = 0; i < 100; i++) one5(); S5.prevMiss = null; S5.pause = 0; read5(); }
@@ -338,7 +340,7 @@ const F6 = fig("cv6", w => H(w, 0.45, 290, 360), (ctx, w, h, c) => {
 });
 function upd6() {
   const z = Num.PhiInv(0.5 + S6.conf / 2), nreq = (z * S6.s / S6.e) ** 2, nn = Math.max(1, Math.ceil(nreq - 1e-9));
-  readMix("r6", [`σ = ${fx(S6.s, 2)} mV, E = ${fx(S6.e, 2)} mV, ${fx(S6.conf * 100, 0)}%: `, { tex: `n = \\Big(\\frac{${fx(z, 4)} \\times ${fx(S6.s, 2)}}{${fx(S6.e, 2)}}\\Big)^2 = ${fx(nreq, 2)}` }, tr(` → ${nn}번`, ` → ${nn} readings`)]);
+  readMix("r6", [`σ = ${fx(S6.s, 2)} mV, E = ${fx(S6.e, 2)} mV, ${fx(S6.conf * 100, 0)}%: `, { tex: `n = \\Big(\\frac{${fx(z, 4)} \\times ${fx(S6.s, 2)}}{${fx(S6.e, 2)}}\\Big)^2 \\approx ${fx(nreq, 2)}` }, tr(` → ${nn}번`, ` → ${nn} readings`)]);
   F6.repaint();
 }
 bindRange("i6s", "o6s", v => fx(v, 2), v => { S6.s = v; upd6(); });
@@ -356,7 +358,7 @@ const F6B = fig("cv6b", w => H(w, 0.45, 290, 360), (ctx, w, h, c) => {
   P.label(2.3, Math.log10(2.9957 / 10 ** 2.3), "3/N", { color: "fa", dx: 6, dy: -4, size: 12, w: "700" });
   const lp = Math.log10(S6b.p);
   P.hline(lp, { color: "sig", dash: [], lw: 2 }); P.label(9, lp, tr("참 BER", "true BER"), { color: "sig", dx: -4, dy: -7, align: "right", size: 12, w: "700" });
-  // 오류가 10개 이상일 때부터 띠를 그린다 (그 전에는 normal 근사가 맞지 않는다) / draw the band from 10 errors on (before that the normal approximation fails)
+  // error가 10개 이상일 때부터 띠를 그린다 (그 전에는 normal 근사가 맞지 않는다) / draw the band from 10 errors on (before that the normal approximation fails)
   const pts = S6b.path.filter(q => q[1] >= 1), band = pts.filter(q => q[1] >= 10);
   if (band.length) {
     const up = [], dn = [];
@@ -369,9 +371,9 @@ const F6B = fig("cv6b", w => H(w, 0.45, 290, 360), (ctx, w, h, c) => {
 function read6b() {
   const N = S6b.N, k = S6b.k;
   if (!N) { $("r6b").textContent = tr(`참 BER ${sci(S6b.p, 1)}: 아직 보낸 bit가 없습니다. '▶ 재생'을 누르세요.`, `True BER ${sci(S6b.p, 1)}: no bits sent yet. Press '▶ Play'.`); return; }
-  if (!k) { $("r6b").textContent = tr(`N = ${sci(N)} bit, 오류 0개: 95%로 BER < 3/N = ${sci(2.9957 / N)}`, `N = ${sci(N)} bits, 0 errors: with 95% confidence BER < 3/N = ${sci(2.9957 / N)}`); return; }
+  if (!k) { $("r6b").textContent = tr(`N = ${sci(N)} bit, error 0개: 95% confidence로 BER < 3/N ≈ ${sci(2.9957 / N)}`, `N = ${sci(N)} bits, 0 errors: with 95% confidence BER < 3/N ≈ ${sci(2.9957 / N)}`); return; }
   const ph = k / N, se = Math.sqrt(ph * (1 - ph) / N);
-  $("r6b").textContent = tr(`N = ${sci(N)} bit, 오류 k = ${k}: 추정 BER ${sci(ph, 3)}, 95% 구간 [${sci(Math.max(0, ph - 1.96 * se), 3)}, ${sci(ph + 1.96 * se, 3)}] (±${fx(196 * se / ph, 1)}%)`,
+  $("r6b").textContent = tr(`N = ${sci(N)} bit, error k = ${k}: 추정 BER ${sci(ph, 3)}, 95% 구간 [${sci(Math.max(0, ph - 1.96 * se), 3)}, ${sci(ph + 1.96 * se, 3)}] (±${fx(196 * se / ph, 1)}%)`,
     `N = ${sci(N)} bits, k = ${k} errors: BER estimate ${sci(ph, 3)}, 95% interval [${sci(Math.max(0, ph - 1.96 * se), 3)}, ${sci(ph + 1.96 * se, 3)}] (±${fx(196 * se / ph, 1)}%)`);
 }
 function reset6b() { S6b.R.reseed(146); S6b.N = 0; S6b.k = 0; S6b.path = []; S6b.hit = null; read6b(); }
@@ -385,7 +387,7 @@ anim({ play: "b6p", reset: "b6r", target: "cv6b",
 bindSeg("i6p", v => { S6b.p = +v; reset6b(); F6B.repaint(); });
 reset6b(); F6B.repaint();
 
-/* ---------- §7 0/1 판정: 두 bell, threshold, 오류 두 종류 / 0/1 decision: two bells, the threshold, two kinds of error ---------- */
+/* ---------- §7 0/1 판정: 두 bell, threshold, error 두 종류 / 0/1 decision: two bells, the threshold, two kinds of error ---------- */
 const A7 = 3, SG7 = 1;                                          // 신호 A와 noise σ (mV) / signal A and noise σ (mV)
 const S7 = { p0: 0.5, g: 1.5, P: null };
 const gMAP = p0 => A7 / 2 + SG7 * SG7 / A7 * Math.log(p0 / (1 - p0));
@@ -421,7 +423,7 @@ const F7 = fig("cv7", w => H(w, 0.62, 380, 480), (ctx, w, h, c) => {
 });
 function upd7() {
   const p0 = S7.p0, p1 = 1 - p0, g = S7.g, a = al7(g), b = be7(g), gm = gMAP(p0);
-  readMix("r7", [`γ = ${fx(g, 2)} mV: `, { tex: `\\alpha = ${fx(a, 4)},\\ \\beta = ${fx(b, 4)},\\ P_e = ${fx(p0, 2)}\\,\\alpha + ${fx(p1, 2)}\\,\\beta = ${fx(pe7(g, p0), 4)}` },
+  readMix("r7", [`γ = ${fx(g, 2)} mV: `, { tex: `\\alpha ${eqsT(a)} ${fx(a, 4)},\\ \\beta ${eqsT(b)} ${fx(b, 4)},\\ P_e = ${fx(p0, 2)}\\,\\alpha + ${fx(p1, 2)}\\,\\beta ${eqsT(pe7(g, p0))} ${fx(pe7(g, p0), 4)}` },
     tr(` · MAP threshold ${fx(gm, 4)} mV에서 최소 ${fx(pe7(gm, p0), 4)}, ML threshold 1.5 mV에서 ${fx(pe7(1.5, p0), 4)}`, ` · minimum ${fx(pe7(gm, p0), 4)} at the MAP threshold ${fx(gm, 4)} mV; ${fx(pe7(1.5, p0), 4)} at the ML threshold 1.5 mV`)]);
   F7.repaint();
 }
@@ -467,14 +469,14 @@ fig("d7c", HS, (ctx, w, h, c) => {
   txt(ctx, fx(GM7, 4), X(GM7), y + 48, { color: c.fa, size: 11, align: "center", mono: true, w: "600" });
 });
 
-/* ---------- §8 p-value: 꼬리 넓이와 p-value histogram (움직임) / tail area and the histogram of p-values (animated) ---------- */
+/* ---------- §8 p-value: tail 넓이와 p-value histogram (움직임) / tail area and the histogram of p-values (animated) ---------- */
 const SE8 = 0.1;                                                 // 0.5/√25 mV
 const S8 = { xb: 0.21, d: 0, R: rng(148), cnt: new Array(20).fill(0), K: 0, rej: 0 };
 const pCdf8 = (u, d) => { if (u <= 0) return 0; if (u >= 1) return 1; const cc = Num.QInv(u / 2), dd = d / SE8; return Num.Q(cc - dd) + Num.Q(cc + dd); };
 const power8 = d => Num.Q(1.96 - d / SE8) + Num.Q(1.96 + d / SE8);
 const F8 = fig("cv8", H2, (ctx, w, h, c) => {
   const P = panels(w, h, 2, 24, 300), z = S8.xb / SE8, az = Math.abs(z), p = 2 * Num.Q(az);
-  // 왼쪽: H₀ 아래의 z와 양쪽 꼬리 / left: z under H₀ with both tails
+  // 왼쪽: H₀ 아래의 z와 양쪽 tail / left: z under H₀ with both tails
   const b0 = P[0], A = new Plot(ctx, c, { l: b0.x + 46, t: b0.y + 30, w: b0.w - 58, h: b0.h - 74 }, [-4.2, 4.2], [0, 0.45]);
   A.axes({ xt: [-4, -2, 0, 2, 4], yt: [0, 0.2, 0.4], xlabel: tr("z (H₀ 아래)", "z (under H₀)"), ylabel: "density" });
   A.area(x => nPdf(x), az, 4.2, { color: "fa", alpha: 0.5 }); A.area(x => nPdf(x), -4.2, -az, { color: "fa", alpha: 0.5 });
@@ -482,7 +484,7 @@ const F8 = fig("cv8", H2, (ctx, w, h, c) => {
   [-1.96, 1.96].forEach(v => A.vline(v, { color: "fa", dash: [3, 4], lw: 1.2 }));
   A.vline(clamp(z, -4.2, 4.2), { color: "vio", dash: [], lw: 2.4 });
   txt(ctx, `z = ${z.toFixed(2).replace("-", "−")}`, A.X(clamp(z, -4.2, 4.2)) + (z >= 0 ? -6 : 6), A.Y(0.43), { color: c.vio, align: z >= 0 ? "right" : "left", size: 12, w: "700", halo: c.bg });
-  A.label(4.2, 0.3, `p = ${fx(p, 4)}`, { color: "fa", dx: -2, align: "right", size: 12.5, w: "700" });
+  A.label(4.2, 0.3, `p ${eqs(p)} ${fx(p, 4)}`, { color: "fa", dx: -2, align: "right", size: 12.5, w: "700" });
   A.label(-1.96, 0.43, "±1.96", { color: "fa", dx: -4, align: "right", size: 10.5 });
   // 오른쪽: p-value histogram / right: histogram of p-values
   const b1 = P[1], edges = Stat.edges(0, 1, 20), th = edges.slice(0, 20).map((e, i) => (pCdf8(edges[i + 1], S8.d) - pCdf8(e, S8.d)) / 0.05);
@@ -499,7 +501,7 @@ function read8() {
   const z = S8.xb / SE8, p = 2 * Num.Q(Math.abs(z));
   const sim = S8.K ? tr(`simulation ${S8.K}번 (참 offset ${fx(S8.d, 1)} mV): p < 0.05인 비율 ${fx(S8.rej / S8.K, 4)} (이론 ${fx(power8(S8.d), 4)})`, `Simulation, ${S8.K} runs (true offset ${fx(S8.d, 1)} mV): fraction with p < 0.05 is ${fx(S8.rej / S8.K, 4)} (theory ${fx(power8(S8.d), 4)})`)
     : tr(`'▶ 재생'으로 p-value histogram을 쌓아 보세요 (참 offset ${fx(S8.d, 1)} mV, 이론상 p < 0.05인 비율 ${fx(power8(S8.d), 4)}).`, `Press '▶ Play' to pile up a p-value histogram (true offset ${fx(S8.d, 1)} mV; in theory p < 0.05 with probability ${fx(power8(S8.d), 4)}).`);
-  readMix("r8", [{ tex: `\\bar x = ${fx(S8.xb, 2)}` }, " mV → ", { tex: `z = ${z.toFixed(2)},\\ p = 2Q(|z|) = ${fx(p, 4)}` }, p < 0.05 ? tr(" < 0.05: H₀를 버립니다", " < 0.05: reject H₀") : tr(" ≥ 0.05: H₀를 버리지 못합니다", " ≥ 0.05: H₀ is not rejected"), { br: true }, sim]);
+  readMix("r8", [{ tex: `\\bar x = ${fx(S8.xb, 2)}` }, " mV → ", { tex: `z = ${z.toFixed(2)},\\ p = 2Q(|z|) ${eqsT(p)} ${fx(p, 4)}` }, p < 0.05 ? tr(" < 0.05: H₀를 버립니다", " < 0.05: reject H₀") : tr(" ≥ 0.05: H₀를 버리지 못합니다", " ≥ 0.05: H₀ is not rejected"), { br: true }, sim]);
 }
 function reset8() { S8.R.reseed(148); S8.cnt.fill(0); S8.K = 0; S8.rej = 0; read8(); }
 anim({ play: "b8p", reset: "b8r", target: "cv8",

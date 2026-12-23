@@ -145,3 +145,18 @@ g5 = A5 / 2 + s5 ** 2 / A5 * log(0.8 / 0.2); a5, b5 = Q(g5 / s5), Phi((g5 - A5) 
 print(f"  E5: ML thr 0.5: alpha = beta = Q(1.25) = {Q(1.25):.5f}; MAP gamma = {g5:.5f} (shift {s5 ** 2 / A5 * log(4):.5f}), alpha = Q({g5 / s5:.4f}) = {a5:.5f}, beta = Phi({(g5 - A5) / s5:.4f}) = {b5:.5f}, Pe = {0.8 * a5 + 0.2 * b5:.5f}")
 seE6 = 0.8 / 4; zE6 = 0.45 / seE6
 print(f"  E6: SE = {seE6}, z = {zE6:.2f}, p = {2 * Q(zE6):.5f}, 95% CI = [{0.45 - 1.96 * seE6:.3f}, {0.45 + 1.96 * seE6:.3f}], 99% CI = [{0.45 - zq(0.99) * seE6:.3f}, {0.45 + zq(0.99) * seE6:.3f}]")
+
+# 학습자 검토 (2026-12-23)에서 더한 유도의 숫자 / numbers of the derivations added in the learner review
+from scipy import stats as _st
+import math as _m
+print("review: rule of three -ln 0.05 =", round(-_m.log(0.05), 4), " (1 - p)^N vs e^-Np at p = 3/N, N = 1e6:", round((1 - 3e-6) ** 1e6, 5), round(_m.exp(-3), 5))
+print("review: 96.04 x 4 =", round(96.04 * 4, 2), " exact z:", round((_st.norm.ppf(0.975) * 0.5 / 0.05) ** 2, 2))
+print("review: (2.5758 x 8)^2 =", round((2.5758 * 8) ** 2, 2), " exact z:", round((_st.norm.ppf(0.995) * 8) ** 2, 2))
+print("review: Phi(-1.7253) =", round(_st.norm.cdf(-1.7253), 5), " 0.75 x 0.01146 + 0.25 x 0.04224 =", round(0.75 * 0.01146 + 0.25 * 0.04224, 5))
+print("review: Phi(-0.6955) =", round(_st.norm.cdf(-0.6955), 5), " P_e =", round(0.8 * 0.03558 + 0.2 * 0.24337, 5))
+print("review: power at 1 SE: Q(0.96) + Q(2.96) =", round(_st.norm.sf(0.96) + _st.norm.sf(2.96), 4), " P(|N(1,1)| > 1.96) =", round(_st.norm.sf(1.96 - 1) + _st.norm.cdf(-1.96 - 1), 4))
+print("review: relative error 1.96 sqrt((1-p)/(Np)) for k = 37, N = 1e6:", round(1.96 * _m.sqrt((1 - 3.7e-5) / 37), 4), " 1.96/sqrt(37) =", round(1.96 / _m.sqrt(37), 4))
+_A, _s, _y = 3.0, 1.0, 2.1
+print("review: f1/f0 vs e^((Ay - A^2/2)/s^2):", round(_st.norm.pdf(_y, _A, _s) / _st.norm.pdf(_y, 0, _s), 6), round(_m.exp((_A * _y - _A ** 2 / 2) / _s ** 2), 6))
+print("review: P(-1.96 <= Z <= 1.96) =", round(_st.norm.cdf(1.96) - _st.norm.cdf(-1.96), 6), " t.ppf(0.975, 9) =", round(_st.t.ppf(0.975, 9), 4))
+print("review: n for +-0.01 at p = 0.02:", round(1.96 ** 2 * 0.02 * 0.98 / 0.01 ** 2, 2), " at p = 0.5:", round(1.96 ** 2 * 0.25 / 0.01 ** 2, 2))

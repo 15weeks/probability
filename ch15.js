@@ -20,7 +20,8 @@ function sci(v, d = 3) {
   if (m >= 10) { m = +(m / 10).toFixed(d - 1); e++; }
   return `${m.toFixed(d - 1)}×10${sup(e)}`;
 }
-const sig4 = v => String(+v.toPrecision(4));                    // 유효숫자 4자리 / four significant digits
+const sig4 = v => String(+v.toPrecision(4));
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");  // 넷째 자리에서 정확하면 '=' / '=' when exact at 4 decimals                    // 유효숫자 4자리 / four significant digits
 // 2×2 그림 칸 (좁으면 세로로 4개) / a 2×2 grid of panels (4 stacked when narrow)
 function grid4(w, h) {
   if (SIDE(w)) { const cw = (w - 24) / 2, ch = (h - 14) / 2; return [[0, 0], [cw + 24, 0], [0, ch + 14], [cw + 24, ch + 14]].map(([x, y]) => ({ x, y, w: cw, h: ch })); }
@@ -155,8 +156,8 @@ const F2 = fig("cv2", H2, (ctx, w, h, c) => {
   B.legend([["sig", tr("이론", "theory")], ["miss", tr(`ensemble ${S2.M}개`, `ensemble of ${S2.M}`)], ["vio", tr("시간 평균 (1 s)", "time average (1 s)")]], { w: 160 });
 });
 function read2() {
-  $("r2").textContent = tr(`τ = ${S2.tau.toFixed(2)} ms: 이론 R = ${fx(R2(S2.tau), 4)} · ensemble ${S2.M}개 평균 ${fx(ensAvg2(S2.tau), 4)} · 파형 하나 (1 s)의 시간 평균 ${fx(timeAvg2(S2.tau), 4)}`,
-    `τ = ${S2.tau.toFixed(2)} ms: theory R = ${fx(R2(S2.tau), 4)} · ensemble average over ${S2.M}: ${fx(ensAvg2(S2.tau), 4)} · time average of one waveform (1 s): ${fx(timeAvg2(S2.tau), 4)}`);
+  $("r2").textContent = tr(`τ = ${S2.tau.toFixed(2)} ms: 이론 R ${eqs(R2(S2.tau))} ${fx(R2(S2.tau), 4)} · ensemble ${S2.M}개 평균 ${fx(ensAvg2(S2.tau), 4)} · 파형 하나 (1 s)의 시간 평균 ${fx(timeAvg2(S2.tau), 4)}`,
+    `τ = ${S2.tau.toFixed(2)} ms: theory R ${eqs(R2(S2.tau))} ${fx(R2(S2.tau), 4)} · ensemble average over ${S2.M}: ${fx(ensAvg2(S2.tau), 4)} · time average of one waveform (1 s): ${fx(timeAvg2(S2.tau), 4)}`);
 }
 bindSeg("i2p", v => { S2.kind = v; prep2(); read2(); F2.repaint(); });
 bindRange("i2u", "o2u", v => v.toFixed(2), v => { S2.tau = v; read2(); F2.repaint(); });
@@ -295,8 +296,8 @@ const F4 = fig("cv4", H2, (ctx, w, h, c) => {
 });
 function upd4() {
   const a = 2 * S4.lam;
-  $("r4").textContent = S4.kind === "tele" ? tr(`λ = ${fx(S4.lam, 1)}번/ms (a = 2λ = ${fx(a, 1)}/ms): S(0) = 2/a = ${fx(2 / a, 4)} V²/kHz, 반 높이 지점 a/2π = ${fx(a / (2 * Math.PI) * 1000, 2)} Hz, 넓이 = R(0) = 1 V²`,
-    `λ = ${fx(S4.lam, 1)} flips/ms (a = 2λ = ${fx(a, 1)}/ms): S(0) = 2/a = ${fx(2 / a, 4)} V²/kHz, half height at a/2π = ${fx(a / (2 * Math.PI) * 1000, 2)} Hz, area = R(0) = 1 V²`)
+  $("r4").textContent = S4.kind === "tele" ? tr(`λ = ${fx(S4.lam, 1)}번/ms (a = 2λ = ${fx(a, 1)}/ms): S(0) = 2P/a ${eqs(2 / a)} ${fx(2 / a, 4)} V²/kHz (P = 1 V²), half-power frequency a/2π ≈ ${fx(a / (2 * Math.PI) * 1000, 2)} Hz, 넓이 = R(0) = 1 V²`,
+    `λ = ${fx(S4.lam, 1)} flips/ms (a = 2λ = ${fx(a, 1)}/ms): S(0) = 2P/a ${eqs(2 / a)} ${fx(2 / a, 4)} V²/kHz (P = 1 V²), half-power frequency a/2π ≈ ${fx(a / (2 * Math.PI) * 1000, 2)} Hz, area = R(0) = 1 V²`)
     : tr("sinusoid (A = 1 V, f₀ = 1 kHz): R(τ) = 0.5 cos(2π f₀ τ), power 0.5 V²가 ±1 kHz에 0.25 V²씩", "Sinusoid (A = 1 V, f₀ = 1 kHz): R(τ) = 0.5 cos(2π f₀ τ); the 0.5 V² of power sits at ±1 kHz, 0.25 V² each");
   F4.repaint();
 }
@@ -331,7 +332,7 @@ const F5 = fig("cv5", H2, (ctx, w, h, c) => {
 });
 function upd5() {
   const kT = KB * S5.T, S = 4 * kT * S5.R, v = Math.sqrt(S * S5.B), P = kT * S5.B, vs = v < 1e-7 ? `${sig4(v * 1e9)} nV` : `${sig4(v * 1e6)} μV`;
-  $("r5").textContent = `R = ${fmtR5(S5.R)}, B = ${fmtB5(S5.B)}, T = ${S5.T} K: 4kTR = ${sci(S, 5)} V²/Hz (${sig4(Math.sqrt(S) * 1e9)} nV/√Hz), v_rms = √(4kTRB) = ${vs} · kTB = ${sci(P, 5)} W = ${fx(10 * Math.log10(P / 1e-3), 2)} dBm`;
+  $("r5").textContent = `R = ${fmtR5(S5.R)}, B = ${fmtB5(S5.B)}, T = ${S5.T} K: 4kTR ≈ ${sci(S, 5)} V²/Hz (${sig4(Math.sqrt(S) * 1e9)} nV/√Hz), v_rms = √(4kTRB) ≈ ${vs} · kTB ≈ ${sci(P, 5)} W ≈ ${fx(10 * Math.log10(P / 1e-3), 2)} dBm`;
   F5.repaint();
 }
 bindSeg("i5r", v => { S5.R = +v; upd5(); });
@@ -393,8 +394,8 @@ const F6 = fig("cv6", w => (SIDE(w) ? H(w, 0.74, 480, 640) : 840), (ctx, w, h, c
 function read6() {
   const th = (1 - S6.a) / (1 + S6.a), fc = 1 / (2 * Math.PI * S6.RC) * 1e3, k = Math.round(S6.RC / DT6);
   const v = S6.s2 / S6.n, cr = S6.n > L6 ? (S6.acc[k] / (S6.n - k)) / (S6.acc[0] / S6.n) : NaN;
-  $("r6").textContent = tr(`RC = ${fx(S6.RC, 1)} μs (f_c = ${fx(fc, 2)} kHz): sample ${S6.n}개, 출력 variance ${fx(v, 5)} (이론 (1−a)/(1+a) = ${fx(th, 5)}, 입력 variance 1) · τ = RC에서 correlation ${fx(cr, 4)} (이론 0.3679)`,
-    `RC = ${fx(S6.RC, 1)} μs (f_c = ${fx(fc, 2)} kHz): ${S6.n} samples, output variance ${fx(v, 5)} (theory (1−a)/(1+a) = ${fx(th, 5)}, input variance 1) · correlation at τ = RC ${fx(cr, 4)} (theory 0.3679)`);
+  $("r6").textContent = tr(`RC = ${fx(S6.RC, 1)} μs (f_c = ${fx(fc, 2)} kHz): sample ${S6.n}개, 출력 variance ${fx(v, 5)} (이론 ≈ ${fx(th, 5)}, 입력 variance 1) · τ = RC에서 correlation ${fx(cr, 4)} (이론 e⁻¹ ≈ 0.3679)`,
+    `RC = ${fx(S6.RC, 1)} μs (f_c = ${fx(fc, 2)} kHz): ${S6.n} samples, output variance ${fx(v, 5)} (theory ≈ ${fx(th, 5)}, input variance 1) · correlation at τ = RC ${fx(cr, 4)} (theory e⁻¹ ≈ 0.3679)`);
 }
 anim({ play: "b6p", reset: "b6r", target: "cv6", step: () => { for (let i = 0; i < 192; i++) step6(); read6(); return true; },
   onReset: () => { reset6(); read6(); }, draw: () => F6.repaint() });
@@ -452,7 +453,7 @@ const F7 = fig("cv7", H2, (ctx, w, h, c) => {
   ctx.save(); ctx.strokeStyle = c.vio; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(A.X(0), A.Y(1), A.X(bn) - A.X(0), A.Y(0) - A.Y(1)); ctx.restore();
   if (S7.kind === "ideal") line(ctx, [[A.X(0), A.Y(1)], [A.X(1), A.Y(1)], [A.X(1), A.Y(0)], [A.X(4), A.Y(0)]], c.sig, 2.2);
   else A.curve(Hf, 0, 4, { color: "sig", lw: 2.2, n: 300 });
-  A.label(bn, 1, ` B_N = ${fx(bn, 4)} f_c`, { color: "vio", dy: -6, size: 12, w: "700" });
+  A.label(bn, 1, ` B_N ${eqs(bn)} ${fx(bn, 4)} f_c`, { color: "vio", dy: -6, size: 12, w: "700" });
   // 오른쪽: kT/C 대 C (log–log) / right: kT/C against C (log–log)
   const b1 = P[1], B = new Plot(ctx, c, { l: b1.x + 50, t: b1.y + 28, w: b1.w - 62, h: b1.h - 68 }, [-2, 4], [-0.5, 3]);
   B.axes({ xt: [[-2, "0.01"], [-1, "0.1"], [0, "1"], [1, "10"], [2, "100"], [3, "1000"], [4, "10⁴"]], yt: [[0, "1"], [1, "10"], [2, "100"], [3, "1000"]], xlabel: "C (pF, log)", ylabel: "√(kT/C) (μV)" });
@@ -463,8 +464,8 @@ const F7 = fig("cv7", H2, (ctx, w, h, c) => {
 });
 function upd7() {
   const name = { rc: "RC (1-pole)", bw2: "Butterworth 2-pole", bw4: "Butterworth 4-pole", ideal: tr("ideal (사각형)", "ideal (rectangle)") }[S7.kind], v = vKTC(10 ** S7.lc);
-  $("r7").textContent = tr(`${name}: B_N = ${fx(BN7[S7.kind], 4)} f_c · C = ${fmtC7(S7.lc)}: √(kT/C) = ${sig4(v)} μV (290 K), 16 bit LSB (15.26 μV)의 ${fx(v / (LSB16 * 1e6), 2)}배`,
-    `${name}: B_N = ${fx(BN7[S7.kind], 4)} f_c · C = ${fmtC7(S7.lc)}: √(kT/C) = ${sig4(v)} μV (290 K), ${fx(v / (LSB16 * 1e6), 2)} times the 16-bit LSB (15.26 μV)`);
+  $("r7").textContent = tr(`${name}: B_N ${eqs(BN7[S7.kind])} ${fx(BN7[S7.kind], 4)} f_c · C = ${fmtC7(S7.lc)}: √(kT/C) ≈ ${sig4(v)} μV (290 K), 16 bit LSB (15.26 μV)의 ${fx(v / (LSB16 * 1e6), 2)}배`,
+    `${name}: B_N ${eqs(BN7[S7.kind])} ${fx(BN7[S7.kind], 4)} f_c · C = ${fmtC7(S7.lc)}: √(kT/C) ≈ ${sig4(v)} μV (290 K), ${fx(v / (LSB16 * 1e6), 2)} times the 16-bit LSB (15.26 μV)`);
   F7.repaint();
 }
 bindSeg("i7f", v => { S7.kind = v; upd7(); });
@@ -502,7 +503,7 @@ const F8 = fig("cv8", w => (SIDE(w) ? H(w, 0.46, 300, 380) : 500), (ctx, w, h, c
   txt(ctx, tr("굵은 원 = 지금 상태", "bold circle = current state"), d.x + d.w / 2, d.y + d.h - 8, { color: c.muted, size: 11, align: "center" });
   // 띠: 최근 300 bit / strip: the last 300 bits
   const st = { x: rest.x + 8, y: rest.y + 24, w: rest.w - 16, h: rest.h * 0.3 }, bw = st.w / 300;
-  txt(ctx, tr("최근 300 bit: 초록 = G, 빨강 = B, 검은 눈금 = 오류", "last 300 bits: green = G, red = B, black ticks = errors"), st.x, st.y - 8, { color: c.ink, size: 11.5, w: "600" });
+  txt(ctx, tr("최근 300 bit: 초록 = G, 빨강 = B, 검은 눈금 = error", "last 300 bits: green = G, red = B, black ticks = errors"), st.x, st.y - 8, { color: c.ink, size: 11.5, w: "600" });
   S8.strip.forEach(([s, e], i) => {
     withA(ctx, s ? 0.6 : 0.28, () => { ctx.fillStyle = s ? c.fa : c.ok; ctx.fillRect(st.x + i * bw, st.y + 10, Math.max(1, bw), st.h - 10); });
     if (e) line(ctx, [[st.x + i * bw + bw / 2, st.y], [st.x + i * bw + bw / 2, st.y + 9]], c.ink, 1.6);
@@ -522,8 +523,8 @@ const F8 = fig("cv8", w => (SIDE(w) ? H(w, 0.46, 300, 380) : 500), (ctx, w, h, c
 });
 function read8() {
   const mb = S8.nRun ? S8.sumRun / S8.nRun : NaN;
-  $("r8").textContent = tr(`bit ${S8.n}개: B에 있던 비율 ${fx(S8.nB / S8.n, 4)} (이론 π_B = p/(p+r) = ${fx(piB8(), 4)}), BER ${fx(S8.nE / S8.n, 4)} (이론 ${fx(ber8(), 4)}), 평균 burst 길이 ${fx(mb, 2)} (이론 1/r = ${fx(1 / S8.r, 4)})`,
-    `${S8.n} bits: fraction in B ${fx(S8.nB / S8.n, 4)} (theory π_B = p/(p+r) = ${fx(piB8(), 4)}), BER ${fx(S8.nE / S8.n, 4)} (theory ${fx(ber8(), 4)}), mean burst length ${fx(mb, 2)} (theory 1/r = ${fx(1 / S8.r, 4)})`);
+  $("r8").textContent = tr(`bit ${S8.n}개: B에 있던 비율 ${fx(S8.nB / S8.n, 4)} (이론 π_B = p/(p+r) ${eqs(piB8())} ${fx(piB8(), 4)}), BER ${fx(S8.nE / S8.n, 4)} (이론 ${fx(ber8(), 4)}), 평균 burst 길이 ${fx(mb, 2)} (이론 1/r ${eqs(1 / S8.r)} ${fx(1 / S8.r, 4)})`,
+    `${S8.n} bits: fraction in B ${fx(S8.nB / S8.n, 4)} (theory π_B = p/(p+r) ${eqs(piB8())} ${fx(piB8(), 4)}), BER ${fx(S8.nE / S8.n, 4)} (theory ${fx(ber8(), 4)}), mean burst length ${fx(mb, 2)} (theory 1/r ${eqs(1 / S8.r)} ${fx(1 / S8.r, 4)})`);
 }
 anim({ play: "b8p", reset: "b8r", target: "cv8", step: () => { for (let i = 0; i < 3; i++) bit8(); read8(); return true; }, onReset: () => { reset8(); read8(); }, draw: () => F8.repaint() });
 bindRange("i8p", "o8p", v => fx(v, 3), v => { S8.p = v; reset8(); read8(); F8.repaint(); });

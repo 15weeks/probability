@@ -143,3 +143,23 @@ nclt = 1.96**2 * p * (1 - p) / eps**2
 ncheb = p * (1 - p) / (0.05 * eps**2)
 print(f"  E5: BER 1e-3, +-10% at 95%: CLT n = 1.96^2 p(1-p)/eps^2 = {nclt:.0f} (errors ~ {nclt * p:.0f}); Chebyshev n = {ncheb:.0f}")
 print(f"  E6: A=1 mV, sigma=10 mV: SNR1 = {1 / 100} ({10 * log10(0.01):.0f} dB); N for 10 dB = {10 / 0.01:.0f}; N=100 gives {10 * log10(0.01 * 100):.0f} dB")
+
+# 학습자 검토 (2026-12-23)에서 더한 식의 숫자 / numbers of the expressions added in the learner review
+from scipy import stats as _st, integrate as _ig
+import math as _m
+print("review: Erlang(2,1) tail (1 + z)e^-z at 3:", round(4 * _m.exp(-3), 4), " gamma sf:", round(_st.gamma(2).sf(3), 4))
+print("review: E2 tail at lam z = 2: 1 - 3e^-2 =", round(1 - 3 * _m.exp(-2), 4), " gamma(2, scale 1/2).cdf(1) =", round(_st.gamma(2, scale=0.5).cdf(1), 4))
+_fz0 = _ig.quad(lambda x: _st.norm.pdf(0 - x, 0, 0.2), -0.5, 0.5)[0]
+print("review: int f_N(0 - x) dx over (-0.5, 0.5) =", round(_fz0, 4), " Phi(2.5) - Phi(-2.5) =", round(_st.norm.cdf(2.5) - _st.norm.cdf(-2.5), 4))
+print("review: Markov 10 x P(X >= 10) > 10 x 0.2 = 2; Chebyshev d = 8: 4/64 =", 4 / 64)
+print("review: 2Q(0.02/0.009487) =", round(2 * _st.norm.sf(0.02 / 0.009487), 4), " arg", round(0.02 / 0.009487, 3))
+print("review: sqrt(10) =", round(_m.sqrt(10), 4))
+_n = 200; _t = 0.7; _MU = lambda t: _m.exp(-t) / (1 - t)
+print("review: [M_U(t/sqrt n)]^n at t = 0.7, n = 200:", round(_MU(_t / _m.sqrt(_n)) ** _n, 4), " e^(t^2/2) =", round(_m.exp(_t ** 2 / 2), 4))
+print("review: standardized uniform sums P(Z_n > 2) for n = 2, 3, 5, 12 (Irwin-Hall):")
+def _ih_cdf(x, n):
+    return sum((-1) ** k * _m.comb(n, k) * (x - k) ** n for k in range(int(_m.floor(x)) + 1)) / _m.factorial(n)
+for n in (2, 3, 5, 12):
+    x = n / 2 + 2 * _m.sqrt(n / 12)
+    print("   n =", n, round(1 - _ih_cdf(x, n), 4))
+print("   P(|Z_12| > 3) =", round(2 * (1 - _ih_cdf(6 + 3, 12)), 4), " Gaussian 2Q(3) =", round(2 * _st.norm.sf(3), 4))

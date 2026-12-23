@@ -115,3 +115,27 @@ L14 = 2.0 / 2 ** 14
 print(f"  E4: 14-bit 2 V: LSB = {L14 * 1e6:.2f} uV, LSB/2 = {L14 / 2 * 1e6:.2f} uV, C >= kT/(LSB/2)^2 = {kT / (L14 / 2) ** 2 * 1e12:.4f} pF")
 print(f"  E5: RC = 2 us: correlation 0.01 at tau = RC ln 100 = {2 * np.log(100):.4f} us; R = 2 kOhm, C = 1 nF: v_rms = sqrt(kT/C) = {sqrt(kT / 1e-9) * 1e6:.4f} uV; fc = {1 / (2 * pi * 2e-6) / 1e3:.2f} kHz, B_N = {1 / (4 * 2e-6) / 1e3:g} kHz")
 print(f"  E6: r = 0.18: P(L = 1) = 0.18, P(L >= 10) = 0.82^9 = {0.82 ** 9:.4f}, P(L = 3) = 0.82^2 * 0.18 = {0.82 ** 2 * 0.18:.4f}, mean = {1 / 0.18:.4f}")
+
+# 학습자 검토 (2026-12-23)에서 더한 유도의 숫자 / numbers of the derivations added in the learner review
+from math import factorial as _fact
+print("review: P(even flips) by the sum", round(sum(exp(-0.5) * 0.5 ** k / _fact(k) for k in range(0, 40, 2)), 4), "(μ = λτ = 0.5) = (1 + e^-1)/2", round((1 + exp(-1)) / 2, 4))
+print("review: P(X > 0.5) = (2π/3)/(2π)", round((2 * pi / 3) / (2 * pi), 4))
+print("review: random walk Var per ms = 10 × 0.25²", 10 * 0.25 ** 2)
+_a, _f = 4000.0, np.linspace(-2e6, 2e6, 4_000_001)
+print("review: Lorentzian area (P = 1)", round(np.trapezoid(2 * _a / (_a ** 2 + (2 * pi * _f) ** 2), _f), 3))
+print("review: 1 MΩ / 50 Ω voltage ratio", round(sqrt(1e6 / 50), 2))
+print("review: |H(10 f_c)|² = 1/101", round(1 / 101, 4), round(10 * log10(1 / 101), 2), "dB")
+_p, _r, _eG, _eB = 0.02, 0.18, 0.001, 0.2
+_piB = _p / (_p + _r); _ber = (1 - _piB) * _eG + _piB * _eB; _pBe = _piB * _eB / _ber
+_next = (1 - _pBe) * ((1 - _p) * _eG + _p * _eB) + _pBe * (_r * _eG + (1 - _r) * _eB)
+print("review: P(B | error)", round(_pBe, 3), " P(error | previous error)", round(_next, 4), " ratio", round(_next / _ber, 2))
+_q = 0.0
+for _n in range(1, 21):
+    _q = _p + (1 - _p - _r) * _q
+    if _n in (1, 5, 20): print("review: q_n by recursion", _n, round(_q, 4), " π_B(1 − 0.8^n)", round(_piB * (1 - 0.8 ** _n), 4))
+_W, _tau = 1e6, 0.2e-6; _ff = np.linspace(-_W, _W, 200_001)
+print("review: ∫ e^{j2πfτ} df vs sin(2πWτ)/(πτ)", round(np.trapezoid(np.cos(2 * pi * _ff * _tau), _ff), 1), round(sin(2 * pi * _W * _tau) / (pi * _tau), 1))
+_kT = 1.380649e-23 * 290
+print("review: C ≥ kT/LSB² (16 bit, 1 V)", round(_kT / (1 / 2 ** 16) ** 2 * 1e12, 4), "pF; E4 kT/(LSB/2)² (14 bit, 2 V)", round(_kT / (2 / 2 ** 14 / 2) ** 2 * 1e12, 4), "pF")
+_aa = exp(-0.05 / 1.0)
+print("review: AR(1) variance (1 − a)²/(1 − a²) = (1 − a)/(1 + a)", round((1 - _aa) ** 2 / (1 - _aa ** 2), 6), round((1 - _aa) / (1 + _aa), 6))

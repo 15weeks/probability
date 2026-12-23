@@ -1,7 +1,7 @@
 /* 13장 RV의 합, law of large numbers, CLT: 그림 code (pr.js, prob.js 다음에 읽는다)
    Chapter 13, sums, the law of large numbers and the CLT: figure code (loaded after pr.js and prob.js)
    색 약속 / colour code: 이론 (PMF, PDF, bound) = 파랑 (c.sig), simulation·측정값·뒤집은 p_Y = 주황 (c.miss), 지금 구하는 곱·넓이·띠 = 초록 (c.ok),
-   꼬리·threshold = 빨강 (c.fa), 합·평균·approximation = 보라 (c.vio)
+   tail·threshold = 빨강 (c.fa), 합·평균·approximation = 보라 (c.vio)
    theory (PMFs, PDFs, bounds) blue, simulations, readings and the flipped p_Y orange, the products, areas and bands being computed green,
    tails and thresholds red, sums, averages and approximations violet
    이 file 안에서 만든 도구 (공유 library에는 없음): split2, legend2 (12장과 같음), gpdf, convP (확률 vector의 convolution), f4·sciX (작은 확률 쓰기), ihCdf (Irwin–Hall CDF)
@@ -11,6 +11,7 @@
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const eqs = v => (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9 ? "=" : "≈");  // 넷째 자리에서 정확하면 '=' / '=' when exact at 4 decimals
 const H = (w, k = 0.55, lo = 260, hi = 420) => Math.round(clamp(w * k, lo, hi));
 const HS = w => Math.round(clamp(w * 0.8, 170, 220));           // 유도 띠 그림 높이 / derivation-strip picture height
 const alpha = (ctx, a, fn) => { ctx.save(); ctx.globalAlpha = a; fn(); ctx.restore(); };
@@ -90,7 +91,7 @@ function read1() {
   if (S1.cs === "d2") tex = `p_S(${s}) = \\sum_k p_X(k)\\,p_Y(${s} - k) = ${ks.length} \\times \\tfrac{1}{36} = \\tfrac{${ks.length}}{36} = ${tn(v, 4)}`;
   else if (S1.cs === "d3") { const cs = ks.map(k => Math.round(pv(C.X, k) * 36)), tot = cs.reduce((a, b) => a + b, 0); tex = `p_S(${s}) = \\tfrac16 \\cdot \\tfrac{${cs.join(" + ")}}{36} = \\tfrac{${tot}}{216} = ${tn(v, 4)}`; }
   else tex = `p_S(${s}) = ${ks.map(k => `${tn(pv(C.X, k), 4)} \\cdot ${tn(pv(C.Y, s - k), 4)}`).join(" + ")} = ${tn(v, 4)}`;
-  const note = S1.cs === "bin" ? tr(`겹친 자리 ${ks.length}개. Bin(7, 0.3)의 P(S = ${s})도 ${fx(binP(7, 0.3)[s] || 0, 4)}`, `${ks.length} overlapping positions. Bin(7, 0.3) gives P(S = ${s}) = ${fx(binP(7, 0.3)[s] || 0, 4)} too`)
+  const note = S1.cs === "bin" ? tr(`겹친 자리 ${ks.length}개. Bin(7, 0.3)의 P(S = ${s})도 ${fx(binP(7, 0.3)[s] || 0, 4)}`, `${ks.length} overlapping positions. Bin(7, 0.3) gives P(S = ${s}) ${eqs(binP(7, 0.3)[s] || 0)} ${fx(binP(7, 0.3)[s] || 0, 4)} too`)
     : tr(`겹친 자리 ${ks.length}개 (초록 띠)`, `${ks.length} overlapping positions (green bands)`);
   readMix("r1", [{ tex }, { br: true }, note]);
 }
@@ -166,8 +167,8 @@ const F2 = fig("cv2", w => H(w, 0.6, 380, 470), (ctx, w, h, c) => {
 });
 function read2() {
   const C = C2[S2.cs], a = area2(), z = S2.z;
-  $("r2").textContent = tr(`z = ${fx(z, 2)}: 초록 넓이 ∫ f_X(x) f_Y(z − x) dx = ${fx(a, 4)} (수치 integral), 공식으로 f_Z(${fx(z, 2)}) = ${fx(C.fz(z), 4)}`,
-    `z = ${fx(z, 2)}: green area ∫ f_X(x) f_Y(z − x) dx = ${fx(a, 4)} (numerical integral); formula f_Z(${fx(z, 2)}) = ${fx(C.fz(z), 4)}`);
+  $("r2").textContent = tr(`z = ${fx(z, 2)}: 초록 넓이 ∫ f_X(x) f_Y(z − x) dx ${eqs(a)} ${fx(a, 4)} (수치 integral), 공식으로 f_Z(${fx(z, 2)}) ${eqs(C.fz(z))} ${fx(C.fz(z), 4)}`,
+    `z = ${fx(z, 2)}: green area ∫ f_X(x) f_Y(z − x) dx ${eqs(a)} ${fx(a, 4)} (numerical integral); formula f_Z(${fx(z, 2)}) ${eqs(C.fz(z))} ${fx(C.fz(z), 4)}`);
 }
 function upd2() { read2(); F2.repaint(); }
 function sync2() { const C = C2[S2.cs], el = $("i2z"); el.min = C.zr[0]; el.max = C.zr[1]; el.value = S2.z; $("o2z").textContent = fx(S2.z, 2); }
@@ -196,16 +197,16 @@ function conv3() {
 }
 const F3 = fig("cv3", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680)), (ctx, w, h, c) => {
   const D = D3[S3.d], n = S3.n, [p0, p1] = split2(w, h, 0.46, 640), cv = conv3();
-  // 왼쪽: ln M(s) / left: ln M(s)
+  // 왼쪽: ln M(t) / left: ln M(t)
   const ss = Array.from({ length: 121 }, (_, i) => D.sr[0] + (D.sr[1] - D.sr[0]) * i / 120), ks = ss.map(D.K);
   const ylo = Math.min(0, ...ks.map(v => n * v), ...ks) * 1.12, yhi = Math.max(...ks.map(v => n * v), ...ks) * 1.12;
   const P = new Plot(ctx, c, { l: p0.x + 46, t: p0.y + 26, w: p0.w - 58, h: p0.h - 64 }, D.sr, [ylo, yhi]);
-  P.axes({ xt: niceTicks(D.sr[0], D.sr[1], 4), yt: niceTicks(ylo, yhi, 5), xlabel: "s", ylabel: "ln M(s)" });
+  P.axes({ xt: niceTicks(D.sr[0], D.sr[1], 4), yt: niceTicks(ylo, yhi, 5), xlabel: "t", ylabel: "ln M(t)" });
   P.hline(0, { color: "muted", dash: null, lw: 1 }); P.vline(0, { color: "muted", dash: null, lw: 1 });
   P.curve(D.K, D.sr[0], D.sr[1], { color: "sig", lw: 2, dash: [6, 4] });
   P.curve(s => n * D.K(s), D.sr[0], D.sr[1], { color: "vio", lw: 2.6 });
   P.curve(s => n * D.mu * s, -0.35, 0.35, { color: "vio", lw: 1.2, dash: [2, 3] });
-  legend2(P, c, [["sig", tr("한 항: ln M_X(s)", "one term: ln M_X(s)"), "dash"], ["vio", tr(`합: ln M_S(s) = ${n}·ln M_X(s)`, `sum: ln M_S(s) = ${n}·ln M_X(s)`), "line"]], "tl", { size: 11 });
+  legend2(P, c, [["sig", tr("한 항: ln M_X(t)", "one term: ln M_X(t)"), "dash"], ["vio", tr(`합: ln M_S(t) = ${n}·ln M_X(t)`, `sum: ln M_S(t) = ${n}·ln M_X(t)`), "line"]], "tl", { size: 11 });
   // 오른쪽: n번 convolution (초록) 대 이름난 distribution (파랑) / right: n-fold convolution (green) against the named distribution (blue)
   if (D.disc) {
     const named = D.named(n), kmax = Math.min(cv.length - 1, Math.max(4, Math.ceil(n * D.mu + 4.5 * Math.sqrt(n * D.v) + 2)));
@@ -231,13 +232,13 @@ function read3() {
   let tex, extra;
   if (D.disc) {
     const k = Math.round(m), nm = D.named(n)[k];
-    tex = S3.d === "bern" ? `M_S(s) = (0.7 + 0.3e^s)^{${n}} \\ \\Rightarrow\\ S \\sim \\mathrm{Bin}(${n},\\ 0.3)` : `M_S(s) = e^{${tn(1.5 * n, 1)}(e^s - 1)} \\ \\Rightarrow\\ S \\sim \\mathrm{Poisson}(${tn(1.5 * n, 1)})`;
-    extra = tr(`E[S] = ${fx(m, 2)}, Var(S) = ${fx(v, 4)}; P(S = ${k}): convolution ${fx(cv[k], 4)}, 이름난 distribution ${fx(nm, 4)}`, `E[S] = ${fx(m, 2)}, Var(S) = ${fx(v, 4)}; P(S = ${k}): convolution ${fx(cv[k], 4)}, named distribution ${fx(nm, 4)}`);
+    tex = S3.d === "bern" ? `M_S(t) = (0.7 + 0.3e^t)^{${n}} \\ \\Rightarrow\\ S \\sim \\mathrm{Bin}(${n},\\ 0.3)` : `M_S(t) = e^{${tn(1.5 * n, 1)}(e^t - 1)} \\ \\Rightarrow\\ S \\sim \\mathrm{Poisson}(${tn(1.5 * n, 1)})`;
+    extra = tr(`E[S] = ${fx(m, 2)}, Var(S) ${eqs(v)} ${fx(v, 4)}; P(S = ${k}): convolution ${fx(cv[k], 4)}, 이름난 distribution ${fx(nm, 4)}`, `E[S] = ${fx(m, 2)}, Var(S) ${eqs(v)} ${fx(v, 4)}; P(S = ${k}): convolution ${fx(cv[k], 4)}, named distribution ${fx(nm, 4)}`);
   } else {
     const f = D.named(n); let dmax = 0;
     cv.forEach((p, i) => { const x = n * D.x0 + (i + n / 2) * D.h; if (x > 0.05 || S3.d === "gauss") dmax = Math.max(dmax, Math.abs(p / D.h - f(x))); });
-    tex = S3.d === "expo" ? `M_S(s) = (1 - s)^{-${n}} \\ \\Rightarrow\\ S \\sim \\mathrm{Gamma}(${n},\\ 1)` : `M_S(s) = e^{${n}s + ${n}s^2/2} \\ \\Rightarrow\\ S \\sim \\mathcal N(${n},\\ ${n})`;
-    extra = tr(`E[S] = ${fx(m, 2)}, Var(S) = ${fx(v, 4)}; convolution과 이름난 PDF의 가장 큰 차이 ${fx(dmax, 4)} (칸 폭 ${D.h}로 나눠 계산한 오차)`, `E[S] = ${fx(m, 2)}, Var(S) = ${fx(v, 4)}; largest gap between the convolution and the named PDF ${fx(dmax, 4)} (discretization with bins of ${D.h})`);
+    tex = S3.d === "expo" ? `M_S(t) = (1 - t)^{-${n}} \\ \\Rightarrow\\ S \\sim \\mathrm{Erlang}(${n},\\ 1)` : `M_S(t) = e^{${n}t + ${n}t^2/2} \\ \\Rightarrow\\ S \\sim \\mathcal N(${n},\\ ${n})`;
+    extra = tr(`E[S] = ${fx(m, 2)}, Var(S) ${eqs(v)} ${fx(v, 4)}; convolution과 이름난 PDF의 가장 큰 차이 ${fx(dmax, 4)} (칸 폭 ${D.h}로 나눠 계산한 오차)`, `E[S] = ${fx(m, 2)}, Var(S) ${eqs(v)} ${fx(v, 4)}; largest gap between the convolution and the named PDF ${fx(dmax, 4)} (discretization with bins of ${D.h})`);
   }
   readMix("r3", [{ tex }, { br: true }, extra]);
 }
@@ -245,7 +246,7 @@ bindSeg("i3d", v => { S3.d = v; read3(); F3.repaint(); });
 bindRange("i3n", "o3n", v => String(v), v => { S3.n = v; read3(); F3.repaint(); });
 read3();
 
-/* ---------- §4 Markov와 Chebyshev: bound 대 실제 꼬리 (slider) / §4 Markov and Chebyshev bounds against the true tail (slider) ---------- */
+/* ---------- §4 Markov와 Chebyshev: bound 대 실제 tail (slider) / §4 Markov and Chebyshev bounds against the true tail (slider) ---------- */
 const D4 = {
   expo: { pdf: x => (x < 0 ? 0 : 0.5 * Math.exp(-x / 2)), tail: a => Math.exp(-a / 2), mu: 2, v: 4, E: 2, xr: [0, 14], ar: [0.5, 14], a0: 10, two: false },
   unif: { pdf: x => (x >= 0 && x <= 4 ? 0.25 : 0), tail: a => clamp((4 - a) / 4, 0, 1), mu: 2, v: 4 / 3, E: 2, xr: [0, 5], ar: [0.5, 4], a0: 3, two: false },
@@ -266,7 +267,7 @@ const F4 = fig("cv4", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680
   P.vline(a, { color: "fa", dash: null, lw: 2 }); if (D.two) P.vline(-a, { color: "fa", dash: null, lw: 2 });
   if (!D.two) { poly2(ctx, [[P.X(D.mu), P.Y(0) - 1], [P.X(D.mu) - 7, P.Y(0) - 14], [P.X(D.mu) + 7, P.Y(0) - 14]], c.vio, null); }
   legend2(P, c, [["sig", "PDF", "line"], ["fa", D.two ? "|N| ≥ a" : "X ≥ a", "box"]].concat(D.two ? [] : [["vio", tr("평균 (▼)", "mean (▼)"), "box"]]), D.two ? "tl" : "tr", { size: 11 });
-  // 오른쪽: a에 따른 꼬리와 bound (log 눈금) / right: tail and bounds against a (log scale)
+  // 오른쪽: a에 따른 tail과 bound (log 눈금) / right: tail and bounds against a (log scale)
   const lg = v => Math.log10(clamp(v, 1e-4, 1));
   const Q = new Plot(ctx, c, { l: p1.x + 46, t: p1.y + 26, w: p1.w - 58, h: p1.h - 64 }, D.ar, [-4, 0.15]);
   Q.axes({ xt: niceTicks(D.ar[0], D.ar[1], 5), yt: LOG4, xlabel: "a", ylabel: tr("확률 (log 눈금)", "probability (log scale)") });
@@ -275,12 +276,12 @@ const F4 = fig("cv4", w => (w >= 640 ? H(w, 0.44, 290, 380) : H(w, 1.1, 520, 680
   Q.curve(t => lg(cheb4(D, t)), D.ar[0], D.ar[1], { color: "vio", lw: 2, dash: [2, 3], n: 300 });
   Q.vline(a, { color: "ink", dash: [3, 3], lw: 1.1 });
   [[D.tail(a), "fa"], [markov4(D, a), "sig"], [cheb4(D, a), "vio"]].forEach(([v, k]) => { if (v >= 1e-4) dot(ctx, Q.X(a), Q.Y(lg(v)), 4.5, c[k]); });
-  legend2(Q, c, [["fa", tr("실제 꼬리 확률", "true tail probability"), "line"], ["sig", "Markov E[X]/a", "dash"], ["vio", "Chebyshev σ²/(a − μ)²", "dash"]], "bl", { size: 11 });
+  legend2(Q, c, [["fa", tr("실제 tail 확률", "true tail probability"), "line"], ["sig", "Markov E[X]/a", "dash"], ["vio", "Chebyshev σ²/(a − μ)²", "dash"]], "bl", { size: 11 });
 });
 function read4() {
   const D = D4[S4.d], a = S4.a, ev = D.two ? `P(|N| ≥ ${fx(a, 2)})` : `P(X ≥ ${fx(a, 2)})`;
-  $("r4").textContent = tr(`a = ${fx(a, 2)}: 실제 ${ev} = ${f4(D.tail(a))}, Markov bound ${fx(markov4(D, a), 4)}, Chebyshev bound ${fx(cheb4(D, a), 4)}` + (!D.two && a <= D.mu ? " (a ≤ 평균이라 Chebyshev는 1)" : ""),
-    `a = ${fx(a, 2)}: true ${ev} = ${f4(D.tail(a))}, Markov bound ${fx(markov4(D, a), 4)}, Chebyshev bound ${fx(cheb4(D, a), 4)}` + (!D.two && a <= D.mu ? " (a ≤ the mean, so Chebyshev says only 1)" : ""));
+  $("r4").textContent = tr(`a = ${fx(a, 2)}: 실제 ${ev} ${eqs(D.tail(a))} ${f4(D.tail(a))}, Markov bound ${fx(markov4(D, a), 4)}, Chebyshev bound ${fx(cheb4(D, a), 4)}` + (!D.two && a <= D.mu ? " (a ≤ 평균이라 Chebyshev는 1)" : ""),
+    `a = ${fx(a, 2)}: true ${ev} ${eqs(D.tail(a))} ${f4(D.tail(a))}, Markov bound ${fx(markov4(D, a), 4)}, Chebyshev bound ${fx(cheb4(D, a), 4)}` + (!D.two && a <= D.mu ? " (a ≤ the mean, so Chebyshev says only 1)" : ""));
 }
 function sync4() { const D = D4[S4.d], el = $("i4a"); el.min = D.ar[0]; el.max = D.ar[1]; el.value = S4.a; $("o4a").textContent = fx(S4.a, 2); }
 bindSeg("i4d", v => { S4.d = v; S4.a = D4[v].a0; sync4(); read4(); F4.repaint(); });
@@ -308,11 +309,11 @@ fig("d4b", HS, (ctx, w, h, c) => {
 });
 fig("d4c", HS, (ctx, w, h, c) => {
   const P = new Plot(ctx, c, { l: 30, t: 46, w: w - 40, h: h - 74 }, [-2.3, 2.3], [0, 3.2]);
-  P.axes({ xt: [[-1, "μ − a"], [0, "μ"], [1, "μ + a"]], grid: false });
+  P.axes({ xt: [[-1, "μ − d"], [0, "μ"], [1, "μ + d"]], grid: false });
   P.curve(x => x * x, -2.3, 2.3, { color: "sig", lw: 2.4 });
   P.seg(-2.3, 1, -1, 1, { color: "fa", lw: 3 }); P.seg(-1, 0, 1, 0, { color: "fa", lw: 3 }); P.seg(1, 1, 2.3, 1, { color: "fa", lw: 3 });
   txt(ctx, "(X − μ)²", P.X(1.65), P.Y(2.9), { color: c.sig, size: 11.5, w: "700", align: "center" });
-  txt(ctx, "a²·1{|X − μ| ≥ a}", P.X(0), P.Y(1) - 8, { color: c.fa, size: 11, w: "700", align: "center", halo: c.bg });
+  txt(ctx, "d²·1{|X − μ| ≥ d}", P.X(0), P.Y(1) - 8, { color: c.fa, size: 11, w: "700", align: "center", halo: c.bg });
 });
 
 /* ---------- §5 law of large numbers: running mean 20개 (움직임) / §5 the law of large numbers: 20 running means (animated) ---------- */
@@ -397,8 +398,8 @@ const F6 = fig("cv6", w => H(w, 0.52, 320, 420), (ctx, w, h, c) => {
 });
 function read6() {
   const D = D6[S6.d], E = S6.ex, nm = tr(D.ko, D.en);
-  $("r6").textContent = tr(`n = ${S6.n} (${nm}): 정확한 P(Z > 2) = ${fx(E.tail, 4)}, Gaussian Q(2) = ${fx(Num.Q(2), 4)}` + (S6.N ? `\nsimulation: 합 ${S6.N.toLocaleString()}개 중 Z > 2의 비율 ${fx(S6.over / S6.N, 4)}` : "\n'▶ 재생'을 누르면 합을 뽑아 histogram을 쌓습니다."),
-    `n = ${S6.n} (${nm}): exact P(Z > 2) = ${fx(E.tail, 4)}, Gaussian Q(2) = ${fx(Num.Q(2), 4)}` + (S6.N ? `\nsimulation: fraction of the ${S6.N.toLocaleString()} sums with Z > 2 = ${fx(S6.over / S6.N, 4)}` : "\nPress '▶ Play' to draw sums and pile up the histogram."));
+  $("r6").textContent = tr(`n = ${S6.n} (${nm}): 정확한 P(Z > 2) ${eqs(E.tail)} ${fx(E.tail, 4)}, Gaussian Q(2) ${eqs(Num.Q(2))} ${fx(Num.Q(2), 4)}` + (S6.N ? `\nsimulation: 합 ${S6.N.toLocaleString()}개 중 Z > 2의 비율 ${fx(S6.over / S6.N, 4)}` : "\n'▶ 재생'을 누르면 합을 뽑아 histogram을 쌓습니다."),
+    `n = ${S6.n} (${nm}): exact P(Z > 2) ${eqs(E.tail)} ${fx(E.tail, 4)}, Gaussian Q(2) ${eqs(Num.Q(2))} ${fx(Num.Q(2), 4)}` + (S6.N ? `\nsimulation: fraction of the ${S6.N.toLocaleString()} sums with Z > 2 ${eqs(S6.over / S6.N)} ${fx(S6.over / S6.N, 4)}` : "\nPress '▶ Play' to draw sums and pile up the histogram."));
 }
 bindSeg("i6d", v => { S6.d = v; clear6(); read6(); F6.repaint(); });
 bindRange("i6n", "o6n", v => String(v), v => { S6.n = v; clear6(); read6(); F6.repaint(); });
@@ -429,11 +430,11 @@ fig("d6c", HS, (ctx, w, h, c) => {
   P.axes({ xt: [-1, 0, 1], yt: [[1, "1"], [2, "2"], [3, "3"]], grid: false });
   P.curve(s => Math.exp(s * s / 2), -1.5, 1.5, { color: "sig", lw: 4.5 });
   [[16, [6, 4]], [64, null]].forEach(([n, d]) => P.curve(s => MZ(s, n), -1.5, 1.5, { color: "vio", lw: 1.8, dash: d, n: 400 }));
-  txt(ctx, "exp(s²/2)", P.X(0), P.Y(2.9), { color: c.sig, size: 12, w: "700", align: "center" });
+  txt(ctx, "exp(t²/2)", P.X(0), P.Y(2.9), { color: c.sig, size: 12, w: "700", align: "center" });
   txt(ctx, "n = 16, 64", P.X(1.45), P.Y(1.15), { color: c.vio, size: 11, w: "700", align: "right" });
 });
 
-/* ---------- §7 bit 오류 수: Gaussian approximation과 꼬리 (slider) / §7 bit-error counts: the Gaussian approximation and its tail (sliders) ---------- */
+/* ---------- §7 bit error 수: Gaussian approximation과 tail (slider) / §7 bit-error counts: the Gaussian approximation and its tail (sliders) ---------- */
 const N7 = 10000, S7 = { m: 10, t: 20, log: false };
 function data7() {
   const p = S7.m / N7, mu = S7.m, sd = Math.sqrt(N7 * p * (1 - p)), B = Dist.binom(N7, p);
@@ -447,7 +448,7 @@ const F7 = fig("cv7", w => H(w, 0.5, 320, 420), (ctx, w, h, c) => {
   const yr = S7.log ? [lo, Math.log10(Math.max(...T.pm)) + 0.35] : [0, Math.max(...T.pm) * 1.22];
   const P = new Plot(ctx, c, { l: 54, t: 24, w: w - 68, h: h - 64 }, [T.ks[0] - 0.8, T.ks[T.ks.length - 1] + 0.8], yr);
   const yt = S7.log ? niceTicks(yr[0], yr[1], 6).filter(v => Number.isInteger(v)).map(v => [v, v === 0 ? "1" : "10" + (v < 0 ? "⁻" : "") + String(Math.abs(v)).split("").map(ch => SUP[+ch]).join("")]) : niceTicks(0, yr[1], 4);
-  P.axes({ xt: niceTicks(T.ks[0], T.ks[T.ks.length - 1], 8), yt, xlabel: tr("packet 안 bit 오류 수 X (n = 10,000)", "bit errors in the packet, X (n = 10,000)"), ylabel: S7.log ? "log₁₀ P" : "P(X = k)" });
+  P.axes({ xt: niceTicks(T.ks[0], T.ks[T.ks.length - 1], 8), yt, xlabel: tr("packet 안 bit error 수 X (n = 10,000)", "bit errors in the packet, X (n = 10,000)"), ylabel: S7.log ? "log₁₀ P" : "P(X = k)" });
   const bw = Math.max(1, Math.min(10, (P.X(1) - P.X(0)) * 0.7));
   P.clip(() => T.ks.forEach((k, i) => {
     const v = T.pm[i]; if (!(v > 0)) return; const yv = S7.log ? Math.log10(v) : v, y0 = S7.log ? yr[0] : 0;
@@ -457,12 +458,12 @@ const F7 = fig("cv7", w => H(w, 0.5, 320, 420), (ctx, w, h, c) => {
   if (!S7.log) P.area(g, S7.t + 0.5, T.ks[T.ks.length - 1] + 1, { color: "vio", alpha: 0.18 });
   P.curve(x => (S7.log ? Math.log10(Math.max(g(x), 1e-300)) : g(x)), T.ks[0] - 0.8, T.ks[T.ks.length - 1] + 0.8, { color: "vio", lw: 2.4, n: 500 });
   P.vline(S7.t + 0.5, { color: "fa", dash: [5, 3], lw: 1.6 });
-  legend2(P, c, [["sig", tr("binomial PMF (정확)", "binomial PMF (exact)"), "box"], ["fa", tr(`꼬리 X > ${S7.t}`, `tail X > ${S7.t}`), "box"], ["vio", "Gaussian approximation N(np, np(1 − p))", "line"]], "tr", { size: 11 });
+  legend2(P, c, [["sig", tr("binomial PMF (정확)", "binomial PMF (exact)"), "box"], ["fa", tr(`tail X > ${S7.t}`, `tail X > ${S7.t}`), "box"], ["vio", "Gaussian approximation N(np, np(1 − p))", "line"]], "tr", { size: 11 });
 });
 function read7() {
   const T = data7();
-  $("r7").textContent = tr(`np = ${S7.m} (p = ${fx(T.p, 4)}), σ = ${fx(T.sd, 4)}, t = ${S7.t}: 정확한 P(X > ${S7.t}) = ${sciX(T.tail)}\nCLT Q((t + 0.5 − np)/σ) = Q(${fx(T.z, 4)}) = ${sciX(T.clt)} → 정확한 값 / CLT = ${fx(T.tail / T.clt, 2)} · Poisson(${S7.m}) ${sciX(T.pois)}`,
-    `np = ${S7.m} (p = ${fx(T.p, 4)}), σ = ${fx(T.sd, 4)}, t = ${S7.t}: exact P(X > ${S7.t}) = ${sciX(T.tail)}\nCLT Q((t + 0.5 − np)/σ) = Q(${fx(T.z, 4)}) = ${sciX(T.clt)} → exact / CLT = ${fx(T.tail / T.clt, 2)} · Poisson(${S7.m}) ${sciX(T.pois)}`);
+  $("r7").textContent = tr(`np = ${S7.m} (p ${eqs(T.p)} ${fx(T.p, 4)}), σ ${eqs(T.sd)} ${fx(T.sd, 4)}, t = ${S7.t}: 정확한 P(X > ${S7.t}) ≈ ${sciX(T.tail)}\nCLT Q((t + 0.5 − np)/σ) ≈ Q(${fx(T.z, 4)}) ≈ ${sciX(T.clt)} → 정확한 값 / CLT = ${fx(T.tail / T.clt, 2)} · Poisson(${S7.m}) ${sciX(T.pois)}`,
+    `np = ${S7.m} (p ${eqs(T.p)} ${fx(T.p, 4)}), σ ${eqs(T.sd)} ${fx(T.sd, 4)}, t = ${S7.t}: exact P(X > ${S7.t}) ≈ ${sciX(T.tail)}\nCLT Q((t + 0.5 − np)/σ) ≈ Q(${fx(T.z, 4)}) ≈ ${sciX(T.clt)} → exact / CLT = ${fx(T.tail / T.clt, 2)} · Poisson(${S7.m}) ${sciX(T.pois)}`);
 }
 function sync7() {
   const sd = Math.sqrt(S7.m * (1 - S7.m / N7)), lo = Math.ceil(S7.m), hi = Math.ceil(S7.m + 8 * sd), el = $("i7t");
@@ -486,7 +487,7 @@ const measured8 = () => { const a = S8.blocks.map(b => b[1]); return a.length >=
 const F8 = fig("cv8", w => H(w, 0.62, 380, 480), (ctx, w, h, c) => {
   const N = NS8[S8.i], h0 = Math.round(h * 0.55), vis = S8.blocks.slice(-60), sdN = S8.sg / Math.sqrt(N);
   const P = new Plot(ctx, c, { l: 50, t: 24, w: w - 64, h: h0 - 54 }, [0, 61], [w < 640 ? -6.2 : -3.4, 3.8]);
-  P.axes({ xt: [1, 10, 20, 30, 40, 50, 60], yt: [-3, -2, -1, 0, 1, 2, 3], xlabel: tr("평균 묶음 번호 (최근 60개)", "average number (last 60)"), ylabel: "V" });
+  P.axes({ xt: [1, 10, 20, 30, 40, 50, 60], yt: [-3, -2, -1, 0, 1, 2, 3], xlabel: tr("평균값 번호 (최근 60개)", "average number (last 60)"), ylabel: "V" });
   P.hline(S8.A + sdN, { color: "sig", dash: [5, 4], lw: 1.4 }); P.hline(S8.A - sdN, { color: "sig", dash: [5, 4], lw: 1.4 });
   P.pts(vis.map((b, i) => [i + 1, b[0]]), { color: "miss", r: 2.4, alpha: 0.6 });
   P.hline(S8.A, { color: "ok", dash: null, lw: 2.2 });
@@ -505,8 +506,8 @@ const F8 = fig("cv8", w => H(w, 0.62, 380, 480), (ctx, w, h, c) => {
 });
 function read8() {
   const N = NS8[S8.i], snr = 0.04 * N, ms = measured8();
-  $("r8").textContent = tr(`N = ${N.toLocaleString()}: 평균의 noise standard deviation σ/√N = ${fx(1 / Math.sqrt(N), 4)} V, SNR = 0.04 × ${N.toLocaleString()} = ${fx(snr, 4)} (${fx(10 * Math.log10(snr), 2)} dB), gain +${fx(10 * Math.log10(N), 2)} dB` + (ms !== null ? `\n평균값 ${S8.blocks.length}개로 잰 SNR: ${fx(ms, 2)} dB` : ""),
-    `N = ${N.toLocaleString()}: noise standard deviation of the average σ/√N = ${fx(1 / Math.sqrt(N), 4)} V, SNR = 0.04 × ${N.toLocaleString()} = ${fx(snr, 4)} (${fx(10 * Math.log10(snr), 2)} dB), gain +${fx(10 * Math.log10(N), 2)} dB` + (ms !== null ? `\nSNR measured from ${S8.blocks.length} averages: ${fx(ms, 2)} dB` : ""));
+  $("r8").textContent = tr(`N = ${N.toLocaleString()}: 평균의 noise standard deviation σ/√N ${eqs(1 / Math.sqrt(N))} ${fx(1 / Math.sqrt(N), 4)} V, SNR = 0.04 × ${N.toLocaleString()} ${eqs(snr)} ${fx(snr, 4)} (${fx(10 * Math.log10(snr), 2)} dB), gain +${fx(10 * Math.log10(N), 2)} dB` + (ms !== null ? `\n평균값 ${S8.blocks.length}개로 잰 SNR: ${fx(ms, 2)} dB` : ""),
+    `N = ${N.toLocaleString()}: noise standard deviation of the average σ/√N ${eqs(1 / Math.sqrt(N))} ${fx(1 / Math.sqrt(N), 4)} V, SNR = 0.04 × ${N.toLocaleString()} ${eqs(snr)} ${fx(snr, 4)} (${fx(10 * Math.log10(snr), 2)} dB), gain +${fx(10 * Math.log10(N), 2)} dB` + (ms !== null ? `\nSNR measured from ${S8.blocks.length} averages: ${fx(ms, 2)} dB` : ""));
 }
 bindRange("i8n", "o8n", v => NS8[v].toLocaleString(), v => { S8.i = v; reset8(); read8(); F8.repaint(); });
 anim({ play: "b8p", reset: "b8r", target: "cv8",
